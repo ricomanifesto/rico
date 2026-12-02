@@ -31,16 +31,24 @@ export default function ProjectsSection() {
             <article key={project.page.slug} className="project-card">
               <div className="project-card-media">
                 {project.image?.decorative ? (
-                  <img
-                    src={project.image.src}
-                    width={project.image.width}
-                    height={project.image.height}
-                    alt=""
-                    aria-hidden="true"
-                    loading="lazy"
-                    decoding="async"
-                    className="project-card-image"
-                  />
+                  <picture>
+                    <source
+                      type="image/webp"
+                      srcSet={project.image.webpSrcSet}
+                      sizes="(min-width: 1160px) 476px, (min-width: 640px) 42vw, calc(100vw - 2.5rem)"
+                    />
+                    <img
+                      src={project.image.src}
+                      width={project.image.width}
+                      height={project.image.height}
+                      alt=""
+                      aria-hidden="true"
+                      loading="lazy"
+                      decoding="async"
+                      fetchPriority="low"
+                      className="project-card-image"
+                    />
+                  </picture>
                 ) : (
                 <div className={`project-card-gradient ${project.bgGradient}`}></div>
                 )}

@@ -323,6 +323,14 @@ if (existsSync(indexPath)) {
     failures.push("Built index is missing the server-rendered portfolio island and writing preview");
   }
 
+  if (!/<astro-island\b[^>]*\bclient="idle"/.test(index)) {
+    failures.push("Built index does not defer portfolio island hydration with client=\"idle\"");
+  }
+
+  if (/<astro-island\b[^>]*\bclient="load"/.test(index)) {
+    failures.push("Built index still eagerly hydrates an astro-island with client=\"load\"");
+  }
+
   const htmlMetadataChecks = [
     {
       label: "HTML language",
@@ -462,6 +470,21 @@ if (existsSync(indexPath)) {
     failures.push("Built index About technologies do not match the current public stack contract");
   }
 
+  for (const { name } of projectPages) {
+    const webpPicturePattern = new RegExp(
+      `<picture>[\\s\\S]*?<source(?=[^>]*type="image/webp")(?=[^>]*srcset="/images/${escapeRegExp(name)}-640\\.webp 640w, /images/${escapeRegExp(name)}-1280\\.webp 1280w")(?=[^>]*sizes="[^"]+")[^>]*>[\\s\\S]*?<img(?=[^>]*src="/images/${escapeRegExp(name)}\\.jpg")(?=[^>]*loading="lazy")(?=[^>]*decoding="async")(?=[^>]*fetchpriority="low")[^>]*>[\\s\\S]*?</picture>`,
+      "i",
+    );
+    if (!webpPicturePattern.test(index)) {
+      failures.push(`Built index is missing responsive WebP <picture> with fetchpriority="low" for ${name}`);
+    }
+  }
+
+  const profileLowPriorityPattern = /<img(?=[^>]*src="\/images\/profile\.jpg")(?=[^>]*loading="lazy")(?=[^>]*decoding="async")(?=[^>]*fetchpriority="low")[^>]*>/i;
+  if (!profileLowPriorityPattern.test(index)) {
+    failures.push('Built index About profile image is missing fetchpriority="low"');
+  }
+
   for (const [label, expected] of [
     ["footer newsletter link", `href="${newsletterWritingPost.newsletterUrl}"`],
     ["footer newsletter label", ">Newsletter</a>"],
@@ -506,6 +529,10 @@ const privacyPath = join(dist, "privacy", "index.html");
 if (existsSync(privacyPath)) {
   const privacyPage = readFileSync(privacyPath, "utf8");
 
+  if (privacyPage.includes("<astro-island")) {
+    failures.push("/privacy/ unexpectedly hydrates client JavaScript");
+  }
+
   for (const [label, expected] of [
     ["Newsletter heading", "<h2>Newsletter</h2>"],
     ["newsletter subscribe link", `href="${newsletterWritingPost.newsletterUrl}"`],
@@ -521,6 +548,10 @@ if (existsSync(privacyPath)) {
 const writingArchivePath = join(dist, "writing", "index.html");
 if (existsSync(writingArchivePath)) {
   const writingArchive = readFileSync(writingArchivePath, "utf8");
+
+  if (writingArchive.includes("<astro-island")) {
+    failures.push("/writing/ unexpectedly hydrates client JavaScript");
+  }
 
   for (const [label, expected] of [
     ["title", "<title>Writing | Michael Rico</title>"],
@@ -679,7 +710,7 @@ if (existsSync(caseStudyPath)) {
   }
 }
 
-for (const { slug, title, claim, techStack, repository, evidence } of projectPages) {
+for (const { slug, name, title, claim, techStack, repository, evidence } of projectPages) {
   const projectPath = join(dist, "projects", slug, "index.html");
 
   if (!existsSync(projectPath)) {
@@ -688,6 +719,18 @@ for (const { slug, title, claim, techStack, repository, evidence } of projectPag
 
   const projectPage = readFileSync(projectPath, "utf8");
   const expectedCanonical = `${siteUrl}/projects/${slug}/`;
+
+  if (projectPage.includes("<astro-island")) {
+    failures.push(`/projects/${slug}/ unexpectedly hydrates client JavaScript`);
+  }
+
+  const detailWebpPattern = new RegExp(
+    `<picture>[\\s\\S]*?<source(?=[^>]*type="image/webp")(?=[^>]*srcset="/images/${escapeRegExp(name)}-640\\.webp 640w, /images/${escapeRegExp(name)}-1280\\.webp 1280w")(?=[^>]*sizes="[^"]+")[^>]*>[\\s\\S]*?<img(?=[^>]*src="/images/${escapeRegExp(name)}\\.jpg")(?=[^>]*loading="eager")(?=[^>]*decoding="async")(?=[^>]*fetchpriority="high")[^>]*>[\\s\\S]*?</picture>`,
+    "i",
+  );
+  if (!detailWebpPattern.test(projectPage)) {
+    failures.push(`${slug} project page is missing responsive WebP <picture> with fetchpriority="high"`);
+  }
 
   for (const [label, expected] of [
     ["title", `<title>${title} | Michael Rico</title>`],
@@ -731,7 +774,11 @@ if (existsSync(sourceContentPath)) {
   }
 
   for (const imagePath of imagePaths) {
-    requireFile(join(dist, imagePath.replace(/^\//, "")), `project image ${imagePath}`);
+    const relativeImage = imagePath.replace(/^\//, "");
+    requireFile(join(dist, relativeImage), `project image ${imagePath}`);
+    const baseImage = relativeImage.replace(/\.jpg$/i, "");
+    requireFile(join(dist, `${baseImage}-640.webp`), `responsive 640w WebP for ${imagePath}`);
+    requireFile(join(dist, `${baseImage}-1280.webp`), `responsive 1280w WebP for ${imagePath}`);
   }
 }
 
@@ -801,6 +848,28 @@ for (const htmlPath of builtHtmlFiles) {
     if (firstMetadataIndex >= 0 && index > firstMetadataIndex) {
       failures.push(`${relPath} places font preload ${href} after Open Graph, Twitter, or JSON-LD metadata`);
     }
+  }
+
+  const moduleScriptSrcs = Array.from(
+    html.matchAll(/<script\b(?=[^>]*\btype=["']module["'])[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi),
+    (match) => match[1],
+  );
+  const inlineModuleScripts = Array.from(
+    html.matchAll(/<script\b(?=[^>]*\btype=["']module["'])(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi),
+    (match) => match[1],
+  );
+  const hasPrefetchScript = inlineModuleScripts.some((script) => (
+    script.includes("astro:page-load") && script.includes("prefetch")
+  )) || moduleScriptSrcs.some((src) => {
+    const assetPath = join(dist, src.replace(/^\//, ""));
+    if (!existsSync(assetPath)) {
+      return false;
+    }
+    const content = readFileSync(assetPath, "utf8");
+    return content.includes("astro:page-load") && content.includes("prefetch");
+  });
+  if (!hasPrefetchScript) {
+    failures.push(`${relPath} is missing the Astro hover/focus route prefetch script`);
   }
 }
 

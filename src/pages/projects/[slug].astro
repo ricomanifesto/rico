@@ -100,14 +100,22 @@ const structuredData = {
 
         {project.image && (
           <div class="project-detail-media">
-            <img
-              src={project.image.src}
-              width={project.image.width}
-              height={project.image.height}
-              alt={project.image.alt}
-              loading="eager"
-              decoding="async"
-            />
+            <picture>
+              <source
+                type="image/webp"
+                srcset={project.image.webpSrcSet}
+                sizes="(min-width: 1088px) 1024px, calc(100vw - 2.5rem)"
+              />
+              <img
+                src={project.image.src}
+                width={project.image.width}
+                height={project.image.height}
+                alt={project.image.alt}
+                loading="eager"
+                decoding="async"
+                fetchpriority="high"
+              />
+            </picture>
           </div>
         )}
 

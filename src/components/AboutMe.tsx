@@ -62,6 +62,7 @@ export default function AboutMe() {
                 alt="Michael Rico Profile"
                 loading="lazy"
                 decoding="async"
+                fetchPriority="low"
                 className="about-profile-surface"
               />
             </picture>

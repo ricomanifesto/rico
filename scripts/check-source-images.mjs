@@ -9,10 +9,12 @@ const portfolioPath = path.join(root, "src/content/portfolio.ts");
 const projectsSectionPath = path.join(componentsRoot, "ProjectsSection.tsx");
 const aboutMePath = path.join(componentsRoot, "AboutMe.tsx");
 const headerPath = path.join(componentsRoot, "Header.tsx");
+const projectDetailPagePath = path.join(root, "src/pages/projects/[slug].astro");
 const faviconPath = path.join(root, "public/favicon.svg");
 const portfolioSource = fs.readFileSync(portfolioPath, "utf8");
 const projectsSectionSource = fs.readFileSync(projectsSectionPath, "utf8");
 const aboutMeSource = fs.readFileSync(aboutMePath, "utf8");
+const projectDetailPageSource = fs.readFileSync(projectDetailPagePath, "utf8");
 
 const checks = [
   {
@@ -92,6 +94,14 @@ const projectIllustrationAssets = [
   { src: "images/GRCInsight.jpg", width: 2048, height: 1280, maxBytes: 300 * 1024 },
 ];
 
+const projectIllustrationWebpVariants = projectIllustrationAssets.flatMap(({ src }) => {
+  const baseSrc = src.replace(/\.jpg$/i, "");
+  return [
+    { src: `${baseSrc}-640.webp`, width: 640, height: 400, type: "webp", maxBytes: 35 * 1024 },
+    { src: `${baseSrc}-1280.webp`, width: 1280, height: 800, type: "webp", maxBytes: 85 * 1024 },
+  ];
+});
+
 const rasterAssetBudgets = [
   { src: "images/profile.jpg", type: "jpg", maxBytes: 100 * 1024 },
   { src: "images/profile-384.webp", type: "webp", maxBytes: 25 * 1024 },
@@ -102,6 +112,7 @@ const rasterAssetBudgets = [
   { src: "images/social-card.png", type: "png", maxBytes: 100 * 1024, maxBitDepth: 8 },
   { src: "images/writing/sending-out-my-security-notes.png", type: "png", maxBytes: 200 * 1024, maxBitDepth: 8 },
   ...projectIllustrationAssets.map(({ src, maxBytes }) => ({ src, type: "jpg", maxBytes })),
+  ...projectIllustrationWebpVariants.map(({ src, type, maxBytes }) => ({ src, type, maxBytes })),
 ];
 
 for (const brandFile of requiredBrandFiles) {
@@ -110,7 +121,7 @@ for (const brandFile of requiredBrandFiles) {
   }
 }
 
-for (const brandImage of requiredBrandImages) {
+for (const brandImage of [...requiredBrandImages, ...projectIllustrationWebpVariants]) {
   const actualDimensions = await readImageDimensions(path.join(root, "public", brandImage.src));
 
   if (!actualDimensions) {
@@ -188,6 +199,10 @@ if (!/<picture>[\s\S]*<source srcSet="\/images\/profile-384\.webp" type="image\/
   failures.push("About profile prefers the optimized WebP with a JPEG fallback");
 }
 
+if (!/<img[\s\S]*src="\/images\/profile\.jpg"[\s\S]*fetchPriority="low"[\s\S]*\/>/.test(aboutMeSource)) {
+  failures.push("About profile sets fetchPriority=\"low\" on its below-the-fold lazy image");
+}
+
 const projectImageInterfaceBlock = portfolioSource.match(/export interface ProjectImage \{([\s\S]*?)\}/)?.[1] ?? "";
 if (
   !/readonly src:\s*string;/.test(projectImageInterfaceBlock)
@@ -205,6 +220,14 @@ if (/readonly bgImage:\s*string;/.test(portfolioSource) || /\n\s*bgImage:\s*"/.t
 
 if (!/project\.image\?\.decorative[\s\S]*src=\{project\.image\.src\}[\s\S]*alt=""[\s\S]*aria-hidden="true"/.test(projectsSectionSource)) {
   failures.push("project cards render decorative image metadata accessibly");
+}
+
+if (!/<picture>[\s\S]*<source(?=[\s\S]*type="image\/webp")(?=[\s\S]*srcSet=)(?=[\s\S]*sizes=)[\s\S]*\/>[\s\S]*<img(?=[\s\S]*src=\{project\.image\.src\})(?=[\s\S]*loading="lazy")(?=[\s\S]*decoding="async")(?=[\s\S]*fetchPriority="low")[\s\S]*\/>[\s\S]*<\/picture>/.test(projectsSectionSource)) {
+  failures.push("project cards wrap images in <picture> with responsive WebP <source>, JPEG fallback, and fetchPriority=\"low\"");
+}
+
+if (!/<picture>[\s\S]*<source(?=[\s\S]*type="image\/webp")(?=[\s\S]*srcset=)(?=[\s\S]*sizes=)[\s\S]*\/>[\s\S]*<img(?=[\s\S]*src=\{project\.image\.src\})(?=[\s\S]*width=\{project\.image\.width\})(?=[\s\S]*height=\{project\.image\.height\})(?=[\s\S]*alt=\{project\.image\.alt\})(?=[\s\S]*loading="eager")(?=[\s\S]*decoding="async")(?=[\s\S]*fetchpriority="high")[\s\S]*\/>[\s\S]*<\/picture>/.test(projectDetailPageSource)) {
+  failures.push("project detail pages wrap images in <picture> with responsive WebP <source>, JPEG fallback, and fetchpriority=\"high\"");
 }
 
 const projectImages = findProjectImages(portfolioSource);

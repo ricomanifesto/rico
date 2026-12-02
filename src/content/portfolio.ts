@@ -1,5 +1,6 @@
 export interface ProjectImage {
   readonly src: string;
+  readonly webpSrcSet: string;
   readonly width: number;
   readonly height: number;
   readonly alt: string;
@@ -83,6 +84,7 @@ export const projects: readonly PortfolioProject[] = [
     bgGradient: "from-purple-600 via-blue-600 to-cyan-600",
     image: {
       src: "/images/SentrySearch.jpg",
+      webpSrcSet: "/images/SentrySearch-640.webp 640w, /images/SentrySearch-1280.webp 1280w",
       width: 2048,
       height: 1280,
       alt: "Architectural limestone illustration of scattered dark-slate fragments channeling into a stepped slate-cobalt monolith beside an isolated pale verification block, representing SentrySearch's linked-source threat research and explicit scoring boundaries.",
@@ -124,6 +126,7 @@ export const projects: readonly PortfolioProject[] = [
     bgGradient: "from-green-600 via-teal-600 to-blue-600",
     image: {
       src: "/images/SentryDigest.jpg",
+      webpSrcSet: "/images/SentryDigest-640.webp 640w, /images/SentryDigest-1280.webp 1280w",
       width: 2048,
       height: 1280,
       alt: "Architectural limestone illustration of scattered raw stone fragments passing through a three-bay sluice gate into evenly spaced mineral-jade slabs, representing SentryDigest's scheduled three-hour security briefings.",
@@ -165,6 +168,7 @@ export const projects: readonly PortfolioProject[] = [
     bgGradient: "from-red-600 via-pink-600 to-purple-600",
     image: {
       src: "/images/SentryInsight.jpg",
+      webpSrcSet: "/images/SentryInsight-640.webp 640w, /images/SentryInsight-1280.webp 1280w",
       width: 2048,
       height: 1280,
       alt: "Architectural limestone illustration of an intact stepped stone plinth protected behind a lowered gate bar while a fractured terracotta block is halted outside, representing SentryInsight keeping the last verified CVE report when a new run fails validation.",
@@ -206,6 +210,7 @@ export const projects: readonly PortfolioProject[] = [
     bgGradient: "from-orange-600 via-red-600 to-pink-600",
     image: {
       src: "/images/GRCInsight.jpg",
+      webpSrcSet: "/images/GRCInsight-640.webp 640w, /images/GRCInsight-1280.webp 1280w",
       width: 2048,
       height: 1280,
       alt: "Architectural limestone illustration of flat stone tablets routed through a rectilinear grid into published ochre, retained stone, and refused side-tray lanes, representing GRCInsight's framework mapping and outcome journal.",

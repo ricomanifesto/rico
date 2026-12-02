@@ -450,6 +450,10 @@
   background: var(--portfolio-media-matte);
 }
 
+.project-card-media picture {
+  display: block;
+}
+
 .project-card-gradient {
   aspect-ratio: 16 / 10;
   background: var(--portfolio-surface);
@@ -1056,6 +1060,10 @@ html[data-theme="dark"] .theme-icon-moon {
   border-radius: 0.2rem;
   background: var(--portfolio-detail-matte);
   box-shadow: var(--portfolio-shadow);
+}
+
+.project-detail-media picture {
+  display: block;
 }
 
 .project-detail-media img {

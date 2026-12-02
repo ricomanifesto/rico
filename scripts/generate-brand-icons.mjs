@@ -66,6 +66,40 @@ async function rasterize(svg, size) {
     .toBuffer();
 }
 
+const projectIllustrations = [
+  "SentrySearch",
+  "SentryDigest",
+  "SentryInsight",
+  "GRCInsight",
+];
+
+const projectIllustrationVariants = [
+  { suffix: "640", width: 640, height: 400 },
+  { suffix: "1280", width: 1280, height: 800 },
+];
+
+async function renderProjectIllustrationWebp(sourcePath, width, height) {
+  return sharp(sourcePath)
+    .resize(width, height)
+    .webp({ quality: 82, effort: 6 })
+    .toBuffer();
+}
+
+async function compareWebpDerivative(actual, expected, width, height) {
+  try {
+    const metadata = await sharp(actual, { failOn: "error" }).metadata();
+    if (metadata.format !== "webp" || metadata.width !== width || metadata.height !== height) {
+      return false;
+    }
+    if (actual.equals(expected)) {
+      return true;
+    }
+    return await compareRasterPixels(actual, expected);
+  } catch {
+    return false;
+  }
+}
+
 function createIco(images) {
   const directorySize = 6 + (images.length * 16);
   const directory = Buffer.alloc(directorySize);
@@ -172,6 +206,18 @@ const icoImages = await Promise.all([16, 32, 48].map(async (size) => ({
   size,
   bytes: await rasterize(svg, size),
 })));
+const projectIllustrationOutputs = await Promise.all(
+  projectIllustrations.flatMap((name) => {
+    const sourcePath = path.join(root, "public/images", `${name}.jpg`);
+    return projectIllustrationVariants.map(async ({ suffix, width, height }) => ({
+      relativePath: `public/images/${name}-${suffix}.webp`,
+      expected: await renderProjectIllustrationWebp(sourcePath, width, height),
+      comparison: "webp",
+      width,
+      height,
+    }));
+  }),
+);
 const outputs = [
   { relativePath: "public/favicon.svg", expected: Buffer.from(svg), comparison: "exact" },
   { relativePath: "public/safari-pinned-tab.svg", expected: Buffer.from(pinnedTabSvg()), comparison: "exact" },
@@ -180,10 +226,11 @@ const outputs = [
   { relativePath: "public/icons/icon-192.png", expected: await rasterize(svg, 192), comparison: "raster" },
   { relativePath: "public/icons/icon-512.png", expected: await rasterize(svg, 512), comparison: "raster" },
   { relativePath: "public/icons/icon-512-maskable.png", expected: await rasterize(maskableSvg(), 512), comparison: "raster" },
+  ...projectIllustrationOutputs,
 ];
 
 const drift = [];
-for (const { relativePath, expected, comparison } of outputs) {
+for (const { relativePath, expected, comparison, width, height } of outputs) {
   const outputPath = path.join(root, relativePath);
   if (checkOnly) {
     if (!fs.existsSync(outputPath)) {
@@ -196,7 +243,9 @@ for (const { relativePath, expected, comparison } of outputs) {
       ? actual.equals(expected)
       : comparison === "ico"
         ? await compareIcoImages(actual, icoImages)
-        : await compareRasterPixels(actual, expected);
+        : comparison === "webp"
+          ? await compareWebpDerivative(actual, expected, width, height)
+          : await compareRasterPixels(actual, expected);
     if (!matches) {
       drift.push(relativePath);
     }

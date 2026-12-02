@@ -9,6 +9,10 @@ const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   site: "https://ricomanifesto.com",
   trailingSlash: "always",
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: "hover",
+  },
   integrations: [react()],
   markdown: {
     processor: satteri({

@@ -5,7 +5,7 @@ const viewports = [
   { label: "desktop", width: 1280, height: 800 },
   { label: "mobile", width: 390, height: 844 },
 ];
-const navLinkLabels = ["Home", "About", "Experience", "Projects", "Writing"];
+const navLinkLabels = ["Home", "About", "Projects", "Writing"];
 
 async function installClsObserver(page) {
   await page.addInitScript(() => {
@@ -205,7 +205,7 @@ test("keeps desktop header navigation link widths and positions stable across ac
   expect(baseline.find((item) => item.label === "Home")?.ariaCurrent).toBe("location");
   expect(baseline.find((item) => item.label === "Home")?.fontWeight).toBe("700");
 
-  for (const targetLabel of ["About", "Experience", "Projects"]) {
+  for (const targetLabel of ["About", "Projects"]) {
     const link = desktopNav.getByRole("link", { name: targetLabel });
     await link.click();
     await expect(link).toHaveAttribute("aria-current", "location");
@@ -262,7 +262,7 @@ test("keeps mobile header navigation link widths and positions stable across act
     expect(item.height).toBeGreaterThanOrEqual(44);
   }
 
-  for (const targetLabel of ["About", "Experience", "Projects"]) {
+  for (const targetLabel of ["About", "Projects"]) {
     const link = mobileNav.getByRole("link", { name: targetLabel });
     await link.click();
     await expect(link).toHaveAttribute("aria-current", "location");
@@ -302,4 +302,119 @@ test("toggles header scrolled state on static non-hydrated routes", async ({ pag
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
     await expect(header).not.toHaveClass(/\bheader-shell-scrolled\b/);
   }
+});
+
+test("defers homepage island hydration to client:idle while keeping static routes island-free", async ({ request }) => {
+  const indexResponse = await request.get("/");
+  expect(indexResponse.ok()).toBe(true);
+  const indexHtml = await indexResponse.text();
+
+  expect(indexHtml).toMatch(/<astro-island\b[^>]*\bcomponent-url="\/_astro\/App\.[^"]+\.js"/);
+  expect(indexHtml).toMatch(/<astro-island\b[^>]*\bclient="idle"/);
+  expect(indexHtml).not.toMatch(/<astro-island\b[^>]*\bclient="load"/);
+
+  for (const staticRoute of [
+    "/writing/",
+    "/writing/sending-out-my-security-notes/",
+    "/projects/sentrysearch/",
+    "/privacy/",
+  ]) {
+    const response = await request.get(staticRoute);
+    expect(response.ok(), `${staticRoute} should return 200`).toBe(true);
+    const html = await response.text();
+    expect(html, `${staticRoute} should render zero astro-island elements`).not.toContain("<astro-island");
+  }
+});
+
+test("prefetches internal navigation routes on hover and focus without hydrating static destinations", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const prefetchedWritingRequests = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/writing/") {
+      prefetchedWritingRequests.push(request.url());
+    }
+  });
+
+  await page.goto("/");
+  const writingLink = page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Writing" });
+  await writingLink.hover();
+
+  await expect.poll(async () => {
+    const hasPrefetchLink = await page.evaluate(() => (
+      Array.from(document.querySelectorAll('link[rel="prefetch"]')).some((link) => {
+        const href = link.getAttribute("href") ?? "";
+        return href.endsWith("/writing/");
+      })
+    ));
+    return hasPrefetchLink || prefetchedWritingRequests.length > 0;
+  }, {
+    message: "Hovering the /writing/ link should dispatch a prefetch link or request",
+  }).toBe(true);
+
+  await writingLink.click();
+  await expect(page).toHaveURL(/\/writing\/$/);
+  await expect(page.locator("astro-island")).toHaveCount(0);
+});
+
+test("serves responsive WebP project illustrations with expected priority hints", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+
+  const profileImage = page.locator("#about img.about-profile-surface");
+  await expect(profileImage).toHaveAttribute("loading", "lazy");
+  await expect(profileImage).toHaveAttribute("decoding", "async");
+  await expect(profileImage).toHaveAttribute("fetchpriority", "low");
+
+  const projectMedia = page.locator(".project-card-media");
+  await expect(projectMedia).toHaveCount(4);
+
+  for (const frame of await projectMedia.all()) {
+    const source = frame.locator('picture > source[type="image/webp"]');
+    await expect(source).toHaveCount(1);
+    await expect(source).toHaveAttribute("srcset", /-640\.webp 640w, .*-1280\.webp 1280w/);
+    await expect(source).toHaveAttribute("sizes", /.+/);
+
+    const img = frame.locator("picture > img.project-card-image");
+    await expect(img).toHaveAttribute("src", /^\/images\/[A-Za-z]+\.jpg$/);
+    await expect(img).toHaveAttribute("loading", "lazy");
+    await expect(img).toHaveAttribute("decoding", "async");
+    await expect(img).toHaveAttribute("fetchpriority", "low");
+    await expect(img).toHaveAttribute("alt", "");
+    await expect(img).toHaveAttribute("aria-hidden", "true");
+
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((el) => ({
+      complete: el.complete,
+      naturalWidth: el.naturalWidth,
+      currentSrc: el.currentSrc,
+    }))).toMatchObject({
+      complete: true,
+      currentSrc: expect.stringMatching(/\.webp$/),
+    });
+    const naturalWidth = await img.evaluate((el) => el.naturalWidth);
+    expect(naturalWidth).toBeGreaterThan(0);
+  }
+
+  await page.goto("/projects/sentrysearch/");
+  const detailSource = page.locator('.project-detail-media picture > source[type="image/webp"]');
+  await expect(detailSource).toHaveCount(1);
+  await expect(detailSource).toHaveAttribute(
+    "srcset",
+    "/images/SentrySearch-640.webp 640w, /images/SentrySearch-1280.webp 1280w",
+  );
+  await expect(detailSource).toHaveAttribute("sizes", /.+/);
+
+  const detailImg = page.locator(".project-detail-media picture > img");
+  await expect(detailImg).toHaveAttribute("src", "/images/SentrySearch.jpg");
+  await expect(detailImg).toHaveAttribute("loading", "eager");
+  await expect(detailImg).toHaveAttribute("decoding", "async");
+  await expect(detailImg).toHaveAttribute("fetchpriority", "high");
+  await expect.poll(() => detailImg.evaluate((el) => ({
+    complete: el.complete,
+    naturalWidth: el.naturalWidth,
+    currentSrc: el.currentSrc,
+  }))).toMatchObject({
+    complete: true,
+    currentSrc: expect.stringMatching(/\.webp$/),
+  });
 });
