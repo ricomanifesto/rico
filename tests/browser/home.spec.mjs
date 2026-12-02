@@ -166,7 +166,7 @@ test("explains the portfolio value for analysts and leaders", async ({ page }) =
   await page.goto("/");
 
   await expect(page.getByText(
-    "I'm Michael Rico, a Staff Threat Hunter building tools for threat intelligence, incident readiness, and detection engineering.",
+    "I'm Michael Rico. I work on threat intelligence, incident readiness, and detection engineering.",
     { exact: true },
   )).toBeVisible();
   await expect(page.getByText(
@@ -188,7 +188,7 @@ test("keeps mobile hero content visible before the next section", async ({ page 
   await page.goto("/");
 
   const heading = page.getByRole("heading", { name: "I build security systems that show their work." });
-  const subtitle = page.getByText("I'm Michael Rico, a Staff Threat Hunter building tools for threat intelligence, incident readiness, and detection engineering.");
+  const subtitle = page.getByText("I'm Michael Rico. I work on threat intelligence, incident readiness, and detection engineering.");
   const body = page.getByText("My tools keep primary sources, scoring limits, and run history in plain view so you can check how a finding was put together before acting on it.");
   const contactLink = page.getByRole("link", { name: "Email me" });
 
@@ -544,16 +544,29 @@ test("keeps every mobile nav rail item reachable without page overflow", async (
   }
 });
 
-test("omits the experience section, employer names, and em-dashes from the homepage", async ({ page }) => {
+test("omits the experience section, employer names, and em-dashes from the homepage", async ({ page, request }) => {
+  const response = await request.get("/");
+  const html = await response.text();
+  expect(html).not.toContain("Staff Threat Hunter");
+  expect(html).not.toContain("jobTitle");
+
   await page.goto("/");
 
   await expect(page.locator("#experience")).toHaveCount(0);
   await expect(page.locator('a[href="/#experience"]')).toHaveCount(0);
 
   const visibleText = await page.evaluate(() => document.body.innerText);
-  for (const forbidden of ["SentinelOne", "Uber", "Dell Secureworks", "\u2014"]) {
+  for (const forbidden of ["SentinelOne", "Uber", "Dell Secureworks", "Staff Threat Hunter", "\u2014"]) {
     expect(visibleText).not.toContain(forbidden);
   }
+
+  const structuredDataText = await page.locator('script[type="application/ld+json"]').textContent();
+  expect(structuredDataText).not.toContain("Staff Threat Hunter");
+  expect(structuredDataText).not.toContain("jobTitle");
+  const structuredData = JSON.parse(structuredDataText);
+  const person = structuredData["@graph"].find((entry) => entry["@type"] === "Person");
+  expect(person).toBeDefined();
+  expect(person).not.toHaveProperty("jobTitle");
 });
 
 test("renders visible focus for keyboard navigation controls", async ({ page }) => {

@@ -52,6 +52,17 @@ if (/\bstroke=|M11 13C|noise-to-signal/i.test(faviconSource)) {
   failures.push("favicon excludes the retired network-node geometry");
 }
 
+const socialCardPath = path.join(root, "public/brand/social-card.svg");
+if (fs.existsSync(socialCardPath)) {
+  const socialCardSource = fs.readFileSync(socialCardPath, "utf8");
+  if (!socialCardSource.includes("Michael Rico · Rico Manifesto")) {
+    failures.push('public/brand/social-card.svg includes "Michael Rico · Rico Manifesto"');
+  }
+  if (/Staff Threat Hunter/i.test(socialCardSource)) {
+    failures.push('public/brand/social-card.svg excludes "Staff Threat Hunter"');
+  }
+}
+
 const newsletterSocialCardPath = path.join(root, "public/brand/writing/sending-out-my-security-notes.svg");
 if (fs.existsSync(newsletterSocialCardPath)) {
   const newsletterSocialCardSource = fs.readFileSync(newsletterSocialCardPath, "utf8");

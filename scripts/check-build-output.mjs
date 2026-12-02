@@ -111,6 +111,8 @@ const forbiddenPublicContentMarkers = [
   { label: "CVE-backed", pattern: /CVE-backed/i },
   { label: "code-backed", pattern: /code-backed/i },
   { label: "framework-mapped", pattern: /framework-mapped/i },
+  { label: "Staff Threat Hunter", pattern: /Staff Threat Hunter/i },
+  { label: "jobTitle", pattern: /\bjobTitle\b/i },
 ];
 const forbiddenEmDashMarkers = [
   { label: "U+2014 em-dash", pattern: /\u2014/ },
@@ -342,11 +344,11 @@ if (existsSync(indexPath)) {
     },
     {
       label: "description metadata",
-      pattern: /<meta\s+name="description"\s+content="Michael Rico is a Staff Threat Hunter building threat intelligence, detection engineering, and security tooling\."\s*\/?>/,
+      pattern: /<meta\s+name="description"\s+content="Michael Rico builds open-source tools and writes about threat intelligence, detection engineering, and incident readiness\."\s*\/?>/,
     },
     {
       label: "document title",
-      pattern: /<title>Michael Rico \| Staff Threat Hunter<\/title>/,
+      pattern: /<title>Michael Rico \| Rico Manifesto<\/title>/,
     },
     {
       label: "canonical URL",
@@ -362,7 +364,7 @@ if (existsSync(indexPath)) {
     },
     {
       label: "Open Graph title",
-      pattern: /<meta\s+property="og:title"\s+content="Michael Rico \| Staff Threat Hunter"\s*\/?>/,
+      pattern: /<meta\s+property="og:title"\s+content="Michael Rico \| Rico Manifesto"\s*\/?>/,
     },
     {
       label: "Open Graph URL",
@@ -371,6 +373,10 @@ if (existsSync(indexPath)) {
     {
       label: "Open Graph social card",
       pattern: /<meta\s+property="og:image"\s+content="https:\/\/ricomanifesto\.com\/images\/social-card\.png"\s*\/?>/,
+    },
+    {
+      label: "Open Graph social card alt",
+      pattern: /<meta\s+property="og:image:alt"\s+content="Michael Rico: security systems that show their work\."\s*\/?>/,
     },
     {
       label: "Open Graph social card dimensions",
