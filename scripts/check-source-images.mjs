@@ -10,11 +10,9 @@ const projectsSectionPath = path.join(componentsRoot, "ProjectsSection.tsx");
 const aboutMePath = path.join(componentsRoot, "AboutMe.tsx");
 const headerPath = path.join(componentsRoot, "Header.tsx");
 const faviconPath = path.join(root, "public/favicon.svg");
-const captureScriptPath = path.join(root, "scripts/capture-project-screenshots.mjs");
 const portfolioSource = fs.readFileSync(portfolioPath, "utf8");
 const projectsSectionSource = fs.readFileSync(projectsSectionPath, "utf8");
 const aboutMeSource = fs.readFileSync(aboutMePath, "utf8");
-const captureScriptSource = fs.readFileSync(captureScriptPath, "utf8");
 
 const checks = [
   {
@@ -32,15 +30,6 @@ const checks = [
 ];
 
 const failures = [];
-
-if (!/name: "SentryInsight",[\s\S]*?viewport: \{ width: 1280, height: 1280 \},[\s\S]*?frame: showcaseFrame/.test(captureScriptSource)) {
-  failures.push("SentryInsight capture uses a centered 1280px reading viewport");
-}
-
-if (!/const showcaseFrame = \{ width: 2048, height: 1280 \}/.test(captureScriptSource)
-  || !/extendWith: "copy"/.test(captureScriptSource)) {
-  failures.push("project capture preserves the 2048x1280 showcase canvas with seamless edge framing");
-}
 
 const faviconSource = fs.readFileSync(faviconPath, "utf8");
 if (!/data-mark="editorial-r-period"/.test(faviconSource)) {
@@ -96,7 +85,7 @@ const requiredBrandImages = [
   { src: "images/profile-384.webp", width: 384, height: 833 },
 ];
 
-const projectScreenshotAssets = [
+const projectIllustrationAssets = [
   { src: "images/SentrySearch.jpg", width: 2048, height: 1280, maxBytes: 300 * 1024 },
   { src: "images/SentryDigest.jpg", width: 2048, height: 1280, maxBytes: 300 * 1024 },
   { src: "images/SentryInsight.jpg", width: 2048, height: 1280, maxBytes: 300 * 1024 },
@@ -112,7 +101,7 @@ const rasterAssetBudgets = [
   { src: "icons/icon-512-maskable.png", type: "png", maxBytes: 50 * 1024, maxBitDepth: 8 },
   { src: "images/social-card.png", type: "png", maxBytes: 100 * 1024, maxBitDepth: 8 },
   { src: "images/writing/sending-out-my-security-notes.png", type: "png", maxBytes: 200 * 1024, maxBitDepth: 8 },
-  ...projectScreenshotAssets.map(({ src, maxBytes }) => ({ src, type: "jpg", maxBytes })),
+  ...projectIllustrationAssets.map(({ src, maxBytes }) => ({ src, type: "jpg", maxBytes })),
 ];
 
 for (const brandFile of requiredBrandFiles) {
@@ -136,22 +125,22 @@ for (const brandImage of requiredBrandImages) {
   }
 }
 
-for (const screenshot of projectScreenshotAssets) {
-  const screenshotPath = path.join(root, "public", screenshot.src);
-  const actualDimensions = await readImageDimensions(screenshotPath);
+for (const illustration of projectIllustrationAssets) {
+  const illustrationPath = path.join(root, "public", illustration.src);
+  const actualDimensions = await readImageDimensions(illustrationPath);
 
   if (!actualDimensions) {
-    failures.push(`${screenshot.src}: screenshot dimensions can be read`);
+    failures.push(`${illustration.src}: warm-ground editorial illustration dimensions can be read`);
     continue;
   }
 
-  if (actualDimensions.width !== screenshot.width || actualDimensions.height !== screenshot.height) {
+  if (actualDimensions.width !== illustration.width || actualDimensions.height !== illustration.height) {
     failures.push(
-      `${screenshot.src}: expected ${screenshot.width}x${screenshot.height}, received ${actualDimensions.width}x${actualDimensions.height}`,
+      `${illustration.src}: expected ${illustration.width}x${illustration.height}, received ${actualDimensions.width}x${actualDimensions.height}`,
     );
   }
 
-  const { channels } = await sharp(screenshotPath)
+  const { channels } = await sharp(illustrationPath)
     .resize(64, 40, { fit: "fill" })
     .stats();
   const meanBrightness = channels
@@ -160,7 +149,7 @@ for (const screenshot of projectScreenshotAssets) {
 
   if (meanBrightness < 180) {
     failures.push(
-      `${screenshot.src}: expected a light-mode capture, received mean brightness ${meanBrightness.toFixed(1)}`,
+      `${illustration.src}: expected a warm-ground editorial illustration, received mean brightness ${meanBrightness.toFixed(1)}`,
     );
   }
 }
@@ -199,8 +188,15 @@ if (!/<picture>[\s\S]*<source srcSet="\/images\/profile-384\.webp" type="image\/
   failures.push("About profile prefers the optimized WebP with a JPEG fallback");
 }
 
-if (!/export interface ProjectImage \{[\s\S]*readonly src:\s*string;[\s\S]*readonly decorative:\s*true;[\s\S]*\}/.test(portfolioSource)) {
-  failures.push("project images use explicit decorative metadata");
+const projectImageInterfaceBlock = portfolioSource.match(/export interface ProjectImage \{([\s\S]*?)\}/)?.[1] ?? "";
+if (
+  !/readonly src:\s*string;/.test(projectImageInterfaceBlock)
+  || !/readonly width:\s*number;/.test(projectImageInterfaceBlock)
+  || !/readonly height:\s*number;/.test(projectImageInterfaceBlock)
+  || !/readonly alt:\s*string;/.test(projectImageInterfaceBlock)
+  || !/readonly decorative:\s*true;/.test(projectImageInterfaceBlock)
+) {
+  failures.push("project images declare src, width, height, alt, and decorative metadata");
 }
 
 if (/readonly bgImage:\s*string;/.test(portfolioSource) || /\n\s*bgImage:\s*"/.test(portfolioSource)) {
@@ -211,7 +207,23 @@ if (!/project\.image\?\.decorative[\s\S]*src=\{project\.image\.src\}[\s\S]*alt="
   failures.push("project cards render decorative image metadata accessibly");
 }
 
-for (const image of findProjectImages(portfolioSource)) {
+const projectImages = findProjectImages(portfolioSource);
+if (projectImages.length !== projectIllustrationAssets.length) {
+  failures.push(
+    `portfolio project image metadata count (${projectImages.length}) does not match expected illustrations (${projectIllustrationAssets.length})`,
+  );
+}
+
+for (const image of projectImages) {
+  if (!image.src || image.width === null || image.height === null || image.decorative !== true) {
+    failures.push(`${image.src ?? "project image"}: metadata must declare src, width, height, and decorative: true`);
+    continue;
+  }
+
+  if (!image.alt || image.alt.trim().length < 20) {
+    failures.push(`${image.src}: project image metadata must declare descriptive alt text (>= 20 chars)`);
+  }
+
   const actualDimensions = await readImageDimensions(path.join(root, "public", image.src));
 
   if (!actualDimensions) {
@@ -306,15 +318,16 @@ function findProjectImages(source) {
       const src = stringProperty(node.initializer, "src");
       const width = numberProperty(node.initializer, "width");
       const height = numberProperty(node.initializer, "height");
+      const alt = stringProperty(node.initializer, "alt");
       const decorative = booleanProperty(node.initializer, "decorative");
 
-      if (src && width !== null && height !== null && decorative === true) {
-        images.push({
-          src: src.replace(/^\//, ""),
-          width,
-          height,
-        });
-      }
+      images.push({
+        src: src ? src.replace(/^\//, "") : null,
+        width,
+        height,
+        alt,
+        decorative,
+      });
     }
 
     ts.forEachChild(node, visit);

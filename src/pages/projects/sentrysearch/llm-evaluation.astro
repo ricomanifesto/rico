@@ -4,8 +4,12 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import SkipLink from "@/components/SkipLink";
 import WritingBreadcrumbs from "@/components/WritingBreadcrumbs.astro";
+import { projects } from "@/content/portfolio";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { breadcrumbStructuredData } from "@/lib/breadcrumbs";
+
+const sentrySearchProject = projects.find((project) => project.page.slug === "sentrysearch");
+const imageAlt = sentrySearchProject?.image?.alt ?? "SentrySearch project overview";
 
 const canonicalPath = "/projects/sentrysearch/llm-evaluation/";
 const title = "LLM Evaluation for Threat-Intelligence Workflows";
@@ -71,7 +75,7 @@ const structuredData = {
   canonicalPath={canonicalPath}
   pageType="article"
   imagePath="/images/SentrySearch.jpg"
-  imageAlt="SentrySearch project preview"
+  imageAlt={imageAlt}
   structuredData={structuredData}
 >
   <div class="writing-page-shell project-page-shell">

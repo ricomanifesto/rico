@@ -2,6 +2,7 @@ export interface ProjectImage {
   readonly src: string;
   readonly width: number;
   readonly height: number;
+  readonly alt: string;
   readonly decorative: true;
 }
 
@@ -92,6 +93,7 @@ export const projects: readonly PortfolioProject[] = [
       src: "/images/SentrySearch.jpg",
       width: 2048,
       height: 1280,
+      alt: "Architectural limestone illustration of scattered dark-slate fragments channeling into a stepped slate-cobalt monolith beside an isolated pale verification block, representing SentrySearch's source-backed threat research and explicit evaluation boundaries.",
       decorative: true,
     },
     page: {
@@ -132,6 +134,7 @@ export const projects: readonly PortfolioProject[] = [
       src: "/images/SentryDigest.jpg",
       width: 2048,
       height: 1280,
+      alt: "Architectural limestone illustration of scattered raw stone fragments passing through a three-bay sluice gate into evenly spaced mineral-jade slabs, representing SentryDigest's scheduled three-hour security briefings.",
       decorative: true,
     },
     page: {
@@ -172,6 +175,7 @@ export const projects: readonly PortfolioProject[] = [
       src: "/images/SentryInsight.jpg",
       width: 2048,
       height: 1280,
+      alt: "Architectural limestone illustration of an intact stepped stone plinth protected behind a lowered gate bar while a fractured terracotta block is halted outside, representing SentryInsight's fail-closed retention of verified CVE reports.",
       decorative: true,
     },
     page: {
@@ -212,6 +216,7 @@ export const projects: readonly PortfolioProject[] = [
       src: "/images/GRCInsight.jpg",
       width: 2048,
       height: 1280,
+      alt: "Architectural limestone illustration of flat stone tablets routed through a rectilinear grid into published ochre, retained stone, and refused side-tray lanes, representing GRCInsight's framework mapping and outcome journal.",
       decorative: true,
     },
     page: {

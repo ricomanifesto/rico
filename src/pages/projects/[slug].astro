@@ -58,7 +58,7 @@ const structuredData = {
   canonicalPath={canonicalPath}
   pageType="article"
   imagePath={project.image?.src ?? "/images/social-card.png"}
-  imageAlt={`${project.page.name} project preview`}
+  imageAlt={project.image?.alt ?? `${project.page.name} project overview`}
   structuredData={structuredData}
 >
   <div class="writing-page-shell project-page-shell">
@@ -104,7 +104,7 @@ const structuredData = {
               src={project.image.src}
               width={project.image.width}
               height={project.image.height}
-              alt={`${project.page.name} project interface`}
+              alt={project.image.alt}
               loading="eager"
               decoding="async"
             />

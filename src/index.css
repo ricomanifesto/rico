@@ -433,7 +433,7 @@
   height: auto;
   aspect-ratio: 16 / 10;
   object-fit: cover;
-  object-position: top center;
+  object-position: center;
 }
 
 .project-card-content {
