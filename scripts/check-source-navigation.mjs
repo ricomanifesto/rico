@@ -15,7 +15,6 @@ const failures = [];
 const expectedNavItems = [
   ["Home", "/#intro"],
   ["About", "/#about"],
-  ["Experience", "/#experience"],
   ["Projects", "/#projects"],
   ["Writing", "/writing/"],
 ];
@@ -26,12 +25,15 @@ for (const [label, href] of expectedNavItems) {
   }
 }
 
+if (navigation.includes("/#experience")) {
+  failures.push("Navigation still references removed /#experience section");
+}
+
 for (const [, href] of expectedNavItems.filter(([, href]) => href.startsWith("/#"))) {
   const id = href.slice(2);
   const sectionSources = [
     read("src/components/IntroSection.tsx"),
     read("src/components/AboutMe.tsx"),
-    read("src/components/Experience.tsx"),
     read("src/components/ProjectsSection.tsx"),
   ];
 

@@ -1,7 +1,7 @@
 {
   "name": "Michael Rico",
   "short_name": "Rico",
-  "description": "Threat intelligence, detection engineering, and analyst-facing security systems.",
+  "description": "Threat intelligence, detection engineering, and security tooling.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#11151b",

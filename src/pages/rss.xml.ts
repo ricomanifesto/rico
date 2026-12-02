@@ -7,7 +7,7 @@ export async function GET(context: { site: URL }) {
 
   return rss({
     title: "Rico Manifesto Writing",
-    description: "Notes on security systems, AI agents, and the evidence that makes complex behavior easier to inspect and reason from.",
+    description: "Notes on threat hunting, security tooling, and building systems whose outputs you can check.",
     site: context.site,
     stylesheet: "/rss.xsl",
     items: posts.map((post) => ({

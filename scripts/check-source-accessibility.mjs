@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const root = process.cwd();
@@ -10,7 +10,6 @@ const sourceFiles = walk(srcRoot).filter((path) => /\.(astro|tsx)$/.test(path));
 const source = sourceFiles.map((path) => ({ path, content: readFileSync(path, "utf8") }));
 const home = read("src/Home.tsx");
 const about = read("src/components/AboutMe.tsx");
-const experience = read("src/components/Experience.tsx");
 const projects = read("src/components/ProjectsSection.tsx");
 const projectPage = read("src/pages/projects/[slug].astro");
 const header = read("src/components/Header.tsx");
@@ -37,7 +36,6 @@ if (/outline\s*:\s*(?:none|0)\b/.test(indexCss)) {
 
 for (const [label, content] of [
   ["About", about],
-  ["Experience", experience],
   ["Projects", projects],
   ["Footer", footer],
 ]) {
@@ -54,7 +52,6 @@ for (const required of ["<SkipLink />", "<main id=\"main-content\" tabIndex={-1}
 
 for (const [label, content, id, headingId] of [
   ["About", about, "about", "about-heading"],
-  ["Experience", experience, "experience", "experience-heading"],
   ["Projects", projects, "projects", "projects-heading"],
 ]) {
   if (!content.includes(`id=\"${id}\"`) || !content.includes(`aria-labelledby=\"${headingId}\"`)) {
@@ -62,15 +59,8 @@ for (const [label, content, id, headingId] of [
   }
 }
 
-for (const required of [
-  '<div className="experience-list">',
-  '<article key={experience.company} className="experience-item">',
-  '<h3>{experience.title}</h3>',
-  '<ul className="experience-highlight-list">',
-]) {
-  if (!experience.includes(required)) {
-    failures.push(`Experience is missing chronological content semantic: ${required}`);
-  }
+if (existsSync(join(root, "src/components/Experience.tsx"))) {
+  failures.push("Retired src/components/Experience.tsx must remain removed");
 }
 
 for (const required of [

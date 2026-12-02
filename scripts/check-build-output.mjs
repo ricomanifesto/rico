@@ -53,8 +53,8 @@ const projectPages = [
   {
     slug: "sentrysearch",
     name: "SentrySearch",
-    title: "Threat Intelligence Research Workspace",
-    claim: "For threat analysts who need research they can defend, SentrySearch turns malware, attack tools, and exposed technologies into source-backed reports with detection guidance, a persistent report library, and explicit evaluation status.",
+    title: "Threat Research Workspace",
+    claim: "SentrySearch researches malware, attack tools, and exposed technologies, then builds reports with linked sources, detection ideas, a saved report library, and clear section scores.",
     techStack: ["Next.js", "TypeScript", "FastAPI", "PostgreSQL", "Supabase", "AWS S3"],
     repository: "https://github.com/ricomanifesto/SentrySearch",
     evidence: "/projects/sentrysearch/llm-evaluation/",
@@ -62,8 +62,8 @@ const projectPages = [
   {
     slug: "sentrydigest",
     name: "SentryDigest",
-    title: "Analyst-Ready Security Briefings",
-    claim: "For analysts who need to know what changed without rereading every feed, SentryDigest publishes a scheduled three-hour briefing with source health, UTC freshness, retained history, and stable handoffs for review.",
+    title: "Scheduled Security Briefings",
+    claim: "SentryDigest pulls from monitored security feeds and publishes a scheduled three-hour briefing with UTC timestamps, feed health checks, and an archive of past issues.",
     techStack: ["Node.js", "RSS", "GitHub Actions"],
     repository: "https://github.com/ricomanifesto/SentryDigest",
     evidence: "https://sentrydigest.ricomanifesto.com/archive/",
@@ -71,8 +71,8 @@ const projectPages = [
   {
     slug: "sentryinsight",
     name: "SentryInsight",
-    title: "Exploitation Intelligence Reports",
-    claim: "SentryInsight turns CVE and exploitation evidence into dated reports that connect affected systems, attack context, and response priorities. If a new run is not trustworthy, it preserves the last verified report.",
+    title: "Active Exploitation Reports",
+    claim: "SentryInsight tracks active CVE exploitation in dated reports covering affected products, attack details, and patching priorities. If a new run fails validation, the site keeps the last verified report.",
     techStack: ["Python", "LangGraph", "Pydantic", "OpenRouter"],
     repository: "https://github.com/ricomanifesto/SentryInsight",
     evidence: "https://sentryinsight.ricomanifesto.com/reports/",
@@ -80,8 +80,8 @@ const projectPages = [
   {
     slug: "grcinsight",
     name: "GRCInsight",
-    title: "Audit-Ready GRC Intelligence",
-    claim: "GRCInsight turns regulatory and security feeds into framework-mapped reports with evidence manifests and a visible publication history, so reviewers can see what was published, retained, or refused.",
+    title: "Regulatory and Compliance Reports",
+    claim: "GRCInsight maps regulatory and security updates to common control frameworks, attaches the source list, and logs whether each run was published, kept as-is, or rejected.",
     techStack: ["Go", "Python", "AWS Lambda", "DynamoDB", "FastAPI"],
     repository: "https://github.com/ricomanifesto/GRCInsight",
     evidence: "https://grcinsight.ricomanifesto.com/publication-history/",
@@ -98,11 +98,31 @@ const retiredProjectMarkers = [
   "turns security RSS feeds into exploitation-focused threat reports",
   "turns regulatory and security feeds into audit-ready GRC intelligence",
 ];
+const forbiddenPublicContentMarkers = [
+  { label: "SentinelOne", pattern: /SentinelOne/i },
+  { label: "Uber", pattern: /\bUber\b/i },
+  { label: "Dell Secureworks", pattern: /Dell Secureworks/i },
+  { label: "Secureworks", pattern: /Secureworks/i },
+  { label: "/#experience", pattern: /\/#experience/i },
+  { label: "Analyst-Ready", pattern: /Analyst-Ready/i },
+  { label: "Audit-Ready", pattern: /Audit-Ready/i },
+  { label: "analyst-facing", pattern: /analyst-facing/i },
+  { label: "source-backed", pattern: /source-backed/i },
+  { label: "CVE-backed", pattern: /CVE-backed/i },
+  { label: "code-backed", pattern: /code-backed/i },
+  { label: "framework-mapped", pattern: /framework-mapped/i },
+];
+const forbiddenEmDashMarkers = [
+  { label: "U+2014 em-dash", pattern: /\u2014/ },
+  { label: "&mdash;", pattern: /&mdash;/i },
+  { label: "&#8212;", pattern: /&#8212;/ },
+  { label: "&#x2014;", pattern: /&#x2014;/i },
+];
 const aboutTechnologies = ["Python", "Go", "TypeScript", "PostgreSQL", "AWS", "LangGraph"];
 const sentrySearchCaseStudy = {
   path: join("projects", "sentrysearch", "llm-evaluation", "index.html"),
   url: `${siteUrl}/projects/sentrysearch/llm-evaluation/`,
-  title: "LLM Evaluation for Threat-Intelligence Workflows",
+  title: "Scoring Threat Research Sections in SentrySearch",
   evidenceUrls: [
     `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/src/core/section_validator.py#L266-L472`,
     `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/src/core/validation_criteria.py#L21-L259`,
@@ -147,7 +167,8 @@ const localPathPatterns = [
     pattern: /\bPATH=/,
   },
 ];
-const textArtifactExtensions = new Set([".css", ".html", ".js", ".json", ".map", ".svg", ".txt", ".xml"]);
+const textArtifactExtensions = new Set([".css", ".html", ".js", ".json", ".map", ".svg", ".txt", ".webmanifest", ".xml", ".xsl"]);
+const emDashArtifactExtensions = new Set([".html", ".json", ".svg", ".webmanifest", ".xml", ".xsl"]);
 
 function walkFiles(path) {
   if (!existsSync(path)) {
@@ -172,14 +193,13 @@ function requireFile(path, label) {
   }
 }
 
-function isTextArtifact(path) {
+function getArtifactExtension(path) {
   const lastDotIndex = path.lastIndexOf(".");
+  return lastDotIndex === -1 ? "" : path.slice(lastDotIndex).toLowerCase();
+}
 
-  if (lastDotIndex === -1) {
-    return false;
-  }
-
-  return textArtifactExtensions.has(path.slice(lastDotIndex).toLowerCase());
+function isTextArtifact(path) {
+  return textArtifactExtensions.has(getArtifactExtension(path));
 }
 
 requireFile(indexPath, "built index");
@@ -266,6 +286,20 @@ for (const artifactPath of walkFiles(dist).filter(isTextArtifact)) {
       failures.push(`Public artifact ${relativePath} contains forbidden host marker: ${forbiddenHost}`);
     }
   }
+
+  for (const { label, pattern } of forbiddenPublicContentMarkers) {
+    if (pattern.test(artifact)) {
+      failures.push(`Public artifact ${relativePath} contains retired or forbidden marker: ${label}`);
+    }
+  }
+
+  if (emDashArtifactExtensions.has(getArtifactExtension(artifactPath))) {
+    for (const { label, pattern } of forbiddenEmDashMarkers) {
+      if (pattern.test(artifact)) {
+        failures.push(`Public artifact ${relativePath} contains forbidden em-dash marker: ${label}`);
+      }
+    }
+  }
 }
 
 if (existsSync(join(dist, "CNAME"))) {
@@ -300,7 +334,7 @@ if (existsSync(indexPath)) {
     },
     {
       label: "description metadata",
-      pattern: /<meta\s+name="description"\s+content="Michael Rico is a Staff Threat Hunter building threat intelligence, detection engineering, and analyst-facing security systems\."\s*\/?>/,
+      pattern: /<meta\s+name="description"\s+content="Michael Rico is a Staff Threat Hunter building threat intelligence, detection engineering, and security tooling\."\s*\/?>/,
     },
     {
       label: "document title",

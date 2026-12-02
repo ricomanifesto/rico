@@ -12,11 +12,11 @@ export default function AboutMe() {
         <div className="about-layout">
           <div className="about-copy">
             <p className="about-body-copy about-body-spaced">
-              I build security systems around a simple idea: a result is only useful when someone can inspect how it was produced. At SentinelOne, my work spans proactive threat hunting, detection engineering, automation, and analyst workflows for incident readiness and response.
+              I build security tools around one rule: a finding is only useful if someone else can check how you got it. My work spans proactive threat hunting, detection engineering, automation, and incident readiness and response.
             </p>
 
             <p className="about-body-copy about-body-spaced">
-              The projects below apply that approach to threat research, security briefings, exploitation intelligence, and GRC reporting. Each one keeps the evidence visible and makes the next decision clearer.
+              The projects below apply that approach to threat research, security briefings, exploitation tracking, and compliance reporting. Each one keeps its inputs visible so you can verify a result before acting on it.
             </p>
 
             <p className="about-body-copy about-body-spaced">
@@ -48,7 +48,7 @@ export default function AboutMe() {
             </ul>
 
             <p className="about-body-copy">
-              Outside of work, I am interested in geopolitics, security research, and how technical systems shape real-world decisions.
+              Outside of work, I read a lot about geopolitics, security history, and how software shapes decisions under uncertainty.
             </p>
           </div>
 

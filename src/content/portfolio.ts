@@ -56,14 +56,6 @@ export interface AboutContent {
   readonly technologies: readonly string[];
 }
 
-export interface ExperienceItem {
-  readonly company: string;
-  readonly displayCompany: string;
-  readonly title: string;
-  readonly period: string;
-  readonly highlights: readonly string[];
-}
-
 export const aboutContent: AboutContent = {
   technologies: ["Python", "Go", "TypeScript", "PostgreSQL", "AWS", "LangGraph"],
 };
@@ -75,8 +67,8 @@ export const projectActionLinkBehavior: ProjectActionLinkBehavior = {
 
 export const projects: readonly PortfolioProject[] = [
   {
-    title: "Threat Intelligence Research Workspace",
-    description: "For threat analysts who need research they can defend, SentrySearch turns malware, attack tools, and exposed technologies into source-backed reports with detection guidance, a persistent report library, and explicit evaluation status.",
+    title: "Threat Research Workspace",
+    description: "SentrySearch researches malware, attack tools, and exposed technologies, then builds reports with linked sources, detection ideas, a saved report library, and clear section scores.",
     techStack: ["Next.js", "TypeScript", "FastAPI", "PostgreSQL", "Supabase", "AWS S3"],
     links: {
       repository: {
@@ -93,20 +85,20 @@ export const projects: readonly PortfolioProject[] = [
       src: "/images/SentrySearch.jpg",
       width: 2048,
       height: 1280,
-      alt: "Architectural limestone illustration of scattered dark-slate fragments channeling into a stepped slate-cobalt monolith beside an isolated pale verification block, representing SentrySearch's source-backed threat research and explicit evaluation boundaries.",
+      alt: "Architectural limestone illustration of scattered dark-slate fragments channeling into a stepped slate-cobalt monolith beside an isolated pale verification block, representing SentrySearch's linked-source threat research and explicit scoring boundaries.",
       decorative: true,
     },
     page: {
       slug: "sentrysearch",
       name: "SentrySearch",
-      metaDescription: "SentrySearch builds source-backed security profiles with persistent reports, authenticated report-library search, detection guidance, and explicit evaluation status.",
+      metaDescription: "SentrySearch builds security profiles with linked sources, saved reports, authenticated library search, detection ideas, and section quality scores.",
       techStack: ["Next.js", "TypeScript", "FastAPI", "PostgreSQL", "Supabase", "AWS S3"],
       programmingLanguages: ["TypeScript", "Python"],
       caseStudy: {
-        audience: "Threat analysts and detection engineers who need research they can defend and reuse.",
-        problem: "Research about malware, attack tools, and exposed technologies is scattered across sources, easy to lose, and difficult to translate into detection work.",
-        outcome: "SentrySearch assembles source-backed profiles with persistent reports, authenticated library search, and detection guidance in one reviewable workspace.",
-        trust: "The report keeps source evidence attached and exposes evaluation status when a section could not be scored instead of presenting an unsupported result.",
+        audience: "Threat analysts and detection engineers who want research they can check and reuse.",
+        problem: "Notes on malware, attack tools, and exposed software end up scattered across tabs and advisories, making them hard to verify later or turn into detections.",
+        outcome: "SentrySearch pulls sources into one structured profile with saved reports, authenticated library search, and detection ideas.",
+        trust: "Each report keeps its source links attached and marks when a section could not be scored instead of hiding weak coverage.",
       },
       evidence: {
         href: "/projects/sentrysearch/llm-evaluation/",
@@ -116,8 +108,8 @@ export const projects: readonly PortfolioProject[] = [
     },
   },
   {
-    title: "Analyst-Ready Security Briefings",
-    description: "For analysts who need to know what changed without rereading every feed, SentryDigest publishes a scheduled three-hour briefing with source health, UTC freshness, retained history, and stable handoffs for review.",
+    title: "Scheduled Security Briefings",
+    description: "SentryDigest pulls from monitored security feeds and publishes a scheduled three-hour briefing with UTC timestamps, feed health checks, and an archive of past issues.",
     techStack: ["Node.js", "RSS", "GitHub Actions"],
     links: {
       repository: {
@@ -140,14 +132,14 @@ export const projects: readonly PortfolioProject[] = [
     page: {
       slug: "sentrydigest",
       name: "SentryDigest",
-      metaDescription: "SentryDigest publishes scheduled three-hour security briefings with UTC freshness, source health, retained issues, and stable handoffs.",
+      metaDescription: "SentryDigest publishes a scheduled three-hour security briefing with UTC timestamps, feed health checks, and an archive of past issues.",
       techStack: ["Node.js", "RSS", "GitHub Actions"],
       programmingLanguages: "JavaScript",
       caseStudy: {
-        audience: "Security analysts who need a fast, repeatable view of what changed across monitored feeds.",
-        problem: "Important security updates compete with duplicate stories, stale entries, and unreliable sources, making every review start from scratch.",
-        outcome: "SentryDigest publishes a scheduled three-hour briefing with UTC freshness and retained issues that can move directly into analyst review.",
-        trust: "Source health and stable handoff artifacts stay visible, so a reader can inspect the inputs before sharing the briefing.",
+        audience: "Security analysts who want a quick, repeatable check on what changed across public feeds.",
+        problem: "Useful advisories get buried under duplicate coverage, stale posts, and broken feeds, so morning triage often starts from scratch.",
+        outcome: "SentryDigest publishes a scheduled three-hour briefing with UTC timestamps and a searchable archive of earlier issues.",
+        trust: "Feed health and source links stay visible on every issue, so readers can check what was polled before sharing an item.",
       },
       evidence: {
         href: "https://sentrydigest.ricomanifesto.com/archive/",
@@ -157,8 +149,8 @@ export const projects: readonly PortfolioProject[] = [
     },
   },
   {
-    title: "Exploitation Intelligence Reports",
-    description: "SentryInsight turns CVE and exploitation evidence into dated reports that connect affected systems, attack context, and response priorities. If a new run is not trustworthy, it preserves the last verified report.",
+    title: "Active Exploitation Reports",
+    description: "SentryInsight tracks active CVE exploitation in dated reports covering affected products, attack details, and patching priorities. If a new run fails validation, the site keeps the last verified report.",
     techStack: ["Python", "LangGraph", "Pydantic", "OpenRouter"],
     links: {
       repository: {
@@ -175,20 +167,20 @@ export const projects: readonly PortfolioProject[] = [
       src: "/images/SentryInsight.jpg",
       width: 2048,
       height: 1280,
-      alt: "Architectural limestone illustration of an intact stepped stone plinth protected behind a lowered gate bar while a fractured terracotta block is halted outside, representing SentryInsight's fail-closed retention of verified CVE reports.",
+      alt: "Architectural limestone illustration of an intact stepped stone plinth protected behind a lowered gate bar while a fractured terracotta block is halted outside, representing SentryInsight keeping the last verified CVE report when a new run fails validation.",
       decorative: true,
     },
     page: {
       slug: "sentryinsight",
       name: "SentryInsight",
-      metaDescription: "SentryInsight publishes CVE-backed exploitation reports, dated archives, and fail-closed retention of the last verified report.",
+      metaDescription: "SentryInsight publishes dated active exploitation reports with CVE sources, archived issues, and automatic retention of the last verified report when a run fails validation.",
       techStack: ["Python", "LangGraph", "Pydantic", "OpenRouter"],
       programmingLanguages: "Python",
       caseStudy: {
-        audience: "Threat analysts and incident responders evaluating active exploitation risk.",
-        problem: "CVE notices often separate vulnerability details from affected systems, exploitation evidence, and the response context needed to prioritize work.",
-        outcome: "SentryInsight publishes dated exploitation reports that connect CVE evidence, affected systems, attack context, and response priorities.",
-        trust: "Fail-closed publishing prevents an untrustworthy run from replacing the last verified report, while dated archives preserve what changed.",
+        audience: "Threat analysts and incident responders triaging actively exploited vulnerabilities.",
+        problem: "CVE records, vendor advisories, and in-the-wild exploitation reports usually live in separate places when teams are trying to set patching order.",
+        outcome: "SentryInsight combines CVE details, affected products, exploitation context, and response notes into a single dated report.",
+        trust: "If a pipeline run fails validation, publishing stops and the last verified report stays live while dated archives preserve earlier runs.",
       },
       evidence: {
         href: "https://sentryinsight.ricomanifesto.com/reports/",
@@ -198,8 +190,8 @@ export const projects: readonly PortfolioProject[] = [
     },
   },
   {
-    title: "Audit-Ready GRC Intelligence",
-    description: "GRCInsight turns regulatory and security feeds into framework-mapped reports with evidence manifests and a visible publication history, so reviewers can see what was published, retained, or refused.",
+    title: "Regulatory and Compliance Reports",
+    description: "GRCInsight maps regulatory and security updates to common control frameworks, attaches the source list, and logs whether each run was published, kept as-is, or rejected.",
     techStack: ["Go", "Python", "AWS Lambda", "DynamoDB", "FastAPI"],
     links: {
       repository: {
@@ -222,14 +214,14 @@ export const projects: readonly PortfolioProject[] = [
     page: {
       slug: "grcinsight",
       name: "GRCInsight",
-      metaDescription: "GRCInsight publishes audit-ready reports with framework mapping, evidence manifests, and machine-readable publication outcomes.",
+      metaDescription: "GRCInsight maps regulatory and security updates to control frameworks, attaches source manifests, and logs whether each run was published, kept, or rejected.",
       techStack: ["Go", "Python", "AWS Lambda", "DynamoDB", "FastAPI"],
       programmingLanguages: ["Go", "Python"],
       caseStudy: {
-        audience: "Security and compliance teams that need regulatory updates translated into reviewable control context.",
-        problem: "Regulatory and security feeds are difficult to connect to framework obligations, audit evidence, and a clear publication decision.",
-        outcome: "GRCInsight produces framework-mapped reports with evidence manifests and concise action context for review.",
-        trust: "A machine-readable outcome journal records whether each run was published, retained, or refused instead of hiding failed publication states.",
+        audience: "Security and compliance teams tracking how regulatory updates affect existing controls.",
+        problem: "New regulatory notices and security news rarely spell out which framework controls they touch or whether a report run had enough evidence to publish.",
+        outcome: "GRCInsight connects incoming updates to control frameworks alongside the exact source manifest used for that issue.",
+        trust: "A public run log records whether each scheduled build was published, kept as-is, or rejected instead of quietly dropping failed runs.",
       },
       evidence: {
         href: "https://grcinsight.ricomanifesto.com/publication-history/",
@@ -237,38 +229,5 @@ export const projects: readonly PortfolioProject[] = [
         external: true,
       },
     },
-  }
-];
-
-export const experiences: readonly ExperienceItem[] = [
-  {
-    company: "SentinelOne",
-    displayCompany: "SentinelOne",
-    title: "Staff Threat Hunter",
-    period: "December 2024 — present",
-    highlights: [
-      "Lead proactive threat hunts across incident readiness and response workflows, turning ambiguous signals into investigations teams can validate and communicate",
-      "Build detections and analyst-facing tooling that make supporting evidence and next actions easier to review"
-    ]
-  },
-  {
-    company: "Uber",
-    displayCompany: "Uber",
-    title: "Threat Detection Engineer II",
-    period: "October 2023 — July 2024",
-    highlights: [
-      "Built detections across large-scale event and streaming data to surface high-signal security behavior",
-      "Combined multiple weak signals into higher-confidence alerting patterns for security operations"
-    ]
-  },
-  {
-    company: "Dell Secureworks",
-    displayCompany: "Dell Secureworks",
-    title: "Information Security Researcher",
-    period: "August 2013 — August 2023",
-    highlights: [
-      "Tracked threat actors and emerging techniques across a decade of security research",
-      "Translated research into deployable countermeasures that strengthened detection and response coverage"
-    ]
   }
 ];

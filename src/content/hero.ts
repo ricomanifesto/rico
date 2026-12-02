@@ -7,5 +7,5 @@ export interface HeroContent {
 export const heroContent: HeroContent = {
   headline: "I build security systems that show their work.",
   introduction: "I'm Michael Rico, a Staff Threat Hunter building tools for threat intelligence, incident readiness, and detection engineering.",
-  body: "I turn noisy security data into decisions analysts can verify and leaders can act on, with the sources, evaluation boundaries, and operating history left visible.",
+  body: "My tools keep primary sources, scoring limits, and run history in plain view so you can check how a finding was put together before acting on it.",
 };

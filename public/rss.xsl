@@ -108,7 +108,7 @@
           <p class="eyebrow">RSS feed</p>
           <h1>Subscribe to <xsl:value-of select="rss/channel/title" /></h1>
           <p class="intro">
-            This is the first-party feed for Michael Rico's writing. Add the address below to any RSS reader, or browse the latest articles here.
+            Paste this address into an RSS reader, or browse recent posts below.
           </p>
           <code class="feed-url">https://ricomanifesto.com/rss.xml</code>
 
@@ -128,7 +128,7 @@
             </xsl:for-each>
           </section>
 
-          <footer>RSS stays portable: feed readers use the XML; browsers use this presentation layer.</footer>
+          <footer>Standard RSS 2.0 XML feed for Rico Manifesto.</footer>
         </main>
         <script>
           (function () {

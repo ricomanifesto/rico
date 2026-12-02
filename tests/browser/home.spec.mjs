@@ -22,14 +22,13 @@ test("exposes mobile primary navigation from shared section links", async ({ pag
   const mobileNav = page.getByRole("navigation", { name: "Mobile primary" });
   await expect(mobileNav).toBeVisible();
   await expect(mobileNav.getByRole("list")).toBeVisible();
-  await expect(mobileNav.getByRole("listitem")).toHaveCount(5);
+  await expect(mobileNav.getByRole("listitem")).toHaveCount(4);
   await expect(mobileNav.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/#intro");
   await expect(mobileNav.getByRole("link", { name: "About" })).toHaveAttribute("href", "/#about");
-  await expect(mobileNav.getByRole("link", { name: "Experience" })).toHaveAttribute("href", "/#experience");
   await expect(mobileNav.getByRole("link", { name: "Projects" })).toHaveAttribute("href", "/#projects");
   await expect(mobileNav.getByRole("link", { name: "Writing" })).toHaveAttribute("href", "/writing/");
 
-  for (const linkName of ["Home", "About", "Experience", "Projects", "Writing"]) {
+  for (const linkName of ["Home", "About", "Projects", "Writing"]) {
     const box = await mobileNav.getByRole("link", { name: linkName }).boundingBox();
 
     expect(box).not.toBeNull();
@@ -47,7 +46,6 @@ test("exposes mobile primary navigation from shared section links", async ({ pag
 
   for (const { linkName, sectionId } of [
     { linkName: "About", sectionId: "about" },
-    { linkName: "Experience", sectionId: "experience" },
     { linkName: "Projects", sectionId: "projects" },
   ]) {
     await mobileNav.getByRole("link", { name: linkName }).click();
@@ -69,7 +67,6 @@ test("exposes desktop primary navigation with an accessible name", async ({ page
   await expect(desktopNav).toBeVisible();
   await expect(desktopNav.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/#intro");
   await expect(desktopNav.getByRole("link", { name: "About" })).toHaveAttribute("href", "/#about");
-  await expect(desktopNav.getByRole("link", { name: "Experience" })).toHaveAttribute("href", "/#experience");
   await expect(desktopNav.getByRole("link", { name: "Projects" })).toHaveAttribute("href", "/#projects");
   await expect(desktopNav.getByRole("link", { name: "Writing" })).toHaveAttribute("href", "/writing/");
   await expect(page.getByRole("link", { name: "Email", exact: true })).toHaveAttribute(
@@ -85,7 +82,7 @@ test("marks the active desktop section in primary navigation", async ({ page }) 
   const desktopNav = page.getByRole("navigation", { name: "Primary" });
   const homeLink = desktopNav.getByRole("link", { name: "Home" });
   const aboutLink = desktopNav.getByRole("link", { name: "About" });
-  const experienceLink = desktopNav.getByRole("link", { name: "Experience" });
+  const projectsLink = desktopNav.getByRole("link", { name: "Projects" });
 
   await expect(homeLink).toHaveAttribute("aria-current", "location");
   await expect(aboutLink).not.toHaveAttribute("aria-current", "location");
@@ -94,10 +91,10 @@ test("marks the active desktop section in primary navigation", async ({ page }) 
   await expect(aboutLink).toHaveAttribute("aria-current", "location");
   await expect(homeLink).not.toHaveAttribute("aria-current", "location");
 
-  await experienceLink.click();
-  await expect(experienceLink).toHaveAttribute("aria-current", "location");
+  await projectsLink.click();
+  await expect(projectsLink).toHaveAttribute("aria-current", "location");
   await expect(aboutLink).not.toHaveAttribute("aria-current", "location");
-  await expect(experienceLink).toHaveCSS("font-weight", "700");
+  await expect(projectsLink).toHaveCSS("font-weight", "700");
 });
 
 test("marks the active mobile section in primary navigation", async ({ page }) => {
@@ -173,16 +170,16 @@ test("explains the portfolio value for analysts and leaders", async ({ page }) =
     { exact: true },
   )).toBeVisible();
   await expect(page.getByText(
-    "I turn noisy security data into decisions analysts can verify and leaders can act on, with the sources, evaluation boundaries, and operating history left visible.",
+    "My tools keep primary sources, scoring limits, and run history in plain view so you can check how a finding was put together before acting on it.",
     { exact: true },
   )).toBeVisible();
 
   const about = page.getByRole("region", { name: "About" });
   await expect(about).toContainText(
-    "I build security systems around a simple idea: a result is only useful when someone can inspect how it was produced.",
+    "I build security tools around one rule: a finding is only useful if someone else can check how you got it.",
   );
   await expect(about).toContainText(
-    "The projects below apply that approach to threat research, security briefings, exploitation intelligence, and GRC reporting.",
+    "The projects below apply that approach to threat research, security briefings, exploitation tracking, and compliance reporting.",
   );
 });
 
@@ -192,7 +189,7 @@ test("keeps mobile hero content visible before the next section", async ({ page 
 
   const heading = page.getByRole("heading", { name: "I build security systems that show their work." });
   const subtitle = page.getByText("I'm Michael Rico, a Staff Threat Hunter building tools for threat intelligence, incident readiness, and detection engineering.");
-  const body = page.getByText("I turn noisy security data into decisions analysts can verify and leaders can act on, with the sources, evaluation boundaries, and operating history left visible.");
+  const body = page.getByText("My tools keep primary sources, scoring limits, and run history in plain view so you can check how a finding was put together before acting on it.");
   const contactLink = page.getByRole("link", { name: "Email me" });
 
   await expect(heading).toBeVisible();
@@ -346,7 +343,6 @@ test("names main portfolio sections from their visible headings", async ({ page 
   await page.goto("/");
 
   await expect(page.getByRole("region", { name: "About" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Experience" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Selected work" })).toBeVisible();
 });
 
@@ -451,8 +447,8 @@ test("opens external portfolio links with safe new-tab attributes", async ({ pag
   await page.getByRole("link", { name: "Projects" }).click();
 
   for (const linkName of [
-    "Repository for Threat Intelligence Research Workspace",
-    "Live site for Threat Intelligence Research Workspace",
+    "Repository for Threat Research Workspace",
+    "Live site for Threat Research Workspace",
   ]) {
     const link = page.getByRole("link", { name: linkName });
 
@@ -524,7 +520,7 @@ test("keeps every mobile nav rail item reachable without page overflow", async (
   const mobileNav = page.getByRole("navigation", { name: "Mobile primary" });
   await expect(mobileNav).toBeVisible();
 
-  for (const linkName of ["Home", "About", "Experience", "Projects", "Writing"]) {
+  for (const linkName of ["Home", "About", "Projects", "Writing"]) {
     const link = mobileNav.getByRole("link", { name: linkName });
 
     await link.scrollIntoViewIfNeeded();
@@ -548,20 +544,16 @@ test("keeps every mobile nav rail item reachable without page overflow", async (
   }
 });
 
-test("shows the complete chronological experience without interaction", async ({ page }) => {
+test("omits the experience section, employer names, and em-dashes from the homepage", async ({ page }) => {
   await page.goto("/");
 
-  await page.getByRole("link", { name: "Experience" }).click();
-  const experience = page.getByRole("region", { name: "Experience" });
-  const roles = experience.getByRole("article");
-  await expect(roles).toHaveCount(3);
-  await expect(roles.nth(0)).toContainText("SentinelOne");
-  await expect(roles.nth(0)).toContainText("Staff Threat Hunter");
-  await expect(roles.nth(1)).toContainText("Uber");
-  await expect(roles.nth(1)).toContainText("Threat Detection Engineer II");
-  await expect(roles.nth(2)).toContainText("Dell Secureworks");
-  await expect(roles.nth(2)).toContainText("Information Security Researcher");
-  await expect(page.locator("#experience [role='tab'], #experience [role='tabpanel']")).toHaveCount(0);
+  await expect(page.locator("#experience")).toHaveCount(0);
+  await expect(page.locator('a[href="/#experience"]')).toHaveCount(0);
+
+  const visibleText = await page.evaluate(() => document.body.innerText);
+  for (const forbidden of ["SentinelOne", "Uber", "Dell Secureworks", "\u2014"]) {
+    expect(visibleText).not.toContain(forbidden);
+  }
 });
 
 test("renders visible focus for keyboard navigation controls", async ({ page }) => {
@@ -599,7 +591,7 @@ test("renders visible focus for keyboard navigation controls", async ({ page }) 
     await page.getByRole("link", { name: "Projects" }).click();
     await page.keyboard.press("Tab");
     const firstProjectLink = page.getByRole("link", {
-      name: "Repository for Threat Intelligence Research Workspace",
+      name: "Repository for Threat Research Workspace",
     });
     await firstProjectLink.focus();
     await expect(firstProjectLink).toBeFocused();
@@ -977,22 +969,22 @@ test("renders the RSS feed as an understandable subscription page", async ({ pag
 for (const { slug, heading, repository } of [
   {
     slug: "sentrysearch",
-    heading: "Threat Intelligence Research Workspace",
+    heading: "Threat Research Workspace",
     repository: "https://github.com/ricomanifesto/SentrySearch",
   },
   {
     slug: "sentrydigest",
-    heading: "Analyst-Ready Security Briefings",
+    heading: "Scheduled Security Briefings",
     repository: "https://github.com/ricomanifesto/SentryDigest",
   },
   {
     slug: "sentryinsight",
-    heading: "Exploitation Intelligence Reports",
+    heading: "Active Exploitation Reports",
     repository: "https://github.com/ricomanifesto/SentryInsight",
   },
   {
     slug: "grcinsight",
-    heading: "Audit-Ready GRC Intelligence",
+    heading: "Regulatory and Compliance Reports",
     repository: "https://github.com/ricomanifesto/GRCInsight",
   },
 ]) {
@@ -1038,7 +1030,7 @@ test("serves the SentrySearch LLM evaluation case study as crawlable HTML", asyn
 
   expect(response?.status()).toBe(200);
   await expect(
-    page.getByRole("heading", { level: 1, name: "LLM Evaluation for Threat-Intelligence Workflows" }),
+    page.getByRole("heading", { level: 1, name: "Scoring Threat Research Sections in SentrySearch" }),
   ).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "What this proves and what it does not" })).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(

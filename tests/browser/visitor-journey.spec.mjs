@@ -2,78 +2,66 @@ import { expect, test } from "@playwright/test";
 
 const projects = [
   {
-    title: "Threat Intelligence Research Workspace",
+    title: "Threat Research Workspace",
     name: "SentrySearch",
     slug: "sentrysearch",
-    claim: "For threat analysts who need research they can defend, SentrySearch turns malware, attack tools, and exposed technologies into source-backed reports with detection guidance, a persistent report library, and explicit evaluation status.",
+    claim: "SentrySearch researches malware, attack tools, and exposed technologies, then builds reports with linked sources, detection ideas, a saved report library, and clear section scores.",
     techStack: ["Next.js", "TypeScript", "FastAPI", "PostgreSQL", "Supabase", "AWS S3"],
     evidenceHref: "/projects/sentrysearch/llm-evaluation/",
     evidenceExternal: false,
     caseStudy: [
-      "Threat analysts and detection engineers who need research they can defend and reuse.",
-      "Research about malware, attack tools, and exposed technologies is scattered across sources, easy to lose, and difficult to translate into detection work.",
-      "SentrySearch assembles source-backed profiles with persistent reports, authenticated library search, and detection guidance in one reviewable workspace.",
-      "The report keeps source evidence attached and exposes evaluation status when a section could not be scored instead of presenting an unsupported result.",
+      "Threat analysts and detection engineers who want research they can check and reuse.",
+      "Notes on malware, attack tools, and exposed software end up scattered across tabs and advisories, making them hard to verify later or turn into detections.",
+      "SentrySearch pulls sources into one structured profile with saved reports, authenticated library search, and detection ideas.",
+      "Each report keeps its source links attached and marks when a section could not be scored instead of hiding weak coverage.",
     ],
   },
   {
-    title: "Analyst-Ready Security Briefings",
+    title: "Scheduled Security Briefings",
     name: "SentryDigest",
     slug: "sentrydigest",
-    claim: "For analysts who need to know what changed without rereading every feed, SentryDigest publishes a scheduled three-hour briefing with source health, UTC freshness, retained history, and stable handoffs for review.",
+    claim: "SentryDigest pulls from monitored security feeds and publishes a scheduled three-hour briefing with UTC timestamps, feed health checks, and an archive of past issues.",
     techStack: ["Node.js", "RSS", "GitHub Actions"],
     evidenceHref: "https://sentrydigest.ricomanifesto.com/archive/",
     evidenceExternal: true,
     caseStudy: [
-      "Security analysts who need a fast, repeatable view of what changed across monitored feeds.",
-      "Important security updates compete with duplicate stories, stale entries, and unreliable sources, making every review start from scratch.",
-      "SentryDigest publishes a scheduled three-hour briefing with UTC freshness and retained issues that can move directly into analyst review.",
-      "Source health and stable handoff artifacts stay visible, so a reader can inspect the inputs before sharing the briefing.",
+      "Security analysts who want a quick, repeatable check on what changed across public feeds.",
+      "Useful advisories get buried under duplicate coverage, stale posts, and broken feeds, so morning triage often starts from scratch.",
+      "SentryDigest publishes a scheduled three-hour briefing with UTC timestamps and a searchable archive of earlier issues.",
+      "Feed health and source links stay visible on every issue, so readers can check what was polled before sharing an item.",
     ],
   },
   {
-    title: "Exploitation Intelligence Reports",
+    title: "Active Exploitation Reports",
     name: "SentryInsight",
     slug: "sentryinsight",
-    claim: "SentryInsight turns CVE and exploitation evidence into dated reports that connect affected systems, attack context, and response priorities. If a new run is not trustworthy, it preserves the last verified report.",
+    claim: "SentryInsight tracks active CVE exploitation in dated reports covering affected products, attack details, and patching priorities. If a new run fails validation, the site keeps the last verified report.",
     techStack: ["Python", "LangGraph", "Pydantic", "OpenRouter"],
     evidenceHref: "https://sentryinsight.ricomanifesto.com/reports/",
     evidenceExternal: true,
     caseStudy: [
-      "Threat analysts and incident responders evaluating active exploitation risk.",
-      "CVE notices often separate vulnerability details from affected systems, exploitation evidence, and the response context needed to prioritize work.",
-      "SentryInsight publishes dated exploitation reports that connect CVE evidence, affected systems, attack context, and response priorities.",
-      "Fail-closed publishing prevents an untrustworthy run from replacing the last verified report, while dated archives preserve what changed.",
+      "Threat analysts and incident responders triaging actively exploited vulnerabilities.",
+      "CVE records, vendor advisories, and in-the-wild exploitation reports usually live in separate places when teams are trying to set patching order.",
+      "SentryInsight combines CVE details, affected products, exploitation context, and response notes into a single dated report.",
+      "If a pipeline run fails validation, publishing stops and the last verified report stays live while dated archives preserve earlier runs.",
     ],
   },
   {
-    title: "Audit-Ready GRC Intelligence",
+    title: "Regulatory and Compliance Reports",
     name: "GRCInsight",
     slug: "grcinsight",
-    claim: "GRCInsight turns regulatory and security feeds into framework-mapped reports with evidence manifests and a visible publication history, so reviewers can see what was published, retained, or refused.",
+    claim: "GRCInsight maps regulatory and security updates to common control frameworks, attaches the source list, and logs whether each run was published, kept as-is, or rejected.",
     techStack: ["Go", "Python", "AWS Lambda", "DynamoDB", "FastAPI"],
     evidenceHref: "https://grcinsight.ricomanifesto.com/publication-history/",
     evidenceExternal: true,
     caseStudy: [
-      "Security and compliance teams that need regulatory updates translated into reviewable control context.",
-      "Regulatory and security feeds are difficult to connect to framework obligations, audit evidence, and a clear publication decision.",
-      "GRCInsight produces framework-mapped reports with evidence manifests and concise action context for review.",
-      "A machine-readable outcome journal records whether each run was published, retained, or refused instead of hiding failed publication states.",
+      "Security and compliance teams tracking how regulatory updates affect existing controls.",
+      "New regulatory notices and security news rarely spell out which framework controls they touch or whether a report run had enough evidence to publish.",
+      "GRCInsight connects incoming updates to control frameworks alongside the exact source manifest used for that issue.",
+      "A public run log records whether each scheduled build was published, kept as-is, or rejected instead of quietly dropping failed runs.",
     ],
   },
 ];
-
-test("presents every role as a chronological record without a mode switch", async ({ page }) => {
-  await page.goto("/");
-
-  const experience = page.getByRole("region", { name: "Experience" });
-  const roles = experience.getByRole("article");
-  await expect(roles).toHaveCount(3);
-  await expect(roles.nth(0)).toContainText("December 2024 — present");
-  await expect(roles.nth(1)).toContainText("October 2023 — July 2024");
-  await expect(roles.nth(2)).toContainText("August 2013 — August 2023");
-  await expect(experience.getByRole("button")).toHaveCount(0);
-});
 
 test("shows all project case studies as an editorial desktop sequence", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -222,9 +210,6 @@ test("keeps meaningful homepage content available before it enters the viewport"
       "#about .section-title",
       "#about .about-body-copy",
       "#about .about-technology-item",
-      "#experience .section-title",
-      "#experience .experience-item",
-      "#experience .experience-highlight-list li",
       "#projects .section-title",
       "#projects h3",
       "#writing .section-title",
@@ -296,7 +281,7 @@ test("keeps the nested LLM evaluation inside the shared site shell", async ({ pa
   await expect(page.getByRole("banner")).toBeVisible();
   await expect(page.getByRole("heading", {
     level: 1,
-    name: "LLM Evaluation for Threat-Intelligence Workflows",
+    name: "Scoring Threat Research Sections in SentrySearch",
   })).toBeVisible();
   await expect(page.getByRole("link", { name: "SentrySearch case study" })).toHaveAttribute(
     "href",
@@ -322,13 +307,14 @@ test("keeps the nested LLM evaluation inside the shared site shell", async ({ pa
   }
 });
 
-test("keeps project evidence usable without JavaScript", async ({ browser }) => {
+test("keeps project evidence usable without JavaScript", async ({ browser, baseURL }) => {
   const context = await browser.newContext({
+    baseURL,
     javaScriptEnabled: false,
     viewport: { width: 390, height: 844 },
   });
   const page = await context.newPage();
-  const response = await page.goto("http://127.0.0.1:5173/#projects");
+  const response = await page.goto("/#projects");
 
   expect(response?.status()).toBe(200);
   await expect(page.getByRole("region", { name: "Selected work" })).toBeVisible();
@@ -336,7 +322,7 @@ test("keeps project evidence usable without JavaScript", async ({ browser }) => 
     await expect(page.getByText(project.claim, { exact: true })).toBeVisible();
   }
 
-  await page.goto("http://127.0.0.1:5173/projects/sentrysearch/llm-evaluation/");
+  await page.goto("/projects/sentrysearch/llm-evaluation/");
   await expect(page.locator(".project-evidence-vintage")).toHaveText(
     "Evidence pinned at 39c86789",
   );
