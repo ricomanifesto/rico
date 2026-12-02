@@ -36,6 +36,7 @@ export default function HeaderNavLink({ item, isActive, isLast = false, variant 
     <a
       href={item.href}
       aria-current={isActive ? "location" : undefined}
+      data-label={item.label}
       className={`${layoutClass} header-nav-link ${activeClass}`}
     >
       {item.label}

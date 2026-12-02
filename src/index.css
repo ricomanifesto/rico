@@ -1,3 +1,83 @@
+@font-face {
+  font-family: "Open Sans";
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url("@fontsource-variable/open-sans/files/open-sans-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Open Sans";
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url("@fontsource-variable/open-sans/files/open-sans-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Open Sans Fallback";
+  font-style: normal;
+  font-weight: 300 500;
+  src: local("Arial"), local("Liberation Sans"), local("Helvetica Neue");
+  size-adjust: 105.1%;
+  ascent-override: 101.7%;
+  descent-override: 27.9%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Open Sans Fallback";
+  font-style: normal;
+  font-weight: 600 800;
+  src: local("Arial Bold"), local("Liberation Sans Bold"), local("Helvetica Neue Bold"), local("Arial"), local("Liberation Sans");
+  size-adjust: 103.5%;
+  ascent-override: 103.3%;
+  descent-override: 28.3%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Roboto Slab";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/roboto-slab/files/roboto-slab-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Roboto Slab";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/roboto-slab/files/roboto-slab-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Roboto Slab Fallback";
+  font-style: normal;
+  font-weight: 100 600;
+  src: local("Times New Roman"), local("Liberation Serif");
+  size-adjust: 119.5%;
+  ascent-override: 87.7%;
+  descent-override: 22.7%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Roboto Slab Fallback";
+  font-style: normal;
+  font-weight: 700 900;
+  src: local("Times New Roman Bold"), local("Liberation Serif Bold"), local("Times New Roman"), local("Liberation Serif");
+  size-adjust: 115%;
+  ascent-override: 91.1%;
+  descent-override: 23.6%;
+  line-gap-override: 0%;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -114,7 +194,7 @@
     margin: 0;
     background: var(--portfolio-page-background);
     color: var(--portfolio-page-foreground);
-    font-family: "Open Sans", sans-serif;
+    font-family: "Open Sans", "Open Sans Fallback", sans-serif;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
   }
@@ -125,7 +205,7 @@
   h4,
   h5,
   h6 {
-    font-family: "Roboto Slab", serif;
+    font-family: "Roboto Slab", "Roboto Slab Fallback", serif;
   }
 
   a {
@@ -544,7 +624,7 @@
   align-items: center;
   gap: 0.45rem;
   color: var(--portfolio-page-foreground);
-  font-family: "Roboto Slab", serif;
+  font-family: "Roboto Slab", "Roboto Slab Fallback", serif;
   font-size: 1rem;
   font-weight: 500;
   text-decoration: none;
@@ -564,7 +644,23 @@
 }
 
 .header-nav-link {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   font-size: 0.86rem;
+  text-align: center;
+}
+
+.header-nav-link::after {
+  content: attr(data-label);
+  content: attr(data-label) / "";
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  user-select: none;
+  pointer-events: none;
+  font-weight: 700;
 }
 
 .header-nav-link-desktop-spaced {

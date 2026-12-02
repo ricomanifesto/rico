@@ -1,5 +1,7 @@
 ---
 import "@/index.css";
+import openSansLatinWoff2 from "@fontsource-variable/open-sans/files/open-sans-latin-wght-normal.woff2?url";
+import robotoSlabLatinWoff2 from "@fontsource-variable/roboto-slab/files/roboto-slab-latin-wght-normal.woff2?url";
 
 interface Props {
   readonly title: string;
@@ -37,14 +39,30 @@ const imageType = imagePath.toLowerCase().match(/\.jpe?g$/) ? "image/jpeg" : "im
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#11151b" />
+    <script is:inline>
+      (() => {
+        let stored = null;
+        try { stored = localStorage.getItem("theme"); } catch {}
+        if (stored === "dark" || stored === "light") {
+          document.documentElement.dataset.theme = stored;
+        }
+        const effective = stored === "dark" || stored === "light"
+          ? stored
+          : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", effective === "light" ? "#f3efe5" : "#11151b");
+      })();
+    </script>
+    <link rel="preload" href={robotoSlabLatinWoff2} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={openSansLatinWoff2} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#8db7df" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#11151b" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <meta name="author" content="Michael Rico" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -77,26 +95,6 @@ const imageType = imagePath.toLowerCase().match(/\.jpe?g$/) ? "image/jpeg" : "im
     {structuredData && (
       <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData).replace(/</g, "\\u003c")} />
     )}
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Roboto+Slab:wght@400;500;700&display=swap"
-      rel="stylesheet"
-    />
-    <script is:inline>
-      (() => {
-        let stored = null;
-        try { stored = localStorage.getItem("theme"); } catch {}
-        if (stored === "dark" || stored === "light") {
-          document.documentElement.dataset.theme = stored;
-        }
-        const effective = stored === "dark" || stored === "light"
-          ? stored
-          : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-        const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute("content", effective === "light" ? "#f3efe5" : "#11151b");
-      })();
-    </script>
   </head>
   <body>
     <slot />
@@ -113,6 +111,17 @@ const imageType = imagePath.toLowerCase().match(/\.jpe?g$/) ? "image/jpeg" : "im
           const meta = document.querySelector('meta[name="theme-color"]');
           if (meta) meta.setAttribute("content", next === "light" ? "#f3efe5" : "#11151b");
         });
+
+        if (!document.querySelector("astro-island")) {
+          const header = document.querySelector("header.header-shell");
+          if (header) {
+            const syncHeaderScroll = () => {
+              header.classList.toggle("header-shell-scrolled", window.scrollY > 10);
+            };
+            syncHeaderScroll();
+            window.addEventListener("scroll", syncHeaderScroll, { passive: true });
+          }
+        }
       })();
     </script>
   </body>

@@ -758,6 +758,50 @@ for (const htmlPath of builtHtmlFiles) {
   if (!html.includes('localStorage.setItem("theme"')) {
     failures.push(`${relPath} is missing the theme toggle persistence script`);
   }
+
+  for (const thirdPartyFontHost of ["fonts.googleapis.com", "fonts.gstatic.com"]) {
+    if (html.includes(thirdPartyFontHost)) {
+      failures.push(`${relPath} still references third-party font host: ${thirdPartyFontHost}`);
+    }
+  }
+
+  const preloadLinks = Array.from(head.matchAll(/<link\b[^>]*>/gi))
+    .map((match) => ({ tag: match[0], index: match.index ?? -1 }))
+    .filter(({ tag }) => (
+      /\brel=["']preload["']/i.test(tag)
+      && /\bas=["']font["']/i.test(tag)
+      && /\btype=["']font\/woff2["']/i.test(tag)
+      && /\bcrossorigin(?:\b|=)/i.test(tag)
+    ))
+    .map(({ tag, index }) => ({
+      href: tag.match(/\bhref=["']([^"']+)["']/i)?.[1] ?? "",
+      index,
+    }))
+    .filter(({ href }) => /^\/_astro\/[^"']+\.woff2$/i.test(href));
+
+  const robotoSlabPreload = preloadLinks.find(({ href }) => /roboto-slab.*latin.*\.woff2$/i.test(href));
+  const openSansPreload = preloadLinks.find(({ href }) => /open-sans.*latin.*\.woff2$/i.test(href));
+
+  if (!robotoSlabPreload) {
+    failures.push(`${relPath} is missing a self-hosted Roboto Slab Latin WOFF2 preload link in <head>`);
+  }
+  if (!openSansPreload) {
+    failures.push(`${relPath} is missing a self-hosted Open Sans Latin WOFF2 preload link in <head>`);
+  }
+
+  const metadataIndexes = [
+    head.search(/<meta\b[^>]*\bproperty=["']og:/i),
+    head.search(/<meta\b[^>]*\bname=["']twitter:/i),
+    head.search(/<script\b[^>]*\btype=["']application\/ld\+json["']/i),
+  ].filter((index) => index >= 0);
+  const firstMetadataIndex = metadataIndexes.length > 0 ? Math.min(...metadataIndexes) : -1;
+
+  for (const { href, index } of preloadLinks) {
+    requireFile(join(dist, href.replace(/^\//, "")), `${relPath} preloaded font ${href}`);
+    if (firstMetadataIndex >= 0 && index > firstMetadataIndex) {
+      failures.push(`${relPath} places font preload ${href} after Open Graph, Twitter, or JSON-LD metadata`);
+    }
+  }
 }
 
 const builtRssStylesheetPath = join(dist, "rss.xsl");
