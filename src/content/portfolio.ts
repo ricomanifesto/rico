@@ -112,7 +112,7 @@ export const projects: readonly PortfolioProject[] = [
   {
     title: "Scheduled Security Briefings",
     description: "SentryDigest pulls from monitored security feeds and publishes a scheduled three-hour briefing with UTC timestamps, feed health checks, and an archive of past issues.",
-    techStack: ["Node.js", "RSS", "GitHub Actions"],
+    techStack: ["TypeScript", "Effect", "Node.js", "RSS", "GitHub Actions"],
     links: {
       repository: {
         href: "https://github.com/ricomanifesto/SentryDigest",
@@ -136,8 +136,8 @@ export const projects: readonly PortfolioProject[] = [
       slug: "sentrydigest",
       name: "SentryDigest",
       metaDescription: "SentryDigest publishes a scheduled three-hour security briefing with UTC timestamps, feed health checks, and an archive of past issues.",
-      techStack: ["Node.js", "RSS", "GitHub Actions"],
-      programmingLanguages: "JavaScript",
+      techStack: ["TypeScript", "Effect", "Node.js", "RSS", "GitHub Actions"],
+      programmingLanguages: "TypeScript",
       caseStudy: {
         audience: "Security analysts who want a quick, repeatable check on what changed across public feeds.",
         problem: "Useful advisories get buried under duplicate coverage, stale posts, and broken feeds, so morning triage often starts from scratch.",
@@ -196,7 +196,7 @@ export const projects: readonly PortfolioProject[] = [
   {
     title: "Regulatory and Compliance Reports",
     description: "GRCInsight maps regulatory and security updates to common control frameworks, attaches the source list, and logs whether each run was published, kept as-is, or rejected.",
-    techStack: ["Go", "Python", "AWS Lambda", "DynamoDB", "FastAPI"],
+    techStack: ["Python", "TypeScript", "Effect", "FastAPI", "OpenRouter"],
     links: {
       repository: {
         href: "https://github.com/ricomanifesto/GRCInsight",
@@ -220,8 +220,8 @@ export const projects: readonly PortfolioProject[] = [
       slug: "grcinsight",
       name: "GRCInsight",
       metaDescription: "GRCInsight maps regulatory and security updates to control frameworks, attaches source manifests, and logs whether each run was published, kept, or rejected.",
-      techStack: ["Go", "Python", "AWS Lambda", "DynamoDB", "FastAPI"],
-      programmingLanguages: ["Go", "Python"],
+      techStack: ["Python", "TypeScript", "Effect", "FastAPI", "OpenRouter"],
+      programmingLanguages: ["Python", "TypeScript"],
       caseStudy: {
         audience: "Security and compliance teams tracking how regulatory updates affect existing controls.",
         problem: "New regulatory notices and security news rarely spell out which framework controls they touch or whether a report run had enough evidence to publish.",

@@ -7,6 +7,7 @@ const projects = [
     slug: "sentrysearch",
     claim: "SentrySearch researches malware, attack tools, and exposed technologies, then builds reports with linked sources, detection ideas, a saved report library, and clear section scores.",
     techStack: ["Next.js", "TypeScript", "FastAPI", "PostgreSQL", "Supabase", "AWS S3"],
+    programmingLanguage: ["TypeScript", "Python"],
     evidenceHref: "/projects/sentrysearch/llm-evaluation/",
     evidenceExternal: false,
     caseStudy: [
@@ -21,7 +22,8 @@ const projects = [
     name: "SentryDigest",
     slug: "sentrydigest",
     claim: "SentryDigest pulls from monitored security feeds and publishes a scheduled three-hour briefing with UTC timestamps, feed health checks, and an archive of past issues.",
-    techStack: ["Node.js", "RSS", "GitHub Actions"],
+    techStack: ["TypeScript", "Effect", "Node.js", "RSS", "GitHub Actions"],
+    programmingLanguage: "TypeScript",
     evidenceHref: "https://sentrydigest.ricomanifesto.com/archive/",
     evidenceExternal: true,
     caseStudy: [
@@ -37,6 +39,7 @@ const projects = [
     slug: "sentryinsight",
     claim: "SentryInsight tracks active CVE exploitation in dated reports covering affected products, attack details, and patching priorities. If a new run fails validation, the site keeps the last verified report.",
     techStack: ["Python", "LangGraph", "Pydantic", "OpenRouter"],
+    programmingLanguage: "Python",
     evidenceHref: "https://sentryinsight.ricomanifesto.com/reports/",
     evidenceExternal: true,
     caseStudy: [
@@ -51,7 +54,8 @@ const projects = [
     name: "GRCInsight",
     slug: "grcinsight",
     claim: "GRCInsight maps regulatory and security updates to common control frameworks, attaches the source list, and logs whether each run was published, kept as-is, or rejected.",
-    techStack: ["Go", "Python", "AWS Lambda", "DynamoDB", "FastAPI"],
+    techStack: ["Python", "TypeScript", "Effect", "FastAPI", "OpenRouter"],
+    programmingLanguage: ["Python", "TypeScript"],
     evidenceHref: "https://grcinsight.ricomanifesto.com/publication-history/",
     evidenceExternal: true,
     caseStudy: [
@@ -256,6 +260,13 @@ for (const project of projects) {
     await expect(page.getByRole("heading", { level: 1, name: project.title })).toBeVisible();
     await expect(page.locator(".project-detail-description")).toHaveText(project.claim);
     await expect(page.locator(".project-detail-tech li")).toHaveText(project.techStack);
+    const structuredData = JSON.parse(
+      await page.locator('script[type="application/ld+json"]').textContent(),
+    );
+    const projectSchema = structuredData["@graph"].find(
+      (entry) => entry["@type"] === "SoftwareSourceCode",
+    );
+    expect(projectSchema.programmingLanguage).toEqual(project.programmingLanguage);
     const caseStudy = page.getByRole("region", { name: "What this project changes" });
     await expect(caseStudy.getByRole("term")).toHaveText([
       "Built for",

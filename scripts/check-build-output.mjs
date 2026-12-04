@@ -56,6 +56,7 @@ const projectPages = [
     title: "Threat Research Workspace",
     claim: "SentrySearch researches malware, attack tools, and exposed technologies, then builds reports with linked sources, detection ideas, a saved report library, and clear section scores.",
     techStack: ["Next.js", "TypeScript", "FastAPI", "PostgreSQL", "Supabase", "AWS S3"],
+    programmingLanguage: ["TypeScript", "Python"],
     repository: "https://github.com/ricomanifesto/SentrySearch",
     evidence: "/projects/sentrysearch/llm-evaluation/",
   },
@@ -64,7 +65,8 @@ const projectPages = [
     name: "SentryDigest",
     title: "Scheduled Security Briefings",
     claim: "SentryDigest pulls from monitored security feeds and publishes a scheduled three-hour briefing with UTC timestamps, feed health checks, and an archive of past issues.",
-    techStack: ["Node.js", "RSS", "GitHub Actions"],
+    techStack: ["TypeScript", "Effect", "Node.js", "RSS", "GitHub Actions"],
+    programmingLanguage: "TypeScript",
     repository: "https://github.com/ricomanifesto/SentryDigest",
     evidence: "https://sentrydigest.ricomanifesto.com/archive/",
   },
@@ -74,6 +76,7 @@ const projectPages = [
     title: "Active Exploitation Reports",
     claim: "SentryInsight tracks active CVE exploitation in dated reports covering affected products, attack details, and patching priorities. If a new run fails validation, the site keeps the last verified report.",
     techStack: ["Python", "LangGraph", "Pydantic", "OpenRouter"],
+    programmingLanguage: "Python",
     repository: "https://github.com/ricomanifesto/SentryInsight",
     evidence: "https://sentryinsight.ricomanifesto.com/reports/",
   },
@@ -82,7 +85,8 @@ const projectPages = [
     name: "GRCInsight",
     title: "Regulatory and Compliance Reports",
     claim: "GRCInsight maps regulatory and security updates to common control frameworks, attaches the source list, and logs whether each run was published, kept as-is, or rejected.",
-    techStack: ["Go", "Python", "AWS Lambda", "DynamoDB", "FastAPI"],
+    techStack: ["Python", "TypeScript", "Effect", "FastAPI", "OpenRouter"],
+    programmingLanguage: ["Python", "TypeScript"],
     repository: "https://github.com/ricomanifesto/GRCInsight",
     evidence: "https://grcinsight.ricomanifesto.com/publication-history/",
   },
@@ -91,6 +95,8 @@ const sentrySearchEvidenceRevision = "39c86789bdca5ca0ada2161624c1831f425049c7";
 const sentrySearchEvidenceShortRevision = sentrySearchEvidenceRevision.slice(0, 8);
 const retiredProjectMarkers = [
   "Pinecone",
+  "AWS Lambda",
+  "DynamoDB",
   "hybrid retrieval",
   "hybrid search",
   "persistent reports, hybrid search",
@@ -716,7 +722,7 @@ if (existsSync(caseStudyPath)) {
   }
 }
 
-for (const { slug, name, title, claim, techStack, repository, evidence } of projectPages) {
+for (const { slug, name, title, claim, techStack, programmingLanguage, repository, evidence } of projectPages) {
   const projectPath = join(dist, "projects", slug, "index.html");
 
   if (!existsSync(projectPath)) {
@@ -759,6 +765,16 @@ for (const { slug, name, title, claim, techStack, repository, evidence } of proj
   if (projectStackItems.length !== 1
     || JSON.stringify(projectStackItems[0]) !== JSON.stringify(techStack)) {
     failures.push(`${slug} project page technology stack does not match its current contract`);
+  }
+
+  const projectStructuredDataMatch = projectPage.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  const projectSchema = projectStructuredDataMatch
+    ? JSON.parse(projectStructuredDataMatch[1])["@graph"]?.find(
+      (entry) => entry["@type"] === "SoftwareSourceCode",
+    )
+    : null;
+  if (JSON.stringify(projectSchema?.programmingLanguage) !== JSON.stringify(programmingLanguage)) {
+    failures.push(`${slug} project page structured programmingLanguage does not match its current contract`);
   }
 
   for (const marker of retiredProjectMarkers) {

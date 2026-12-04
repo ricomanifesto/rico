@@ -979,26 +979,30 @@ test("renders the RSS feed as an understandable subscription page", async ({ pag
   expect(rssBox.height).toBeGreaterThanOrEqual(44);
 });
 
-for (const { slug, heading, repository } of [
+for (const { slug, heading, repository, programmingLanguage } of [
   {
     slug: "sentrysearch",
     heading: "Threat Research Workspace",
     repository: "https://github.com/ricomanifesto/SentrySearch",
+    programmingLanguage: ["TypeScript", "Python"],
   },
   {
     slug: "sentrydigest",
     heading: "Scheduled Security Briefings",
     repository: "https://github.com/ricomanifesto/SentryDigest",
+    programmingLanguage: "TypeScript",
   },
   {
     slug: "sentryinsight",
     heading: "Active Exploitation Reports",
     repository: "https://github.com/ricomanifesto/SentryInsight",
+    programmingLanguage: "Python",
   },
   {
     slug: "grcinsight",
     heading: "Regulatory and Compliance Reports",
     repository: "https://github.com/ricomanifesto/GRCInsight",
+    programmingLanguage: ["Python", "TypeScript"],
   },
 ]) {
   test(`serves the ${slug} project route as crawlable HTML`, async ({ page }) => {
@@ -1029,6 +1033,7 @@ for (const { slug, heading, repository } of [
       name: "Michael Rico",
       url: "https://ricomanifesto.com/",
     });
+    expect(projectSchema.programmingLanguage).toEqual(programmingLanguage);
 
     const mainBox = await page.locator("main").boundingBox();
     expect(mainBox).not.toBeNull();
