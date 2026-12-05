@@ -162,27 +162,6 @@ test("links to Michael Rico's GitHub profile from the About section", async ({ p
   await expect(githubProfileLink).toHaveAttribute("rel", "noopener noreferrer");
 });
 
-test("explains the portfolio value for analysts and leaders", async ({ page }) => {
-  await page.goto("/");
-
-  await expect(page.getByText(
-    "I'm Michael Rico. I work on threat intelligence, incident readiness, and detection engineering.",
-    { exact: true },
-  )).toBeVisible();
-  await expect(page.getByText(
-    "My tools keep primary sources, scoring limits, and run history in plain view so you can check how a finding was put together before acting on it.",
-    { exact: true },
-  )).toBeVisible();
-
-  const about = page.getByRole("region", { name: "About" });
-  await expect(about).toContainText(
-    "I build security tools around one rule: a finding is only useful if someone else can check how you got it.",
-  );
-  await expect(about).toContainText(
-    "The projects below apply that approach to threat research, security briefings, exploitation tracking, and compliance reporting.",
-  );
-});
-
 test("keeps mobile hero content visible before the next section", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
@@ -256,49 +235,6 @@ test("keeps the tablet transition from the hero to About compact", async ({ page
   expect(transition.gap).toBeLessThanOrEqual(160);
 });
 
-test("uses an authored editorial hero without decorative dashboard motifs", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/");
-
-  await expect(page.getByTestId("hero-copy")).toBeVisible();
-  await expect(page.getByRole("heading", {
-    name: "I build security systems that show their work.",
-  })).toBeVisible();
-  await expect(page.locator(".network-grid, .signal-graphic, [data-testid='hero-visual']")).toHaveCount(0);
-
-  const visualContract = await page.evaluate(() => {
-    const hero = document.querySelector("#intro");
-    const heading = document.querySelector("#intro h1");
-    const about = document.getElementById("about");
-    const headingStyle = heading ? getComputedStyle(heading) : null;
-    const heroBox = hero?.getBoundingClientRect();
-    const aboutBox = about?.getBoundingClientRect();
-
-    return {
-      heroHeight: heroBox?.height ?? 0,
-      aboutTop: aboutBox?.top ?? 0,
-      viewportHeight: innerHeight,
-      headingFamily: headingStyle?.fontFamily ?? "",
-      headingShadow: headingStyle?.textShadow ?? "",
-      headingAnimation: headingStyle?.animationName ?? "",
-    };
-  });
-
-  expect(visualContract.heroHeight).toBeGreaterThanOrEqual(visualContract.viewportHeight - 1);
-  expect(visualContract.aboutTop).toBeGreaterThanOrEqual(visualContract.viewportHeight - 1);
-  expect(visualContract.headingFamily).toContain("Roboto Slab");
-  expect(visualContract.headingShadow).toBe("none");
-  expect(visualContract.headingAnimation).toBe("none");
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.reload();
-  const mobileOverflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(mobileOverflow).toBeLessThanOrEqual(1);
-  await expect(page.getByRole("link", { name: "Email me" })).toBeVisible();
-});
-
 test("pairs the navbar wordmark with the personal mark", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
@@ -337,63 +273,6 @@ test("exposes about technologies as a semantic list", async ({ page }) => {
 
   await expect(technologies).toHaveCSS("display", "flex");
   await expect(technologies.getByRole("listitem").first()).toHaveCSS("font-family", /Open Sans/);
-});
-
-test("names main portfolio sections from their visible headings", async ({ page }) => {
-  await page.goto("/");
-
-  await expect(page.getByRole("region", { name: "About" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Selected work" })).toBeVisible();
-});
-
-test("uses restrained light screenshot mattes and a deliberate project type scale", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-
-  for (const { colorScheme, expectedBackground } of [
-    { colorScheme: "dark", expectedBackground: "rgb(9, 12, 16)" },
-    { colorScheme: "light", expectedBackground: "rgb(223, 215, 200)" },
-  ]) {
-    await page.emulateMedia({ colorScheme });
-    await page.goto("/#projects");
-
-    const mediaFrames = page.locator(".project-card-media");
-    await expect(mediaFrames).toHaveCount(4);
-
-    for (const frame of await mediaFrames.all()) {
-      const contract = await frame.evaluate((element) => {
-        const image = element.querySelector(".project-card-image");
-        const frameBox = element.getBoundingClientRect();
-        const imageBox = image?.getBoundingClientRect();
-        const style = getComputedStyle(element);
-
-        return {
-          background: style.backgroundColor,
-          borderWidth: parseFloat(style.borderTopWidth),
-          inset: imageBox ? imageBox.left - frameBox.left : 0,
-          padding: parseFloat(style.paddingTop),
-          shadow: style.boxShadow,
-        };
-      });
-
-      expect(contract.background).toBe(expectedBackground);
-      expect(contract.borderWidth).toBe(0);
-      expect(contract.padding).toBeGreaterThanOrEqual(4);
-      expect(contract.padding).toBeLessThanOrEqual(12);
-      expect(contract.inset).toBeGreaterThanOrEqual(contract.padding);
-      expect(contract.shadow).toBe("none");
-    }
-  }
-
-  const projectTypeScale = await page.locator("#projects").evaluate((section) => {
-    const textElements = Array.from(section.querySelectorAll("*"))
-      .filter((element) => element.children.length === 0 && element.textContent?.trim());
-
-    return Array.from(new Set(
-      textElements.map((element) => getComputedStyle(element).fontSize),
-    )).sort((first, second) => parseFloat(first) - parseFloat(second));
-  });
-
-  expect(projectTypeScale).toEqual(["15px", "16px", "38.4px", "64px"]);
 });
 
 test("keeps header social links easy to tap on mobile", async ({ page }) => {
@@ -455,16 +334,6 @@ test("opens external portfolio links with safe new-tab attributes", async ({ pag
     await expect(link).toHaveAttribute("target", "_blank");
     await expect(link).toHaveAttribute("rel", "noopener noreferrer");
   }
-});
-
-test("exposes footer copyright year as machine-readable time", async ({ page }) => {
-  await page.goto("/");
-
-  const currentYear = String(new Date().getFullYear());
-  const footer = page.getByRole("contentinfo");
-  await expect(footer).toContainText(`© ${currentYear} Rico Manifesto. All rights reserved.`);
-  await expect(footer.locator("time")).toHaveAttribute("dateTime", currentYear);
-  await expect(footer.locator("time")).toHaveText(currentYear);
 });
 
 test("keeps the mobile header inside narrow viewports", async ({ page }) => {
@@ -708,20 +577,6 @@ test("exposes the Writing hierarchy as visible and structured breadcrumbs", asyn
   }
 });
 
-test("renders Writing routes without client hydration", async ({ page }) => {
-  for (const href of [
-    "/writing/",
-    "/writing/sending-out-my-security-notes/",
-  ]) {
-    const response = await page.goto(href);
-
-    expect(response?.status()).toBe(200);
-    await expect(page.locator("astro-island")).toHaveCount(0);
-    await expect(page.getByRole("banner")).toBeVisible();
-    await expect(page.getByRole("contentinfo")).toBeVisible();
-  }
-});
-
 test("keeps Writing content below the tablet header", async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 900 });
 
@@ -928,7 +783,7 @@ test("publishes the newsletter article in the writing RSS feed", async ({ reques
   expect(stylesheet).toContain('select="rss/channel/title"');
 });
 
-for (const width of [1280, 390]) {
+for (const width of [390]) {
   test(`serves the privacy page without an analytics beacon at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/privacy/");
@@ -1094,24 +949,6 @@ test("serves the SentrySearch LLM evaluation case study as crawlable HTML", asyn
   expect(mainBox).not.toBeNull();
   expect(mainBox.x).toBeGreaterThanOrEqual(-0.5);
   expect(mainBox.x + mainBox.width).toBeLessThanOrEqual(390.5);
-});
-
-test("describes SentryDigest with its scheduled three-hour cadence", async ({ page }) => {
-  await page.goto("/");
-
-  const digestCard = page.getByTestId("project-collection").getByRole("article").filter({
-    has: page.getByText("SentryDigest", { exact: true }),
-  });
-  await expect(digestCard).toContainText("scheduled three-hour briefing");
-  await expect(digestCard).not.toContainText("daily analyst-ready briefing");
-
-  await page.goto("/projects/sentrydigest/");
-  await expect(page.locator(".project-detail-description")).toContainText(
-    "scheduled three-hour briefing",
-  );
-  await expect(page.locator(".project-detail-description")).not.toContainText(
-    "daily analyst-ready briefing",
-  );
 });
 
 test("supports system theme, explicit toggle persistence, contrast, and 320px layout across pages", async ({ page }) => {

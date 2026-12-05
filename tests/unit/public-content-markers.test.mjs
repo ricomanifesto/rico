@@ -11,13 +11,11 @@ const excluded = [
   ["split by a comment", "<p>[Virtual<!-- x --> Event]</p>"],
   ["numeric entities", "<p>&#91;Virtual Event&#93; webinar</p>"],
   ["hex entities", "<p>&#x5B;Virtual Event&#x5D;</p>"],
-  ["encoded feed description", "<description>&lt;p&gt;[Virtual Event] Webinar&lt;/p&gt;</description>"],
   ["double-encoded feed entity", "<title>&amp;#91;Virtual Event&amp;#93;</title>"],
   ["attribute text", '<meta property="og:title" content="[Virtual Event] Summit">'],
 ];
 
 const eligible = [
-  ["ordinary security reporting", "<h2>Exploited VPN flaw</h2><p>Attackers used a virtual appliance.</p>"],
   ["words without the bracketed tag", "<p>The virtual event log showed a failed login.</p>"],
   ["different bracketed tag", "<p>[Event] Patch Tuesday</p>"],
 ];

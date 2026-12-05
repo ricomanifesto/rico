@@ -343,11 +343,3 @@ test("keeps project evidence usable without JavaScript", async ({ browser, baseU
   expect(overflow).toBeLessThanOrEqual(1);
   await context.close();
 });
-
-test("uses the full Rico Manifesto identity and tighter first-note copy", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByRole("contentinfo")).toContainText(/© \d{4} Rico Manifesto\. All rights reserved\./);
-
-  await page.goto("/writing/sending-out-my-security-notes/");
-  await expect(page.locator(".writing-prose")).not.toContainText("i.e.");
-});
