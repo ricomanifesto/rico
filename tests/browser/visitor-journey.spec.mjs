@@ -38,8 +38,8 @@ const projects = [
     name: "SentryInsight",
     slug: "sentryinsight",
     claim: "SentryInsight tracks active CVE exploitation in dated reports covering affected products, attack details, and patching priorities. If a new run fails validation, the site keeps the last verified report.",
-    techStack: ["Python", "LangGraph", "Pydantic", "OpenRouter"],
-    programmingLanguage: "Python",
+    techStack: ["Python", "TypeScript", "Effect", "LangGraph", "Pydantic", "OpenRouter"],
+    programmingLanguage: ["Python", "TypeScript"],
     evidenceHref: "https://sentryinsight.ricomanifesto.com/reports/",
     evidenceExternal: true,
     caseStudy: [

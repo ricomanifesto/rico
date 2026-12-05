@@ -75,8 +75,8 @@ const projectPages = [
     name: "SentryInsight",
     title: "Active Exploitation Reports",
     claim: "SentryInsight tracks active CVE exploitation in dated reports covering affected products, attack details, and patching priorities. If a new run fails validation, the site keeps the last verified report.",
-    techStack: ["Python", "LangGraph", "Pydantic", "OpenRouter"],
-    programmingLanguage: "Python",
+    techStack: ["Python", "TypeScript", "Effect", "LangGraph", "Pydantic", "OpenRouter"],
+    programmingLanguage: ["Python", "TypeScript"],
     repository: "https://github.com/ricomanifesto/SentryInsight",
     evidence: "https://sentryinsight.ricomanifesto.com/reports/",
   },
@@ -126,7 +126,7 @@ const forbiddenEmDashMarkers = [
   { label: "&#8212;", pattern: /&#8212;/ },
   { label: "&#x2014;", pattern: /&#x2014;/i },
 ];
-const aboutTechnologies = ["Python", "Go", "TypeScript", "PostgreSQL", "AWS", "LangGraph"];
+const aboutTechnologies = ["Python", "TypeScript", "Effect", "PostgreSQL", "FastAPI", "LangGraph"];
 const sentrySearchCaseStudy = {
   path: join("projects", "sentrysearch", "llm-evaluation", "index.html"),
   url: `${siteUrl}/projects/sentrysearch/llm-evaluation/`,

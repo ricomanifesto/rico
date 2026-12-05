@@ -324,14 +324,14 @@ test("exposes about technologies as a semantic list", async ({ page }) => {
   await expect(technologies.getByRole("listitem")).toHaveCount(6);
   await expect(technologies.getByRole("listitem")).toHaveText([
     "Python",
-    "Go",
     "TypeScript",
+    "Effect",
     "PostgreSQL",
-    "AWS",
+    "FastAPI",
     "LangGraph",
   ]);
 
-  for (const technology of ["Python", "Go", "TypeScript", "PostgreSQL", "AWS", "LangGraph"]) {
+  for (const technology of ["Python", "TypeScript", "Effect", "PostgreSQL", "FastAPI", "LangGraph"]) {
     await expect(technologies.getByText(technology, { exact: true })).toBeVisible();
   }
 
@@ -996,7 +996,7 @@ for (const { slug, heading, repository, programmingLanguage } of [
     slug: "sentryinsight",
     heading: "Active Exploitation Reports",
     repository: "https://github.com/ricomanifesto/SentryInsight",
-    programmingLanguage: "Python",
+    programmingLanguage: ["Python", "TypeScript"],
   },
   {
     slug: "grcinsight",

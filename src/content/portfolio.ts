@@ -58,7 +58,7 @@ export interface AboutContent {
 }
 
 export const aboutContent: AboutContent = {
-  technologies: ["Python", "Go", "TypeScript", "PostgreSQL", "AWS", "LangGraph"],
+  technologies: ["Python", "TypeScript", "Effect", "PostgreSQL", "FastAPI", "LangGraph"],
 };
 
 export const projectActionLinkBehavior: ProjectActionLinkBehavior = {
@@ -154,7 +154,7 @@ export const projects: readonly PortfolioProject[] = [
   {
     title: "Active Exploitation Reports",
     description: "SentryInsight tracks active CVE exploitation in dated reports covering affected products, attack details, and patching priorities. If a new run fails validation, the site keeps the last verified report.",
-    techStack: ["Python", "LangGraph", "Pydantic", "OpenRouter"],
+    techStack: ["Python", "TypeScript", "Effect", "LangGraph", "Pydantic", "OpenRouter"],
     links: {
       repository: {
         href: "https://github.com/ricomanifesto/SentryInsight",
@@ -178,8 +178,8 @@ export const projects: readonly PortfolioProject[] = [
       slug: "sentryinsight",
       name: "SentryInsight",
       metaDescription: "SentryInsight publishes dated active exploitation reports with CVE sources, archived issues, and automatic retention of the last verified report when a run fails validation.",
-      techStack: ["Python", "LangGraph", "Pydantic", "OpenRouter"],
-      programmingLanguages: "Python",
+      techStack: ["Python", "TypeScript", "Effect", "LangGraph", "Pydantic", "OpenRouter"],
+      programmingLanguages: ["Python", "TypeScript"],
       caseStudy: {
         audience: "Threat analysts and incident responders triaging actively exploited vulnerabilities.",
         problem: "CVE records, vendor advisories, and in-the-wild exploitation reports usually live in separate places when teams are trying to set patching order.",
