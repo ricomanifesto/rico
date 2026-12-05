@@ -261,6 +261,7 @@ requireFile(
 const forbiddenArtifacts = [
   join(dist, ".github"),
   join(dist, "analytics.js"),
+  join(dist, "vercel.json"),
   ...walkFiles(dist).filter((filePath) => filePath.toLowerCase().endsWith(".heic")),
 ];
 

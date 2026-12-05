@@ -41,7 +41,13 @@ Astro prints the local URL when the development server starts.
 npm run check
 ```
 
-The full check runs linting, Astro type checks, source-level accessibility and navigation guards, image and icon checks, browser tests, a production build, and validation of the generated `dist/` directory.
+The full check runs content marker and rendering unit tests, linting, Astro type checks, source-level accessibility, navigation, and workflow guards, image and icon checks, Playwright Chromium browser tests, a production build, and validation of the generated `dist/` directory.
+
+To run the non-browser release gate used by Vercel builds:
+
+```bash
+npm run check:release
+```
 
 Run a local production preview with:
 
@@ -52,6 +58,8 @@ npm run preview
 
 ## Deployment
 
-GitHub Actions runs the full check for same-repository pull requests, pushes to `main`, and manual runs on `main`. Fork pull requests receive the separate workflow syntax check. Only a successful push or manual run on `main` uploads `dist/` and deploys the GitHub Pages rollback.
+Vercel builds run `npm run check:release` via `vercel.json`, enforcing content marker, rendering, lint, type, accessibility, navigation, workflow, asset, build, and `dist/` output smoke checks before promoting production releases.
+
+GitHub Actions runs full `npm run check` (adding Playwright Chromium checks) for same-repository pull requests, pushes to `main`, and manual runs on `main`. Fork pull requests receive the separate workflow syntax check. Only a successful push or manual run on `main` uploads `dist/` and deploys the GitHub Pages rollback.
 
 The public domain is served by Vercel, with Cloudflare providing authoritative DNS. GitHub Pages remains a separately deployed rollback, and `public/CNAME` preserves its custom-domain configuration.

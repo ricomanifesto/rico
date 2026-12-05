@@ -69,13 +69,18 @@ if (!minimumNode || !workflow.includes(`node-version: '${minimumNode}'`)) {
   failures.push("Deployment workflow does not use the package minimum Node version");
 }
 
-for (const scriptName of ["content", "lint", "typecheck", "a11y", "images", "nav", "workflow", "browser", "build", "smoke"]) {
+for (const scriptName of ["markers", "content", "lint", "typecheck", "a11y", "images", "nav", "workflow", "browser", "build", "smoke", "check:release"]) {
   if (!packageJson.scripts?.[scriptName]) {
     failures.push(`package.json is missing ${scriptName} script`);
   }
 }
 
+if (packageJson.scripts?.build !== "astro build") {
+  failures.push('package.json build script must remain "astro build"');
+}
+
 for (const command of [
+  "npm run markers",
   "npm run content",
   "npm run lint",
   "npm run typecheck",
@@ -89,6 +94,52 @@ for (const command of [
 ]) {
   if (!packageJson.scripts.check?.includes(command)) {
     failures.push(`Full check does not include ${command}`);
+  }
+}
+
+const releaseCommands = [
+  "npm run markers",
+  "npm run content",
+  "npm run lint",
+  "npm run typecheck",
+  "npm run a11y",
+  "npm run images",
+  "npm run nav",
+  "npm run workflow",
+  "npm run build",
+  "npm run smoke",
+];
+const releaseCheck = packageJson.scripts?.["check:release"] ?? "";
+const releaseSteps = releaseCheck.split("&&").map((step) => step.trim()).filter(Boolean);
+let previousReleaseIndex = -1;
+for (const command of releaseCommands) {
+  const index = releaseSteps.indexOf(command);
+  if (index === -1) {
+    failures.push(`Release check does not include ${command}`);
+  } else if (index <= previousReleaseIndex) {
+    failures.push(`Release check runs ${command} out of order`);
+  } else {
+    previousReleaseIndex = index;
+  }
+}
+if (releaseSteps.includes("npm run browser") || /\bbrowser\b/.test(releaseCheck)) {
+  failures.push("Release check must exclude browser checks");
+}
+
+const vercelConfigPath = join(root, "vercel.json");
+if (!existsSync(vercelConfigPath)) {
+  failures.push("Missing root vercel.json");
+} else {
+  try {
+    const vercelConfig = JSON.parse(read("vercel.json"));
+    if (vercelConfig?.buildCommand !== "npm run check:release") {
+      failures.push('vercel.json buildCommand must be "npm run check:release"');
+    }
+    if (vercelConfig?.outputDirectory !== "dist") {
+      failures.push('vercel.json outputDirectory must be "dist"');
+    }
+  } catch {
+    failures.push("vercel.json must be valid JSON");
   }
 }
 
