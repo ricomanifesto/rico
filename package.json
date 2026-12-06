@@ -18,13 +18,14 @@
     "a11y": "node scripts/check-source-accessibility.mjs",
     "images": "npm run brand:icons:check && node scripts/check-source-images.mjs",
     "nav": "node scripts/check-source-navigation.mjs",
+    "surfaces": "node scripts/check-surface-contracts.mjs",
     "workflow": "node scripts/check-source-workflow.mjs",
     "browser": "node scripts/clean-test-artifacts.mjs && playwright install chromium && playwright test",
     "smoke": "node scripts/check-build-output.mjs",
     "markers": "node --test tests/unit/public-content-markers.test.mjs",
     "content": "node --test tests/unit/content-rendering.test.mjs",
-    "check:release": "npm run markers && npm run brand:icons:test && npm run content && npm run lint && npm run typecheck && npm run a11y && npm run images && npm run nav && npm run workflow && npm run build && npm run smoke",
-    "check": "npm run markers && npm run brand:icons:test && npm run content && npm run lint && npm run typecheck && npm run a11y && npm run images && npm run nav && npm run workflow && npm run browser && npm run build && npm run smoke",
+    "check:release": "npm run markers && npm run brand:icons:test && npm run content && npm run lint && npm run typecheck && npm run a11y && npm run images && npm run nav && npm run surfaces && npm run workflow && npm run build && npm run smoke",
+    "check": "npm run markers && npm run brand:icons:test && npm run content && npm run lint && npm run typecheck && npm run a11y && npm run images && npm run nav && npm run surfaces && npm run workflow && npm run browser && npm run build && npm run smoke",
     "preview": "astro preview"
   },
   "dependencies": {

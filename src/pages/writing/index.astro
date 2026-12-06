@@ -69,7 +69,11 @@ const structuredData = {
         </div>
       </header>
 
-      <section aria-labelledby="writing-archive-heading" class="writing-archive">
+      <section
+        aria-labelledby="writing-archive-heading"
+        class="writing-archive"
+        data-contract="Writing.ArticleIndex.v1"
+      >
         <h2 id="writing-archive-heading" class="sr-only">Writing archive</h2>
         {posts.map((post) => {
           const publishedAt = post.data.publishedAt.toISOString().slice(0, 10);

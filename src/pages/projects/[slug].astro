@@ -76,7 +76,11 @@ const structuredData = {
           </ul>
         </header>
 
-        <section aria-labelledby="project-story-heading" class="project-detail-story">
+        <section
+          aria-labelledby="project-story-heading"
+          class="project-detail-story"
+          data-contract="Portfolio.CaseStudyStory.v1"
+        >
           <h2 id="project-story-heading">What this project changes</h2>
           <dl class="project-story-grid">
             <div class="project-story-item">
@@ -142,7 +146,11 @@ const structuredData = {
           )}
         </div>
 
-        <section aria-labelledby="project-evidence-heading" class="project-detail-evidence">
+        <section
+          aria-labelledby="project-evidence-heading"
+          class="project-detail-evidence"
+          data-contract="Portfolio.EvidenceLink.v1"
+        >
           <h2 id="project-evidence-heading">Inspect the evidence</h2>
           <a
             href={project.page.evidence.href}

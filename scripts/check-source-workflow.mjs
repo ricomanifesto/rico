@@ -69,7 +69,7 @@ if (!minimumNode || !workflow.includes(`node-version: '${minimumNode}'`)) {
   failures.push("Deployment workflow does not use the package minimum Node version");
 }
 
-for (const scriptName of ["markers", "content", "lint", "typecheck", "a11y", "images", "nav", "workflow", "browser", "build", "smoke", "check:release"]) {
+for (const scriptName of ["markers", "content", "lint", "typecheck", "a11y", "images", "nav", "surfaces", "workflow", "browser", "build", "smoke", "check:release"]) {
   if (!packageJson.scripts?.[scriptName]) {
     failures.push(`package.json is missing ${scriptName} script`);
   }
@@ -87,6 +87,7 @@ for (const command of [
   "npm run a11y",
   "npm run images",
   "npm run nav",
+  "npm run surfaces",
   "npm run workflow",
   "npm run browser",
   "npm run build",
@@ -105,6 +106,7 @@ const releaseCommands = [
   "npm run a11y",
   "npm run images",
   "npm run nav",
+  "npm run surfaces",
   "npm run workflow",
   "npm run build",
   "npm run smoke",
@@ -196,6 +198,7 @@ for (const removedBehavior of ["projectCarouselBehavior", "aboutBehavior", "foot
 for (const script of [
   "scripts/check-source-accessibility.mjs",
   "scripts/check-source-navigation.mjs",
+  "scripts/check-surface-contracts.mjs",
   "scripts/check-source-workflow.mjs",
 ]) {
   const scriptPath = join(root, script);

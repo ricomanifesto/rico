@@ -16,7 +16,12 @@ const projectActionLabels: Record<ProjectActionLinkKind, string> = {
 
 export default function ProjectsSection() {
   return (
-    <section id="projects" aria-labelledby="projects-heading" className="portfolio-section">
+    <section
+      id="projects"
+      aria-labelledby="projects-heading"
+      className="portfolio-section"
+      data-contract="Portfolio.SelectedWork.v1"
+    >
       <div className="projects-content">
         <h2 id="projects-heading" className="section-title">
           Selected work

@@ -1,12 +1,17 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
-import { findExcludedMarkers } from "./public-content-markers.mjs";
+import { assertPublicArtifactPath, findExcludedMarkers } from "./public-content-markers.mjs";
 
 const root = process.cwd();
 const dist = process.env.BUILD_OUTPUT_DIR || join(root, "dist");
 const indexPath = join(dist, "index.html");
 const sourceContentPath = join(root, "src", "content", "portfolio.ts");
+const primitivesContract = JSON.parse(
+  readFileSync(join(root, "contracts", "portfolio-primitives-v1.json"), "utf8"),
+);
+const expectedSurfaceContracts = primitivesContract.epistemic_surface_contracts?.rico ?? [];
+const observedSurfaceContracts = new Set();
 
 const siteUrl = "https://ricomanifesto.com";
 const newsletterWritingPost = {
@@ -271,6 +276,15 @@ for (const artifactPath of forbiddenArtifacts) {
   }
 }
 
+for (const artifactPath of walkFiles(dist)) {
+  const relativePath = relative(dist, artifactPath).split(sep).join("/");
+  try {
+    assertPublicArtifactPath(relativePath);
+  } catch (error) {
+    failures.push(`Public artifact boundary violation for ${relativePath}: ${error.message}`);
+  }
+}
+
 for (const artifactPath of walkFiles(dist).filter(isTextArtifact)) {
   const artifact = readFileSync(artifactPath, "utf8");
   const relativePath = artifactPath.replace(`${dist}/`, "");
@@ -516,10 +530,14 @@ if (existsSync(indexPath)) {
   for (const [label, expected] of [
     ["footer newsletter link", `href="${newsletterWritingPost.newsletterUrl}"`],
     ["footer newsletter label", ">Newsletter</a>"],
+    ["selected work surface contract", 'data-contract="Portfolio.SelectedWork.v1"'],
   ]) {
     if (!index.includes(expected)) {
       failures.push(`Built index is missing ${label}`);
     }
+  }
+  if (index.includes('data-contract="Portfolio.SelectedWork.v1"')) {
+    observedSurfaceContracts.add("Portfolio.SelectedWork.v1");
   }
 }
 
@@ -596,10 +614,14 @@ if (existsSync(writingArchivePath)) {
     ["email subscribe link", `href="${newsletterWritingPost.newsletterUrl}"`],
     ["Subscribe by email label", "Subscribe by email"],
     ["footer newsletter label", ">Newsletter</a>"],
+    ["writing archive surface contract", 'data-contract="Writing.ArticleIndex.v1"'],
   ]) {
     if (!writingArchive.includes(expected)) {
       failures.push(`Writing archive is missing ${label}`);
     }
+  }
+  if (writingArchive.includes('data-contract="Writing.ArticleIndex.v1"')) {
+    observedSurfaceContracts.add("Writing.ArticleIndex.v1");
   }
 }
 
@@ -886,10 +908,18 @@ for (const { slug, name, title, claim, techStack, programmingLanguage, repositor
     ["repository link", `href="${repository}"`],
     ["evidence link", `href="${evidence}"`],
     ["structured data", 'type="application/ld+json"'],
+    ["case study story surface contract", 'data-contract="Portfolio.CaseStudyStory.v1"'],
+    ["evidence link surface contract", 'data-contract="Portfolio.EvidenceLink.v1"'],
   ]) {
     if (!projectPage.includes(expected)) {
       failures.push(`${slug} project page is missing ${label}`);
     }
+  }
+  if (projectPage.includes('data-contract="Portfolio.CaseStudyStory.v1"')) {
+    observedSurfaceContracts.add("Portfolio.CaseStudyStory.v1");
+  }
+  if (projectPage.includes('data-contract="Portfolio.EvidenceLink.v1"')) {
+    observedSurfaceContracts.add("Portfolio.EvidenceLink.v1");
   }
 
   const projectStackItems = Array.from(
@@ -1094,6 +1124,16 @@ for (const [label, pattern] of [
 ]) {
   if (!pattern.test(builtCss)) {
     failures.push(`Built CSS is missing ${label}`);
+  }
+}
+
+if (!Array.isArray(expectedSurfaceContracts) || expectedSurfaceContracts.length === 0) {
+  failures.push("contracts/portfolio-primitives-v1.json is missing epistemic_surface_contracts.rico");
+} else {
+  for (const contractId of expectedSurfaceContracts) {
+    if (!observedSurfaceContracts.has(contractId)) {
+      failures.push(`Built output is missing epistemic surface contract: ${contractId}`);
+    }
   }
 }
 
