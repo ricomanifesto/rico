@@ -652,7 +652,7 @@
   align-items: center;
   gap: 0.45rem;
   color: var(--portfolio-muted);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
 }
 
@@ -940,7 +940,7 @@ html[data-theme="dark"] .theme-icon-moon {
 .writing-breadcrumbs {
   margin-bottom: 2rem;
   color: var(--portfolio-muted);
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   line-height: 1.6;
 }
 
@@ -1081,7 +1081,7 @@ html[data-theme="dark"] .theme-icon-moon {
 .writing-topic-list li {
   display: inline-flex;
   align-items: center;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   line-height: 1.4;
 }
 
