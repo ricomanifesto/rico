@@ -527,6 +527,12 @@ test("links the homepage to the first-party article", async ({ page }) => {
     writingSection.getByRole("heading", { level: 3, name: "I Thought I Was Reading a Repo" }),
   ).toHaveCount(0);
   await expect(
+    writingSection.getByRole("heading", { level: 3, name: "What Overwriting State Hid in My Security Tools" }),
+  ).toBeVisible();
+  await expect(
+    writingSection.getByRole("link", { name: "Read What Overwriting State Hid in My Security Tools" }),
+  ).toHaveAttribute("href", "/writing/what-overwriting-state-hid-in-my-security-tools/");
+  await expect(
     writingSection.getByRole("heading", { level: 3, name: "Sending Out My Security Notes" }),
   ).toBeVisible();
   await expect(
@@ -539,6 +545,15 @@ test("links the homepage to the first-party article", async ({ page }) => {
   expect(structuredData["@graph"].some(
     (entry) => entry["@id"] === "https://ricomanifesto.com/writing/i-thought-i-was-reading-a-repo/#article",
   )).toBe(false);
+  const architectureBlogPosting = structuredData["@graph"].find(
+    (entry) => entry["@id"] === "https://ricomanifesto.com/writing/what-overwriting-state-hid-in-my-security-tools/#article",
+  );
+  expect(architectureBlogPosting).toMatchObject({
+    url: "https://ricomanifesto.com/writing/what-overwriting-state-hid-in-my-security-tools/",
+    headline: "What Overwriting State Hid in My Security Tools",
+    image: "https://ricomanifesto.com/images/writing/what-overwriting-state-hid-in-my-security-tools.png",
+    datePublished: "2026-12-06",
+  });
   const newsletterBlogPosting = structuredData["@graph"].find(
     (entry) => entry["@id"] === "https://ricomanifesto.com/writing/sending-out-my-security-notes/#article",
   );
@@ -565,6 +580,9 @@ test("serves the writing archive as crawlable HTML", async ({ page }) => {
     "https://newsletter.ricomanifesto.com/",
   );
   await expect(
+    page.getByRole("link", { name: "Read What Overwriting State Hid in My Security Tools" }),
+  ).toHaveAttribute("href", "/writing/what-overwriting-state-hid-in-my-security-tools/");
+  await expect(
     page.getByRole("link", { name: "Read Sending Out My Security Notes" }),
   ).toHaveAttribute("href", "/writing/sending-out-my-security-notes/");
   await expect(
@@ -581,6 +599,11 @@ test("serves the writing archive as crawlable HTML", async ({ page }) => {
 test("exposes the Writing hierarchy as visible and structured breadcrumbs", async ({ page }) => {
   for (const { href, currentName, expectedItems } of [
     { href: "/writing/", currentName: "Writing", expectedItems: 2 },
+    {
+      href: "/writing/what-overwriting-state-hid-in-my-security-tools/",
+      currentName: "What Overwriting State Hid in My Security Tools",
+      expectedItems: 3,
+    },
     {
       href: "/writing/sending-out-my-security-notes/",
       currentName: "Sending Out My Security Notes",
@@ -608,6 +631,10 @@ test("keeps Writing content below the tablet header", async ({ page }) => {
 
   for (const { href, selector } of [
     { href: "/writing/", selector: ".writing-eyebrow" },
+    {
+      href: "/writing/what-overwriting-state-hid-in-my-security-tools/",
+      selector: ".writing-article",
+    },
     {
       href: "/writing/sending-out-my-security-notes/",
       selector: ".writing-article",
@@ -707,6 +734,98 @@ test("serves the newsletter announcement article with metadata and subscribe lin
     scrollWidth: document.documentElement.scrollWidth,
   }));
   expect(viewportMetrics.scrollWidth).toBe(viewportMetrics.clientWidth);
+});
+
+test("renders the architecture field note with responsive causal diagrams and zero-JS support", async ({ page, browser, baseURL }) => {
+  const route = "/writing/what-overwriting-state-hid-in-my-security-tools/";
+  const expectedStems = ["causal-state-binding", "pipeline-pruning"];
+
+  for (const { viewport, expectedSuffix } of [
+    { viewport: { width: 1280, height: 900 }, expectedSuffix: ".svg" },
+    { viewport: { width: 900, height: 800 }, expectedSuffix: ".svg" },
+    { viewport: { width: 390, height: 844 }, expectedSuffix: "-mobile.svg" },
+    { viewport: { width: 320, height: 740 }, expectedSuffix: "-mobile.svg" },
+  ]) {
+    await page.setViewportSize(viewport);
+    const response = await page.goto(route);
+
+    expect(response?.status()).toBe(200);
+    await expect(page.locator("astro-island")).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Skip to main content" })).toBeAttached();
+    await expect(page.getByRole("banner")).toBeVisible();
+    await expect(page.locator("main#main-content")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "What Overwriting State Hid in My Security Tools" }),
+    ).toBeVisible();
+    await expect(page.getByText("2 min read", { exact: true })).toBeVisible();
+    await expect(page.getByRole("contentinfo")).toContainText("Rico Manifesto");
+
+    const diagrams = page.locator(".writing-prose picture.writing-diagram");
+    await expect(diagrams).toHaveCount(2);
+
+    for (let index = 0; index < expectedStems.length; index += 1) {
+      const stem = expectedStems[index];
+      const diagram = diagrams.nth(index);
+      const source = diagram.locator('source[media="(max-width: 680px)"]');
+      const img = diagram.locator("img");
+
+      await expect(source).toHaveAttribute("srcset", `/images/writing/${stem}-mobile.svg`);
+      await expect(img).toHaveAttribute("src", `/images/writing/${stem}.svg`);
+      await expect(img).toHaveAttribute("loading", "lazy");
+      await expect(img).toHaveAttribute("decoding", "async");
+
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate((el) => ({
+        complete: el.complete,
+        naturalWidth: el.naturalWidth,
+        currentSrc: el.currentSrc,
+      }))).toMatchObject({
+        complete: true,
+        currentSrc: expect.stringMatching(new RegExp(`/images/writing/${stem}${expectedSuffix.replace(".", "\\.")}$`)),
+      });
+      const naturalWidth = await img.evaluate((el) => el.naturalWidth);
+      expect(naturalWidth).toBeGreaterThan(0);
+    }
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(0);
+  }
+
+  const noJsContext = await browser.newContext({
+    baseURL,
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+  });
+  try {
+    const noJsPage = await noJsContext.newPage();
+    const response = await noJsPage.goto(route);
+    expect(response?.status()).toBe(200);
+    await expect(
+      noJsPage.getByRole("heading", { level: 1, name: "What Overwriting State Hid in My Security Tools" }),
+    ).toBeVisible();
+    await expect(noJsPage.locator(".writing-prose picture.writing-diagram")).toHaveCount(2);
+    for (let index = 0; index < expectedStems.length; index += 1) {
+      const stem = expectedStems[index];
+      const img = noJsPage.locator(".writing-prose picture.writing-diagram img").nth(index);
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate((el) => ({
+        complete: el.complete,
+        naturalWidth: el.naturalWidth,
+        currentSrc: el.currentSrc,
+      }))).toMatchObject({
+        complete: true,
+        currentSrc: expect.stringMatching(new RegExp(`/images/writing/${stem}-mobile\\.svg$`)),
+      });
+    }
+    const noJsOverflow = await noJsPage.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(noJsOverflow).toBe(0);
+  } finally {
+    await noJsContext.close();
+  }
 });
 
 test("keeps newsletter entry points accessible across writing, footer, and privacy pages", async ({ page }) => {
@@ -827,7 +946,8 @@ test("publishes content-backed modification dates for Writing routes", async ({ 
   expect(response.headers()["content-type"]).toContain("xml");
   const body = await response.text();
   for (const [url, lastModified] of [
-    ["https://ricomanifesto.com/writing/", "2026-11-23"],
+    ["https://ricomanifesto.com/writing/", "2026-12-06"],
+    ["https://ricomanifesto.com/writing/what-overwriting-state-hid-in-my-security-tools/", "2026-12-06"],
     ["https://ricomanifesto.com/writing/sending-out-my-security-notes/", "2026-11-23"],
   ]) {
     const entry = Array.from(body.matchAll(/<url>[\s\S]*?<\/url>/g), ([match]) => match)
@@ -1053,6 +1173,7 @@ test("supports system theme, explicit toggle persistence, contrast, and 320px la
 
   for (const route of [
     "/writing/",
+    "/writing/what-overwriting-state-hid-in-my-security-tools/",
     "/writing/sending-out-my-security-notes/",
     "/projects/sentrysearch/",
     "/projects/sentrysearch/llm-evaluation/",

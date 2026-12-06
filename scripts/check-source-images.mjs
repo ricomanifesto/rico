@@ -63,19 +63,29 @@ if (fs.existsSync(socialCardPath)) {
   }
 }
 
-const newsletterSocialCardPath = path.join(root, "public/brand/writing/sending-out-my-security-notes.svg");
-if (fs.existsSync(newsletterSocialCardPath)) {
-  const newsletterSocialCardSource = fs.readFileSync(newsletterSocialCardPath, "utf8");
-  if (!/data-mark="editorial-r-period"/.test(newsletterSocialCardSource)) {
-    failures.push("sending-out-my-security-notes.svg uses the editorial R period identity");
+const writingSocialCardFiles = [
+  "brand/writing/sending-out-my-security-notes.svg",
+  "brand/writing/what-overwriting-state-hid-in-my-security-tools.svg",
+];
+
+for (const relativeCardPath of writingSocialCardFiles) {
+  const cardPath = path.join(root, "public", relativeCardPath);
+  if (!fs.existsSync(cardPath)) {
+    continue;
+  }
+
+  const cardName = path.basename(relativeCardPath);
+  const cardSource = fs.readFileSync(cardPath, "utf8");
+  if (!/data-mark="editorial-r-period"/.test(cardSource)) {
+    failures.push(`${cardName} uses the editorial R period identity`);
   }
   for (const color of ["#11151b", "#f1eee7", "#8db7df"]) {
-    if (!newsletterSocialCardSource.includes(color)) {
-      failures.push(`sending-out-my-security-notes.svg includes the ${color} editorial palette token`);
+    if (!cardSource.includes(color)) {
+      failures.push(`${cardName} includes the ${color} editorial palette token`);
     }
   }
-  if (/#0a192f|#66b2ff/i.test(newsletterSocialCardSource)) {
-    failures.push("sending-out-my-security-notes.svg excludes the retired navy and electric-blue palette");
+  if (/#0a192f|#66b2ff/i.test(cardSource)) {
+    failures.push(`${cardName} excludes the retired navy and electric-blue palette`);
   }
 }
 
@@ -85,7 +95,7 @@ const requiredBrandFiles = [
   "safari-pinned-tab.svg",
   "site.webmanifest",
   "brand/social-card.svg",
-  "brand/writing/sending-out-my-security-notes.svg",
+  ...writingSocialCardFiles,
 ];
 
 const requiredBrandImages = [
@@ -95,7 +105,15 @@ const requiredBrandImages = [
   { src: "icons/icon-512-maskable.png", width: 512, height: 512 },
   { src: "images/social-card.png", width: 1200, height: 630 },
   { src: "images/writing/sending-out-my-security-notes.png", width: 1200, height: 630 },
+  { src: "images/writing/what-overwriting-state-hid-in-my-security-tools.png", width: 1200, height: 630 },
   { src: "images/profile-384.webp", width: 384, height: 833 },
+];
+
+const requiredWritingDiagrams = [
+  { src: "images/writing/causal-state-binding.svg", width: 920, height: 504 },
+  { src: "images/writing/causal-state-binding-mobile.svg", width: 460, height: 756 },
+  { src: "images/writing/pipeline-pruning.svg", width: 920, height: 524 },
+  { src: "images/writing/pipeline-pruning-mobile.svg", width: 460, height: 688 },
 ];
 
 const projectIllustrationAssets = [
@@ -122,6 +140,7 @@ const rasterAssetBudgets = [
   { src: "icons/icon-512-maskable.png", type: "png", maxBytes: 50 * 1024, maxBitDepth: 8 },
   { src: "images/social-card.png", type: "png", maxBytes: 100 * 1024, maxBitDepth: 8 },
   { src: "images/writing/sending-out-my-security-notes.png", type: "png", maxBytes: 200 * 1024, maxBitDepth: 8 },
+  { src: "images/writing/what-overwriting-state-hid-in-my-security-tools.png", type: "png", maxBytes: 200 * 1024, maxBitDepth: 8 },
   ...projectIllustrationAssets.map(({ src, maxBytes }) => ({ src, type: "jpg", maxBytes })),
   ...projectIllustrationWebpVariants.map(({ src, type, maxBytes }) => ({ src, type, maxBytes })),
 ];
@@ -129,6 +148,24 @@ const rasterAssetBudgets = [
 for (const brandFile of requiredBrandFiles) {
   if (!fs.existsSync(path.join(root, "public", brandFile))) {
     failures.push(`${brandFile}: required brand asset exists`);
+  }
+}
+
+for (const diagram of requiredWritingDiagrams) {
+  const diagramPath = path.join(root, "public", diagram.src);
+  if (!fs.existsSync(diagramPath)) {
+    failures.push(`${diagram.src}: required writing diagram SVG exists`);
+    continue;
+  }
+
+  const rootTag = fs.readFileSync(diagramPath, "utf8").match(/<svg\b[^>]*>/i)?.[0] ?? "";
+  const actualWidth = Number(rootTag.match(/\bwidth="(\d+)"/i)?.[1]);
+  const actualHeight = Number(rootTag.match(/\bheight="(\d+)"/i)?.[1]);
+
+  if (actualWidth !== diagram.width || actualHeight !== diagram.height) {
+    failures.push(
+      `${diagram.src}: expected root <svg> dimensions ${diagram.width}x${diagram.height}, received ${actualWidth || "missing"}x${actualHeight || "missing"}`,
+    );
   }
 }
 

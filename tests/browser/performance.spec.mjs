@@ -315,6 +315,7 @@ test("defers homepage island hydration to client:idle while keeping static route
 
   for (const staticRoute of [
     "/writing/",
+    "/writing/what-overwriting-state-hid-in-my-security-tools/",
     "/writing/sending-out-my-security-notes/",
     "/projects/sentrysearch/",
     "/privacy/",

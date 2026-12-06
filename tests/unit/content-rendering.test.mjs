@@ -306,6 +306,30 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(!existsSync(join(output, "writing", `${draftSlug}.md`)), "draft writing entry has no Markdown twin");
       assert.match(html, /<link rel="alternate" type="text\/markdown" title="Markdown version" href="\/writing\/formatting&amp;notes(?:&#39;|')edition\.md">/);
     });
+
+    await t.test("upgrades writing SVG diagrams to responsive <picture> in HTML while keeping Markdown twins pure", async () => {
+      const postHtml = await readFile(
+        join(output, "writing", "what-overwriting-state-hid-in-my-security-tools", "index.html"),
+        "utf8",
+      );
+      const postMd = await readFile(
+        join(output, "writing", "what-overwriting-state-hid-in-my-security-tools.md"),
+        "utf8",
+      );
+
+      assert.match(
+        postHtml,
+        /<picture class="writing-diagram"><source media="\(max-width: 680px\)" srcset="\/images\/writing\/causal-state-binding-mobile\.svg"><img src="\/images\/writing\/causal-state-binding\.svg" alt="In-place overwrite versus same-commit event log and read view" width="920" height="504" loading="lazy" decoding="async"><\/picture>/,
+      );
+      assert.match(
+        postHtml,
+        /<picture class="writing-diagram"><source media="\(max-width: 680px\)" srcset="\/images\/writing\/pipeline-pruning-mobile\.svg"><img src="\/images\/writing\/pipeline-pruning\.svg" alt="Causal pruning across static security pipelines" width="920" height="524" loading="lazy" decoding="async"><\/picture>/,
+      );
+      assert.ok(!postHtml.includes("<astro-island"));
+      assert.ok(postMd.includes("![In-place overwrite versus same-commit event log and read view](/images/writing/causal-state-binding.svg)"));
+      assert.ok(postMd.includes("![Causal pruning across static security pipelines](/images/writing/pipeline-pruning.svg)"));
+      assert.ok(!postMd.includes("<picture"));
+    });
   } finally {
     await rm(fixtureDirectory, { recursive: true, force: true });
     await rm(output, { recursive: true, force: true });

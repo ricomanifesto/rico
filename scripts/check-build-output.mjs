@@ -25,6 +25,37 @@ const newsletterWritingPost = {
   newsletterUrl: "https://newsletter.ricomanifesto.com/",
   newsletterPrivacyUrl: "https://newsletter.ricomanifesto.com/privacy/",
 };
+const architectureWritingPost = {
+  slug: "what-overwriting-state-hid-in-my-security-tools",
+  path: join("writing", "what-overwriting-state-hid-in-my-security-tools", "index.html"),
+  markdownPath: join("writing", "what-overwriting-state-hid-in-my-security-tools.md"),
+  url: `${siteUrl}/writing/what-overwriting-state-hid-in-my-security-tools/`,
+  markdownUrl: `${siteUrl}/writing/what-overwriting-state-hid-in-my-security-tools.md`,
+  title: "What Overwriting State Hid in My Security Tools",
+  description: "Static sites look stateless, and event sourcing usually looks like extra infrastructure. Tracing what breaks when a job dies mid-request or a report gets re-evaluated pointed me to a quieter middle ground.",
+  publishedAt: "2026-12-06",
+  imagePath: "/images/writing/what-overwriting-state-hid-in-my-security-tools.png",
+  imageAlt: "Editorial header card for What Overwriting State Hid in My Security Tools on Rico Manifesto.",
+  diagrams: [
+    {
+      stem: "causal-state-binding",
+      alt: "In-place overwrite versus same-commit event log and read view",
+      width: 920,
+      height: 504,
+    },
+    {
+      stem: "pipeline-pruning",
+      alt: "Causal pruning across static security pipelines",
+      width: 920,
+      height: 524,
+    },
+  ],
+  commitPinnedLinks: [
+    "https://github.com/ricomanifesto/SentryDigest/blob/a34f90617aa85b8cb62d38b322f583025dfd29ff/publication/src/store.ts#L8-L81",
+    "https://github.com/ricomanifesto/SentryInsight/blob/a2b2bd357f10edeb1cc48f0c555dbe5a7654cdc8/scripts/check_schedule_preflight.mjs#L307-L430",
+    "https://github.com/ricomanifesto/SentrySearch/blob/6f2140b3b7a5a88637f79839e501a50b32af2647/src/storage/models.py#L261-L309",
+  ],
+};
 const forbiddenPublicHostMarkers = [
   "pages.dev",
   "workers.dev",
@@ -245,6 +276,22 @@ requireFile(
   join(dist, newsletterWritingPost.imagePath.replace(/^\//, "")),
   "newsletter announcement social image",
 );
+requireFile(join(dist, architectureWritingPost.path), "architecture field note writing article");
+requireFile(
+  join(dist, architectureWritingPost.markdownPath),
+  "architecture field note Markdown twin",
+);
+requireFile(
+  join(dist, architectureWritingPost.imagePath.replace(/^\//, "")),
+  "architecture field note social image",
+);
+for (const { stem } of architectureWritingPost.diagrams) {
+  requireFile(join(dist, "images", "writing", `${stem}.svg`), `${stem} desktop diagram SVG`);
+  requireFile(
+    join(dist, "images", "writing", `${stem}-mobile.svg`),
+    `${stem} mobile diagram SVG`,
+  );
+}
 
 for (const removedArtifactPath of removedWritingPosts.flatMap((post) => [
   post.path,
@@ -580,6 +627,7 @@ if (existsSync(sitemapPath)) {
     `${siteUrl}/privacy/`,
     `${siteUrl}/writing/`,
     newsletterWritingPost.url,
+    architectureWritingPost.url,
     ...projectPages.map(({ slug }) => `${siteUrl}/projects/${slug}/`),
     sentrySearchCaseStudy.url,
   ];
@@ -630,6 +678,7 @@ if (existsSync(writingArchivePath)) {
     ["heading", "<h1>Writing</h1>"],
     ["canonical URL", `<link rel="canonical" href="${siteUrl}/writing/">`],
     ["newsletter article link", 'href="/writing/sending-out-my-security-notes/"'],
+    ["architecture field note link", `href="/writing/${architectureWritingPost.slug}/"`],
     ["RSS link", 'href="/rss.xml"'],
     ["email subscribe link", `href="${newsletterWritingPost.newsletterUrl}"`],
     ["Subscribe by email label", "Subscribe by email"],
@@ -670,6 +719,64 @@ if (existsSync(newsletterWritingPostPath)) {
   }
 }
 
+const architectureWritingPostPath = join(dist, architectureWritingPost.path);
+if (existsSync(architectureWritingPostPath)) {
+  const article = readFileSync(architectureWritingPostPath, "utf8");
+
+  for (const [label, expected] of [
+    ["title", `<title>${architectureWritingPost.title} | Michael Rico</title>`],
+    ["heading", `<h1>${architectureWritingPost.title}</h1>`],
+    ["description", architectureWritingPost.description],
+    ["canonical URL", `<link rel="canonical" href="${architectureWritingPost.url}">`],
+    ["article metadata", '<meta property="og:type" content="article">'],
+    ["publication date", `<meta property="article:published_time" content="${architectureWritingPost.publishedAt}">`],
+    ["reading time", "<span>2 min read</span>"],
+    ["social image", `<meta property="og:image" content="${siteUrl}${architectureWritingPost.imagePath}">`],
+    ["social image alt", `<meta property="og:image:alt" content="${architectureWritingPost.imageAlt}">`],
+    ["BlogPosting image", `"image":"${siteUrl}${architectureWritingPost.imagePath}"`],
+    ["BlogPosting structured data", '"@type":"BlogPosting"'],
+    ...architectureWritingPost.commitPinnedLinks.map((url) => [
+      `commit-pinned link ${url}`,
+      `href="${url}"`,
+    ]),
+  ]) {
+    if (!article.includes(expected)) {
+      failures.push(`Architecture field note article is missing ${label}`);
+    }
+  }
+
+  for (const { stem, alt, width, height } of architectureWritingPost.diagrams) {
+    const picturePattern = new RegExp(
+      `<picture class="writing-diagram">\\s*<source(?=[^>]*media="\\(max-width: 680px\\)")(?=[^>]*srcset="/images/writing/${escapeRegExp(stem)}-mobile\\.svg")[^>]*>\\s*<img(?=[^>]*src="/images/writing/${escapeRegExp(stem)}\\.svg")(?=[^>]*alt="${escapeRegExp(alt)}")(?=[^>]*width="${width}")(?=[^>]*height="${height}")(?=[^>]*loading="lazy")(?=[^>]*decoding="async")[^>]*>\\s*</picture>`,
+    );
+    if (!picturePattern.test(article)) {
+      failures.push(`Architecture field note article is missing responsive <picture class="writing-diagram"> for ${stem}`);
+    }
+  }
+}
+
+const architectureWritingMarkdownPath = join(dist, architectureWritingPost.markdownPath);
+if (existsSync(architectureWritingMarkdownPath)) {
+  const markdown = readFileSync(architectureWritingMarkdownPath, "utf8");
+
+  if (markdown.includes("<picture")) {
+    failures.push("Architecture field note Markdown twin unexpectedly contains raw <picture HTML");
+  }
+
+  for (const { stem, alt } of architectureWritingPost.diagrams) {
+    const expectedMarkdownImage = `![${alt}](/images/writing/${stem}.svg)`;
+    if (!markdown.includes(expectedMarkdownImage)) {
+      failures.push(`Architecture field note Markdown twin is missing pure Markdown image: ${expectedMarkdownImage}`);
+    }
+  }
+
+  for (const url of architectureWritingPost.commitPinnedLinks) {
+    if (!markdown.includes(url)) {
+      failures.push(`Architecture field note Markdown twin is missing commit-pinned link: ${url}`);
+    }
+  }
+}
+
 const rssPath = join(dist, "rss.xml");
 if (existsSync(rssPath)) {
   const rssFeed = readFileSync(rssPath, "utf8");
@@ -679,6 +786,8 @@ if (existsSync(rssPath)) {
     'href="/rss.xsl"',
     newsletterWritingPost.title,
     newsletterWritingPost.url,
+    architectureWritingPost.title,
+    architectureWritingPost.url,
     "<rss",
   ]) {
     if (!rssFeed.includes(expected)) {
@@ -728,6 +837,9 @@ if (existsSync(llmsPath)) {
       `${siteUrl}/writing/sending-out-my-security-notes.md`,
     ],
     ["newsletter article date", newsletterWritingPost.publishedAt],
+    ["architecture field note URL", architectureWritingPost.url],
+    ["architecture field note Markdown twin", architectureWritingPost.markdownUrl],
+    ["architecture field note date", architectureWritingPost.publishedAt],
   ];
 
   for (const { slug, claim, repository } of projectPages) {

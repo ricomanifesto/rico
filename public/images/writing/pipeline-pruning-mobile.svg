@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="688" viewBox="0 0 460 688" fill="none" role="img" aria-labelledby="pm-title pm-desc">
+  <title id="pm-title">Causal pruning across static security pipelines</title>
+  <desc id="pm-desc">Stacked mobile diagram showing how live CDN release descriptors and the Git CAS publication-state log route scheduled runs across settled pruning, crash recovery, and fingerprint-gated synthesis.</desc>
+  <defs>
+    <marker id="pm-ink" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1.5L6.5 4L1 6.5" fill="none" stroke="#3c495b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="pm-prune" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1.5L6.5 4L1 6.5" fill="none" stroke="#1f6a52" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="pm-warn" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1.5L6.5 4L1 6.5" fill="none" stroke="#b55239" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="pm-accent" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1.5L6.5 4L1 6.5" fill="none" stroke="#075caa" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  <!-- Header -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif">
+    <text x="16" y="26" fill="#1a2637" font-size="18" font-weight="700">Causal Pruning Across Static Pipelines</text>
+    <text x="16" y="48" fill="#3c495b" font-size="13.5">Live CDN descriptor + Git CAS log route each scheduled run:</text>
+  </g>
+
+  <!-- Shared Inputs -> Host Preflight -->
+  <rect x="16" y="68" width="204" height="40" rx="6" fill="#f5f1e6" stroke="#8c8577" stroke-width="1.3" />
+  <text x="118" y="85" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', sans-serif" font-size="12" font-weight="700" fill="#1a2637">Live CDN Descriptor</text>
+  <text x="118" y="100" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="10.5" fill="#546072">_release/descriptor.json</text>
+
+  <rect x="240" y="68" width="204" height="40" rx="6" fill="#ebe5d8" stroke="#7a8494" stroke-width="1.3" />
+  <text x="342" y="85" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', sans-serif" font-size="12" font-weight="700" fill="#1a2637">Git CAS Event Log</text>
+  <text x="342" y="100" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="10.5" fill="#546072">state.json + SHA-256 segs</text>
+
+  <path d="M118 108 C118 130, 196 122, 212 142" stroke="#3c495b" stroke-width="1.6" fill="none" marker-end="url(#pm-ink)" />
+  <path d="M342 108 C342 130, 264 122, 248 142" stroke="#3c495b" stroke-width="1.6" fill="none" marker-end="url(#pm-ink)" />
+
+  <rect x="52" y="146" width="356" height="40" rx="7" fill="#faf8f3" stroke="#1a2637" stroke-width="1.5" />
+  <text x="230" y="163" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#1a2637">check_schedule_preflight.mjs</text>
+  <text x="230" y="179" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', sans-serif" font-size="11" fill="#546072">Host preflight · before container or LLM keys</text>
+
+  <!-- Vertical spine down left side of 3 stacked paths -->
+  <line x1="34" y1="210" x2="34" y2="518" stroke="#7a8494" stroke-width="1.8" />
+  <path d="M84 186 C52 186, 34 194, 34 212" stroke="#7a8494" stroke-width="1.8" fill="none" />
+
+  <!-- PATH 1: SETTLED -> PRUNED -->
+  <circle cx="34" cy="248" r="5.5" fill="#1f6a52" />
+  <path d="M40 248 L62 248" stroke="#1f6a52" stroke-width="1.8" marker-end="url(#pm-prune)" />
+  <rect x="68" y="212" width="376" height="106" rx="7" fill="#ebf4f0" fill-opacity="0.55" stroke="#8abaa8" stroke-width="1.3" />
+  <text x="84" y="233" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#1f6a52">1. digest == completed</text>
+  <rect x="84" y="245" width="160" height="58" rx="5" fill="#f5f1e6" stroke="#c2bab0" stroke-width="1.2" stroke-dasharray="4 3" />
+  <text x="164" y="269" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', sans-serif" font-size="11.5" fill="#788292">Container + LLM</text>
+  <text x="164" y="288" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#1f6a52">PRUNED · 0 TOKENS</text>
+  <path d="M244 274 L268 274" stroke="#1f6a52" stroke-width="1.6" stroke-dasharray="3 3" marker-end="url(#pm-prune)" />
+  <rect x="274" y="245" width="154" height="58" rx="5" fill="#ebf4f0" stroke="#1f6a52" stroke-width="1.6" />
+  <text x="351" y="269" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#1f6a52">Skip backup</text>
+  <text x="351" y="288" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', sans-serif" font-size="11" fill="#3c495b">0 model tokens</text>
+
+  <!-- PATH 2: CRASHED -> RESUME ONLY -->
+  <circle cx="34" cy="378" r="5.5" fill="#b55239" />
+  <path d="M40 378 L62 378" stroke="#b55239" stroke-width="1.8" marker-end="url(#pm-warn)" />
+  <rect x="68" y="342" width="376" height="106" rx="7" fill="#fbf0ec" fill-opacity="0.6" stroke="#d89b89" stroke-width="1.3" />
+  <text x="84" y="363" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#8f3923">2. journal == invoked (interrupted)</text>
+  <rect x="84" y="375" width="160" height="58" rx="5" fill="#fbf0ec" stroke="#c97a63" stroke-width="1.3" />
+  <text x="164" y="399" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#8f3923">resume-publication</text>
+  <text x="164" y="418" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', sans-serif" font-size="11" fill="#546072">Reuses prior build</text>
+  <path d="M244 404 L268 404" stroke="#b55239" stroke-width="1.7" marker-end="url(#pm-warn)" />
+  <rect x="274" y="375" width="154" height="58" rx="5" fill="#faf8f3" stroke="#b55239" stroke-width="1.6" />
+  <text x="351" y="399" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#8f3923">Seal live CDN</text>
+  <text x="351" y="418" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', sans-serif" font-size="11" fill="#3c495b">0 new tokens</text>
+
+  <!-- PATH 3: NEW FEED -> FINGERPRINT GATE -> SYNTHESIS -->
+  <circle cx="34" cy="518" r="6" fill="#075caa" />
+  <path d="M40 518 L62 518" stroke="#075caa" stroke-width="2" marker-end="url(#pm-accent)" />
+  <rect x="68" y="472" width="376" height="168" rx="7" fill="#e8eff7" fill-opacity="0.55" stroke="#8ab2dc" stroke-width="1.4" />
+  <text x="84" y="493" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#075caa">3. new release_key (novel feed)</text>
+  <rect x="84" y="506" width="344" height="44" rx="5" fill="#ebe5d8" stroke="#647080" stroke-width="1.3" />
+  <text x="256" y="525" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#1a2637">pretriage / manifest SHA-256</text>
+  <text x="256" y="541" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', sans-serif" font-size="11" fill="#546072">Plain file hash · short-circuits unchanged candidates</text>
+  <path d="M256 550 L256 574" stroke="#075caa" stroke-width="2" marker-end="url(#pm-accent)" />
+  <rect x="84" y="580" width="344" height="46" rx="5" fill="#faf8f3" stroke="#075caa" stroke-width="1.8" />
+  <text x="256" y="600" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#075caa">Paid triage + synthesis + CAS commit</text>
+  <text x="256" y="617" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', sans-serif" font-size="11" fill="#3c495b">Appends next segment to publication-state</text>
+
+  <text x="230" y="668" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', sans-serif" font-size="12.5" font-weight="600" fill="#1a2637">Event log handles admission · plain hashes handle dedup</text>
+</svg>

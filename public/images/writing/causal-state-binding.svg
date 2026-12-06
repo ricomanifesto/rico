@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="504" viewBox="0 0 920 504" fill="none" role="img" aria-labelledby="fig-title fig-desc">
+  <title id="fig-title">In-place overwrite versus same-commit event log and read view</title>
+  <desc id="fig-desc">Paired four-step causal diagram comparing how an in-place overwrite lets an earlier human approval bleed onto an unreviewed evaluation attempt, while committing a numbered event and read view together preserves causal binding.</desc>
+  <defs>
+    <marker id="arrow-muted" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1.5L6.5 4L1 6.5" fill="none" stroke="#8c8577" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arrow-warn" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1.5L6.5 4L1 6.5" fill="none" stroke="#b55239" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arrow-accent" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1.5L6.5 4L1 6.5" fill="none" stroke="#075caa" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="arrow-pointer" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M1.5 1.5L6 4L1.5 6.5" fill="none" stroke="#647080" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  <!-- Column headers -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif">
+    <text x="80" y="30" fill="#1a2637" font-size="19.5" font-weight="700">In-Place Overwrite</text>
+    <text x="80" y="54" fill="#3c495b" font-size="14">Rewrites one mutable slot, severing which attempt</text>
+    <text x="80" y="73" fill="#3c495b" font-size="14">or worker lease an earlier decision bound to.</text>
+
+    <text x="488" y="30" fill="#1a2637" font-size="19.5" font-weight="700">Same-Commit Log + View</text>
+    <text x="488" y="54" fill="#3c495b" font-size="14">Commits the numbered event and read view together,</text>
+    <text x="488" y="73" fill="#3c495b" font-size="14">keeping causal binding intact without a message bus.</text>
+  </g>
+
+  <!-- Shared horizontal dashed step guides across both columns -->
+  <g stroke="#d2cab9" stroke-width="1" stroke-dasharray="3.5 4">
+    <line x1="68" y1="136" x2="846" y2="136" />
+    <line x1="68" y1="220" x2="846" y2="220" />
+    <line x1="68" y1="322" x2="846" y2="322" />
+    <line x1="68" y1="408" x2="846" y2="408" />
+  </g>
+
+  <!-- Left & right step axis labels -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#546072">
+    <text x="60" y="141" text-anchor="end" font-weight="600">Step 1</text>
+    <text x="60" y="225" text-anchor="end" font-weight="600">Step 2</text>
+    <text x="60" y="327" text-anchor="end" font-weight="600">Step 3</text>
+    <text x="60" y="413" text-anchor="end" font-weight="700" fill="#1a2637">Served</text>
+
+    <text x="856" y="141" text-anchor="start">Run #1</text>
+    <text x="856" y="225" text-anchor="start">Sign-off</text>
+    <text x="856" y="327" text-anchor="start">Re-run</text>
+    <text x="856" y="413" text-anchor="start" font-weight="600" fill="#1a2637">View</text>
+  </g>
+
+  <!-- =================================================================== -->
+  <!-- LEFT COLUMN: IN-PLACE OVERWRITE                                     -->
+  <!-- =================================================================== -->
+
+  <!-- Faint vertical slot continuity -->
+  <path d="M332 153 L332 203" stroke="#c8c0b0" stroke-width="1.5" stroke-dasharray="3 3" />
+  <path d="M332 237 L332 305" stroke="#c8c0b0" stroke-width="1.5" stroke-dasharray="3 3" />
+
+  <!-- Step 1 -->
+  <rect x="80" y="119" width="98" height="34" rx="6" fill="#f3efe5" stroke="#b8b09f" stroke-width="1.3" />
+  <text x="126" y="141" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', sans-serif" font-size="13" font-weight="600" fill="#3c495b">Eval #1</text>
+  <circle cx="178" cy="136" r="5.5" fill="#f3efe5" stroke="#8c8577" stroke-width="1.7" />
+  <path d="M184 136 L224 136" stroke="#b8b09f" stroke-width="1.5" marker-end="url(#arrow-muted)" />
+
+  <rect x="230" y="119" width="204" height="34" rx="6" fill="#efebe0" stroke="#cbc3b3" stroke-width="1.3" />
+  <text x="332" y="140" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" fill="#6b7585">attempt: 1 | pending</text>
+
+  <!-- Step 2 -->
+  <rect x="80" y="203" width="98" height="34" rx="6" fill="#fbf0ec" stroke="#c97a63" stroke-width="1.3" />
+  <text x="126" y="225" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', sans-serif" font-size="12.5" font-weight="600" fill="#8f3923">Approve #1</text>
+  <circle cx="178" cy="220" r="5.5" fill="#fbf0ec" stroke="#b55239" stroke-width="1.7" />
+  <path d="M184 220 L224 220" stroke="#c97a63" stroke-width="1.6" marker-end="url(#arrow-warn)" />
+
+  <rect x="230" y="203" width="204" height="34" rx="6" fill="#efebe0" stroke="#c4bcac" stroke-width="1.3" />
+  <text x="332" y="224" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" fill="#4f5b6b">attempt: 1 | accepted</text>
+
+  <!-- Severed binding curve -->
+  <path d="M388 237 C402 264, 402 280, 388 303" stroke="#b55239" stroke-width="1.7" stroke-dasharray="4 3" marker-end="url(#arrow-warn)" />
+  <circle cx="398" cy="270" r="8.5" fill="#fbf0ec" stroke="#b55239" stroke-width="1.3" />
+  <path d="M394.8 266.8 L401.2 273.2 M401.2 266.8 L394.8 273.2" stroke="#b55239" stroke-width="1.5" stroke-linecap="round" />
+
+  <!-- Step 3 -->
+  <rect x="80" y="305" width="98" height="34" rx="6" fill="#ebe5d8" stroke="#647080" stroke-width="1.4" />
+  <text x="126" y="327" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', sans-serif" font-size="13" font-weight="700" fill="#1a2637">Eval #2</text>
+  <circle cx="178" cy="322" r="6" fill="#1a2637" />
+  <path d="M184 322 L224 322" stroke="#1a2637" stroke-width="1.8" marker-end="url(#arrow-muted)" />
+
+  <rect x="230" y="305" width="204" height="34" rx="6" fill="#f7f3ea" stroke="#8c8577" stroke-width="1.4" />
+  <text x="332" y="326" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" fill="#1a2637">attempt:=2 (in place)</text>
+
+  <!-- Served state (Left) -->
+  <path d="M332 339 L332 385" stroke="#b55239" stroke-width="2" marker-end="url(#arrow-warn)" />
+  <rect x="224" y="390" width="216" height="36" rx="6" fill="#fbf0ec" stroke="#b55239" stroke-width="1.8" />
+  <text x="332" y="413" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" font-weight="700" fill="#8f3923">attempt: 2 | accepted !</text>
+
+  <!-- Bottom callout (Left) -->
+  <path d="M332 456 L332 432" stroke="#647080" stroke-width="1.15" marker-end="url(#arrow-pointer)" />
+  <text x="332" y="473" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', sans-serif" font-size="13" font-weight="600" fill="#8f3923">Stale approval bleeds onto unreviewed #2</text>
+  <text x="332" y="492" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', sans-serif" font-size="12.5" fill="#546072">(or clearing it erases #1 history)</text>
+
+
+  <!-- =================================================================== -->
+  <!-- RIGHT COLUMN: SAME-COMMIT LOG + VIEW                                -->
+  <!-- =================================================================== -->
+
+  <!-- Atomic commit boundary -->
+  <rect x="484" y="272" width="356" height="168" rx="8" fill="#e8eff7" fill-opacity="0.65" stroke="#075caa" stroke-width="1.4" stroke-dasharray="5 3.5" />
+  <rect x="652" y="281" width="178" height="18" rx="4" fill="#e8eff7" />
+  <text x="826" y="294" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="10.5" font-weight="700" letter-spacing="0.4" fill="#075caa">1 GIT CAS OR SQL COMMIT</text>
+
+  <!-- Sealed earlier projections (opaque pill masks so dashed guide never strikes through text) -->
+  <path d="M622 136 L658 136" stroke="#cfc7b8" stroke-width="1.3" />
+  <rect x="660" y="122" width="172" height="28" rx="5" fill="#f5f1e6" stroke="#d5cdbe" stroke-width="1" />
+  <circle cx="672" cy="136" r="3.8" fill="#faf8f3" stroke="#9c9585" stroke-width="1.3" />
+  <text x="753" y="140" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" fill="#687382">view @ seq 1 (sealed)</text>
+
+  <path d="M622 220 L658 220" stroke="#cfc7b8" stroke-width="1.3" />
+  <rect x="660" y="206" width="172" height="28" rx="5" fill="#f5f1e6" stroke="#d5cdbe" stroke-width="1" />
+  <circle cx="672" cy="220" r="3.8" fill="#faf8f3" stroke="#9c9585" stroke-width="1.3" />
+  <text x="753" y="224" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" fill="#687382">view @ seq 2 (sealed)</text>
+
+  <!-- Append-only causal spine -->
+  <line x1="616" y1="136" x2="616" y2="220" stroke="#3c495b" stroke-width="2.2" />
+  <line x1="616" y1="220" x2="616" y2="322" stroke="#075caa" stroke-width="2.4" />
+
+  <!-- Causal binding arc on left of log: seq 2 binds #1 -->
+  <path d="M492 220 C470 202, 470 154, 492 136" stroke="#3c495b" stroke-width="1.5" fill="none" marker-end="url(#arrow-muted)" />
+  <text x="468" y="182" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#546072">binds #1</text>
+
+  <!-- Event 1 -->
+  <rect x="494" y="119" width="122" height="34" rx="6" fill="#ebe5d8" stroke="#7a8494" stroke-width="1.3" />
+  <text x="553" y="140" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1a2637">seq 1 · eval #1</text>
+  <circle cx="616" cy="136" r="6" fill="#3c495b" />
+
+  <!-- Event 2 -->
+  <rect x="494" y="203" width="122" height="34" rx="6" fill="#ebe5d8" stroke="#7a8494" stroke-width="1.3" />
+  <text x="553" y="224" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1a2637">seq 2 · ok (#1)</text>
+  <circle cx="616" cy="220" r="6" fill="#3c495b" />
+
+  <!-- Event 3 -->
+  <rect x="494" y="305" width="122" height="34" rx="6" fill="#faf8f3" stroke="#075caa" stroke-width="1.8" />
+  <text x="553" y="326" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#075caa">seq 3 · eval #2</text>
+  <circle cx="616" cy="322" r="6.8" fill="#075caa" />
+
+  <!-- Smooth Bezier projections into Served Read View -->
+  <path d="M620 224 C644 260, 638 378, 656 400" stroke="#7a8494" stroke-width="1.3" stroke-dasharray="3 3" fill="none" />
+  <path d="M623 322 C648 322, 636 408, 656 408" stroke="#075caa" stroke-width="2.5" fill="none" marker-end="url(#arrow-accent)" />
+
+  <!-- Served Read View (Right) -->
+  <rect x="662" y="390" width="166" height="36" rx="6" fill="#faf8f3" stroke="#075caa" stroke-width="1.9" />
+  <text x="745" y="413" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#1a2637">#2: review | #1: ok</text>
+
+  <!-- Bottom callouts (Right) -->
+  <path d="M555 456 L555 345" stroke="#647080" stroke-width="1.15" marker-end="url(#arrow-pointer)" />
+  <text x="555" y="473" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', sans-serif" font-size="13" font-weight="600" fill="#1a2637">Append-only log</text>
+  <text x="555" y="492" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', sans-serif" font-size="12.5" fill="#546072">Git segments / SQL events</text>
+
+  <path d="M745 456 L745 432" stroke="#647080" stroke-width="1.15" marker-end="url(#arrow-pointer)" />
+  <text x="745" y="473" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', sans-serif" font-size="13" font-weight="600" fill="#075caa">Synced read view</text>
+  <text x="745" y="492" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', sans-serif" font-size="12.5" fill="#546072">0-token preflight &amp; SQL</text>
+</svg>

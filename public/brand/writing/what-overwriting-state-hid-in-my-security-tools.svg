@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+  <title id="title">What Overwriting State Hid in My Security Tools</title>
+  <desc id="description">Editorial header card for What Overwriting State Hid in My Security Tools on Rico Manifesto.</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#8db7df" stroke-opacity=".045" />
+    </pattern>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#181e26" />
+      <stop offset="1" stop-color="#141920" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="#11151b" />
+  <rect width="1200" height="630" fill="url(#grid)" />
+  <rect x="48" y="48" width="1104" height="534" rx="24" fill="url(#panel)" stroke="#303741" stroke-width="2" />
+
+  <g transform="translate(86 82)">
+    <g transform="scale(.92)">
+      <rect width="64" height="64" rx="14" fill="#11151b" stroke="#303741" stroke-width="1.5" />
+      <g data-mark="editorial-r-period">
+        <path fill="#f1eee7" fill-rule="evenodd" d="M10 11H31C41 11 47 17 47 27C47 34 43 39 36 41L47 52H37L29 42H22V47H28V53H10V47H15V17H10ZM22 17V36H30C37 36 40 33 40 27C40 20 37 17 30 17Z" />
+        <circle cx="53" cy="49" r="3.5" fill="#8db7df" />
+      </g>
+    </g>
+    <text x="84" y="38" fill="#8db7df" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="700" letter-spacing="3">RICO MANIFESTO / WRITING</text>
+  </g>
+
+  <text x="86" y="232" fill="#f1eee7" font-family="Georgia, Times New Roman, serif" font-size="50" font-weight="700">What Overwriting State</text>
+  <text x="86" y="298" fill="#f1eee7" font-family="Georgia, Times New Roman, serif" font-size="50" font-weight="700">Hid in My Security Tools</text>
+  <text x="88" y="356" fill="#bac2cc" font-family="Helvetica, Arial, sans-serif" font-size="24.5">Same-commit causal logs in Git and PostgreSQL,</text>
+  <text x="88" y="391" fill="#bac2cc" font-family="Helvetica, Arial, sans-serif" font-size="24.5">without standing up a message broker.</text>
+
+  <!-- Right-side miniature attribution-graph motif -->
+  <g transform="translate(824 156)">
+    <rect width="276" height="252" rx="18" fill="#11151b" stroke="#303741" stroke-width="1.5" />
+    <line x1="24" y1="56" x2="252" y2="56" stroke="#303741" stroke-dasharray="3 4" />
+    <line x1="24" y1="110" x2="252" y2="110" stroke="#303741" stroke-dasharray="3 4" />
+    <line x1="24" y1="164" x2="252" y2="164" stroke="#303741" stroke-dasharray="3 4" />
+
+    <!-- Causal spine -->
+    <line x1="66" y1="56" x2="66" y2="110" stroke="#8f99a6" stroke-width="2" />
+    <line x1="66" y1="110" x2="66" y2="164" stroke="#8db7df" stroke-width="2.5" />
+    <path d="M66 110 C40 96, 40 70, 66 56" fill="none" stroke="#8f99a6" stroke-width="1.4" />
+
+    <!-- Projection S-curves into atomic commit view -->
+    <rect x="128" y="136" width="118" height="54" rx="10" fill="#181e26" stroke="#8db7df" stroke-width="1.5" />
+    <path d="M72 110 C106 110, 100 152, 128 152" fill="none" stroke="#8f99a6" stroke-width="1.3" stroke-dasharray="3 3" />
+    <path d="M72 164 C102 164, 104 170, 128 170" fill="none" stroke="#8db7df" stroke-width="2.4" />
+
+    <circle cx="66" cy="56" r="6" fill="#8f99a6" />
+    <circle cx="66" cy="110" r="6" fill="#bac2cc" />
+    <circle cx="66" cy="164" r="7" fill="#8db7df" />
+
+    <rect x="144" y="149" width="86" height="5" rx="2.5" fill="#f1eee7" opacity=".9" />
+    <rect x="144" y="166" width="68" height="5" rx="2.5" fill="#8db7df" />
+
+    <text x="26" y="222" fill="#bac2cc" font-family="Menlo, Consolas, monospace" font-size="13" letter-spacing="1.3">LOG + VIEW · 1 COMMIT</text>
+  </g>
+
+  <line x1="86" y1="452" x2="1114" y2="452" stroke="#303741" />
+  <text x="86" y="510" fill="#8db7df" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="700">ARCHITECTURE  ·  EVENT SOURCING  ·  SECURITY ENGINEERING</text>
+  <text x="86" y="548" fill="#bac2cc" font-family="Helvetica, Arial, sans-serif" font-size="22">Michael Rico  ·  Field note</text>
+</svg>

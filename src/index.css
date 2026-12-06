@@ -1456,6 +1456,18 @@ html[data-theme="dark"] .theme-icon-moon {
   color: #eef2f7;
 }
 
+.writing-prose img,
+.writing-prose .writing-diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 2rem 0;
+}
+
+.writing-prose .writing-diagram img {
+  margin: 0;
+}
+
 .writing-article-footer {
   padding: 2rem 0 0.5rem;
   border-top: 1px solid #d1c9bc;
@@ -1570,6 +1582,12 @@ html[data-theme="dark"] .theme-icon-moon {
   .project-page-main,
   .writing-article-main {
     padding-top: 8rem;
+  }
+
+  .writing-prose .writing-diagram {
+    width: calc(100% + 5rem);
+    max-width: none;
+    margin: 2.25rem -2.5rem;
   }
 }
 
