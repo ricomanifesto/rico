@@ -329,6 +329,7 @@
 .project-detail-back a:focus-visible,
 .project-detail-prose a:focus-visible,
 .writing-author-link:focus-visible,
+.project-card-title a:focus-visible,
 .writing-archive-item h2 a:focus-visible,
 .writing-preview-card h3 a:focus-visible,
 .writing-prose a:focus-visible {
@@ -488,6 +489,17 @@
   line-height: 1.16;
 }
 
+.project-card-title a {
+  display: inline-block;
+  color: inherit;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.project-card-title a:hover {
+  color: var(--portfolio-accent-strong);
+}
+
 .project-card-description {
   max-width: 37rem;
   margin-top: 1rem;
@@ -645,10 +657,13 @@
 .header-theme-toggle {
   color: var(--portfolio-copy);
   text-decoration: none;
+  transition: color 160ms ease;
 }
 
 .header-nav-link {
   display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -1420,6 +1435,15 @@ html[data-theme="dark"] .theme-icon-moon {
 
   .header-primary-nav {
     display: flex;
+    margin-left: 1.85rem;
+  }
+
+  .header-primary-nav .header-nav-link {
+    padding-inline: 0.4rem;
+  }
+
+  .header-nav-link-desktop-spaced {
+    margin-right: 0.6rem;
   }
 
   .header-mobile-nav {

@@ -84,6 +84,13 @@ test("shows all project case studies as an editorial desktop sequence", async ({
     await expect(card.locator(".project-card-tech-stack")).toHaveText(
       `Built with ${project.techStack.join(", ")}.`,
     );
+    const titleLink = card.locator(".project-card-title a");
+    await expect(titleLink).toHaveAttribute("href", `/projects/${project.slug}/`);
+    await expect(titleLink).not.toHaveAttribute("target", "_blank");
+    const caseStudyLink = card.getByRole("link", { name: `Case study for ${project.title}` });
+    await expect(caseStudyLink).toBeVisible();
+    await expect(caseStudyLink).toHaveAttribute("href", `/projects/${project.slug}/`);
+    await expect(caseStudyLink).not.toHaveAttribute("target", "_blank");
     await expect(card.getByRole("link", { name: "See how it works" })).toHaveCount(0);
     await expect(card.getByRole("link", { name: "Inspect the evidence" })).toHaveCount(0);
     await expect(
@@ -231,7 +238,7 @@ test("keeps meaningful homepage content available before it enters the viewport"
   expect(hiddenContent).toEqual([]);
 });
 
-test("keeps project sitemap routes out of homepage project cards", async ({ page, request }) => {
+test("links homepage project cards to their case-study routes", async ({ page, request }) => {
   const sitemapResponse = await request.get("/sitemap.xml");
   expect(sitemapResponse.ok()).toBe(true);
   const sitemap = await sitemapResponse.text();
@@ -243,9 +250,15 @@ test("keeps project sitemap routes out of homepage project cards", async ({ page
   const homepagePaths = await page.locator("#projects a[href^='/projects/']").evaluateAll(
     (links) => links.map((link) => link.getAttribute("href")),
   );
+  const expectedProjectPaths = projects.map((project) => `/projects/${project.slug}/`);
 
   expect(projectPaths).toHaveLength(5);
-  expect(homepagePaths).toEqual([]);
+  expect(Array.from(new Set(homepagePaths))).toEqual(expectedProjectPaths);
+  expect(homepagePaths).toHaveLength(expectedProjectPaths.length * 2);
+
+  await page.getByRole("link", { name: "Case study for Threat Research Workspace" }).click();
+  await expect(page).toHaveURL(/\/projects\/sentrysearch\/$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Threat Research Workspace" })).toBeVisible();
 });
 
 for (const project of projects) {

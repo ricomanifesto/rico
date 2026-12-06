@@ -154,6 +154,21 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(evaluationHtml.includes('<link rel="alternate" type="text/markdown" title="Markdown version" href="/projects/sentrysearch/llm-evaluation.md">'));
       const indexHtml = await readFile(join(output, "index.html"), "utf8");
       assert.ok(!indexHtml.includes('type="text/markdown"'));
+      for (const [slug, projectTitle] of [
+        ["sentrysearch", "Threat Research Workspace"],
+        ["sentrydigest", "Scheduled Security Briefings"],
+        ["sentryinsight", "Active Exploitation Reports"],
+        ["grcinsight", "Regulatory and Compliance Reports"],
+      ]) {
+        assert.match(
+          indexHtml,
+          new RegExp(`<h3[^>]*class="project-card-title"[^>]*><a[^>]*href="/projects/${slug}/"[^>]*>${projectTitle}</a></h3>`),
+        );
+        assert.match(
+          indexHtml,
+          new RegExp(`<a(?=[^>]*href="/projects/${slug}/")(?=[^>]*aria-label="Case study for ${projectTitle}")(?=[^>]*class="project-action-link")(?![^>]*target="_blank")[^>]*>Case study</a>`),
+        );
+      }
     });
 
     await t.test("emits a static Markdown twin for published writing entries and skips drafts", async () => {

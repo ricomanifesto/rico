@@ -69,6 +69,16 @@ test("exposes desktop primary navigation with an accessible name", async ({ page
   await expect(desktopNav.getByRole("link", { name: "About" })).toHaveAttribute("href", "/#about");
   await expect(desktopNav.getByRole("link", { name: "Projects" })).toHaveAttribute("href", "/#projects");
   await expect(desktopNav.getByRole("link", { name: "Writing" })).toHaveAttribute("href", "/writing/");
+  for (const linkName of ["Home", "About", "Projects", "Writing"]) {
+    const box = await desktopNav.getByRole("link", { name: linkName }).boundingBox();
+
+    expect(box).not.toBeNull();
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+  }
+  const headerBox = await page.locator("header.header-shell").boundingBox();
+  expect(headerBox).not.toBeNull();
+  expect(headerBox.height).toBeLessThanOrEqual(70);
   await expect(page.getByRole("link", { name: "Email", exact: true })).toHaveAttribute(
     "href",
     "mailto:michaelrico124@gmail.com",
@@ -472,6 +482,21 @@ test("renders visible focus for keyboard navigation controls", async ({ page }) 
 
     await page.getByRole("link", { name: "Projects" }).click();
     await page.keyboard.press("Tab");
+    const firstProjectTitleLink = page.getByRole("link", {
+      name: "Threat Research Workspace",
+      exact: true,
+    });
+    await firstProjectTitleLink.focus();
+    await expect(firstProjectTitleLink).toBeFocused();
+    await expect(firstProjectTitleLink).toHaveCSS("outline-style", "solid");
+
+    const firstProjectCaseStudyLink = page.getByRole("link", {
+      name: "Case study for Threat Research Workspace",
+    });
+    await firstProjectCaseStudyLink.focus();
+    await expect(firstProjectCaseStudyLink).toBeFocused();
+    await expect(firstProjectCaseStudyLink).toHaveCSS("outline-style", "solid");
+
     const firstProjectLink = page.getByRole("link", {
       name: "Repository for Threat Research Workspace",
     });

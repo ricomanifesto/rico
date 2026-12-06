@@ -480,10 +480,23 @@ if (existsSync(indexPath)) {
 
   const indexVisibleText = visibleText(index);
 
-  for (const { slug, name, claim, techStack } of projectPages) {
+  for (const { slug, name, title, claim, techStack } of projectPages) {
     if (index.includes(`aria-label="Inspect ${name} evidence"`)
       || index.includes(`aria-label="Read ${name} case study"`)) {
-      failures.push(`Built index still shows ${slug} case-study or evidence links`);
+      failures.push(`Built index still shows retired ${slug} evidence or legacy case-study links`);
+    }
+    const expectedCaseStudyHref = `/projects/${slug}/`;
+    const titleLinkPattern = new RegExp(
+      `<h3[^>]*class="project-card-title"[^>]*>\\s*<a[^>]*href="${escapeRegExp(expectedCaseStudyHref)}"[^>]*>${escapeRegExp(title)}</a>\\s*</h3>`,
+    );
+    if (!titleLinkPattern.test(index)) {
+      failures.push(`Built index is missing ${slug} project card heading link to ${expectedCaseStudyHref}`);
+    }
+    const actionLinkPattern = new RegExp(
+      `<a(?=[^>]*href="${escapeRegExp(expectedCaseStudyHref)}")(?=[^>]*aria-label="Case study for ${escapeRegExp(title)}")(?=[^>]*class="project-action-link")(?![^>]*target="_blank")[^>]*>Case study</a>`,
+    );
+    if (!actionLinkPattern.test(index)) {
+      failures.push(`Built index is missing internal ${slug} case-study action link to ${expectedCaseStudyHref}`);
     }
     if (!index.includes(claim)) {
       failures.push(`Built index is missing current ${slug} claim`);

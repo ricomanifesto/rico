@@ -179,8 +179,12 @@ if (projectsSection.includes("setInterval") || projectsSection.includes("project
   failures.push("Project collection still owns timer-driven carousel state");
 }
 
-if (projectsSection.includes("/projects/") || projectsSection.includes("project.page.evidence")) {
-  failures.push("Project cards still link to case-study or evidence pages");
+if (!projectsSection.includes("/projects/${project.page.slug}/")) {
+  failures.push("Project cards do not link to canonical /projects/<slug>/ case-study pages");
+}
+
+if (projectsSection.includes("project.page.evidence")) {
+  failures.push("Project cards still link directly to project evidence pages");
 }
 
 const nestedCaseStudy = join(root, "src/pages/projects/sentrysearch/llm-evaluation.astro");
