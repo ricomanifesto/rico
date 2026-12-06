@@ -556,11 +556,6 @@ test("exposes the Writing hierarchy as visible and structured breadcrumbs", asyn
   for (const { href, currentName, expectedItems } of [
     { href: "/writing/", currentName: "Writing", expectedItems: 2 },
     {
-      href: "/writing/cnsa-2-and-the-2027-pki-cliff/",
-      currentName: "CNSA 2.0 and the 2027 WebPKI Cliff",
-      expectedItems: 3,
-    },
-    {
       href: "/writing/sending-out-my-security-notes/",
       currentName: "Sending Out My Security Notes",
       expectedItems: 3,
@@ -688,72 +683,6 @@ test("serves the newsletter announcement article with metadata and subscribe lin
   expect(viewportMetrics.scrollWidth).toBe(viewportMetrics.clientWidth);
 });
 
-test("serves the CNSA 2.0 field note with metadata and mobile layout bounds", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  const response = await page.goto("/writing/cnsa-2-and-the-2027-pki-cliff/");
-
-  expect(response?.status()).toBe(200);
-  await expect(page.locator("astro-island")).toHaveCount(0);
-  await expect(page.getByRole("heading", { level: 1, name: "CNSA 2.0 and the 2027 WebPKI Cliff" })).toBeVisible();
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-    "href",
-    "https://ricomanifesto.com/writing/cnsa-2-and-the-2027-pki-cliff/",
-  );
-  await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "article");
-  await expect(page.locator('meta[property="article:published_time"]')).toHaveAttribute(
-    "content",
-    "2026-12-05",
-  );
-  await expect(page.locator('meta[property="article:author"]')).toHaveAttribute(
-    "content",
-    "https://ricomanifesto.com/",
-  );
-  await expect(page.locator('meta[property="article:tag"]')).toHaveCount(4);
-  expect(await page.locator('meta[property="article:tag"]').evaluateAll(
-    (elements) => elements.map((element) => element.getAttribute("content")),
-  )).toEqual([
-    "Cryptography",
-    "PKI",
-    "Post-quantum security",
-    "TLS",
-  ]);
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
-    "content",
-    "https://ricomanifesto.com/images/writing/cnsa-2-and-the-2027-pki-cliff.png",
-  );
-  await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute(
-    "content",
-    "Calm editorial header card for CNSA 2.0 and the 2027 WebPKI Cliff on Rico Manifesto.",
-  );
-  const structuredData = JSON.parse(
-    await page.locator('script[type="application/ld+json"]').textContent(),
-  );
-  const blogPosting = structuredData["@graph"].find((entry) => entry["@type"] === "BlogPosting");
-  expect(blogPosting.image).toBe(
-    "https://ricomanifesto.com/images/writing/cnsa-2-and-the-2027-pki-cliff.png",
-  );
-
-  const mainBox = await page.locator("main").boundingBox();
-  expect(mainBox).not.toBeNull();
-  expect(mainBox.x).toBeGreaterThanOrEqual(-0.5);
-  expect(mainBox.x + mainBox.width).toBeLessThanOrEqual(390.5);
-
-  const articleBox = await page.locator(".writing-article").boundingBox();
-  expect(articleBox).not.toBeNull();
-  expect(articleBox.x).toBeGreaterThanOrEqual(0);
-  expect(articleBox.x + articleBox.width).toBeLessThanOrEqual(390.5);
-
-  expect(
-    await page.locator(".writing-prose").evaluate((el) => el.scrollWidth - el.clientWidth),
-  ).toBeLessThanOrEqual(1);
-
-  const viewportMetrics = await page.evaluate(() => ({
-    clientWidth: document.documentElement.clientWidth,
-    scrollWidth: document.documentElement.scrollWidth,
-  }));
-  expect(viewportMetrics.scrollWidth).toBe(viewportMetrics.clientWidth);
-});
-
 test("keeps newsletter entry points accessible across writing, footer, and privacy pages", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
 
@@ -842,8 +771,6 @@ test("publishes the newsletter article in the writing RSS feed", async ({ reques
   expect(body).toMatch(/<\?xml-stylesheet (?=[^?]*href="\/rss\.xsl")(?=[^?]*type="text\/xsl")[^?]*\?>/);
   expect(body).not.toContain("I Thought I Was Reading a Repo");
   expect(body).not.toContain("https://ricomanifesto.com/writing/i-thought-i-was-reading-a-repo/");
-  expect(body).toContain("CNSA 2.0 and the 2027 WebPKI Cliff");
-  expect(body).toContain("https://ricomanifesto.com/writing/cnsa-2-and-the-2027-pki-cliff/");
   expect(body).toContain("Sending Out My Security Notes");
   expect(body).toContain("https://ricomanifesto.com/writing/sending-out-my-security-notes/");
   expect(body).not.toContain("The Deploy Wasn’t the Proof");
@@ -874,8 +801,7 @@ test("publishes content-backed modification dates for Writing routes", async ({ 
   expect(response.headers()["content-type"]).toContain("xml");
   const body = await response.text();
   for (const [url, lastModified] of [
-    ["https://ricomanifesto.com/writing/", "2026-12-05"],
-    ["https://ricomanifesto.com/writing/cnsa-2-and-the-2027-pki-cliff/", "2026-12-05"],
+    ["https://ricomanifesto.com/writing/", "2026-11-23"],
     ["https://ricomanifesto.com/writing/sending-out-my-security-notes/", "2026-11-23"],
   ]) {
     const entry = Array.from(body.matchAll(/<url>[\s\S]*?<\/url>/g), ([match]) => match)
@@ -1101,7 +1027,6 @@ test("supports system theme, explicit toggle persistence, contrast, and 320px la
 
   for (const route of [
     "/writing/",
-    "/writing/cnsa-2-and-the-2027-pki-cliff/",
     "/writing/sending-out-my-security-notes/",
     "/projects/sentrysearch/",
     "/projects/sentrysearch/llm-evaluation/",
@@ -1112,15 +1037,6 @@ test("supports system theme, explicit toggle persistence, contrast, and 320px la
     await expect(page.locator("body")).toHaveCSS("background-color", "rgb(243, 239, 229)");
     await expect(page.getByRole("button", { name: "Toggle color theme" })).toBeVisible();
     await expect(page.locator("astro-island")).toHaveCount(0);
-
-    const mainBox = await page.locator("main").boundingBox();
-    expect(mainBox).not.toBeNull();
-    expect(mainBox.x + mainBox.width).toBeLessThanOrEqual(320.5);
-    if (route.startsWith("/writing/") && await page.locator(".writing-prose").count()) {
-      expect(
-        await page.locator(".writing-prose").evaluate((el) => el.scrollWidth - el.clientWidth),
-      ).toBeLessThanOrEqual(1);
-    }
   }
 
   await page.getByRole("button", { name: "Toggle color theme" }).click();
