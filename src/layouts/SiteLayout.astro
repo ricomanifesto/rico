@@ -1,5 +1,6 @@
 ---
 import "@/index.css";
+import { getMarkdownTwinPath } from "@/lib/public-markdown";
 import openSansLatinWoff2 from "@fontsource-variable/open-sans/files/open-sans-latin-wght-normal.woff2?url";
 import robotoSlabLatinWoff2 from "@fontsource-variable/roboto-slab/files/roboto-slab-latin-wght-normal.woff2?url";
 
@@ -31,6 +32,7 @@ const {
   structuredData,
 } = Astro.props;
 const canonicalUrl = new URL(canonicalPath, Astro.site);
+const markdownTwinPath = getMarkdownTwinPath(canonicalPath);
 const imageUrl = new URL(imagePath, Astro.site);
 const imageType = imagePath.toLowerCase().match(/\.jpe?g$/) ? "image/jpeg" : "image/png";
 ---
@@ -69,6 +71,10 @@ const imageType = imagePath.toLowerCase().match(/\.jpe?g$/) ? "image/jpeg" : "im
     <meta name="google-site-verification" content="riZBCn3pciK8WdJHcJRRgTNbJrqnZWq5KUkk4r3iQ5c" />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="alternate" type="application/rss+xml" title="Rico Manifesto Writing" href="/rss.xml" />
+    <link rel="alternate" type="text/plain" title="LLM context index" href="/llms.txt" />
+    {markdownTwinPath && (
+      <link rel="alternate" type="text/markdown" title="Markdown version" href={markdownTwinPath} />
+    )}
 
     <meta property="og:type" content={pageType} />
     <meta property="og:site_name" content="Rico Manifesto" />

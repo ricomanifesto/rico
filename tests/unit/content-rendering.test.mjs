@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -10,8 +11,24 @@ test("serializes Writing content through the production Astro pipeline", async (
   const output = await mkdtemp(join(tmpdir(), "rico-content-"));
   const fixtureDirectory = await mkdtemp(join(root, "src/content/writing/formatting-fixture-"));
   const fixturePath = join(fixtureDirectory, "notes.md");
+  const draftFixturePath = join(fixtureDirectory, "unpublished-draft.md");
   const title = "Formatting < notes > & \"quotes\" 'apostrophes'";
   const slug = "formatting&notes'edition";
+  const draftSlug = "unpublished-draft-note";
+  const draftFixture = `---
+title: Unpublished Draft Note
+description: Draft entry that must stay out of llms.txt and Markdown twins.
+slug: ${draftSlug}
+publishedAt: 2026-01-04
+topics: [Drafts]
+image:
+  path: /images/social-card.png
+  alt: Draft notes
+draft: true
+---
+
+Draft body that should never be emitted.
+`;
   const fixture = `---
 title: ${JSON.stringify(title)}
 description: Benign punctuation and Markdown formatting.
@@ -42,6 +59,7 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
 
   try {
     await writeFile(fixturePath, fixture, { flag: "wx" });
+    await writeFile(draftFixturePath, draftFixture, { flag: "wx" });
     await build({ root, outDir: output, logLevel: "error" });
     const articleDirectories = await readdir(join(output, "writing"));
     const articleDirectory = articleDirectories.find((entry) => entry.includes("formatting"));
@@ -73,6 +91,84 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(sitemap.includes("<loc>https://ricomanifesto.com/writing/formatting&amp;notes&apos;edition/</loc>"));
       assert.match(sitemap, /<lastmod>2026-01-03<\/lastmod>/);
       assert.ok(!sitemap.includes(`<loc>https://ricomanifesto.com/writing/${slug}/</loc>`));
+    });
+
+    await t.test("emits /llms.txt with canonical projects, feeds, and writing routes", async () => {
+      const llms = await readFile(join(output, "llms.txt"), "utf8");
+      assert.ok(llms.startsWith("# Michael Rico | Rico Manifesto\n"));
+      assert.ok(llms.includes("> Michael Rico builds open-source tools and writes about threat intelligence, detection engineering, and incident readiness."));
+      assert.ok(llms.includes("## Projects"));
+      assert.ok(llms.includes("## Machine-Readable Feeds and Endpoints"));
+      assert.ok(llms.includes("## Writing"));
+      assert.ok(llms.includes("https://ricomanifesto.com/projects/sentrysearch/"));
+      assert.ok(llms.includes("https://ricomanifesto.com/projects/sentrysearch.md"));
+      assert.ok(llms.includes("https://ricomanifesto.com/projects/sentrysearch/llm-evaluation/"));
+      assert.ok(llms.includes("https://ricomanifesto.com/projects/sentrysearch/llm-evaluation.md"));
+      assert.ok(llms.includes("https://sentrydigest.ricomanifesto.com/feed.xml"));
+      assert.ok(llms.includes("https://sentrydigest.ricomanifesto.com/news-data.json"));
+      assert.ok(llms.includes("https://sentryinsight.ricomanifesto.com/index.md"));
+      assert.ok(llms.includes("https://sentryinsight.ricomanifesto.com/current-findings.json"));
+      assert.ok(llms.includes("https://grcinsight.ricomanifesto.com/index.md"));
+      assert.ok(llms.includes("https://grcinsight.ricomanifesto.com/evidence-manifest.json"));
+      assert.ok(llms.includes("https://grcinsight.ricomanifesto.com/current-findings.json"));
+      assert.ok(llms.includes("https://grcinsight.ricomanifesto.com/publication-history.json"));
+      assert.ok(llms.includes("https://sentrysearch.ricomanifesto.com/sample"));
+      assert.ok(llms.includes("https://ricomanifesto.com/rss.xml"));
+      assert.ok(llms.includes("https://ricomanifesto.com/sitemap.xml"));
+      assert.ok(llms.includes(`https://ricomanifesto.com/writing/${slug}/`));
+      assert.ok(llms.includes(`https://ricomanifesto.com/writing/${slug}.md`));
+      assert.ok(llms.includes("(2026-01-02): Benign punctuation and Markdown formatting."));
+      assert.ok(!llms.includes(draftSlug), "draft writing entries are excluded from /llms.txt");
+      assert.ok(!llms.includes("Unpublished Draft Note"), "draft writing titles are excluded from /llms.txt");
+      assert.doesNotMatch(llms, /\u2014|&mdash;|&#8212;|&#x2014;/i);
+      assert.doesNotMatch(llms, /source-backed|CVE-backed|code-backed|framework-mapped|pages\.dev|workers\.dev/i);
+    });
+
+    await t.test("emits static Markdown twins for SentrySearch, single-language projects, and the evaluation case study", async () => {
+      const sentrySearchMd = await readFile(join(output, "projects", "sentrysearch.md"), "utf8");
+      assert.ok(sentrySearchMd.startsWith("# SentrySearch: Threat Research Workspace\n"));
+      assert.ok(sentrySearchMd.includes("Canonical URL: https://ricomanifesto.com/projects/sentrysearch/"));
+      assert.ok(sentrySearchMd.includes("Repository: https://github.com/ricomanifesto/SentrySearch"));
+      assert.ok(sentrySearchMd.includes("Live demo: https://sentrysearch.ricomanifesto.com/"));
+      assert.ok(sentrySearchMd.includes("Tech stack: Next.js, TypeScript, FastAPI, PostgreSQL, Supabase, AWS S3"));
+      assert.ok(sentrySearchMd.includes("Programming languages: TypeScript, Python"));
+      assert.ok(sentrySearchMd.includes("https://ricomanifesto.com/projects/sentrysearch/llm-evaluation/"));
+      assert.doesNotMatch(sentrySearchMd, /\u2014|&mdash;|&#8212;|&#x2014;/i);
+
+      const sentryDigestMd = await readFile(join(output, "projects", "sentrydigest.md"), "utf8");
+      assert.ok(sentryDigestMd.startsWith("# SentryDigest: Scheduled Security Briefings\n"));
+      assert.ok(sentryDigestMd.includes("Programming languages: TypeScript\n"));
+      assert.doesNotMatch(sentryDigestMd, /\u2014|&mdash;|&#8212;|&#x2014;/i);
+
+      const evaluationMd = await readFile(join(output, "projects", "sentrysearch", "llm-evaluation.md"), "utf8");
+      assert.ok(evaluationMd.startsWith("# Scoring Threat Research Sections in SentrySearch\n"));
+      assert.ok(evaluationMd.includes("Canonical URL: https://ricomanifesto.com/projects/sentrysearch/llm-evaluation/"));
+      assert.ok(evaluationMd.includes("39c86789bdca5ca0ada2161624c1831f425049c7"));
+      assert.ok(evaluationMd.includes("What this proves and what it does not"));
+      assert.doesNotMatch(evaluationMd, /\u2014|&mdash;|&#8212;|&#x2014;/i);
+      assert.doesNotMatch(evaluationMd, /source-backed|CVE-backed|code-backed|framework-mapped|pages\.dev|workers\.dev/i);
+
+      const sentrySearchHtml = await readFile(join(output, "projects", "sentrysearch", "index.html"), "utf8");
+      assert.ok(sentrySearchHtml.includes('<link rel="alternate" type="text/markdown" title="Markdown version" href="/projects/sentrysearch.md">'));
+      const evaluationHtml = await readFile(join(output, "projects", "sentrysearch", "llm-evaluation", "index.html"), "utf8");
+      assert.ok(evaluationHtml.includes('<link rel="alternate" type="text/markdown" title="Markdown version" href="/projects/sentrysearch/llm-evaluation.md">'));
+      const indexHtml = await readFile(join(output, "index.html"), "utf8");
+      assert.ok(!indexHtml.includes('type="text/markdown"'));
+    });
+
+    await t.test("emits a static Markdown twin for published writing entries and skips drafts", async () => {
+      const writingMd = await readFile(join(output, "writing", `${slug}.md`), "utf8");
+      assert.ok(writingMd.startsWith(`# ${title}\n`));
+      assert.ok(!writingMd.startsWith("---"));
+      assert.ok(writingMd.includes("\nBy Michael Rico\n"));
+      assert.ok(writingMd.includes("\nPublished: 2026-01-02\n"));
+      assert.ok(writingMd.includes("\nUpdated: 2026-01-03\n"));
+      assert.ok(writingMd.includes(`\nCanonical URL: https://ricomanifesto.com/writing/${slug}/\n`));
+      assert.ok(writingMd.includes("## Markdown heading"));
+      assert.ok(writingMd.includes("Ordinary **text** and a [reference link](https://example.com/notes)."));
+      assert.doesNotMatch(writingMd, /\u2014|&mdash;|&#8212;|&#x2014;/i);
+      assert.ok(!existsSync(join(output, "writing", `${draftSlug}.md`)), "draft writing entry has no Markdown twin");
+      assert.match(html, /<link rel="alternate" type="text\/markdown" title="Markdown version" href="\/writing\/formatting&amp;notes(?:&#39;|')edition\.md">/);
     });
   } finally {
     await rm(fixtureDirectory, { recursive: true, force: true });

@@ -175,8 +175,8 @@ const localPathPatterns = [
     pattern: /\bPATH=/,
   },
 ];
-const textArtifactExtensions = new Set([".css", ".html", ".js", ".json", ".map", ".svg", ".txt", ".webmanifest", ".xml", ".xsl"]);
-const emDashArtifactExtensions = new Set([".html", ".json", ".svg", ".webmanifest", ".xml", ".xsl"]);
+const textArtifactExtensions = new Set([".css", ".html", ".js", ".json", ".map", ".md", ".svg", ".txt", ".webmanifest", ".xml", ".xsl"]);
+const emDashArtifactExtensions = new Set([".html", ".json", ".md", ".svg", ".txt", ".webmanifest", ".xml", ".xsl"]);
 
 function walkFiles(path) {
   if (!existsSync(path)) {
@@ -225,6 +225,7 @@ requireFile(join(dist, "images", "profile.jpg"), "profile image");
 requireFile(join(dist, "images", "profile-384.webp"), "optimized profile image");
 requireFile(join(dist, "images", "social-card.png"), "social card");
 requireFile(join(dist, "robots.txt"), "robots policy");
+requireFile(join(dist, "llms.txt"), "LLM context index");
 requireFile(join(dist, "sitemap.xml"), "XML sitemap");
 requireFile(join(dist, "rss.xml"), "writing RSS feed");
 requireFile(join(dist, "rss.xsl"), "writing RSS stylesheet");
@@ -238,6 +239,7 @@ requireFile(
 
 for (const removedArtifactPath of removedWritingPosts.flatMap((post) => [
   post.path,
+  join("writing", `${post.slug}.md`),
   post.imagePath.replace(/^\//, ""),
   post.brandPath.replace(/^\//, ""),
 ])) {
@@ -248,8 +250,13 @@ for (const removedArtifactPath of removedWritingPosts.flatMap((post) => [
 
 for (const { slug } of projectPages) {
   requireFile(join(dist, "projects", slug, "index.html"), `${slug} project page`);
+  requireFile(join(dist, "projects", `${slug}.md`), `${slug} project Markdown twin`);
 }
 requireFile(join(dist, sentrySearchCaseStudy.path), "SentrySearch LLM evaluation case study");
+requireFile(
+  join(dist, "projects", "sentrysearch", "llm-evaluation.md"),
+  "SentrySearch LLM evaluation Markdown twin",
+);
 
 const forbiddenArtifacts = [
   join(dist, ".github"),
@@ -361,6 +368,10 @@ if (existsSync(indexPath)) {
       pattern: /<link\s+rel="canonical"\s+href="https:\/\/ricomanifesto\.com\/"\s*\/?>/,
     },
     {
+      label: "LLM context index alternate link",
+      pattern: /<link\s+rel="alternate"\s+type="text\/plain"\s+title="LLM context index"\s+href="\/llms\.txt"\s*\/?>/,
+    },
+    {
       label: "crawler directive",
       pattern: /<meta\s+name="robots"\s+content="index, follow, max-image-preview:large"\s*\/?>/,
     },
@@ -446,6 +457,10 @@ if (existsSync(indexPath)) {
     if (!pattern.test(index)) {
       failures.push(`Built index is missing ${label}`);
     }
+  }
+
+  if (index.includes('type="text/markdown"')) {
+    failures.push("Built index unexpectedly declares a Markdown twin alternate link");
   }
 
   const indexVisibleText = visibleText(index);
@@ -544,6 +559,9 @@ if (existsSync(privacyPath)) {
   if (privacyPage.includes("<astro-island")) {
     failures.push("/privacy/ unexpectedly hydrates client JavaScript");
   }
+  if (privacyPage.includes('type="text/markdown"')) {
+    failures.push("/privacy/ unexpectedly declares a Markdown twin alternate link");
+  }
 
   for (const [label, expected] of [
     ["Newsletter heading", "<h2>Newsletter</h2>"],
@@ -563,6 +581,9 @@ if (existsSync(writingArchivePath)) {
 
   if (writingArchive.includes("<astro-island")) {
     failures.push("/writing/ unexpectedly hydrates client JavaScript");
+  }
+  if (writingArchive.includes('type="text/markdown"')) {
+    failures.push("/writing/ unexpectedly declares a Markdown twin alternate link");
   }
 
   for (const [label, expected] of [
@@ -619,6 +640,61 @@ if (existsSync(rssPath)) {
   ]) {
     if (!rssFeed.includes(expected)) {
       failures.push(`Writing RSS feed is missing: ${expected}`);
+    }
+  }
+}
+
+const llmsPath = join(dist, "llms.txt");
+const llmsOutput = existsSync(llmsPath) ? readFileSync(llmsPath, "utf8") : "";
+if (existsSync(llmsPath)) {
+  const llmsExpectedEntries = [
+    ["site title heading", "# Michael Rico | Rico Manifesto"],
+    [
+      "site summary blockquote",
+      "> Michael Rico builds open-source tools and writes about threat intelligence, detection engineering, and incident readiness.",
+    ],
+    ["Projects section", "## Projects"],
+    ["Machine-Readable Feeds and Endpoints section", "## Machine-Readable Feeds and Endpoints"],
+    ["Writing section", "## Writing"],
+    ["SentrySearch evaluation page", sentrySearchCaseStudy.url],
+    ["SentrySearch evaluation Markdown twin", `${siteUrl}/projects/sentrysearch/llm-evaluation.md`],
+    ["SentryDigest RSS feed", "https://sentrydigest.ricomanifesto.com/feed.xml"],
+    ["SentryDigest JSON feed", "https://sentrydigest.ricomanifesto.com/news-data.json"],
+    ["SentryInsight Markdown report", "https://sentryinsight.ricomanifesto.com/index.md"],
+    ["SentryInsight current findings JSON", "https://sentryinsight.ricomanifesto.com/current-findings.json"],
+    ["GRCInsight Markdown report", "https://grcinsight.ricomanifesto.com/index.md"],
+    ["GRCInsight evidence manifest JSON", "https://grcinsight.ricomanifesto.com/evidence-manifest.json"],
+    ["GRCInsight current findings JSON", "https://grcinsight.ricomanifesto.com/current-findings.json"],
+    ["GRCInsight publication journal JSON", "https://grcinsight.ricomanifesto.com/publication-history.json"],
+    ["SentrySearch public sample", "https://sentrysearch.ricomanifesto.com/sample"],
+    ["Rico Manifesto Writing RSS", `${siteUrl}/rss.xml`],
+    ["Rico Manifesto XML Sitemap", `${siteUrl}/sitemap.xml`],
+    ["newsletter article URL", newsletterWritingPost.url],
+    [
+      "newsletter article Markdown twin",
+      `${siteUrl}/writing/sending-out-my-security-notes.md`,
+    ],
+    ["newsletter article date", newsletterWritingPost.publishedAt],
+  ];
+
+  for (const { slug, claim, repository } of projectPages) {
+    llmsExpectedEntries.push(
+      [`${slug} canonical URL`, `${siteUrl}/projects/${slug}/`],
+      [`${slug} Markdown twin`, `${siteUrl}/projects/${slug}.md`],
+      [`${slug} repository URL`, repository],
+      [`${slug} description`, claim],
+    );
+  }
+
+  for (const [label, expected] of llmsExpectedEntries) {
+    if (!llmsOutput.includes(expected)) {
+      failures.push(`llms.txt is missing ${label}: ${expected}`);
+    }
+  }
+
+  for (const marker of retiredProjectMarkers) {
+    if (llmsOutput.toLowerCase().includes(marker.toLowerCase())) {
+      failures.push(`llms.txt contains retired project marker: ${marker}`);
     }
   }
 }
@@ -690,6 +766,34 @@ for (const articlePath of publishedWritingArticlePaths) {
   if (!rssOutput.includes(articleUrl)) {
     failures.push(`RSS is missing ${articleUrl}`);
   }
+
+  const articleSlug = routePath.replace(/^\/writing\/|\/$/g, "");
+  const articleMarkdownPathRel = `/writing/${articleSlug}.md`;
+  const articleMarkdownUrl = `${siteUrl}${articleMarkdownPathRel}`;
+  const articleMarkdownPath = join(dist, "writing", `${articleSlug}.md`);
+  requireFile(articleMarkdownPath, `${routePath} Markdown twin`);
+
+  if (!article.includes(`<link rel="alternate" type="text/markdown" title="Markdown version" href="${articleMarkdownPathRel}">`)) {
+    failures.push(`${routePath} is missing Markdown twin alternate link ${articleMarkdownPathRel}`);
+  }
+
+  if (existsSync(articleMarkdownPath)) {
+    const articleMarkdown = readFileSync(articleMarkdownPath, "utf8");
+    for (const [label, pattern] of [
+      ["Markdown title heading", /^# .+/m],
+      ["author attribution", /^By Michael Rico$/m],
+      ["published ISO date", /^Published: \d{4}-\d{2}-\d{2}$/m],
+      ["canonical URL", new RegExp(`^Canonical URL: ${escapeRegExp(articleUrl)}$`, "m")],
+    ]) {
+      if (!pattern.test(articleMarkdown)) {
+        failures.push(`${routePath} Markdown twin is missing ${label}`);
+      }
+    }
+  }
+
+  if (llmsOutput && (!llmsOutput.includes(articleUrl) || !llmsOutput.includes(articleMarkdownUrl))) {
+    failures.push(`llms.txt is missing ${routePath} or its Markdown twin ${articleMarkdownUrl}`);
+  }
 }
 
 const caseStudyPath = join(dist, sentrySearchCaseStudy.path);
@@ -699,6 +803,7 @@ if (existsSync(caseStudyPath)) {
     ["title", `<title>${sentrySearchCaseStudy.title} | Michael Rico</title>`],
     ["heading", `<h1>${sentrySearchCaseStudy.title}</h1>`],
     ["canonical URL", `rel="canonical" href="${sentrySearchCaseStudy.url}"`],
+    ["Markdown twin alternate link", '<link rel="alternate" type="text/markdown" title="Markdown version" href="/projects/sentrysearch/llm-evaluation.md">'],
     ["claim boundary", "What this proves and what it does not"],
     ["visible evidence vintage", `Evidence pinned at <a href="https://github.com/ricomanifesto/SentrySearch/commit/${sentrySearchEvidenceRevision}"`],
     ["short evidence revision", `>${sentrySearchEvidenceShortRevision}</code>`],
@@ -718,6 +823,33 @@ if (existsSync(caseStudyPath)) {
   for (const [label, expected] of expectations) {
     if (!caseStudy.includes(expected)) {
       failures.push(`SentrySearch case study is missing ${label}`);
+    }
+  }
+}
+
+const caseStudyMarkdownPath = join(dist, "projects", "sentrysearch", "llm-evaluation.md");
+if (existsSync(caseStudyMarkdownPath)) {
+  const caseStudyMarkdown = readFileSync(caseStudyMarkdownPath, "utf8");
+  const markdownExpectations = [
+    ["heading", `# ${sentrySearchCaseStudy.title}`],
+    ["canonical URL", `Canonical URL: ${sentrySearchCaseStudy.url}`],
+    ["claim boundary", "What this proves and what it does not"],
+    ["evidence revision", sentrySearchEvidenceRevision],
+    ["short evidence revision", sentrySearchEvidenceShortRevision],
+    ...sentrySearchCaseStudy.evidenceUrls.map((evidenceUrl) => [
+      "commit-pinned public evidence",
+      evidenceUrl,
+    ]),
+  ];
+
+  const movingSentrySearchRef = /https:\/\/github\.com\/ricomanifesto\/SentrySearch\/blob\/(?:main|master)\/src\/core\//;
+  if (movingSentrySearchRef.test(caseStudyMarkdown)) {
+    failures.push("SentrySearch case study Markdown twin uses a moving branch evidence link");
+  }
+
+  for (const [label, expected] of markdownExpectations) {
+    if (!caseStudyMarkdown.includes(expected)) {
+      failures.push(`SentrySearch case study Markdown twin is missing ${label}`);
     }
   }
 }
@@ -749,6 +881,7 @@ for (const { slug, name, title, claim, techStack, programmingLanguage, repositor
     ["heading", `<h1>${title}</h1>`],
     ["current project claim", claim],
     ["canonical URL", `rel="canonical" href="${expectedCanonical}"`],
+    ["Markdown twin alternate link", `<link rel="alternate" type="text/markdown" title="Markdown version" href="/projects/${slug}.md">`],
     ["repository link", `href="${repository}"`],
     ["evidence link", `href="${evidence}"`],
     ["structured data", 'type="application/ld+json"'],
@@ -780,6 +913,35 @@ for (const { slug, name, title, claim, techStack, programmingLanguage, repositor
   for (const marker of retiredProjectMarkers) {
     if (projectPage.toLowerCase().includes(marker.toLowerCase())) {
       failures.push(`${slug} project page contains retired project marker: ${marker}`);
+    }
+  }
+
+  const projectMarkdownPath = join(dist, "projects", `${slug}.md`);
+  if (existsSync(projectMarkdownPath)) {
+    const projectMarkdown = readFileSync(projectMarkdownPath, "utf8");
+    const expectedEvidenceUrl = evidence.startsWith("/") ? `${siteUrl}${evidence}` : evidence;
+    const expectedLanguages = Array.isArray(programmingLanguage)
+      ? programmingLanguage.join(", ")
+      : programmingLanguage;
+
+    for (const [label, expected] of [
+      ["heading", `# ${name}: ${title}`],
+      ["canonical URL", `Canonical URL: ${expectedCanonical}`],
+      ["repository link", `Repository: ${repository}`],
+      ["current project claim", claim],
+      ["technology stack", `Tech stack: ${techStack.join(", ")}`],
+      ["programming languages", `Programming languages: ${expectedLanguages}`],
+      ["evidence link", expectedEvidenceUrl],
+    ]) {
+      if (!projectMarkdown.includes(expected)) {
+        failures.push(`${slug} project Markdown twin is missing ${label}`);
+      }
+    }
+
+    for (const marker of retiredProjectMarkers) {
+      if (projectMarkdown.toLowerCase().includes(marker.toLowerCase())) {
+        failures.push(`${slug} project Markdown twin contains retired project marker: ${marker}`);
+      }
     }
   }
 }
