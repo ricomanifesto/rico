@@ -63,19 +63,24 @@ if (fs.existsSync(socialCardPath)) {
   }
 }
 
-const newsletterSocialCardPath = path.join(root, "public/brand/writing/sending-out-my-security-notes.svg");
-if (fs.existsSync(newsletterSocialCardPath)) {
-  const newsletterSocialCardSource = fs.readFileSync(newsletterSocialCardPath, "utf8");
-  if (!/data-mark="editorial-r-period"/.test(newsletterSocialCardSource)) {
-    failures.push("sending-out-my-security-notes.svg uses the editorial R period identity");
-  }
-  for (const color of ["#11151b", "#f1eee7", "#8db7df"]) {
-    if (!newsletterSocialCardSource.includes(color)) {
-      failures.push(`sending-out-my-security-notes.svg includes the ${color} editorial palette token`);
+for (const writingCardName of [
+  "sending-out-my-security-notes.svg",
+  "cnsa-2-and-the-2027-pki-cliff.svg",
+]) {
+  const writingSocialCardPath = path.join(root, "public/brand/writing", writingCardName);
+  if (fs.existsSync(writingSocialCardPath)) {
+    const writingSocialCardSource = fs.readFileSync(writingSocialCardPath, "utf8");
+    if (!/data-mark="editorial-r-period"/.test(writingSocialCardSource)) {
+      failures.push(`${writingCardName} uses the editorial R period identity`);
     }
-  }
-  if (/#0a192f|#66b2ff/i.test(newsletterSocialCardSource)) {
-    failures.push("sending-out-my-security-notes.svg excludes the retired navy and electric-blue palette");
+    for (const color of ["#11151b", "#f1eee7", "#8db7df"]) {
+      if (!writingSocialCardSource.includes(color)) {
+        failures.push(`${writingCardName} includes the ${color} editorial palette token`);
+      }
+    }
+    if (/#0a192f|#66b2ff/i.test(writingSocialCardSource)) {
+      failures.push(`${writingCardName} excludes the retired navy and electric-blue palette`);
+    }
   }
 }
 
@@ -86,6 +91,7 @@ const requiredBrandFiles = [
   "site.webmanifest",
   "brand/social-card.svg",
   "brand/writing/sending-out-my-security-notes.svg",
+  "brand/writing/cnsa-2-and-the-2027-pki-cliff.svg",
 ];
 
 const requiredBrandImages = [
@@ -95,6 +101,7 @@ const requiredBrandImages = [
   { src: "icons/icon-512-maskable.png", width: 512, height: 512 },
   { src: "images/social-card.png", width: 1200, height: 630 },
   { src: "images/writing/sending-out-my-security-notes.png", width: 1200, height: 630 },
+  { src: "images/writing/cnsa-2-and-the-2027-pki-cliff.png", width: 1200, height: 630 },
   { src: "images/profile-384.webp", width: 384, height: 833 },
 ];
 
@@ -122,6 +129,7 @@ const rasterAssetBudgets = [
   { src: "icons/icon-512-maskable.png", type: "png", maxBytes: 50 * 1024, maxBitDepth: 8 },
   { src: "images/social-card.png", type: "png", maxBytes: 100 * 1024, maxBitDepth: 8 },
   { src: "images/writing/sending-out-my-security-notes.png", type: "png", maxBytes: 200 * 1024, maxBitDepth: 8 },
+  { src: "images/writing/cnsa-2-and-the-2027-pki-cliff.png", type: "png", maxBytes: 200 * 1024, maxBitDepth: 8 },
   ...projectIllustrationAssets.map(({ src, maxBytes }) => ({ src, type: "jpg", maxBytes })),
   ...projectIllustrationWebpVariants.map(({ src, type, maxBytes }) => ({ src, type, maxBytes })),
 ];
