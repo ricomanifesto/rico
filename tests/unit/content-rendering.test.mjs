@@ -1,9 +1,85 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import test from "node:test";
 import { build } from "astro";
+import ts from "typescript";
+
+import { findExcludedMarkers } from "../../scripts/public-content-markers.mjs";
+
+const EXPECTED_PORTFOLIO_MACHINE_ENDPOINTS = [
+  "https://sentrydigest.ricomanifesto.com/llms.txt",
+  "https://sentrydigest.ricomanifesto.com/index.md",
+  "https://sentrydigest.ricomanifesto.com/digest-bundle.json",
+  "https://sentrydigest.ricomanifesto.com/feed.xml",
+  "https://sentrydigest.ricomanifesto.com/news-data.json",
+  "https://sentrydigest.ricomanifesto.com/sentryinsight-context.json",
+  "https://sentrydigest.ricomanifesto.com/grcinsight-context.json",
+  "https://sentryinsight.ricomanifesto.com/llms.txt",
+  "https://sentryinsight.ricomanifesto.com/index.md",
+  "https://sentryinsight.ricomanifesto.com/current-findings.json",
+  "https://sentryinsight.ricomanifesto.com/reports/index.json",
+  "https://grcinsight.ricomanifesto.com/llms.txt",
+  "https://grcinsight.ricomanifesto.com/index.md",
+  "https://grcinsight.ricomanifesto.com/current-findings.json",
+  "https://grcinsight.ricomanifesto.com/evidence-manifest.json",
+  "https://grcinsight.ricomanifesto.com/publication-history.json",
+  "https://sentrysearch.ricomanifesto.com/llms.txt",
+  "https://sentrysearch.ricomanifesto.com/sample.md",
+  "https://sentrysearch.ricomanifesto.com/sample",
+  "https://ricomanifesto.com/rss.xml",
+  "https://ricomanifesto.com/sitemap.xml",
+];
+
+function loadPublicMarkdownModule() {
+  const sourcePath = join(process.cwd(), "src", "lib", "public-markdown.ts");
+  const source = readFileSync(sourcePath, "utf8");
+  const { outputText } = ts.transpileModule(source, {
+    fileName: "src/lib/public-markdown.ts",
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+      esModuleInterop: true,
+    },
+  });
+  const module = { exports: {} };
+  const evaluator = new Function("require", "module", "exports", outputText);
+  evaluator(
+    (specifier) => {
+      throw new Error(`Unexpected runtime import "${specifier}" in src/lib/public-markdown.ts`);
+    },
+    module,
+    module.exports,
+  );
+  return module.exports;
+}
+
+test("exposes complete cross-portfolio machine-context endpoints in MACHINE_READABLE_ENDPOINTS", () => {
+  const { MACHINE_READABLE_ENDPOINTS } = loadPublicMarkdownModule();
+  assert.ok(Array.isArray(MACHINE_READABLE_ENDPOINTS), "MACHINE_READABLE_ENDPOINTS must be an array");
+
+  const urls = MACHINE_READABLE_ENDPOINTS.map((endpoint) => endpoint.url);
+  assert.equal(
+    new Set(urls).size,
+    urls.length,
+    "MACHINE_READABLE_ENDPOINTS must not contain duplicate URLs",
+  );
+  assert.deepEqual(
+    urls,
+    EXPECTED_PORTFOLIO_MACHINE_ENDPOINTS,
+    "MACHINE_READABLE_ENDPOINTS must expose the complete, uniform cross-portfolio endpoint set",
+  );
+
+  for (const endpoint of MACHINE_READABLE_ENDPOINTS) {
+    assert.ok(endpoint.label.trim().length > 0, `Endpoint ${endpoint.url} must have a non-empty label`);
+    assert.ok(endpoint.summary.trim().length > 0, `Endpoint ${endpoint.url} must have a non-empty summary`);
+    const combined = `${endpoint.label} ${endpoint.url} ${endpoint.summary}`;
+    assert.doesNotMatch(combined, /\u2014|&mdash;|&#8212;|&#x2014;/i);
+    assert.doesNotMatch(combined, /vercel\.app|pages\.dev|workers\.dev/i);
+    assert.deepEqual(findExcludedMarkers(combined), []);
+  }
+});
 
 test("serializes Writing content through the production Astro pipeline", async (t) => {
   const root = process.cwd();
@@ -104,24 +180,20 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(llms.includes("https://ricomanifesto.com/projects/sentrysearch.md"));
       assert.ok(llms.includes("https://ricomanifesto.com/projects/sentrysearch/llm-evaluation/"));
       assert.ok(llms.includes("https://ricomanifesto.com/projects/sentrysearch/llm-evaluation.md"));
-      assert.ok(llms.includes("https://sentrydigest.ricomanifesto.com/feed.xml"));
-      assert.ok(llms.includes("https://sentrydigest.ricomanifesto.com/news-data.json"));
-      assert.ok(llms.includes("https://sentryinsight.ricomanifesto.com/index.md"));
-      assert.ok(llms.includes("https://sentryinsight.ricomanifesto.com/current-findings.json"));
-      assert.ok(llms.includes("https://grcinsight.ricomanifesto.com/index.md"));
-      assert.ok(llms.includes("https://grcinsight.ricomanifesto.com/evidence-manifest.json"));
-      assert.ok(llms.includes("https://grcinsight.ricomanifesto.com/current-findings.json"));
-      assert.ok(llms.includes("https://grcinsight.ricomanifesto.com/publication-history.json"));
-      assert.ok(llms.includes("https://sentrysearch.ricomanifesto.com/sample"));
-      assert.ok(llms.includes("https://ricomanifesto.com/rss.xml"));
-      assert.ok(llms.includes("https://ricomanifesto.com/sitemap.xml"));
+      for (const expectedEndpoint of EXPECTED_PORTFOLIO_MACHINE_ENDPOINTS) {
+        assert.ok(
+          llms.includes(`](${expectedEndpoint}): `),
+          `/llms.txt is missing machine-readable endpoint ${expectedEndpoint}`,
+        );
+      }
       assert.ok(llms.includes(`https://ricomanifesto.com/writing/${slug}/`));
       assert.ok(llms.includes(`https://ricomanifesto.com/writing/${slug}.md`));
       assert.ok(llms.includes("(2026-01-02): Benign punctuation and Markdown formatting."));
       assert.ok(!llms.includes(draftSlug), "draft writing entries are excluded from /llms.txt");
       assert.ok(!llms.includes("Unpublished Draft Note"), "draft writing titles are excluded from /llms.txt");
       assert.doesNotMatch(llms, /\u2014|&mdash;|&#8212;|&#x2014;/i);
-      assert.doesNotMatch(llms, /source-backed|CVE-backed|code-backed|framework-mapped|pages\.dev|workers\.dev/i);
+      assert.doesNotMatch(llms, /source-backed|CVE-backed|code-backed|framework-mapped|vercel\.app|pages\.dev|workers\.dev/i);
+      assert.deepEqual(findExcludedMarkers(llms), []);
     });
 
     await t.test("emits static Markdown twins for SentrySearch, single-language projects, and the evaluation case study", async () => {

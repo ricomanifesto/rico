@@ -48,6 +48,21 @@ export interface MachineEndpointLink {
 
 export const MACHINE_READABLE_ENDPOINTS: readonly MachineEndpointLink[] = [
   {
+    label: "SentryDigest LLM Context Index",
+    url: "https://sentrydigest.ricomanifesto.com/llms.txt",
+    summary: "LLM context index listing SentryDigest Markdown, structured bundle, feed, and upstream context endpoints.",
+  },
+  {
+    label: "SentryDigest Latest Issue Markdown Twin",
+    url: "https://sentrydigest.ricomanifesto.com/index.md",
+    summary: "Latest published three-hour security briefing rendered in Markdown format.",
+  },
+  {
+    label: "SentryDigest Structured Digest Bundle v1",
+    url: "https://sentrydigest.ricomanifesto.com/digest-bundle.json",
+    summary: "Structured JSON bundle combining the latest SentryDigest briefing metadata, sections, and verified items.",
+  },
+  {
     label: "SentryDigest RSS Feed",
     url: "https://sentrydigest.ricomanifesto.com/feed.xml",
     summary: "Scheduled three-hour security briefing feed in RSS XML format.",
@@ -56,6 +71,21 @@ export const MACHINE_READABLE_ENDPOINTS: readonly MachineEndpointLink[] = [
     label: "SentryDigest JSON Feed",
     url: "https://sentrydigest.ricomanifesto.com/news-data.json",
     summary: "Structured JSON dataset of published SentryDigest security briefing items.",
+  },
+  {
+    label: "SentryDigest SentryInsight Context Snapshot (JSON)",
+    url: "https://sentrydigest.ricomanifesto.com/sentryinsight-context.json",
+    summary: "Structured JSON snapshot of active CVE context ingested by SentryDigest from SentryInsight.",
+  },
+  {
+    label: "SentryDigest GRCInsight Context Snapshot (JSON)",
+    url: "https://sentrydigest.ricomanifesto.com/grcinsight-context.json",
+    summary: "Structured JSON snapshot of regulatory and compliance context ingested by SentryDigest from GRCInsight.",
+  },
+  {
+    label: "SentryInsight LLM Context Index",
+    url: "https://sentryinsight.ricomanifesto.com/llms.txt",
+    summary: "LLM context index listing SentryInsight Markdown reports, active CVE findings, and report archive endpoints.",
   },
   {
     label: "SentryInsight Latest Report (Markdown)",
@@ -68,14 +98,19 @@ export const MACHINE_READABLE_ENDPOINTS: readonly MachineEndpointLink[] = [
     summary: "Structured JSON payload of active exploitation findings from the latest verified SentryInsight report.",
   },
   {
+    label: "SentryInsight Report Archive Index (JSON)",
+    url: "https://sentryinsight.ricomanifesto.com/reports/index.json",
+    summary: "Machine-readable JSON index of published historical SentryInsight active exploitation reports.",
+  },
+  {
+    label: "GRCInsight LLM Context Index",
+    url: "https://grcinsight.ricomanifesto.com/llms.txt",
+    summary: "LLM context index listing GRCInsight Markdown reports, current findings, evidence manifests, and publication logs.",
+  },
+  {
     label: "GRCInsight Latest Report (Markdown)",
     url: "https://grcinsight.ricomanifesto.com/index.md",
     summary: "Latest published regulatory and compliance report in Markdown format.",
-  },
-  {
-    label: "GRCInsight Evidence Manifest (JSON)",
-    url: "https://grcinsight.ricomanifesto.com/evidence-manifest.json",
-    summary: "Source manifest for the published GRCInsight issue.",
   },
   {
     label: "GRCInsight Current Findings (JSON)",
@@ -83,9 +118,24 @@ export const MACHINE_READABLE_ENDPOINTS: readonly MachineEndpointLink[] = [
     summary: "Structured JSON payload of current regulatory and control findings from GRCInsight.",
   },
   {
+    label: "GRCInsight Evidence Manifest (JSON)",
+    url: "https://grcinsight.ricomanifesto.com/evidence-manifest.json",
+    summary: "Source manifest for the published GRCInsight issue.",
+  },
+  {
     label: "GRCInsight Publication Journal (JSON)",
     url: "https://grcinsight.ricomanifesto.com/publication-history.json",
     summary: "Machine-readable run log recording whether scheduled GRCInsight builds were published, kept as-is, or rejected.",
+  },
+  {
+    label: "SentrySearch LLM Context Index",
+    url: "https://sentrysearch.ricomanifesto.com/llms.txt",
+    summary: "LLM context index listing SentrySearch public sample routes and Markdown endpoints.",
+  },
+  {
+    label: "SentrySearch Public Sample Profile (Markdown)",
+    url: "https://sentrysearch.ricomanifesto.com/sample.md",
+    summary: "Public sample threat research profile rendered in Markdown format with linked sources, detection ideas, and binary section checks.",
   },
   {
     label: "SentrySearch Public Sample Profile",
