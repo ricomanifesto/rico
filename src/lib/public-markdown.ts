@@ -9,30 +9,34 @@ export const SITE_DESCRIPTION =
 
 export const SENTRYSEARCH_EVALUATION_PATH = "/projects/sentrysearch/llm-evaluation/";
 export const SENTRYSEARCH_EVALUATION_MARKDOWN_PATH = "/projects/sentrysearch/llm-evaluation.md";
-export const SENTRYSEARCH_EVALUATION_TITLE = "Scoring Threat Research Sections in SentrySearch";
+export const SENTRYSEARCH_EVALUATION_TITLE = "Evaluating Threat Research Sections in SentrySearch";
 export const SENTRYSEARCH_EVALUATION_DESCRIPTION =
-  "How SentrySearch scores report sections, caps parallel validation runs, and shows quality results alongside each profile.";
-export const SENTRYSEARCH_EVIDENCE_REVISION = "39c86789bdca5ca0ada2161624c1831f425049c7";
+  "How SentrySearch checks report sections with deterministic rules and binary criteria, bounds parallel enhancements, and calibrates verdicts against analyst review.";
+export const SENTRYSEARCH_EVIDENCE_REVISION = "c70749ffe7c1b8a38f890680187b8f3d9613f1b6";
 export const SENTRYSEARCH_EVIDENCE_SHORT_REVISION = SENTRYSEARCH_EVIDENCE_REVISION.slice(0, 8);
 export const SENTRYSEARCH_EVIDENCE_COMMIT_URL =
   `https://github.com/ricomanifesto/SentrySearch/commit/${SENTRYSEARCH_EVIDENCE_REVISION}`;
 
 export const SENTRYSEARCH_EVALUATION_EVIDENCE = [
   {
-    href: `https://github.com/ricomanifesto/SentrySearch/blob/${SENTRYSEARCH_EVIDENCE_REVISION}/src/core/section_validator.py#L266-L472`,
-    label: "Section evaluation and structured results",
+    href: `https://github.com/ricomanifesto/SentrySearch/blob/${SENTRYSEARCH_EVIDENCE_REVISION}/src/core/validation_criteria.py#L13-L101`,
+    label: "Binary criterion schema and severity contract",
   },
   {
-    href: `https://github.com/ricomanifesto/SentrySearch/blob/${SENTRYSEARCH_EVIDENCE_REVISION}/src/core/validation_criteria.py#L21-L259`,
-    label: "Five-dimension rubric and recommendation contract",
+    href: `https://github.com/ricomanifesto/SentrySearch/blob/${SENTRYSEARCH_EVIDENCE_REVISION}/src/core/section_validator.py#L377-L509`,
+    label: "Deterministic step checks and binary section evaluation",
   },
   {
-    href: `https://github.com/ricomanifesto/SentrySearch/blob/${SENTRYSEARCH_EVIDENCE_REVISION}/src/core/parallel_section_validator.py#L19-L227`,
-    label: "Bounded parallel validation and enhancement paths",
+    href: `https://github.com/ricomanifesto/SentrySearch/blob/${SENTRYSEARCH_EVIDENCE_REVISION}/src/core/parallel_section_validator.py#L36-L138`,
+    label: "Bounded parallel validation and monotonic enhancement",
   },
   {
-    href: `https://github.com/ricomanifesto/SentrySearch/blob/${SENTRYSEARCH_EVIDENCE_REVISION}/src/core/markdown_generator.py#L54-L115`,
-    label: "Rendered quality summary and section scores",
+    href: `https://github.com/ricomanifesto/SentrySearch/blob/${SENTRYSEARCH_EVIDENCE_REVISION}/src/core/eval_calibration.py#L52-L158`,
+    label: "Analyst calibration matrix and golden-trace regression models",
+  },
+  {
+    href: `https://github.com/ricomanifesto/SentrySearch/blob/${SENTRYSEARCH_EVIDENCE_REVISION}/src/core/markdown_generator.py#L60-L224`,
+    label: "Rendered binary gate verdict and criterion findings",
   },
 ] as const;
 
@@ -86,7 +90,7 @@ export const MACHINE_READABLE_ENDPOINTS: readonly MachineEndpointLink[] = [
   {
     label: "SentrySearch Public Sample Profile",
     url: "https://sentrysearch.ricomanifesto.com/sample",
-    summary: "Public sample threat research profile demonstrating linked sources, detection ideas, and section scores.",
+    summary: "Public sample threat research profile demonstrating linked sources, detection ideas, and binary section checks.",
   },
   {
     label: "Rico Manifesto Writing RSS",
@@ -269,19 +273,23 @@ export function renderSentrySearchEvaluationMarkdown(): string {
     "",
     "## What this solves in practice",
     "",
-    "When an analyst researches an unfamiliar malware family or attack tool, fluent model prose can hide thin sources, unsupported claims, or vague detection ideas. Scoring each section separately and showing weak areas alongside the profile lets a reviewer spot coverage gaps before relying on the report or saving it into a shared library.",
+    "When an analyst researches an unfamiliar malware family or attack tool, fluent model prose can hide thin sources, unsupported claims, or vague detection ideas. Checking each section against explicit pass or fail criteria and showing weak areas alongside the profile lets a reviewer spot coverage gaps before relying on the report or saving it into a shared library.",
     "",
     "## The evaluation contract",
     "",
-    "Each eligible profile section is evaluated across five named dimensions: completeness, technical accuracy, source quality, actionability, and relevance. The evaluator returns structured scores, missing information, weak areas, technical issues, recommended improvements, and a PASS, ENHANCE, or RETRY recommendation.",
+    "Deterministic pre-judge step checks (`required_fields_populated`, `no_placeholder_filler`, and `evidence_admissibility_gate`) run before model evaluation. Each eligible profile section is then checked against named binary `PASS` or `FAIL` criteria marked `blocking` or `advisory`. Application code derives the section verdict and the `PASS`, `ENHANCE`, `RETRY`, or `UNAVAILABLE` action directly from those boolean checks rather than averaging numeric dimension scores.",
     "",
     "## Bounded parallel validation",
     "",
-    "The parallel validator separates initial validation from enhancement work and gives each path its own concurrency limit. This makes the execution boundary visible in code instead of hiding it inside an unbounded batch.",
+    "`ParallelSectionValidator` separates initial validation concurrency from enhancement concurrency so each path keeps an explicit execution bound. Claim-attributed sections stay protected from prose rewrites, and an enhanced section draft is accepted only when blocking failures do not rise and total passed checks strictly increase.",
+    "",
+    "## Calibration and regression checks",
+    "",
+    "An offline golden-trace corpus exercises concrete failure classes without live network calls. Alongside those regression checks, `build_judge_calibration` compares automated review-gate verdicts against recorded analyst dispositions (`accepted` versus `flagged_for_review`) in a 2x2 matrix to track agreement and false-pass rates.",
     "",
     "## Inspectable output",
     "",
-    "The report renderer exposes an overall quality score, section counts, per-section scores, recommendations, and a cross-section consistency result. Those fields make the evaluation output reviewable alongside the threat profile.",
+    "Rendered profiles expose the gate verdict, passed check counts, blocking and advisory criterion findings, four binary cross-section consistency checks, and unverified recommendation notices alongside the threat profile.",
     "",
     "## Public implementation evidence",
     "",
@@ -291,7 +299,7 @@ export function renderSentrySearchEvaluationMarkdown(): string {
     "",
     "## What this proves and what it does not",
     "",
-    "This page documents public code structure. It does not claim production accuracy, reviewer agreement, latency improvement, cost reduction, or search performance.",
+    "This page documents public code structure. It does not claim production accuracy, live reviewer agreement rates, latency improvement, cost reduction, or search performance.",
     "",
   ].join("\n");
 }

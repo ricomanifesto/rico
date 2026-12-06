@@ -141,9 +141,11 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.doesNotMatch(sentryDigestMd, /\u2014|&mdash;|&#8212;|&#x2014;/i);
 
       const evaluationMd = await readFile(join(output, "projects", "sentrysearch", "llm-evaluation.md"), "utf8");
-      assert.ok(evaluationMd.startsWith("# Scoring Threat Research Sections in SentrySearch\n"));
+      assert.ok(evaluationMd.startsWith("# Evaluating Threat Research Sections in SentrySearch\n"));
       assert.ok(evaluationMd.includes("Canonical URL: https://ricomanifesto.com/projects/sentrysearch/llm-evaluation/"));
-      assert.ok(evaluationMd.includes("39c86789bdca5ca0ada2161624c1831f425049c7"));
+      assert.ok(evaluationMd.includes("c70749ffe7c1b8a38f890680187b8f3d9613f1b6"));
+      assert.ok(!evaluationMd.includes("Five-dimension rubric"));
+      assert.ok(!evaluationMd.includes("overall quality score"));
       assert.ok(evaluationMd.includes("## What this solves in practice"));
       assert.ok(evaluationMd.includes("What this proves and what it does not"));
       assert.doesNotMatch(evaluationMd, /\u2014|&mdash;|&#8212;|&#x2014;/i);

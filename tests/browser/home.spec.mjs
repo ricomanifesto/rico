@@ -929,7 +929,7 @@ test("serves the SentrySearch LLM evaluation case study as crawlable HTML", asyn
 
   expect(response?.status()).toBe(200);
   await expect(
-    page.getByRole("heading", { level: 1, name: "Scoring Threat Research Sections in SentrySearch" }),
+    page.getByRole("heading", { level: 1, name: "Evaluating Threat Research Sections in SentrySearch" }),
   ).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "What this proves and what it does not" })).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
@@ -940,17 +940,17 @@ test("serves the SentrySearch LLM evaluation case study as crawlable HTML", asyn
     "href",
     "https://github.com/ricomanifesto/SentrySearch",
   );
-  const evidenceRevision = "39c86789bdca5ca0ada2161624c1831f425049c7";
+  const evidenceRevision = "c70749ffe7c1b8a38f890680187b8f3d9613f1b6";
   const evidenceVintage = page.locator(".project-evidence-vintage");
-  await expect(evidenceVintage).toHaveText("Evidence pinned at 39c86789");
+  await expect(evidenceVintage).toHaveText("Evidence pinned at c70749ff");
   await expect(evidenceVintage.getByRole("link", {
-    name: "View SentrySearch evidence revision 39c86789",
+    name: "View SentrySearch evidence revision c70749ff",
   })).toHaveAttribute(
     "href",
     `https://github.com/ricomanifesto/SentrySearch/commit/${evidenceRevision}`,
   );
   const evidenceLinks = page.locator(".project-evidence-list a");
-  await expect(evidenceLinks).toHaveCount(4);
+  await expect(evidenceLinks).toHaveCount(5);
   const evidenceHrefs = await evidenceLinks.evaluateAll((links) => (
     links.map((link) => link.getAttribute("href"))
   ));

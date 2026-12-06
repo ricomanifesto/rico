@@ -5,7 +5,7 @@ const projects = [
     title: "Threat Research Workspace",
     name: "SentrySearch",
     slug: "sentrysearch",
-    claim: "SentrySearch researches malware, attack tools, and exposed technologies, then builds reports with linked sources, detection ideas, a saved report library, and clear section scores.",
+    claim: "SentrySearch researches malware, attack tools, and exposed technologies, then builds reports with linked sources, detection ideas, a saved report library, and binary section checks.",
     techStack: ["Next.js", "TypeScript", "FastAPI", "PostgreSQL", "Supabase", "AWS S3"],
     programmingLanguage: ["TypeScript", "Python"],
     evidenceHref: "/projects/sentrysearch/llm-evaluation/",
@@ -14,7 +14,7 @@ const projects = [
       "Threat analysts and detection engineers who want research they can check and reuse.",
       "Notes on malware, attack tools, and exposed software end up scattered across tabs and advisories, making them hard to verify later or turn into detections.",
       "Analysts move from scattered advisories to one reusable threat profile where weak sections and source gaps are flagged before detections are written.",
-      "Each report keeps its source links attached and marks when a section could not be scored instead of hiding weak coverage.",
+      "Each report keeps its source links attached and marks failed or unevaluated section checks instead of hiding weak coverage.",
     ],
   },
   {
@@ -317,7 +317,7 @@ test("keeps the nested LLM evaluation inside the shared site shell", async ({ pa
   await expect(page.getByRole("banner")).toBeVisible();
   await expect(page.getByRole("heading", {
     level: 1,
-    name: "Scoring Threat Research Sections in SentrySearch",
+    name: "Evaluating Threat Research Sections in SentrySearch",
   })).toBeVisible();
   await expect(page.getByRole("heading", {
     level: 2,
@@ -329,15 +329,15 @@ test("keeps the nested LLM evaluation inside the shared site shell", async ({ pa
   );
   await expect(page.getByRole("contentinfo")).toContainText("Rico Manifesto");
 
-  const revision = "39c86789bdca5ca0ada2161624c1831f425049c7";
+  const revision = "c70749ffe7c1b8a38f890680187b8f3d9613f1b6";
   const vintage = page.locator(".project-evidence-vintage");
-  await expect(vintage).toHaveText("Evidence pinned at 39c86789");
+  await expect(vintage).toHaveText("Evidence pinned at c70749ff");
   await expect(vintage.getByRole("link", {
-    name: "View SentrySearch evidence revision 39c86789",
+    name: "View SentrySearch evidence revision c70749ff",
   })).toHaveAttribute("href", `https://github.com/ricomanifesto/SentrySearch/commit/${revision}`);
 
   const evidenceLinks = page.locator(".project-evidence-list a");
-  await expect(evidenceLinks).toHaveCount(4);
+  await expect(evidenceLinks).toHaveCount(5);
   for (const link of await evidenceLinks.all()) {
     await expect(link).toHaveAttribute(
       "href",
@@ -364,7 +364,7 @@ test("keeps project evidence usable without JavaScript", async ({ browser, baseU
 
   await page.goto("/projects/sentrysearch/llm-evaluation/");
   await expect(page.locator(".project-evidence-vintage")).toHaveText(
-    "Evidence pinned at 39c86789",
+    "Evidence pinned at c70749ff",
   );
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

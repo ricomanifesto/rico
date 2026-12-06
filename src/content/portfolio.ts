@@ -68,7 +68,7 @@ export const projectActionLinkBehavior: ProjectActionLinkBehavior = {
 export const projects: readonly PortfolioProject[] = [
   {
     title: "Threat Research Workspace",
-    description: "SentrySearch researches malware, attack tools, and exposed technologies, then builds reports with linked sources, detection ideas, a saved report library, and clear section scores.",
+    description: "SentrySearch researches malware, attack tools, and exposed technologies, then builds reports with linked sources, detection ideas, a saved report library, and binary section checks.",
     techStack: ["Next.js", "TypeScript", "FastAPI", "PostgreSQL", "Supabase", "AWS S3"],
     links: {
       repository: {
@@ -86,19 +86,19 @@ export const projects: readonly PortfolioProject[] = [
       webpSrcSet: "/images/SentrySearch-640.webp 640w, /images/SentrySearch-1280.webp 1280w",
       width: 2048,
       height: 1280,
-      alt: "Architectural limestone illustration of scattered dark-slate fragments channeling into a stepped slate-cobalt monolith beside an isolated pale verification block, representing SentrySearch's linked-source threat research and explicit scoring boundaries.",
+      alt: "Architectural limestone illustration of scattered dark-slate fragments channeling into a stepped slate-cobalt monolith beside an isolated pale verification block, representing SentrySearch's linked-source threat research and explicit verification boundaries.",
       decorative: true,
     },
     page: {
       slug: "sentrysearch",
       name: "SentrySearch",
-      metaDescription: "SentrySearch builds security profiles with linked sources, saved reports, authenticated library search, detection ideas, and section quality scores.",
+      metaDescription: "SentrySearch builds security profiles with linked sources, saved reports, authenticated library search, detection ideas, and binary section checks.",
       programmingLanguages: ["TypeScript", "Python"],
       caseStudy: {
         audience: "Threat analysts and detection engineers who want research they can check and reuse.",
         problem: "Notes on malware, attack tools, and exposed software end up scattered across tabs and advisories, making them hard to verify later or turn into detections.",
         outcome: "Analysts move from scattered advisories to one reusable threat profile where weak sections and source gaps are flagged before detections are written.",
-        trust: "Each report keeps its source links attached and marks when a section could not be scored instead of hiding weak coverage.",
+        trust: "Each report keeps its source links attached and marks failed or unevaluated section checks instead of hiding weak coverage.",
       },
       evidence: {
         href: "/projects/sentrysearch/llm-evaluation/",

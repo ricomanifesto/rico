@@ -1253,9 +1253,15 @@ html[data-theme="dark"] .theme-icon-moon {
   line-height: 1.6;
 }
 
+.project-detail-prose code,
 .project-evidence-vintage code,
 .writing-prose code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+.project-detail-prose p code {
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
 }
 
 .project-evidence-list {

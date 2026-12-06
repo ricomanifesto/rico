@@ -59,7 +59,7 @@ const projectPages = [
     slug: "sentrysearch",
     name: "SentrySearch",
     title: "Threat Research Workspace",
-    claim: "SentrySearch researches malware, attack tools, and exposed technologies, then builds reports with linked sources, detection ideas, a saved report library, and clear section scores.",
+    claim: "SentrySearch researches malware, attack tools, and exposed technologies, then builds reports with linked sources, detection ideas, a saved report library, and binary section checks.",
     techStack: ["Next.js", "TypeScript", "FastAPI", "PostgreSQL", "Supabase", "AWS S3"],
     programmingLanguage: ["TypeScript", "Python"],
     repository: "https://github.com/ricomanifesto/SentrySearch",
@@ -96,7 +96,7 @@ const projectPages = [
     evidence: "https://grcinsight.ricomanifesto.com/publication-history/",
   },
 ];
-const sentrySearchEvidenceRevision = "39c86789bdca5ca0ada2161624c1831f425049c7";
+const sentrySearchEvidenceRevision = "c70749ffe7c1b8a38f890680187b8f3d9613f1b6";
 const sentrySearchEvidenceShortRevision = sentrySearchEvidenceRevision.slice(0, 8);
 const retiredProjectMarkers = [
   "Pinecone",
@@ -135,12 +135,13 @@ const aboutTechnologies = ["Python", "TypeScript", "Effect", "PostgreSQL", "Fast
 const sentrySearchCaseStudy = {
   path: join("projects", "sentrysearch", "llm-evaluation", "index.html"),
   url: `${siteUrl}/projects/sentrysearch/llm-evaluation/`,
-  title: "Scoring Threat Research Sections in SentrySearch",
+  title: "Evaluating Threat Research Sections in SentrySearch",
   evidenceUrls: [
-    `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/src/core/section_validator.py#L266-L472`,
-    `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/src/core/validation_criteria.py#L21-L259`,
-    `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/src/core/parallel_section_validator.py#L19-L227`,
-    `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/src/core/markdown_generator.py#L54-L115`,
+    `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/src/core/validation_criteria.py#L13-L101`,
+    `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/src/core/section_validator.py#L377-L509`,
+    `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/src/core/parallel_section_validator.py#L36-L138`,
+    `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/src/core/eval_calibration.py#L52-L158`,
+    `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/src/core/markdown_generator.py#L60-L224`,
   ],
 };
 

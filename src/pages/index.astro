@@ -5,6 +5,11 @@ import { socialLinks } from "@/content/navigation";
 import { projects } from "@/content/portfolio";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { formatPublishedDate, getReadingMinutes, type WritingSummary } from "@/lib/writing";
+import {
+  SENTRYSEARCH_EVALUATION_DESCRIPTION,
+  SENTRYSEARCH_EVALUATION_PATH,
+  SENTRYSEARCH_EVALUATION_TITLE,
+} from "@/lib/public-markdown";
 
 const allPublishedPosts = (await getCollection("writing", ({ data }) => !data.draft))
   .sort((left, right) => right.data.publishedAt.valueOf() - left.data.publishedAt.valueOf());
@@ -80,10 +85,10 @@ const structuredData = {
     },
     {
       "@type": "Article",
-      "@id": "https://ricomanifesto.com/projects/sentrysearch/llm-evaluation/#article",
-      url: "https://ricomanifesto.com/projects/sentrysearch/llm-evaluation/",
-      headline: "Scoring Threat Research Sections in SentrySearch",
-      description: "How SentrySearch scores report sections, caps parallel validation runs, and shows quality results alongside each profile.",
+      "@id": `https://ricomanifesto.com${SENTRYSEARCH_EVALUATION_PATH}#article`,
+      url: `https://ricomanifesto.com${SENTRYSEARCH_EVALUATION_PATH}`,
+      headline: SENTRYSEARCH_EVALUATION_TITLE,
+      description: SENTRYSEARCH_EVALUATION_DESCRIPTION,
       author: { "@id": "https://ricomanifesto.com/#michael-rico" },
       about: {
         "@type": "SoftwareSourceCode",
