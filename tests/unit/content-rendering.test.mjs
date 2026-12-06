@@ -250,6 +250,48 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       }
     });
 
+    await t.test("renders SentryInsight and GRCInsight trust contracts across HTML pages and Markdown twins", async () => {
+      const trustCases = [
+        {
+          slug: "sentryinsight",
+          heading: "# SentryInsight: Active Exploitation Reports",
+          trust:
+            "Deterministic digest and candidate-fingerprint checks skip model calls when upstream exploitation sources have not changed. If a run fails validation, publishing stops and the last verified report stays live alongside dated archives.",
+        },
+        {
+          slug: "grcinsight",
+          heading: "# GRCInsight: Regulatory and Compliance Reports",
+          trust:
+            "Deterministic digest and evidence-set checks skip generative synthesis when upstream GRC or primary regulatory sources are unchanged or absent. The public run journal records whether each scheduled build was published, kept as-is, or refused.",
+        },
+      ];
+
+      for (const { slug, heading, trust } of trustCases) {
+        const escapedTrust = trust.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const projectMd = await readFile(join(output, "projects", `${slug}.md`), "utf8");
+        assert.ok(projectMd.startsWith(`${heading}\n`));
+        assert.ok(projectMd.includes(`- Why it can be trusted: ${trust}\n`));
+
+        const projectHtml = await readFile(join(output, "projects", slug, "index.html"), "utf8");
+        assert.ok(
+          projectHtml.includes(`<link rel="alternate" type="text/markdown" title="Markdown version" href="/projects/${slug}.md">`),
+        );
+        assert.match(
+          projectHtml,
+          new RegExp(`<dt>Why it can be trusted<\\/dt>\\s*<dd>${escapedTrust}<\\/dd>`),
+        );
+
+        for (const rendered of [projectMd, projectHtml]) {
+          assert.doesNotMatch(rendered, /\u2014|&mdash;|&#8212;|&#x2014;/i);
+          assert.doesNotMatch(
+            rendered,
+            /source-backed|CVE-backed|code-backed|framework-mapped|vercel\.app|pages\.dev|workers\.dev|Pinecone|AWS Lambda|DynamoDB/i,
+          );
+          assert.deepEqual(findExcludedMarkers(rendered), []);
+        }
+      }
+    });
+
     await t.test("emits a static Markdown twin for published writing entries and skips drafts", async () => {
       const writingMd = await readFile(join(output, "writing", `${slug}.md`), "utf8");
       assert.ok(writingMd.startsWith(`# ${title}\n`));

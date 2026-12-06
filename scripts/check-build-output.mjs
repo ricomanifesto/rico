@@ -81,6 +81,7 @@ const projectPages = [
     name: "SentryInsight",
     title: "Active Exploitation Reports",
     claim: "SentryInsight tracks active CVE exploitation in dated reports covering affected products, attack details, and patching priorities. If a new run fails validation, the site keeps the last verified report.",
+    trust: "Deterministic digest and candidate-fingerprint checks skip model calls when upstream exploitation sources have not changed. If a run fails validation, publishing stops and the last verified report stays live alongside dated archives.",
     techStack: ["Python", "TypeScript", "Effect", "LangGraph", "Pydantic", "OpenRouter"],
     programmingLanguage: ["Python", "TypeScript"],
     repository: "https://github.com/ricomanifesto/SentryInsight",
@@ -91,6 +92,7 @@ const projectPages = [
     name: "GRCInsight",
     title: "Regulatory and Compliance Reports",
     claim: "GRCInsight maps regulatory and security updates to common control frameworks, attaches the source list, and logs whether each run was published, kept as-is, or rejected.",
+    trust: "Deterministic digest and evidence-set checks skip generative synthesis when upstream GRC or primary regulatory sources are unchanged or absent. The public run journal records whether each scheduled build was published, kept as-is, or refused.",
     techStack: ["Python", "TypeScript", "Effect", "FastAPI", "OpenRouter"],
     programmingLanguage: ["Python", "TypeScript"],
     repository: "https://github.com/ricomanifesto/GRCInsight",
@@ -907,7 +909,7 @@ if (existsSync(caseStudyMarkdownPath)) {
   }
 }
 
-for (const { slug, name, title, claim, techStack, programmingLanguage, repository, evidence } of projectPages) {
+for (const { slug, name, title, claim, trust, techStack, programmingLanguage, repository, evidence } of projectPages) {
   const projectPath = join(dist, "projects", slug, "index.html");
 
   if (!existsSync(projectPath)) {
@@ -944,6 +946,9 @@ for (const { slug, name, title, claim, techStack, programmingLanguage, repositor
     if (!projectPage.includes(expected)) {
       failures.push(`${slug} project page is missing ${label}`);
     }
+  }
+  if (trust && !new RegExp(`<dt>Why it can be trusted</dt>\\s*<dd>${escapeRegExp(trust)}</dd>`).test(projectPage)) {
+    failures.push(`${slug} project page is missing current trust contract`);
   }
   if (projectPage.includes('data-contract="Portfolio.CaseStudyStory.v1"')) {
     observedSurfaceContracts.add("Portfolio.CaseStudyStory.v1");
@@ -992,6 +997,7 @@ for (const { slug, name, title, claim, techStack, programmingLanguage, repositor
       ["current project claim", claim],
       ["technology stack", `Tech stack: ${techStack.join(", ")}`],
       ["programming languages", `Programming languages: ${expectedLanguages}`],
+      ...(trust ? [["current trust contract", `- Why it can be trusted: ${trust}`]] : []),
       ["evidence link", expectedEvidenceUrl],
     ]) {
       if (!projectMarkdown.includes(expected)) {

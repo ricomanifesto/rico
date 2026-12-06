@@ -46,7 +46,7 @@ const projects = [
       "Threat analysts and incident responders triaging actively exploited vulnerabilities.",
       "CVE records, vendor advisories, and in-the-wild exploitation reports usually live in separate places when teams are trying to set patching order.",
       "Responders set patching order from one verified exploitation brief without stitching together separate CVE entries and vendor advisories.",
-      "If a pipeline run fails validation, publishing stops and the last verified report stays live while dated archives preserve earlier runs.",
+      "Deterministic digest and candidate-fingerprint checks skip model calls when upstream exploitation sources have not changed. If a run fails validation, publishing stops and the last verified report stays live alongside dated archives.",
     ],
   },
   {
@@ -62,7 +62,7 @@ const projects = [
       "Security and compliance teams tracking how regulatory updates affect existing controls.",
       "New regulatory notices and security news rarely spell out which framework controls they touch or whether a report run had enough evidence to publish.",
       "Compliance teams see which existing controls are affected by new regulatory notices, with an explicit source manifest and public run history for every issue.",
-      "A public run log records whether each scheduled build was published, kept as-is, or rejected instead of quietly dropping failed runs.",
+      "Deterministic digest and evidence-set checks skip generative synthesis when upstream GRC or primary regulatory sources are unchanged or absent. The public run journal records whether each scheduled build was published, kept as-is, or refused.",
     ],
   },
 ];
