@@ -1,12 +1,40 @@
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
 const root = process.cwd();
 const srcRoot = join(root, "src");
 const contractPath = join(root, "contracts", "portfolio-primitives-v1.json");
+const failures = [];
+
+const pinnedPrimitiveDigests = new Map([
+  [
+    "contracts/portfolio-primitives-v1.json",
+    "1de2780b78f021633dc704646c1a806ff0fe71d8711e87bd589695c351fc017e",
+  ],
+  [
+    "contracts/portfolio-primitives-verifier-v1.py",
+    "5eee8874f494d602a75dedbcd0036f5f16ecfed3e2b6acdc4e9a5fdc9f8dd3ae",
+  ],
+]);
+
+for (const [relPath, expectedDigest] of pinnedPrimitiveDigests) {
+  try {
+    const actualDigest = createHash("sha256")
+      .update(readFileSync(join(root, relPath)))
+      .digest("hex");
+    if (actualDigest !== expectedDigest) {
+      failures.push(
+        `${relPath} SHA-256 mismatch: expected ${expectedDigest}, got ${actualDigest}`,
+      );
+    }
+  } catch {
+    failures.push(`Missing or unreadable pinned primitive artifact: ${relPath}`);
+  }
+}
+
 const contract = JSON.parse(readFileSync(contractPath, "utf8"));
 const expectedContracts = contract.epistemic_surface_contracts?.rico;
-const failures = [];
 
 if (!Array.isArray(expectedContracts) || expectedContracts.length === 0) {
   failures.push("contracts/portfolio-primitives-v1.json is missing epistemic_surface_contracts.rico");

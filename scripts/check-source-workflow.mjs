@@ -64,6 +64,25 @@ for (const command of [
   }
 }
 
+for (const snippet of [
+  "Fetch canonical portfolio primitives verifier",
+  "Check portfolio primitives verifier drift",
+  "Fetch canonical portfolio primitives contract",
+  "Check portfolio primitives contract drift",
+  "python3 contracts/portfolio-primitives-verifier-v1.py fetch",
+  "python3 contracts/portfolio-primitives-verifier-v1.py compare",
+]) {
+  if (!buildJob.includes(snippet)) {
+    failures.push(`Deployment workflow build job is missing primitives check: ${snippet}`);
+  }
+}
+
+const contractDriftIndex = buildJob.indexOf("Check portfolio primitives contract drift");
+const runCheckIndex = buildJob.indexOf("run: npm run check");
+if (contractDriftIndex === -1 || runCheckIndex === -1 || contractDriftIndex > runCheckIndex) {
+  failures.push("Check portfolio primitives contract drift must run before run: npm run check");
+}
+
 const minimumNode = packageJson.engines?.node?.replace(/^>=/, "");
 if (!minimumNode || !workflow.includes(`node-version: '${minimumNode}'`)) {
   failures.push("Deployment workflow does not use the package minimum Node version");
