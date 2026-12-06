@@ -9,7 +9,6 @@ topics:
 image:
   path: /images/writing/sending-out-my-security-notes.png
   alt: Calm editorial header card for Sending Out My Security Notes on Rico Manifesto.
-featured: false
 draft: false
 ---
 

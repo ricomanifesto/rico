@@ -5,7 +5,6 @@ export interface WritingSummary {
   readonly publishedAt: string;
   readonly publishedLabel: string;
   readonly readingMinutes: number;
-  readonly topics: readonly string[];
 }
 
 const wordsPerMinute = 220;

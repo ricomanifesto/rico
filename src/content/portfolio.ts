@@ -34,8 +34,7 @@ export interface ProjectPageDetails {
   readonly slug: string;
   readonly name: string;
   readonly metaDescription: string;
-  readonly techStack: readonly string[];
-  readonly programmingLanguages: string | readonly string[];
+  readonly programmingLanguages: readonly string[];
   readonly caseStudy: ProjectCaseStudy;
   readonly evidence: ProjectPageLink;
 }
@@ -94,7 +93,6 @@ export const projects: readonly PortfolioProject[] = [
       slug: "sentrysearch",
       name: "SentrySearch",
       metaDescription: "SentrySearch builds security profiles with linked sources, saved reports, authenticated library search, detection ideas, and section quality scores.",
-      techStack: ["Next.js", "TypeScript", "FastAPI", "PostgreSQL", "Supabase", "AWS S3"],
       programmingLanguages: ["TypeScript", "Python"],
       caseStudy: {
         audience: "Threat analysts and detection engineers who want research they can check and reuse.",
@@ -136,8 +134,7 @@ export const projects: readonly PortfolioProject[] = [
       slug: "sentrydigest",
       name: "SentryDigest",
       metaDescription: "SentryDigest publishes a scheduled three-hour security briefing with UTC timestamps, feed health checks, and an archive of past issues.",
-      techStack: ["TypeScript", "Effect", "Node.js", "RSS", "GitHub Actions"],
-      programmingLanguages: "TypeScript",
+      programmingLanguages: ["TypeScript"],
       caseStudy: {
         audience: "Security analysts who want a quick, repeatable check on what changed across public feeds.",
         problem: "Useful advisories get buried under duplicate coverage, stale posts, and broken feeds, so morning triage often starts from scratch.",
@@ -178,7 +175,6 @@ export const projects: readonly PortfolioProject[] = [
       slug: "sentryinsight",
       name: "SentryInsight",
       metaDescription: "SentryInsight publishes dated active exploitation reports with CVE sources, archived issues, and automatic retention of the last verified report when a run fails validation.",
-      techStack: ["Python", "TypeScript", "Effect", "LangGraph", "Pydantic", "OpenRouter"],
       programmingLanguages: ["Python", "TypeScript"],
       caseStudy: {
         audience: "Threat analysts and incident responders triaging actively exploited vulnerabilities.",
@@ -220,7 +216,6 @@ export const projects: readonly PortfolioProject[] = [
       slug: "grcinsight",
       name: "GRCInsight",
       metaDescription: "GRCInsight maps regulatory and security updates to control frameworks, attaches source manifests, and logs whether each run was published, kept, or rejected.",
-      techStack: ["Python", "TypeScript", "Effect", "FastAPI", "OpenRouter"],
       programmingLanguages: ["Python", "TypeScript"],
       caseStudy: {
         audience: "Security and compliance teams tracking how regulatory updates affect existing controls.",

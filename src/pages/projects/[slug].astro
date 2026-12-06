@@ -45,7 +45,9 @@ const structuredData = {
         name: "Michael Rico",
         url: "https://ricomanifesto.com/",
       },
-      programmingLanguage: project.page.programmingLanguages,
+      programmingLanguage: project.page.programmingLanguages.length === 1
+        ? project.page.programmingLanguages[0]
+        : project.page.programmingLanguages,
     },
     breadcrumbStructuredData(breadcrumbs),
   ],
@@ -72,7 +74,7 @@ const structuredData = {
           <h1>{project.title}</h1>
           <p class="project-detail-description">{project.description}</p>
           <ul class="project-detail-tech" aria-label="Technologies">
-            {project.page.techStack.map((technology) => <li>{technology}</li>)}
+            {project.techStack.map((technology) => <li>{technology}</li>)}
           </ul>
         </header>
 

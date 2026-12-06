@@ -14,7 +14,6 @@ const writing = defineCollection({
       path: z.string(),
       alt: z.string(),
     }),
-    featured: z.boolean().default(false),
     draft: z.boolean().default(false),
   }),
 });

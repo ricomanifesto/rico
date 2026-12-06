@@ -9,9 +9,10 @@ import type { WritingSummary } from "@/lib/writing";
 
 interface HomeProps {
   readonly latestWriting: readonly WritingSummary[];
+  readonly hasMoreWriting?: boolean;
 }
 
-export default function Home({ latestWriting }: HomeProps) {
+export default function Home({ latestWriting, hasMoreWriting = false }: HomeProps) {
   return (
     <div className="min-h-screen flex flex-col overflow-x-hidden">
       <SkipLink />
@@ -20,7 +21,7 @@ export default function Home({ latestWriting }: HomeProps) {
         <IntroSection />
         <AboutMe />
         <ProjectsSection />
-        <LatestWritingSection posts={latestWriting} />
+        <LatestWritingSection posts={latestWriting} hasMoreWriting={hasMoreWriting} />
       </main>
       <Footer />
     </div>

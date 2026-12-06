@@ -4,12 +4,13 @@ import type { WritingSummary } from "./lib/writing";
 
 interface AppProps {
   readonly latestWriting: readonly WritingSummary[];
+  readonly hasMoreWriting?: boolean;
 }
 
-function App({ latestWriting }: AppProps) {
+function App({ latestWriting, hasMoreWriting = false }: AppProps) {
   return (
     <ErrorBoundary>
-      <Home latestWriting={latestWriting} />
+      <Home latestWriting={latestWriting} hasMoreWriting={hasMoreWriting} />
     </ErrorBoundary>
   );
 }

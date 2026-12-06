@@ -3,9 +3,13 @@ import type { WritingSummary } from "@/lib/writing";
 
 interface LatestWritingSectionProps {
   readonly posts: readonly WritingSummary[];
+  readonly hasMoreWriting?: boolean;
 }
 
-export default function LatestWritingSection({ posts }: LatestWritingSectionProps) {
+export default function LatestWritingSection({
+  posts,
+  hasMoreWriting = false,
+}: LatestWritingSectionProps) {
   if (posts.length === 0) {
     return null;
   }
@@ -17,10 +21,12 @@ export default function LatestWritingSection({ posts }: LatestWritingSectionProp
           <h2 id="writing-heading" className="section-title writing-preview-title">
             Writing
           </h2>
-          <a href="/writing/" className="writing-view-all-link">
-            All writing
-            <ArrowRight aria-hidden="true" focusable="false" size={17} />
-          </a>
+          {hasMoreWriting && (
+            <a href="/writing/" className="writing-view-all-link">
+              All writing
+              <ArrowRight aria-hidden="true" focusable="false" size={17} />
+            </a>
+          )}
         </div>
         <div className="writing-preview-grid">
           {posts.map((post) => (

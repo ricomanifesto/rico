@@ -6,9 +6,10 @@ import { projects } from "@/content/portfolio";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { formatPublishedDate, getReadingMinutes, type WritingSummary } from "@/lib/writing";
 
-const posts = (await getCollection("writing", ({ data }) => !data.draft))
-  .sort((left, right) => right.data.publishedAt.valueOf() - left.data.publishedAt.valueOf())
-  .slice(0, 3);
+const allPublishedPosts = (await getCollection("writing", ({ data }) => !data.draft))
+  .sort((left, right) => right.data.publishedAt.valueOf() - left.data.publishedAt.valueOf());
+const posts = allPublishedPosts.slice(0, 3);
+const hasMoreWriting = allPublishedPosts.length > posts.length;
 const latestWriting: WritingSummary[] = posts.map((post) => ({
   title: post.data.title,
   description: post.data.description,
@@ -16,7 +17,6 @@ const latestWriting: WritingSummary[] = posts.map((post) => ({
   publishedAt: post.data.publishedAt.toISOString().slice(0, 10),
   publishedLabel: formatPublishedDate(post.data.publishedAt),
   readingMinutes: getReadingMinutes(post.body ?? ""),
-  topics: post.data.topics,
 }));
 const publicProfileUrls = socialLinks.filter(({ external }) => external).map(({ href }) => href);
 const writingStructuredData = posts.map((post) => {
@@ -102,5 +102,5 @@ const structuredData = {
   canonicalPath="/"
   structuredData={structuredData}
 >
-  <App latestWriting={latestWriting} client:idle />
+  <App latestWriting={latestWriting} hasMoreWriting={hasMoreWriting} client:idle />
 </SiteLayout>

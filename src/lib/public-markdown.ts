@@ -147,14 +147,6 @@ export function getMarkdownTwinPath(canonicalPath: string): string | null {
   return null;
 }
 
-export function normalizeProgrammingLanguages(
-  programmingLanguages: string | readonly string[],
-): readonly string[] {
-  return Array.isArray(programmingLanguages)
-    ? programmingLanguages
-    : [programmingLanguages as string];
-}
-
 export function renderLlmsTxt(
   projects: readonly PortfolioProject[],
   writingPosts: readonly WritingMarkdownInput[],
@@ -216,13 +208,12 @@ export function renderLlmsTxt(
 export function renderProjectMarkdown(project: PortfolioProject): string {
   const canonicalUrl = toAbsoluteSiteUrl(`/projects/${project.page.slug}/`);
   const evidenceUrl = toAbsoluteSiteUrl(project.page.evidence.href);
-  const programmingLanguages = normalizeProgrammingLanguages(project.page.programmingLanguages);
   const metadataLines = [
     `- Canonical URL: ${canonicalUrl}`,
     `- Repository: ${project.links.repository.href}`,
     ...(project.links.demo ? [`- Live demo: ${project.links.demo.href}`] : []),
-    `- Tech stack: ${project.page.techStack.join(", ")}`,
-    `- Programming languages: ${programmingLanguages.join(", ")}`,
+    `- Tech stack: ${project.techStack.join(", ")}`,
+    `- Programming languages: ${project.page.programmingLanguages.join(", ")}`,
   ];
 
   const evidenceLines = [

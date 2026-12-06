@@ -522,6 +522,7 @@ test("links the homepage to the first-party article", async ({ page }) => {
 
   const writingSection = page.getByRole("region", { name: "Writing" });
   await expect(writingSection).toBeVisible();
+  await expect(writingSection.getByRole("link", { name: "All writing" })).toHaveCount(0);
   await expect(
     writingSection.getByRole("heading", { level: 3, name: "I Thought I Was Reading a Repo" }),
   ).toHaveCount(0);

@@ -22,7 +22,7 @@
     "workflow": "node scripts/check-source-workflow.mjs",
     "browser": "node scripts/clean-test-artifacts.mjs && playwright install chromium && playwright test",
     "smoke": "node scripts/check-build-output.mjs",
-    "markers": "node --test tests/unit/public-content-markers.test.mjs",
+    "markers": "node --test tests/unit/public-content-markers.test.mjs tests/unit/portfolio-cardinality.test.mjs",
     "content": "node --test tests/unit/content-rendering.test.mjs",
     "check:release": "npm run markers && npm run brand:icons:test && npm run content && npm run lint && npm run typecheck && npm run a11y && npm run images && npm run nav && npm run surfaces && npm run workflow && npm run build && npm run smoke",
     "check": "npm run markers && npm run brand:icons:test && npm run content && npm run lint && npm run typecheck && npm run a11y && npm run images && npm run nav && npm run surfaces && npm run workflow && npm run browser && npm run build && npm run smoke",
