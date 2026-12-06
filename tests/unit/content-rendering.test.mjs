@@ -152,6 +152,9 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.match(html, /&lt;div data-formatting=/);
       assert.match(html, /<pre[\s\S]*Fenced example[\s\S]*<\/pre>/);
       assert.doesNotMatch(html, /<strong>Fenced example<\/strong>/);
+      assert.match(html, /class="writing-newsletter-callout"/);
+      assert.match(html, /<a[^>]*href="https:\/\/newsletter\.ricomanifesto\.com\/"[^>]*class="writing-newsletter-link"[^>]*>[\s\S]*?Subscribe by email/);
+      assert.doesNotMatch(html, /\u2014/);
     });
 
     await t.test("preserves JSON values without raw HTML delimiters in structured data", () => {
@@ -174,6 +177,9 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(llms.startsWith("# Michael Rico | Rico Manifesto\n"));
       assert.ok(llms.includes("> Michael Rico builds open-source tools and writes about threat intelligence, detection engineering, and incident readiness."));
       assert.ok(llms.includes("## Projects"));
+      assert.ok(llms.includes("## Newsletter"));
+      assert.ok(llms.includes("[Security & GRC Notes](https://newsletter.ricomanifesto.com/): "));
+      assert.ok(llms.includes("https://newsletter.ricomanifesto.com/privacy/"));
       assert.ok(llms.includes("## Machine-Readable Feeds and Endpoints"));
       assert.ok(llms.includes("## Writing"));
       assert.ok(llms.includes("https://ricomanifesto.com/projects/sentrysearch/"));
@@ -232,6 +238,8 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(!indexHtml.includes('type="text/markdown"'));
       assert.ok(indexHtml.includes("Connected workflow"));
       assert.ok(indexHtml.includes("Security &amp; GRC Notes</a>"));
+      assert.ok(indexHtml.includes("Subscribe by email"));
+      assert.match(indexHtml, /aria-label="Primary"[\s\S]*href="https:\/\/newsletter\.ricomanifesto\.com\/"[^>]*>Newsletter<\/a>/);
       assert.ok(indexHtml.includes("Operator outcome:"));
       for (const [slug, projectTitle] of [
         ["sentrysearch", "Threat Research Workspace"],

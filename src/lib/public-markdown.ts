@@ -7,6 +7,12 @@ export const SITE_TITLE = "Michael Rico | Rico Manifesto";
 export const SITE_DESCRIPTION =
   "Michael Rico builds open-source tools and writes about threat intelligence, detection engineering, and incident readiness.";
 
+export const NEWSLETTER_TITLE = "Security & GRC Notes";
+export const NEWSLETTER_URL = "https://newsletter.ricomanifesto.com/";
+export const NEWSLETTER_PRIVACY_URL = "https://newsletter.ricomanifesto.com/privacy/";
+export const NEWSLETTER_DESCRIPTION =
+  "Concise evening email briefings on active CVE exploitation, governance and regulatory shifts, and monitored security feeds, with links back to primary sources.";
+
 export const SENTRYSEARCH_EVALUATION_PATH = "/projects/sentrysearch/llm-evaluation/";
 export const SENTRYSEARCH_EVALUATION_MARKDOWN_PATH = "/projects/sentrysearch/llm-evaluation.md";
 export const SENTRYSEARCH_EVALUATION_TITLE = "Evaluating Threat Research Sections in SentrySearch";
@@ -247,6 +253,10 @@ export function renderLlmsTxt(
     "## Projects",
     "",
     ...projectLines,
+    "",
+    "## Newsletter",
+    "",
+    `- [${NEWSLETTER_TITLE}](${formatMarkdownUrl(NEWSLETTER_URL)}): ${NEWSLETTER_DESCRIPTION} Privacy notice: ${NEWSLETTER_PRIVACY_URL}`,
     "",
     "## Machine-Readable Feeds and Endpoints",
     "",

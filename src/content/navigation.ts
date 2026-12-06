@@ -34,6 +34,7 @@ export const headerNavItems: readonly HeaderNavItem[] = [
   { label: "About", href: "/#about" },
   { label: "Projects", href: "/#projects" },
   { label: "Writing", href: "/writing/" },
+  { label: "Newsletter", href: "https://newsletter.ricomanifesto.com/" },
 ];
 
 export const siteBrand: SiteBrand = {

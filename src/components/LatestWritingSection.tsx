@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Mail } from "lucide-react";
 import type { WritingSummary } from "@/lib/writing";
 
 interface LatestWritingSectionProps {
@@ -21,12 +21,18 @@ export default function LatestWritingSection({
           <h2 id="writing-heading" className="section-title writing-preview-title">
             Writing
           </h2>
-          {hasMoreWriting && (
-            <a href="/writing/" className="writing-view-all-link">
-              All writing
-              <ArrowRight aria-hidden="true" focusable="false" size={17} />
+          <div className="writing-preview-actions">
+            <a href="https://newsletter.ricomanifesto.com/" className="writing-rss-link">
+              <Mail aria-hidden="true" focusable="false" size={17} />
+              Subscribe by email
             </a>
-          )}
+            {hasMoreWriting && (
+              <a href="/writing/" className="writing-view-all-link">
+                All writing
+                <ArrowRight aria-hidden="true" focusable="false" size={17} />
+              </a>
+            )}
+          </div>
         </div>
         <div className="writing-preview-grid">
           {posts.map((post) => (

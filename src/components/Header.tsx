@@ -20,12 +20,21 @@ function getSectionElement(hash: string) {
   return document.getElementById(hash.slice(1));
 }
 
+const SITE_ORIGIN = "https://ricomanifesto.com";
+
 function normalizePathname(pathname: string) {
   return pathname === "/" ? pathname : `${pathname.replace(/\/$/, "")}/`;
 }
 
-function getItemLocation(href: string) {
-  const url = new URL(href, window.location.origin);
+function getItemLocation(href: string, origin: string) {
+  if (href.startsWith("mailto:")) {
+    return null;
+  }
+
+  const url = new URL(href, origin);
+  if (url.origin !== origin) {
+    return null;
+  }
 
   return {
     hash: url.hash,
@@ -36,12 +45,8 @@ function getItemLocation(href: string) {
 function getInitialActiveHref(currentPath: string) {
   const normalizedCurrentPath = normalizePathname(currentPath);
   const currentPageItem = headerNavItems.find((item) => {
-    if (item.href.startsWith("mailto:")) {
-      return false;
-    }
-
-    const itemPath = normalizePathname(new URL(item.href, "https://ricomanifesto.com").pathname);
-    return !new URL(item.href, "https://ricomanifesto.com").hash && itemPath === normalizedCurrentPath;
+    const itemLocation = getItemLocation(item.href, SITE_ORIGIN);
+    return itemLocation !== null && !itemLocation.hash && itemLocation.pathname === normalizedCurrentPath;
   });
 
   return currentPageItem?.href ?? headerNavigationBehavior.defaultActiveHref;
@@ -61,14 +66,11 @@ export default function Header({ currentPath = "/", currentNavHref }: HeaderProp
     const handleScroll = () => {
       setIsScrolled(window.scrollY > headerNavigationBehavior.scrolledShadowThresholdPx);
 
+      const currentOrigin = window.location.origin;
       const currentPathname = normalizePathname(window.location.pathname);
       const sectionLinks = headerNavItems.filter((item) => {
-        if (item.href.startsWith("mailto:")) {
-          return false;
-        }
-
-        const itemLocation = getItemLocation(item.href);
-        return itemLocation.pathname === currentPathname && Boolean(itemLocation.hash);
+        const itemLocation = getItemLocation(item.href, currentOrigin);
+        return itemLocation !== null && itemLocation.pathname === currentPathname && Boolean(itemLocation.hash);
       });
 
       if (sectionLinks.length === 0) {
@@ -77,7 +79,8 @@ export default function Header({ currentPath = "/", currentNavHref }: HeaderProp
       }
 
       const activeSection = sectionLinks.reduce((current, item) => {
-        const section = getSectionElement(getItemLocation(item.href).hash);
+        const itemLocation = getItemLocation(item.href, currentOrigin);
+        const section = itemLocation ? getSectionElement(itemLocation.hash) : null;
 
         if (!section) {
           return current;

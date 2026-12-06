@@ -22,13 +22,17 @@ test("exposes mobile primary navigation from shared section links", async ({ pag
   const mobileNav = page.getByRole("navigation", { name: "Mobile primary" });
   await expect(mobileNav).toBeVisible();
   await expect(mobileNav.getByRole("list")).toBeVisible();
-  await expect(mobileNav.getByRole("listitem")).toHaveCount(4);
+  await expect(mobileNav.getByRole("listitem")).toHaveCount(5);
   await expect(mobileNav.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/#intro");
   await expect(mobileNav.getByRole("link", { name: "About" })).toHaveAttribute("href", "/#about");
   await expect(mobileNav.getByRole("link", { name: "Projects" })).toHaveAttribute("href", "/#projects");
   await expect(mobileNav.getByRole("link", { name: "Writing" })).toHaveAttribute("href", "/writing/");
+  await expect(mobileNav.getByRole("link", { name: "Newsletter" })).toHaveAttribute(
+    "href",
+    "https://newsletter.ricomanifesto.com/",
+  );
 
-  for (const linkName of ["Home", "About", "Projects", "Writing"]) {
+  for (const linkName of ["Home", "About", "Projects", "Writing", "Newsletter"]) {
     const box = await mobileNav.getByRole("link", { name: linkName }).boundingBox();
 
     expect(box).not.toBeNull();
@@ -69,7 +73,11 @@ test("exposes desktop primary navigation with an accessible name", async ({ page
   await expect(desktopNav.getByRole("link", { name: "About" })).toHaveAttribute("href", "/#about");
   await expect(desktopNav.getByRole("link", { name: "Projects" })).toHaveAttribute("href", "/#projects");
   await expect(desktopNav.getByRole("link", { name: "Writing" })).toHaveAttribute("href", "/writing/");
-  for (const linkName of ["Home", "About", "Projects", "Writing"]) {
+  await expect(desktopNav.getByRole("link", { name: "Newsletter" })).toHaveAttribute(
+    "href",
+    "https://newsletter.ricomanifesto.com/",
+  );
+  for (const linkName of ["Home", "About", "Projects", "Writing", "Newsletter"]) {
     const box = await desktopNav.getByRole("link", { name: linkName }).boundingBox();
 
     expect(box).not.toBeNull();
@@ -93,9 +101,11 @@ test("marks the active desktop section in primary navigation", async ({ page }) 
   const homeLink = desktopNav.getByRole("link", { name: "Home" });
   const aboutLink = desktopNav.getByRole("link", { name: "About" });
   const projectsLink = desktopNav.getByRole("link", { name: "Projects" });
+  const newsletterLink = desktopNav.getByRole("link", { name: "Newsletter" });
 
   await expect(homeLink).toHaveAttribute("aria-current", "location");
   await expect(aboutLink).not.toHaveAttribute("aria-current", "location");
+  await expect(newsletterLink).not.toHaveAttribute("aria-current", "location");
 
   await aboutLink.click();
   await expect(aboutLink).toHaveAttribute("aria-current", "location");
@@ -114,9 +124,11 @@ test("marks the active mobile section in primary navigation", async ({ page }) =
   const mobileNav = page.getByRole("navigation", { name: "Mobile primary" });
   const homeLink = mobileNav.getByRole("link", { name: "Home" });
   const aboutLink = mobileNav.getByRole("link", { name: "About" });
+  const newsletterLink = mobileNav.getByRole("link", { name: "Newsletter" });
 
   await expect(homeLink).toHaveAttribute("aria-current", "location");
   await expect(aboutLink).not.toHaveAttribute("aria-current", "location");
+  await expect(newsletterLink).not.toHaveAttribute("aria-current", "location");
 
   await aboutLink.click();
   await expect(aboutLink).toHaveAttribute("aria-current", "location");
@@ -399,7 +411,7 @@ test("keeps every mobile nav rail item reachable without page overflow", async (
   const mobileNav = page.getByRole("navigation", { name: "Mobile primary" });
   await expect(mobileNav).toBeVisible();
 
-  for (const linkName of ["Home", "About", "Projects", "Writing"]) {
+  for (const linkName of ["Home", "About", "Projects", "Writing", "Newsletter"]) {
     const link = mobileNav.getByRole("link", { name: linkName });
 
     await link.scrollIntoViewIfNeeded();
@@ -523,6 +535,10 @@ test("links the homepage to the first-party article", async ({ page }) => {
   const writingSection = page.getByRole("region", { name: "Writing" });
   await expect(writingSection).toBeVisible();
   await expect(writingSection.getByRole("link", { name: "All writing" })).toHaveCount(0);
+  await expect(writingSection.getByRole("link", { name: "Subscribe by email" })).toHaveAttribute(
+    "href",
+    "https://newsletter.ricomanifesto.com/",
+  );
   await expect(
     writingSection.getByRole("heading", { level: 3, name: "I Thought I Was Reading a Repo" }),
   ).toHaveCount(0);
@@ -728,6 +744,15 @@ test("serves the newsletter announcement article with metadata and subscribe lin
     "href",
     "https://grcinsight.ricomanifesto.com/",
   );
+  const callout = page.locator(".writing-newsletter-callout");
+  await expect(callout).toBeVisible();
+  await expect(callout.getByRole("heading", { level: 2, name: "Security & GRC Notes" })).toBeVisible();
+  const calloutSubscribeLink = callout.getByRole("link", { name: "Subscribe by email" });
+  await expect(calloutSubscribeLink).toHaveAttribute("href", "https://newsletter.ricomanifesto.com/");
+  const calloutBox = await calloutSubscribeLink.boundingBox();
+  expect(calloutBox).not.toBeNull();
+  expect(calloutBox.width).toBeGreaterThanOrEqual(44);
+  expect(calloutBox.height).toBeGreaterThanOrEqual(44);
 
   const viewportMetrics = await page.evaluate(() => ({
     clientWidth: document.documentElement.clientWidth,
@@ -896,6 +921,16 @@ test("keeps newsletter entry points accessible across writing, footer, and priva
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(writingOverflow).toBeLessThanOrEqual(1);
+
+    await page.goto("/writing/sending-out-my-security-notes/");
+    const essayCallout = page.locator(".writing-newsletter-callout");
+    const essayEmailLink = essayCallout.getByRole("link", { name: "Subscribe by email" });
+    await expect(essayEmailLink).toHaveAttribute("href", "https://newsletter.ricomanifesto.com/");
+    const essayEmailBox = await essayEmailLink.boundingBox();
+    expect(essayEmailBox).not.toBeNull();
+    expect(essayEmailBox.width).toBeGreaterThanOrEqual(44);
+    expect(essayEmailBox.height).toBeGreaterThanOrEqual(44);
+    expect(await measureContrast(essayEmailLink)).toBeGreaterThanOrEqual(4.5);
   }
 
   await page.goto("/privacy/");

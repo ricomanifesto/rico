@@ -634,6 +634,18 @@
   margin-bottom: 0;
 }
 
+.writing-preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+}
+
+.writing-preview-actions .writing-rss-link,
+.writing-preview-actions .writing-view-all-link {
+  gap: 0.45rem;
+}
+
 .writing-preview-grid {
   border-top: 1px solid var(--portfolio-rule);
 }
@@ -859,7 +871,7 @@ html[data-theme="dark"] .theme-icon-moon {
 
 .header-mobile-list {
   display: flex;
-  gap: 0.9rem;
+  gap: clamp(0.6rem, 2vw, 0.9rem);
   overflow-x: auto;
   padding-top: 0.55rem;
   white-space: nowrap;
@@ -1466,6 +1478,80 @@ html[data-theme="dark"] .theme-icon-moon {
 
 .writing-prose .writing-diagram img {
   margin: 0;
+}
+
+.writing-newsletter-callout {
+  max-width: 43rem;
+  margin: 0 auto 2.5rem;
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  border: 1px solid #d1c9bc;
+  border-left: 3px solid var(--writing-link);
+  border-radius: 0.2rem;
+  background: var(--writing-paper-muted);
+  color: var(--writing-ink);
+}
+
+.writing-newsletter-eyebrow {
+  margin: 0;
+  color: var(--writing-link);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.writing-newsletter-callout h2 {
+  margin: 0.4rem 0 0;
+  color: var(--writing-ink);
+  font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.writing-newsletter-copy {
+  margin: 0.65rem 0 0;
+  color: var(--writing-copy);
+  font-size: 0.98rem;
+  line-height: 1.7;
+}
+
+.writing-newsletter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.9rem;
+}
+
+.writing-newsletter-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--writing-link);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: rgba(7, 92, 170, 0.42);
+  transition: color 160ms ease, text-decoration-color 160ms ease;
+}
+
+.writing-newsletter-link:hover {
+  color: var(--writing-link-hover);
+  text-decoration-color: currentColor;
+}
+
+.writing-newsletter-link:focus-visible {
+  border-radius: 0.1rem;
+  outline: 2px solid var(--writing-link);
+  outline-offset: 4px;
+}
+
+.writing-newsletter-note {
+  margin: 0;
+  color: var(--writing-muted);
+  font-size: 0.84rem;
+  line-height: 1.5;
 }
 
 .writing-article-footer {

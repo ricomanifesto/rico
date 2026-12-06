@@ -249,6 +249,11 @@ test("renders homepage All writing link only when hasMoreWriting is true", () =>
     "omits All writing label when hasMoreWriting is omitted",
   );
   assert.match(defaultMarkup, /Sending Out My Security Notes/);
+  assert.match(
+    defaultMarkup,
+    /<a[^>]*href="https:\/\/newsletter\.ricomanifesto\.com\/"[^>]*class="writing-rss-link"[^>]*>[\s\S]*?Subscribe by email/,
+    "renders homepage Subscribe by email link even when hasMoreWriting is omitted",
+  );
 
   const falseMarkup = renderToStaticMarkup(
     React.createElement(LatestWritingSection, { posts: samplePosts, hasMoreWriting: false }),
@@ -283,5 +288,64 @@ test("renders homepage All writing link only when hasMoreWriting is true", () =>
     indexAstro,
     /<App[^>]*hasMoreWriting=\{hasMoreWriting\}/,
     "src/pages/index.astro must pass hasMoreWriting to App",
+  );
+});
+
+test("elevates Newsletter in Header primary navigation without false-matching root path", () => {
+  const navigation = loadTranspiledModule("src/content/navigation.ts");
+  const headerNavLinkModule = loadTranspiledModule("src/components/HeaderNavLink.tsx", {
+    react: React,
+    "@/content/navigation": navigation,
+  });
+  const socialLinkModule = loadTranspiledModule("src/components/SocialLink.tsx", {
+    react: React,
+    "lucide-react": lucideReact,
+    "@/content/navigation": navigation,
+  });
+  const themeToggleModule = loadTranspiledModule("src/components/ThemeToggle.tsx", {
+    react: React,
+    "lucide-react": lucideReact,
+  });
+  const { default: Header } = loadTranspiledModule("src/components/Header.tsx", {
+    react: React,
+    "@/content/navigation": navigation,
+    "@/components/HeaderNavLink": headerNavLinkModule,
+    "@/components/SocialLink": socialLinkModule,
+    "@/components/ThemeToggle": themeToggleModule,
+  });
+
+  assert.equal(navigation.headerNavItems.length, 5);
+  assert.deepEqual(navigation.headerNavItems[4], {
+    label: "Newsletter",
+    href: "https://newsletter.ricomanifesto.com/",
+  });
+
+  const homeHeader = renderToStaticMarkup(React.createElement(Header, { currentPath: "/" }));
+  assert.match(
+    homeHeader,
+    /<a href="\/#intro" aria-current="location"[^>]*>Home<\/a>/,
+    "homepage marks Home as active",
+  );
+  assert.match(
+    homeHeader,
+    /<a href="https:\/\/newsletter\.ricomanifesto\.com\/"[^>]*data-label="Newsletter"[^>]*>Newsletter<\/a>/,
+    "homepage renders Newsletter in primary navigation",
+  );
+  assert.doesNotMatch(
+    homeHeader,
+    /<a href="https:\/\/newsletter\.ricomanifesto\.com\/"[^>]*aria-current="location"/,
+    "homepage never falsely marks external Newsletter link as active",
+  );
+
+  const writingHeader = renderToStaticMarkup(React.createElement(Header, { currentPath: "/writing/" }));
+  assert.match(
+    writingHeader,
+    /<a href="\/writing\/" aria-current="location"[^>]*>Writing<\/a>/,
+    "writing route marks Writing as active",
+  );
+  assert.doesNotMatch(
+    writingHeader,
+    /<a href="https:\/\/newsletter\.ricomanifesto\.com\/"[^>]*aria-current="location"/,
+    "writing route never marks external Newsletter link as active",
   );
 });

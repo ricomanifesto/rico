@@ -594,6 +594,7 @@ if (existsSync(indexPath)) {
   for (const [label, expected] of [
     ["footer newsletter link", `href="${newsletterWritingPost.newsletterUrl}"`],
     ["footer newsletter label", ">Newsletter</a>"],
+    ["homepage writing subscribe link", "Subscribe by email"],
     ["connected workflow heading", "Connected workflow"],
     ["connected workflow newsletter label", "Security &amp; GRC Notes</a>"],
     ["operator outcome label", "Operator outcome:"],
@@ -806,6 +807,12 @@ if (existsSync(llmsPath)) {
       "> Michael Rico builds open-source tools and writes about threat intelligence, detection engineering, and incident readiness.",
     ],
     ["Projects section", "## Projects"],
+    ["Newsletter section", "## Newsletter"],
+    [
+      "Security & GRC Notes newsletter entry",
+      `[Security & GRC Notes](${newsletterWritingPost.newsletterUrl})`,
+    ],
+    ["newsletter privacy notice URL", newsletterWritingPost.newsletterPrivacyUrl],
     ["Machine-Readable Feeds and Endpoints section", "## Machine-Readable Feeds and Endpoints"],
     ["Writing section", "## Writing"],
     ["SentrySearch evaluation page", sentrySearchCaseStudy.url],
@@ -890,6 +897,9 @@ for (const articlePath of publishedWritingArticlePaths) {
     ["social image alt", /<meta property="og:image:alt" content="[^"]+">/],
     ["BlogPosting structured data", /"@type":"BlogPosting"/],
     ["visible author link", /By <a[^>]*href="\/"[^>]*rel="author"[^>]*>Michael Rico<\/a>/],
+    ["post-essay newsletter callout", /class="writing-newsletter-callout"/],
+    ["post-essay newsletter heading", /Security &amp; GRC Notes/],
+    ["post-essay newsletter subscribe link", /<a[^>]*href="https:\/\/newsletter\.ricomanifesto\.com\/"[^>]*class="writing-newsletter-link"[^>]*>[\s\S]*?Subscribe by email/],
   ]) {
     if (!pattern.test(article)) {
       failures.push(`${routePath} is missing ${label}`);

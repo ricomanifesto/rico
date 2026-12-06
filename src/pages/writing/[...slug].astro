@@ -1,6 +1,6 @@
 ---
 import { getCollection, render, type CollectionEntry } from "astro:content";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Mail } from "lucide-react";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import SkipLink from "@/components/SkipLink";
@@ -107,6 +107,20 @@ const structuredData = {
         <div class="writing-prose">
           <Content />
         </div>
+        <aside class="writing-newsletter-callout" aria-labelledby="writing-newsletter-heading">
+          <p class="writing-newsletter-eyebrow">Newsletter</p>
+          <h2 id="writing-newsletter-heading">Security &amp; GRC Notes</h2>
+          <p class="writing-newsletter-copy">
+            If this note was useful, you can get concise briefings on active exploitation, governance shifts, and security radar by email, with links back to the primary sources.
+          </p>
+          <div class="writing-newsletter-actions">
+            <a href="https://newsletter.ricomanifesto.com/" class="writing-newsletter-link">
+              <Mail aria-hidden="true" focusable="false" size={17} />
+              Subscribe by email
+            </a>
+            <p class="writing-newsletter-note">No tracking pixels. One-click unsubscribe.</p>
+          </div>
+        </aside>
         <footer class="writing-article-footer">
           <a href="/writing/" class="writing-back-link">
             <ArrowLeft aria-hidden="true" focusable="false" size={17} />

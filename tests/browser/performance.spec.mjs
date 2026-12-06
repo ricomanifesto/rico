@@ -5,7 +5,7 @@ const viewports = [
   { label: "desktop", width: 1280, height: 800 },
   { label: "mobile", width: 390, height: 844 },
 ];
-const navLinkLabels = ["Home", "About", "Projects", "Writing"];
+const navLinkLabels = ["Home", "About", "Projects", "Writing", "Newsletter"];
 
 async function installClsObserver(page) {
   await page.addInitScript(() => {

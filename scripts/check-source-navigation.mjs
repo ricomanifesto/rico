@@ -17,6 +17,7 @@ const expectedNavItems = [
   ["About", "/#about"],
   ["Projects", "/#projects"],
   ["Writing", "/writing/"],
+  ["Newsletter", "https://newsletter.ricomanifesto.com/"],
 ];
 
 for (const [label, href] of expectedNavItems) {
@@ -62,6 +63,7 @@ for (const required of [
   'aria-label="Social links"',
   '<ul role="list"',
   '<li key={link.href} role="listitem"',
+  "url.origin !== origin",
   'window.addEventListener("scroll", handleScroll, headerNavigationBehavior.scrollListenerOptions)',
 ]) {
   if (!header.includes(required)) {
