@@ -13,7 +13,7 @@ const projects = [
     caseStudy: [
       "Threat analysts and detection engineers who want research they can check and reuse.",
       "Notes on malware, attack tools, and exposed software end up scattered across tabs and advisories, making them hard to verify later or turn into detections.",
-      "SentrySearch pulls sources into one structured profile with saved reports, authenticated library search, and detection ideas.",
+      "Analysts move from scattered advisories to one reusable threat profile where weak sections and source gaps are flagged before detections are written.",
       "Each report keeps its source links attached and marks when a section could not be scored instead of hiding weak coverage.",
     ],
   },
@@ -29,7 +29,7 @@ const projects = [
     caseStudy: [
       "Security analysts who want a quick, repeatable check on what changed across public feeds.",
       "Useful advisories get buried under duplicate coverage, stale posts, and broken feeds, so morning triage often starts from scratch.",
-      "SentryDigest publishes a scheduled three-hour briefing with UTC timestamps and a searchable archive of earlier issues.",
+      "Analysts start each shift with one deduplicated briefing instead of manually checking dozens of RSS feeds, with quiet sources flagged upfront.",
       "Feed health and source links stay visible on every issue, so readers can check what was polled before sharing an item.",
     ],
   },
@@ -45,7 +45,7 @@ const projects = [
     caseStudy: [
       "Threat analysts and incident responders triaging actively exploited vulnerabilities.",
       "CVE records, vendor advisories, and in-the-wild exploitation reports usually live in separate places when teams are trying to set patching order.",
-      "SentryInsight combines CVE details, affected products, exploitation context, and response notes into a single dated report.",
+      "Responders set patching order from one verified exploitation brief without stitching together separate CVE entries and vendor advisories.",
       "If a pipeline run fails validation, publishing stops and the last verified report stays live while dated archives preserve earlier runs.",
     ],
   },
@@ -61,7 +61,7 @@ const projects = [
     caseStudy: [
       "Security and compliance teams tracking how regulatory updates affect existing controls.",
       "New regulatory notices and security news rarely spell out which framework controls they touch or whether a report run had enough evidence to publish.",
-      "GRCInsight connects incoming updates to control frameworks alongside the exact source manifest used for that issue.",
+      "Compliance teams see which existing controls are affected by new regulatory notices, with an explicit source manifest and public run history for every issue.",
       "A public run log records whether each scheduled build was published, kept as-is, or rejected instead of quietly dropping failed runs.",
     ],
   },
@@ -70,6 +70,13 @@ const projects = [
 test("shows all project case studies as an editorial desktop sequence", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
+
+  const pipeline = page.locator("#projects .projects-pipeline");
+  await expect(pipeline).toBeVisible();
+  const pipelineNewsletter = pipeline.getByRole("link", { name: "Security & GRC Notes" });
+  await expect(pipelineNewsletter).toHaveAttribute("href", "https://newsletter.ricomanifesto.com/");
+  await expect(pipelineNewsletter).toHaveAttribute("target", "_blank");
+  await expect(pipelineNewsletter).toHaveAttribute("rel", "noopener noreferrer");
 
   const collection = page.getByTestId("project-collection");
   const cards = collection.getByRole("article");
@@ -81,6 +88,7 @@ test("shows all project case studies as an editorial desktop sequence", async ({
     });
     await expect(card).toHaveCount(1);
     await expect(card.locator(".project-card-description")).toHaveText(project.claim);
+    await expect(card.locator(".project-card-outcome")).toContainText(project.caseStudy[2]);
     await expect(card.locator(".project-card-tech-stack")).toHaveText(
       `Built with ${project.techStack.join(", ")}.`,
     );
@@ -198,6 +206,8 @@ test("keeps every project action tappable and project copy at readable contrast"
         ".project-card-name",
         ".project-card-title",
         ".project-card-description",
+        ".project-card-outcome",
+        ".project-card-outcome-label",
         ".project-card-tech-stack",
         ".project-action-link",
       ].join(","))).map((element) => ({
@@ -259,6 +269,8 @@ test("links homepage project cards to their case-study routes", async ({ page, r
   await page.getByRole("link", { name: "Case study for Threat Research Workspace" }).click();
   await expect(page).toHaveURL(/\/projects\/sentrysearch\/$/);
   await expect(page.getByRole("heading", { level: 1, name: "Threat Research Workspace" })).toBeVisible();
+  await page.getByRole("link", { name: "Inspect SentrySearch evidence" }).click();
+  await expect(page).toHaveURL(/\/projects\/sentrysearch\/llm-evaluation\/$/);
 });
 
 for (const project of projects) {
@@ -306,6 +318,10 @@ test("keeps the nested LLM evaluation inside the shared site shell", async ({ pa
   await expect(page.getByRole("heading", {
     level: 1,
     name: "Scoring Threat Research Sections in SentrySearch",
+  })).toBeVisible();
+  await expect(page.getByRole("heading", {
+    level: 2,
+    name: "What this solves in practice",
   })).toBeVisible();
   await expect(page.getByRole("link", { name: "SentrySearch case study" })).toHaveAttribute(
     "href",

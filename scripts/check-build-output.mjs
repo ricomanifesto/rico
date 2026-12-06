@@ -543,6 +543,9 @@ if (existsSync(indexPath)) {
   for (const [label, expected] of [
     ["footer newsletter link", `href="${newsletterWritingPost.newsletterUrl}"`],
     ["footer newsletter label", ">Newsletter</a>"],
+    ["connected workflow heading", "Connected workflow"],
+    ["connected workflow newsletter label", "Security &amp; GRC Notes</a>"],
+    ["operator outcome label", "Operator outcome:"],
     ["selected work surface contract", 'data-contract="Portfolio.SelectedWork.v1"'],
   ]) {
     if (!index.includes(expected)) {
@@ -840,6 +843,7 @@ if (existsSync(caseStudyPath)) {
     ["heading", `<h1>${sentrySearchCaseStudy.title}</h1>`],
     ["canonical URL", `rel="canonical" href="${sentrySearchCaseStudy.url}"`],
     ["Markdown twin alternate link", '<link rel="alternate" type="text/markdown" title="Markdown version" href="/projects/sentrysearch/llm-evaluation.md">'],
+    ["analyst outcome lead", "<h2>What this solves in practice</h2>"],
     ["claim boundary", "What this proves and what it does not"],
     ["visible evidence vintage", `Evidence pinned at <a href="https://github.com/ricomanifesto/SentrySearch/commit/${sentrySearchEvidenceRevision}"`],
     ["short evidence revision", `>${sentrySearchEvidenceShortRevision}</code>`],
@@ -869,6 +873,7 @@ if (existsSync(caseStudyMarkdownPath)) {
   const markdownExpectations = [
     ["heading", `# ${sentrySearchCaseStudy.title}`],
     ["canonical URL", `Canonical URL: ${sentrySearchCaseStudy.url}`],
+    ["analyst outcome lead", "## What this solves in practice"],
     ["claim boundary", "What this proves and what it does not"],
     ["evidence revision", sentrySearchEvidenceRevision],
     ["short evidence revision", sentrySearchEvidenceShortRevision],

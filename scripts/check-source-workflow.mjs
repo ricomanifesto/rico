@@ -187,6 +187,10 @@ if (projectsSection.includes("project.page.evidence")) {
   failures.push("Project cards still link directly to project evidence pages");
 }
 
+if (!projectsSection.includes("projects-pipeline") || !projectsSection.includes("project.page.caseStudy.outcome")) {
+  failures.push("Project section is missing the connected workflow band or operator outcome surface");
+}
+
 const nestedCaseStudy = join(root, "src/pages/projects/sentrysearch/llm-evaluation.astro");
 const legacyCaseStudy = join(root, "public/projects/sentrysearch/llm-evaluation/index.html");
 if (!existsSync(nestedCaseStudy) || existsSync(legacyCaseStudy)) {

@@ -99,7 +99,7 @@ export const projects: readonly PortfolioProject[] = [
       caseStudy: {
         audience: "Threat analysts and detection engineers who want research they can check and reuse.",
         problem: "Notes on malware, attack tools, and exposed software end up scattered across tabs and advisories, making them hard to verify later or turn into detections.",
-        outcome: "SentrySearch pulls sources into one structured profile with saved reports, authenticated library search, and detection ideas.",
+        outcome: "Analysts move from scattered advisories to one reusable threat profile where weak sections and source gaps are flagged before detections are written.",
         trust: "Each report keeps its source links attached and marks when a section could not be scored instead of hiding weak coverage.",
       },
       evidence: {
@@ -141,7 +141,7 @@ export const projects: readonly PortfolioProject[] = [
       caseStudy: {
         audience: "Security analysts who want a quick, repeatable check on what changed across public feeds.",
         problem: "Useful advisories get buried under duplicate coverage, stale posts, and broken feeds, so morning triage often starts from scratch.",
-        outcome: "SentryDigest publishes a scheduled three-hour briefing with UTC timestamps and a searchable archive of earlier issues.",
+        outcome: "Analysts start each shift with one deduplicated briefing instead of manually checking dozens of RSS feeds, with quiet sources flagged upfront.",
         trust: "Feed health and source links stay visible on every issue, so readers can check what was polled before sharing an item.",
       },
       evidence: {
@@ -183,7 +183,7 @@ export const projects: readonly PortfolioProject[] = [
       caseStudy: {
         audience: "Threat analysts and incident responders triaging actively exploited vulnerabilities.",
         problem: "CVE records, vendor advisories, and in-the-wild exploitation reports usually live in separate places when teams are trying to set patching order.",
-        outcome: "SentryInsight combines CVE details, affected products, exploitation context, and response notes into a single dated report.",
+        outcome: "Responders set patching order from one verified exploitation brief without stitching together separate CVE entries and vendor advisories.",
         trust: "If a pipeline run fails validation, publishing stops and the last verified report stays live while dated archives preserve earlier runs.",
       },
       evidence: {
@@ -225,7 +225,7 @@ export const projects: readonly PortfolioProject[] = [
       caseStudy: {
         audience: "Security and compliance teams tracking how regulatory updates affect existing controls.",
         problem: "New regulatory notices and security news rarely spell out which framework controls they touch or whether a report run had enough evidence to publish.",
-        outcome: "GRCInsight connects incoming updates to control frameworks alongside the exact source manifest used for that issue.",
+        outcome: "Compliance teams see which existing controls are affected by new regulatory notices, with an explicit source manifest and public run history for every issue.",
         trust: "A public run log records whether each scheduled build was published, kept as-is, or rejected instead of quietly dropping failed runs.",
       },
       evidence: {

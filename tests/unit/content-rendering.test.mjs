@@ -144,6 +144,7 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(evaluationMd.startsWith("# Scoring Threat Research Sections in SentrySearch\n"));
       assert.ok(evaluationMd.includes("Canonical URL: https://ricomanifesto.com/projects/sentrysearch/llm-evaluation/"));
       assert.ok(evaluationMd.includes("39c86789bdca5ca0ada2161624c1831f425049c7"));
+      assert.ok(evaluationMd.includes("## What this solves in practice"));
       assert.ok(evaluationMd.includes("What this proves and what it does not"));
       assert.doesNotMatch(evaluationMd, /\u2014|&mdash;|&#8212;|&#x2014;/i);
       assert.doesNotMatch(evaluationMd, /source-backed|CVE-backed|code-backed|framework-mapped|pages\.dev|workers\.dev/i);
@@ -152,8 +153,12 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(sentrySearchHtml.includes('<link rel="alternate" type="text/markdown" title="Markdown version" href="/projects/sentrysearch.md">'));
       const evaluationHtml = await readFile(join(output, "projects", "sentrysearch", "llm-evaluation", "index.html"), "utf8");
       assert.ok(evaluationHtml.includes('<link rel="alternate" type="text/markdown" title="Markdown version" href="/projects/sentrysearch/llm-evaluation.md">'));
+      assert.ok(evaluationHtml.includes("<h2>What this solves in practice</h2>"));
       const indexHtml = await readFile(join(output, "index.html"), "utf8");
       assert.ok(!indexHtml.includes('type="text/markdown"'));
+      assert.ok(indexHtml.includes("Connected workflow"));
+      assert.ok(indexHtml.includes("Security &amp; GRC Notes</a>"));
+      assert.ok(indexHtml.includes("Operator outcome:"));
       for (const [slug, projectTitle] of [
         ["sentrysearch", "Threat Research Workspace"],
         ["sentrydigest", "Scheduled Security Briefings"],
