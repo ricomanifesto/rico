@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import test from "node:test";
 import { build } from "astro";
 
 test("serializes Writing content through the production Astro pipeline", async (t) => {
   const root = process.cwd();
-  const output = await mkdtemp(join(tmpdir(), "rico-content-"));
+  await mkdir(join(root, "test-results"), { recursive: true });
+  const output = await mkdtemp(join(root, "test-results", "rico-content-"));
   const fixtureDirectory = await mkdtemp(join(root, "src/content/writing/formatting-fixture-"));
   const fixturePath = join(fixtureDirectory, "notes.md");
   const draftFixturePath = join(fixtureDirectory, "unpublished-draft.md");
