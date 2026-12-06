@@ -12,6 +12,9 @@
 /dist
 /build
 
+# caches
+/.cache
+
 # misc
 .DS_Store
 .env.local

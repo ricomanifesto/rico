@@ -11,6 +11,7 @@
     "dev": "astro dev",
     "brand:icons": "node scripts/generate-brand-icons.mjs",
     "brand:icons:check": "node scripts/generate-brand-icons.mjs --check",
+    "brand:icons:test": "node --test tests/unit/brand-icon-check-cache.test.mjs",
     "build": "astro build",
     "typecheck": "astro check",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
@@ -22,8 +23,8 @@
     "smoke": "node scripts/check-build-output.mjs",
     "markers": "node --test tests/unit/public-content-markers.test.mjs",
     "content": "node --test tests/unit/content-rendering.test.mjs",
-    "check:release": "npm run markers && npm run content && npm run lint && npm run typecheck && npm run a11y && npm run images && npm run nav && npm run workflow && npm run build && npm run smoke",
-    "check": "npm run markers && npm run content && npm run lint && npm run typecheck && npm run a11y && npm run images && npm run nav && npm run workflow && npm run browser && npm run build && npm run smoke",
+    "check:release": "npm run markers && npm run brand:icons:test && npm run content && npm run lint && npm run typecheck && npm run a11y && npm run images && npm run nav && npm run workflow && npm run build && npm run smoke",
+    "check": "npm run markers && npm run brand:icons:test && npm run content && npm run lint && npm run typecheck && npm run a11y && npm run images && npm run nav && npm run workflow && npm run browser && npm run build && npm run smoke",
     "preview": "astro preview"
   },
   "dependencies": {
