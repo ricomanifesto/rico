@@ -1,7 +1,8 @@
 ---
 title: Sending Out My Security Notes
-description: I’ve been publishing security and GRC reports since 2025. Now I’m sending a short version by email, with links back to the original sources.
+description: Fluent security summaries often hide what is still unconfirmed, and standalone dashboards are easy to forget. Security & GRC Notes sends short evening briefings with primary sources attached and stays quiet when nothing new clears validation.
 publishedAt: 2026-11-23
+updatedAt: 2026-12-06
 topics:
   - Cybersecurity
   - Threat intelligence
@@ -12,12 +13,10 @@ image:
 draft: false
 ---
 
-I started building [SentryInsight](https://sentryinsight.ricomanifesto.com/) in May 2025. I wanted to spend less of my morning scrolling through security feeds. When I read that a vulnerability was being exploited, I wanted the original advisory handy so I could check what had actually been reported.
+Most security digests fail in one of two ways: they summarize away the uncertainty you actually need to judge a report, or they live on another dashboard you forget to open on a busy day.
 
-That July, I started [GRCInsight](https://grcinsight.ricomanifesto.com/) to keep up with the governance and regulatory changes that also land on security teams. Both projects have been open source from the start. Anyone can read the reports, look through the code, or run the tools themselves.
+When an exploit rumor or regulatory change lands on a security team, fluent prose isn't enough to set patching order or update controls. You still end up hunting down the primary advisory to check what was actually reported. I built [SentryDigest](https://sentrydigest.ricomanifesto.com/), [SentryInsight](https://sentryinsight.ricomanifesto.com/), and [GRCInsight](https://grcinsight.ricomanifesto.com/) as open-source pipelines to keep those source links and coverage gaps visible, but checking three separate sites still meant remembering to pull them.
 
-[Security & GRC Notes](https://newsletter.ricomanifesto.com/) is another way to read those reports. It’s a free email with a handful of new items, a short summary of each, and links to the primary sources. When something is still unclear, the summary calls that out.
+[Security & GRC Notes](https://newsletter.ricomanifesto.com/) turns those runs into one short evening email across active exploitation, governance shifts, and practitioner radar. Overlapping stories across the three feeds get deduplicated, each item links back to its primary source, and open questions or title-only feed entries are flagged instead of filled in.
 
-Each evening, the newsletter checks for new items, skips anything it’s already sent, and puts the issue together automatically. It goes out most days. If there’s nothing new, it skips that day. For now, the newsletter itself is email only.
-
-I don’t review each issue before it goes out, so if you’re making a decision based on an item, I’d read the linked source. And if you spot something I missed or got wrong, just reply to the email. It comes straight to me.
+If nothing new clears validation that day, it sends nothing instead of padding an issue to hit a schedule. I don't edit each issue before it goes out, so read the linked source before acting on an item, and just reply if something looks off. It comes straight to me.

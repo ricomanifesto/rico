@@ -16,10 +16,12 @@ const observedSurfaceContracts = new Set();
 const siteUrl = "https://ricomanifesto.com";
 const newsletterWritingPost = {
   path: join("writing", "sending-out-my-security-notes", "index.html"),
+  markdownPath: join("writing", "sending-out-my-security-notes.md"),
   url: `${siteUrl}/writing/sending-out-my-security-notes/`,
   title: "Sending Out My Security Notes",
-  description: "I’ve been publishing security and GRC reports since 2025. Now I’m sending a short version by email, with links back to the original sources.",
+  description: "Fluent security summaries often hide what is still unconfirmed, and standalone dashboards are easy to forget. Security & GRC Notes sends short evening briefings with primary sources attached and stays quiet when nothing new clears validation.",
   publishedAt: "2026-11-23",
+  updatedAt: "2026-12-06",
   imagePath: "/images/writing/sending-out-my-security-notes.png",
   imageAlt: "Calm editorial header card for Sending Out My Security Notes on Rico Manifesto.",
   newsletterUrl: "https://newsletter.ricomanifesto.com/",
@@ -706,16 +708,35 @@ if (existsSync(newsletterWritingPostPath)) {
     ["canonical URL", `<link rel="canonical" href="${newsletterWritingPost.url}">`],
     ["article metadata", '<meta property="og:type" content="article">'],
     ["publication date", `<meta property="article:published_time" content="${newsletterWritingPost.publishedAt}">`],
+    ["modified date", `<meta property="article:modified_time" content="${newsletterWritingPost.updatedAt}">`],
+    ["reading time", "<span>1 min read</span>"],
     ["social image", `<meta property="og:image" content="${siteUrl}${newsletterWritingPost.imagePath}">`],
     ["social image alt", `<meta property="og:image:alt" content="${newsletterWritingPost.imageAlt}">`],
     ["BlogPosting image", `"image":"${siteUrl}${newsletterWritingPost.imagePath}"`],
     ["BlogPosting structured data", '"@type":"BlogPosting"'],
     ["newsletter subscribe link", `href="${newsletterWritingPost.newsletterUrl}"`],
+    ["SentryDigest source link", 'href="https://sentrydigest.ricomanifesto.com/"'],
     ["SentryInsight source link", 'href="https://sentryinsight.ricomanifesto.com/"'],
     ["GRCInsight source link", 'href="https://grcinsight.ricomanifesto.com/"'],
   ]) {
     if (!article.includes(expected)) {
       failures.push(`Newsletter announcement article is missing ${label}`);
+    }
+  }
+}
+
+const newsletterWritingMarkdownPath = join(dist, newsletterWritingPost.markdownPath);
+if (existsSync(newsletterWritingMarkdownPath)) {
+  const markdown = readFileSync(newsletterWritingMarkdownPath, "utf8");
+
+  for (const [label, expected] of [
+    ["updated date", `Updated: ${newsletterWritingPost.updatedAt}`],
+    ["SentryDigest pipeline URL", "https://sentrydigest.ricomanifesto.com/"],
+    ["SentryInsight pipeline URL", "https://sentryinsight.ricomanifesto.com/"],
+    ["GRCInsight pipeline URL", "https://grcinsight.ricomanifesto.com/"],
+  ]) {
+    if (!markdown.includes(expected)) {
+      failures.push(`Newsletter announcement Markdown twin is missing ${label}`);
     }
   }
 }

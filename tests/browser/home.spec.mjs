@@ -578,6 +578,7 @@ test("links the homepage to the first-party article", async ({ page }) => {
     headline: "Sending Out My Security Notes",
     image: "https://ricomanifesto.com/images/writing/sending-out-my-security-notes.png",
     datePublished: "2026-11-23",
+    dateModified: "2026-12-06",
   });
 });
 
@@ -703,6 +704,11 @@ test("serves the newsletter announcement article with metadata and subscribe lin
     "content",
     "2026-11-23",
   );
+  await expect(page.locator('meta[property="article:modified_time"]')).toHaveAttribute(
+    "content",
+    "2026-12-06",
+  );
+  await expect(page.getByText("1 min read", { exact: true })).toBeVisible();
   await expect(page.locator('meta[property="article:author"]')).toHaveAttribute(
     "content",
     "https://ricomanifesto.com/",
@@ -730,11 +736,16 @@ test("serves the newsletter announcement article with metadata and subscribe lin
   expect(blogPosting.image).toBe(
     "https://ricomanifesto.com/images/writing/sending-out-my-security-notes.png",
   );
+  expect(blogPosting.dateModified).toBe("2026-12-06");
   await expect(page.getByRole("link", { name: "Michael Rico", exact: true })).toHaveAttribute("href", "/");
   await expect(page.getByRole("link", { name: "Michael Rico", exact: true })).toHaveAttribute("rel", "author");
   await expect(page.getByRole("link", { name: "Security & GRC Notes" })).toHaveAttribute(
     "href",
     "https://newsletter.ricomanifesto.com/",
+  );
+  await expect(page.getByRole("link", { name: "SentryDigest" })).toHaveAttribute(
+    "href",
+    "https://sentrydigest.ricomanifesto.com/",
   );
   await expect(page.getByRole("link", { name: "SentryInsight" })).toHaveAttribute(
     "href",
@@ -983,7 +994,7 @@ test("publishes content-backed modification dates for Writing routes", async ({ 
   for (const [url, lastModified] of [
     ["https://ricomanifesto.com/writing/", "2026-12-06"],
     ["https://ricomanifesto.com/writing/what-overwriting-state-hid-in-my-security-tools/", "2026-12-06"],
-    ["https://ricomanifesto.com/writing/sending-out-my-security-notes/", "2026-11-23"],
+    ["https://ricomanifesto.com/writing/sending-out-my-security-notes/", "2026-12-06"],
   ]) {
     const entry = Array.from(body.matchAll(/<url>[\s\S]*?<\/url>/g), ([match]) => match)
       .find((candidate) => candidate.includes(`<loc>${url}</loc>`));
