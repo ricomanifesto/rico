@@ -56,7 +56,7 @@ export const MACHINE_READABLE_ENDPOINTS: readonly MachineEndpointLink[] = [
   {
     label: "SentryDigest LLM Context Index",
     url: "https://sentrydigest.ricomanifesto.com/llms.txt",
-    summary: "LLM context index listing SentryDigest Markdown, structured bundle, feed, and upstream context endpoints.",
+    summary: "LLM context index listing SentryDigest Markdown, structured bundle, 30-day connections, feed, and upstream context endpoints.",
   },
   {
     label: "SentryDigest Latest Issue Markdown Twin",
@@ -87,6 +87,16 @@ export const MACHINE_READABLE_ENDPOINTS: readonly MachineEndpointLink[] = [
     label: "SentryDigest GRCInsight Context Snapshot (JSON)",
     url: "https://sentrydigest.ricomanifesto.com/grcinsight-context.json",
     summary: "Structured JSON snapshot of regulatory and compliance context ingested by SentryDigest from GRCInsight.",
+  },
+  {
+    label: "SentryDigest 30-Day Prior Coverage Connections (JSON)",
+    url: "https://sentrydigest.ricomanifesto.com/connections-30d.json",
+    summary: "Structured JSON dataset of bounded 30-day backward coverage threads linking current items to prior issues by exact CVE or URL match, citation backlink, or distinctive entity.",
+  },
+  {
+    label: "SentryDigest Reporting Connections Contract v1 (JSON)",
+    url: "https://sentrydigest.ricomanifesto.com/contracts/reporting-connections-v1.json",
+    summary: "Versioned JSON contract defining the 30-day reporting connections schema, match classes, and epistemic boundaries across portfolio reporting apps.",
   },
   {
     label: "SentryInsight LLM Context Index",

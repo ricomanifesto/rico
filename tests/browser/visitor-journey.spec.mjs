@@ -13,8 +13,8 @@ const projects = [
     caseStudy: [
       "Threat analysts and detection engineers who want research they can check and reuse.",
       "Notes on malware, attack tools, and exposed software end up scattered across tabs and advisories, making them hard to verify later or turn into detections.",
-      "Analysts move from scattered advisories to one reusable threat profile where weak sections and source gaps are flagged before detections are written.",
-      "Each report keeps its source links attached and marks failed or unevaluated section checks instead of hiding weak coverage.",
+      "Analysts move from scattered advisories to one reusable threat profile where weak sections, source gaps, and post-vintage 30-day developments are flagged before detections are written.",
+      "Each report keeps its source links attached and marks failed or unevaluated section checks instead of hiding weak coverage. Post-vintage 30-day developments are surfaced alongside saved profiles as separate context rather than rewriting historical reports or disguising inferred threads as direct evidence.",
     ],
   },
   {
@@ -29,8 +29,8 @@ const projects = [
     caseStudy: [
       "Security analysts who want a quick, repeatable check on what changed across public feeds.",
       "Useful advisories get buried under duplicate coverage, stale posts, and broken feeds, so morning triage often starts from scratch.",
-      "Analysts start each shift with one deduplicated briefing instead of manually checking dozens of RSS feeds, with quiet sources flagged upfront.",
-      "Feed health and source links stay visible on every issue, so readers can check what was polled before sharing an item.",
+      "Analysts start each shift with one deduplicated briefing instead of manually checking dozens of RSS feeds, with quiet sources flagged upfront and follow-up reporting linked across the last 30 days of issues.",
+      "Feed health and source links stay visible on every issue, so readers can check what was polled before sharing an item. Bounded 30-day backward connections distinguish exact CVE or URL matches, citation backlinks, and distinctive-entity threads without mutating closed archives or presenting inferred threads as direct source evidence.",
     ],
   },
   {
@@ -45,8 +45,8 @@ const projects = [
     caseStudy: [
       "Threat analysts and incident responders triaging actively exploited vulnerabilities.",
       "CVE records, vendor advisories, and in-the-wild exploitation reports usually live in separate places when teams are trying to set patching order.",
-      "Responders set patching order from one verified exploitation brief without stitching together separate CVE entries and vendor advisories.",
-      "Deterministic digest and candidate-fingerprint checks skip model calls when upstream exploitation sources have not changed. If a run fails validation, publishing stops and the last verified report stays live alongside dated archives.",
+      "Responders set patching order from one verified exploitation brief that links follow-up CVE and non-CVE citation threads across the prior 30 days of issues without stitching together separate advisories.",
+      "Deterministic digest and candidate-fingerprint checks skip model calls when upstream exploitation sources have not changed. Bounded 30-day backward connections keep exact CVE matches and citation backlinks separate from inferred entity threads without rewriting closed archives. If a run fails validation, publishing stops and the last verified report stays live alongside dated archives.",
     ],
   },
   {
@@ -61,8 +61,8 @@ const projects = [
     caseStudy: [
       "Security and compliance teams tracking how regulatory updates affect existing controls.",
       "New regulatory notices and security news rarely spell out which framework controls they touch or whether a report run had enough evidence to publish.",
-      "Compliance teams see which existing controls are affected by new regulatory notices, with an explicit source manifest and public run history for every issue.",
-      "Deterministic digest and evidence-set checks skip generative synthesis when upstream GRC or primary regulatory sources are unchanged or absent. The public run journal records whether each scheduled build was published, kept as-is, or refused.",
+      "Compliance teams see which existing controls are affected by new regulatory notices and track cross-control shifts and citation threads across the prior 30 days of issues, with an explicit source manifest and public run history.",
+      "Deterministic digest and evidence-set checks skip generative synthesis when upstream GRC or primary regulatory sources are unchanged or absent. Bounded 30-day backward connections surface prior cross-control shifts and citation links without altering closed archives or disguising inferred threads as direct regulatory evidence. The public run journal records whether each scheduled build was published, kept as-is, or refused.",
     ],
   },
 ];
