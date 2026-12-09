@@ -20,3 +20,5 @@ When an exploit rumor or regulatory change lands on a security team, fluent pros
 [Security & GRC Notes](https://newsletter.ricomanifesto.com/) turns those runs into one short evening email across active exploitation, governance shifts, and practitioner radar. Overlapping stories across the three feeds get deduplicated, each item links back to its primary source, and open questions or title-only feed entries are flagged instead of filled in.
 
 If nothing new clears validation that day, it sends nothing instead of padding an issue to hit a schedule. I don't edit each issue before it goes out, so read the linked source before acting on an item, and just reply if something looks off. It comes straight to me.
+
+[Subscribe to Security & GRC Notes by email](https://newsletter.ricomanifesto.com/subscribe/)

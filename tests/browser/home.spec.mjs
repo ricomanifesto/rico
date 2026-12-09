@@ -739,10 +739,13 @@ test("serves the newsletter announcement article with metadata and subscribe lin
   expect(blogPosting.dateModified).toBe("2026-12-06");
   await expect(page.getByRole("link", { name: "Michael Rico", exact: true })).toHaveAttribute("href", "/");
   await expect(page.getByRole("link", { name: "Michael Rico", exact: true })).toHaveAttribute("rel", "author");
-  await expect(page.getByRole("link", { name: "Security & GRC Notes" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Security & GRC Notes", exact: true })).toHaveAttribute(
     "href",
     "https://newsletter.ricomanifesto.com/",
   );
+  await expect(
+    page.getByRole("link", { name: "Subscribe to Security & GRC Notes by email", exact: true }),
+  ).toHaveAttribute("href", "https://newsletter.ricomanifesto.com/subscribe/");
   await expect(page.getByRole("link", { name: "SentryDigest" })).toHaveAttribute(
     "href",
     "https://sentrydigest.ricomanifesto.com/",
