@@ -68,15 +68,19 @@ const writingSocialCardFiles = [
   "brand/writing/what-overwriting-state-hid-in-my-security-tools.svg",
 ];
 
-const projectSocialCardSlugs = [
-  "sentrysearch",
-  "sentrydigest",
-  "sentryinsight",
-  "grcinsight",
+const projectSocialCards = [
+  { slug: "sentrysearch", title: "SentrySearch" },
+  { slug: "sentrydigest", title: "SentryDigest" },
+  { slug: "sentryinsight", title: "SentryInsight" },
+  { slug: "grcinsight", title: "GRCInsight" },
 ];
 
-const projectSocialCardFiles = projectSocialCardSlugs.map(
-  (slug) => `brand/projects/${slug}.svg`,
+const projectSocialCardFiles = projectSocialCards.map(
+  ({ slug }) => `brand/projects/${slug}.svg`,
+);
+
+const projectSocialCardTitles = new Map(
+  projectSocialCards.map(({ slug, title }) => [`brand/projects/${slug}.svg`, title]),
 );
 
 for (const relativeCardPath of [...writingSocialCardFiles, ...projectSocialCardFiles]) {
@@ -87,6 +91,10 @@ for (const relativeCardPath of [...writingSocialCardFiles, ...projectSocialCardF
 
   const cardName = path.basename(relativeCardPath);
   const cardSource = fs.readFileSync(cardPath, "utf8");
+  const expectedTitle = projectSocialCardTitles.get(relativeCardPath);
+  if (expectedTitle && !cardSource.includes(expectedTitle)) {
+    failures.push(`${cardName} includes canonical project title "${expectedTitle}"`);
+  }
   if (!/data-mark="editorial-r-period"/.test(cardSource)) {
     failures.push(`${cardName} uses the editorial R period identity`);
   }
@@ -110,13 +118,15 @@ const requiredBrandFiles = [
   ...projectSocialCardFiles,
 ];
 
-const projectOgImages = projectSocialCardSlugs.map((slug) => ({
+const projectOgImages = projectSocialCards.map(({ slug }) => ({
   src: `images/projects/${slug}-og.png`,
   width: 1200,
   height: 630,
   type: "png",
   maxBytes: 200 * 1024,
   maxBitDepth: 8,
+  minMeanBrightness: 12,
+  maxMeanBrightness: 55,
 }));
 
 const requiredBrandImages = [
@@ -263,6 +273,26 @@ for (const illustration of allProjectIllustrationAssets) {
   if (illustration.maxMeanBrightness !== undefined && meanBrightness > illustration.maxMeanBrightness) {
     failures.push(
       `${illustration.src}: expected a dark nocturnal editorial illustration (mean brightness <= ${illustration.maxMeanBrightness}), received ${meanBrightness.toFixed(1)}`,
+    );
+  }
+}
+
+for (const ogImage of projectOgImages) {
+  const ogPath = path.join(root, "public", ogImage.src);
+  if (!fs.existsSync(ogPath)) {
+    continue;
+  }
+
+  const { channels } = await sharp(ogPath)
+    .resize(64, 40, { fit: "fill" })
+    .stats();
+  const meanBrightness = channels
+    .slice(0, 3)
+    .reduce((sum, channel) => sum + channel.mean, 0) / 3;
+
+  if (meanBrightness < ogImage.minMeanBrightness || meanBrightness > ogImage.maxMeanBrightness) {
+    failures.push(
+      `${ogImage.src}: expected dark editorial social card luminance (${ogImage.minMeanBrightness}..${ogImage.maxMeanBrightness}), received ${meanBrightness.toFixed(1)}`,
     );
   }
 }

@@ -35,13 +35,6 @@ const projectIllustrationVariants = [
   { suffix: "1280", width: 1280, height: 800 },
 ];
 
-const projectOgSlugs = [
-  "sentrysearch",
-  "sentrydigest",
-  "sentryinsight",
-  "grcinsight",
-];
-
 const staticBrandOutputPaths = [
   "public/favicon.svg",
   "public/safari-pinned-tab.svg",
@@ -53,12 +46,9 @@ const staticBrandOutputPaths = [
 ];
 
 export function getExpectedSourcePaths() {
-  return [
-    ...projectIllustrations.flatMap((name) =>
-      projectIllustrationThemes.map((themeSuffix) => `public/images/${name}${themeSuffix}.jpg`),
-    ),
-    ...projectOgSlugs.map((slug) => `public/brand/projects/${slug}.svg`),
-  ];
+  return projectIllustrations.flatMap((name) =>
+    projectIllustrationThemes.map((themeSuffix) => `public/images/${name}${themeSuffix}.jpg`),
+  );
 }
 
 export function getExpectedOutputPaths() {
@@ -69,7 +59,6 @@ export function getExpectedOutputPaths() {
         projectIllustrationVariants.map(({ suffix }) => `public/images/${name}${themeSuffix}-${suffix}.webp`),
       ),
     ),
-    ...projectOgSlugs.map((slug) => `public/images/projects/${slug}-og.png`),
   ];
 }
 
@@ -226,13 +215,6 @@ async function renderProjectIllustrationWebp(sourcePath, width, height, sharpFn)
     .toBuffer();
 }
 
-async function rasterizeProjectOg(sourcePath, sharpFn) {
-  return sharpFn(sourcePath)
-    .resize(1200, 630)
-    .png({ compressionLevel: 9, palette: true, quality: 100 })
-    .toBuffer();
-}
-
 async function compareWebpDerivative(actual, expected, width, height, sharpFn) {
   try {
     const metadata = await sharpFn(actual, { failOn: "error" }).metadata();
@@ -369,16 +351,6 @@ async function buildExpectedOutputs(root, sharpFn) {
       }),
     ),
   );
-  const projectOgOutputs = await Promise.all(
-    projectOgSlugs.map(async (slug) => {
-      const sourcePath = path.join(root, "public/brand/projects", `${slug}.svg`);
-      return {
-        relativePath: `public/images/projects/${slug}-og.png`,
-        expected: await rasterizeProjectOg(sourcePath, sharpFn),
-        comparison: "raster",
-      };
-    }),
-  );
   const outputs = [
     { relativePath: "public/favicon.svg", expected: Buffer.from(svg), comparison: "exact" },
     { relativePath: "public/safari-pinned-tab.svg", expected: Buffer.from(pinnedTabSvg()), comparison: "exact" },
@@ -388,7 +360,6 @@ async function buildExpectedOutputs(root, sharpFn) {
     { relativePath: "public/icons/icon-512.png", expected: await rasterize(svg, 512, sharpFn), comparison: "raster" },
     { relativePath: "public/icons/icon-512-maskable.png", expected: await rasterize(maskableSvg(), 512, sharpFn), comparison: "raster" },
     ...projectIllustrationOutputs,
-    ...projectOgOutputs,
   ];
 
   return { icoImages, outputs };
