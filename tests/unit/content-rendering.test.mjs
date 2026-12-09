@@ -416,11 +416,11 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
 
       assert.match(
         postHtml,
-        /<picture class="writing-diagram"><source media="\(max-width: 680px\)" srcset="\/images\/writing\/causal-state-binding-mobile\.svg"><img src="\/images\/writing\/causal-state-binding\.svg" alt="In-place overwrite versus same-commit event log and read view" width="920" height="504" loading="lazy" decoding="async"><\/picture>/,
+        /<picture class="writing-diagram"><source media="\(max-width: 680px\)" srcset="\/images\/writing\/causal-state-binding-mobile\.svg"><img src="\/images\/writing\/causal-state-binding\.svg" alt="In-place overwrite versus same-commit event log and read view" width="920" height="536" loading="lazy" decoding="async"><\/picture>/,
       );
       assert.match(
         postHtml,
-        /<picture class="writing-diagram"><source media="\(max-width: 680px\)" srcset="\/images\/writing\/pipeline-pruning-mobile\.svg"><img src="\/images\/writing\/pipeline-pruning\.svg" alt="Causal pruning across static security pipelines" width="920" height="524" loading="lazy" decoding="async"><\/picture>/,
+        /<picture class="writing-diagram"><source media="\(max-width: 680px\)" srcset="\/images\/writing\/pipeline-pruning-mobile\.svg"><img src="\/images\/writing\/pipeline-pruning\.svg" alt="Causal pruning across static security pipelines" width="920" height="556" loading="lazy" decoding="async"><\/picture>/,
       );
       assert.ok(!postHtml.includes("<astro-island"));
       assert.ok(postMd.includes("![In-place overwrite versus same-commit event log and read view](/images/writing/causal-state-binding.svg)"));

@@ -31,31 +31,59 @@
   <text x="88" y="356" fill="#bac2cc" font-family="Helvetica, Arial, sans-serif" font-size="24.5">Same-commit causal logs in Git and PostgreSQL,</text>
   <text x="88" y="391" fill="#bac2cc" font-family="Helvetica, Arial, sans-serif" font-size="24.5">without standing up a message broker.</text>
 
-  <!-- Right-side miniature attribution-graph motif -->
-  <g transform="translate(824 156)">
-    <rect width="276" height="252" rx="18" fill="#11151b" stroke="#303741" stroke-width="1.5" />
-    <line x1="24" y1="56" x2="252" y2="56" stroke="#303741" stroke-dasharray="3 4" />
-    <line x1="24" y1="110" x2="252" y2="110" stroke="#303741" stroke-dasharray="3 4" />
-    <line x1="24" y1="164" x2="252" y2="164" stroke="#303741" stroke-dasharray="3 4" />
+  <!-- Right-side comparative causal schematic -->
+  <g transform="translate(804 156)">
+    <rect width="310" height="254" rx="18" fill="#11151b" stroke="#303741" stroke-width="1.5" />
+    <text x="16" y="31" fill="#c05a40" font-family="Menlo, Consolas, monospace" font-size="11" letter-spacing="1.1">OVERWRITE</text>
+    <text x="108" y="31" fill="#8db7df" font-family="Menlo, Consolas, monospace" font-size="11" letter-spacing="1.1">CAUSAL LOG</text>
+    <text x="242" y="31" text-anchor="middle" fill="#2b8468" font-family="Menlo, Consolas, monospace" font-size="11" letter-spacing="1.1">VIEW</text>
 
-    <!-- Causal spine -->
-    <line x1="66" y1="56" x2="66" y2="110" stroke="#8f99a6" stroke-width="2" />
-    <line x1="66" y1="110" x2="66" y2="164" stroke="#8db7df" stroke-width="2.5" />
-    <path d="M66 110 C40 96, 40 70, 66 56" fill="none" stroke="#8f99a6" stroke-width="1.4" />
+    <!-- Left: halted/severed mutable slot -->
+    <rect x="16" y="64" width="64" height="106" rx="10" fill="#c05a40" fill-opacity=".20" stroke="#c05a40" stroke-width="1.5" />
+    <rect x="26" y="80" width="44" height="5" rx="2.5" fill="#f1eee7" opacity=".45" />
+    <rect x="26" y="92" width="32" height="4.5" rx="2.25" fill="#bac2cc" opacity=".38" />
+    <line x1="24" y1="112" x2="72" y2="112" stroke="#c05a40" stroke-width="1.4" stroke-dasharray="4 3" />
+    <path d="M44 106 L52 118 M52 106 L44 118" stroke="#c05a40" stroke-width="1.6" stroke-linecap="round" />
+    <rect x="24" y="136" width="48" height="20" rx="4" fill="#11151b" stroke="#c05a40" stroke-width="1.1" />
+    <text x="48" y="149.5" text-anchor="middle" fill="#c05a40" font-family="Menlo, Consolas, monospace" font-size="9.5" font-weight="700">STALE</text>
 
-    <!-- Projection S-curves into atomic commit view -->
-    <rect x="128" y="136" width="118" height="54" rx="10" fill="#181e26" stroke="#8db7df" stroke-width="1.5" />
-    <path d="M72 110 C106 110, 100 152, 128 152" fill="none" stroke="#8f99a6" stroke-width="1.3" stroke-dasharray="3 3" />
-    <path d="M72 164 C102 164, 104 170, 128 170" fill="none" stroke="#8db7df" stroke-width="2.4" />
+    <!-- Severed dashed indicator toward commit boundary -->
+    <line x1="80" y1="117" x2="96" y2="117" stroke="#c05a40" stroke-width="1.8" stroke-dasharray="3.5 3" />
 
-    <circle cx="66" cy="56" r="6" fill="#8f99a6" />
-    <circle cx="66" cy="110" r="6" fill="#bac2cc" />
-    <circle cx="66" cy="164" r="7" fill="#8db7df" />
+    <!-- Center/Right: atomic commit boundary -->
+    <rect x="100" y="46" width="194" height="142" rx="12" fill="#8db7df" fill-opacity=".06" stroke="#8db7df" stroke-width="1.3" stroke-dasharray="4.5 3.5" />
+    <rect x="220" y="52" width="66" height="15" rx="3.5" fill="#11151b" />
+    <text x="282" y="62.5" text-anchor="end" fill="#8db7df" font-family="Menlo, Consolas, monospace" font-size="9.5" font-weight="700" letter-spacing="0.6">1 COMMIT</text>
 
-    <rect x="144" y="149" width="86" height="5" rx="2.5" fill="#f1eee7" opacity=".9" />
-    <rect x="144" y="166" width="68" height="5" rx="2.5" fill="#8db7df" />
+    <!-- 3-node vertical causal spine -->
+    <line x1="130" y1="80" x2="130" y2="120" stroke="#8f99a6" stroke-width="2" />
+    <line x1="130" y1="120" x2="130" y2="162" stroke="#8db7df" stroke-width="2.4" />
+    <path d="M124 118 C108 109, 108 91, 124 82" fill="none" stroke="#8f99a6" stroke-width="1.5" />
+    <polygon points="122,78 126,82.5 120.5,84.5" fill="#8f99a6" />
 
-    <text x="26" y="222" fill="#bac2cc" font-family="Menlo, Consolas, monospace" font-size="13" letter-spacing="1.3">LOG + VIEW · 1 COMMIT</text>
+    <circle cx="130" cy="80" r="5.5" fill="#8f99a6" />
+    <text x="142" y="83.5" fill="#8f99a6" font-family="Menlo, Consolas, monospace" font-size="9.5" font-weight="600">seq 1</text>
+
+    <circle cx="130" cy="120" r="5.5" fill="#bac2cc" />
+    <text x="142" y="123.5" fill="#bac2cc" font-family="Menlo, Consolas, monospace" font-size="9.5" font-weight="600">seq 2</text>
+
+    <circle cx="130" cy="162" r="6.5" fill="#8db7df" />
+    <text x="142" y="165.5" fill="#8db7df" font-family="Menlo, Consolas, monospace" font-size="9.5" font-weight="700">seq 3</text>
+
+    <!-- Smooth projection curves into coupled read-view card -->
+    <path d="M178 120 C190 120, 188 130, 198 130" fill="none" stroke="#8f99a6" stroke-width="1.3" stroke-dasharray="3 2.5" />
+    <path d="M178 162 C192 162, 188 148, 196 148" fill="none" stroke="#8db7df" stroke-width="2.2" />
+    <polygon points="193,144 200,148 193,152" fill="#8db7df" />
+
+    <!-- Coupled read-view card -->
+    <rect x="200" y="78" width="84" height="96" rx="10" fill="#181e26" stroke="#8db7df" stroke-width="1.5" />
+    <rect x="212" y="92" width="60" height="20" rx="5" fill="#2b8468" fill-opacity=".24" stroke="#2b8468" stroke-width="1.2" />
+    <text x="242" y="105.5" text-anchor="middle" fill="#f1eee7" font-family="Menlo, Consolas, monospace" font-size="10" font-weight="700">SYNCED</text>
+    <rect x="212" y="128" width="60" height="6" rx="3" fill="#f1eee7" opacity=".92" />
+    <rect x="212" y="146" width="46" height="6" rx="3" fill="#8db7df" />
+
+    <line x1="22" y1="202" x2="288" y2="202" stroke="#303741" stroke-width="1" />
+    <text x="22" y="229" fill="#bac2cc" font-family="Menlo, Consolas, monospace" font-size="12.5" letter-spacing="1.2">LOG + VIEW · 1 COMMIT</text>
   </g>
 
   <line x1="86" y1="452" x2="1114" y2="452" stroke="#303741" />

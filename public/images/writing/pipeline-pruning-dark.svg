@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="556" viewBox="0 0 920 556" fill="none" role="img" aria-labelledby="p-title p-desc">
+  <title id="p-title">Causal pruning across static security pipelines</title>
+  <desc id="p-desc">Directed four-stage attribution graph showing how live CDN release descriptors and the segmented Git CAS publication-state branch route scheduled runs into zero-token pruning when settled, build-only recovery when interrupted, or plain SHA-256 fingerprint checks before paid synthesis.</desc>
+  <defs>
+    <marker id="pa-ink" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1.5L6.5 4L1 6.5" fill="none" stroke="#bac2cc" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="pa-prune" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1.5L6.5 4L1 6.5" fill="none" stroke="#2f8f6f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="pa-warn" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1.5L6.5 4L1 6.5" fill="none" stroke="#c96b52" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="pa-accent" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1.5L6.5 4L1 6.5" fill="none" stroke="#5c97cf" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="pa-ptr" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M1.5 1.5L6 4L1.5 6.5" fill="none" stroke="#8f99a6" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  <!-- Bounded instrument plate frame -->
+  <rect x="1" y="1" width="918" height="554" rx="10" fill="#181e26" stroke="#303741" stroke-width="1.5" />
+
+  <!-- Top figure bar (42px) -->
+  <path d="M11 1 H909 Q919 1 919 11 V43 H1 V11 Q1 1 11 1 Z" fill="#141921" />
+  <line x1="1" y1="43" x2="919" y2="43" stroke="#303741" stroke-width="1.2" />
+  <text x="24" y="26.5" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="0.4" fill="#8f99a6">FIGURE 2 · CAUSAL PIPELINE PRUNING</text>
+  <rect x="738" y="11" width="158" height="22" rx="11" fill="#181e26" stroke="#303741" stroke-width="1" />
+  <text x="817" y="25.5" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#f1eee7">0-TOKEN PREFLIGHT</text>
+
+  <!-- Header -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif">
+    <text x="84" y="74" fill="#f1eee7" font-size="18.5" font-weight="700">Causal Pruning Across Static Pipelines</text>
+    <text x="84" y="96" fill="#bac2cc" font-size="13.5">Live release descriptors and the Git CAS log route each scheduled backup run across</text>
+    <text x="84" y="114" fill="#bac2cc" font-size="13.5">three paths, pruning settled work and isolating crashes before containers or models boot.</text>
+  </g>
+
+  <!-- Horizontal stage rails -->
+  <g stroke="#2d3540" stroke-width="1" stroke-dasharray="3.5 4">
+    <line x1="74" y1="162" x2="884" y2="162" />
+    <line x1="74" y1="256" x2="884" y2="256" />
+    <line x1="74" y1="372" x2="884" y2="372" />
+    <line x1="74" y1="472" x2="884" y2="472" />
+  </g>
+
+  <!-- Stage labels -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#8f99a6" font-weight="600">
+    <text x="64" y="166.5" text-anchor="end">Inputs</text>
+    <text x="64" y="260.5" text-anchor="end">Gate 1</text>
+    <text x="64" y="376.5" text-anchor="end">Gate 2</text>
+    <text x="64" y="476.5" text-anchor="end" font-weight="700" fill="#f1eee7">Result</text>
+  </g>
+
+  <!-- STAGE 1: UPSTREAM CAUSAL INPUTS -->
+  <rect x="132" y="141" width="304" height="42" rx="6" fill="#202733" stroke="#495463" stroke-width="1.3" />
+  <text x="284" y="159" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#f1eee7">Live CDN Release Descriptor</text>
+  <text x="284" y="175" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" fill="#bac2cc">_release/descriptor.json (HTTPS)</text>
+  <circle cx="284" cy="183" r="5" fill="#bac2cc" />
+
+  <rect x="524" y="141" width="304" height="42" rx="6" fill="#202733" stroke="#495463" stroke-width="1.3" />
+  <text x="676" y="159" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#f1eee7">Git CAS Log (Orphan Branch)</text>
+  <text x="676" y="175" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" fill="#bac2cc">state.json + SHA-256 segments</text>
+  <circle cx="676" cy="183" r="5" fill="#bac2cc" />
+
+  <!-- Input splines into Host Preflight -->
+  <path d="M284 188 C284 218, 428 206, 454 230" stroke="#bac2cc" stroke-width="1.8" fill="none" marker-end="url(#pa-ink)" />
+  <path d="M676 188 C676 218, 532 206, 506 230" stroke="#bac2cc" stroke-width="1.8" fill="none" marker-end="url(#pa-ink)" />
+
+  <!-- STAGE 2: HOST PREFLIGHT GATE -->
+  <rect x="308" y="235" width="344" height="42" rx="7" fill="#181e26" stroke="#8f99a6" stroke-width="1.6" />
+  <text x="480" y="253" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" font-weight="700" fill="#f1eee7">check_schedule_preflight.mjs</text>
+  <text x="480" y="269" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#bac2cc">Host job · ahead of container &amp; model keys</text>
+
+  <!-- Output ports -->
+  <circle cx="372" cy="277" r="5" fill="#2f8f6f" />
+  <circle cx="480" cy="277" r="5" fill="#c96b52" />
+  <circle cx="588" cy="277" r="5.5" fill="#5c97cf" />
+
+  <!-- Branch splines to Gate 2 -->
+  <path d="M372 282 C372 316, 192 304, 192 345" stroke="#2f8f6f" stroke-width="1.9" fill="none" marker-end="url(#pa-prune)" />
+  <path d="M480 282 L480 345" stroke="#c96b52" stroke-width="1.8" fill="none" marker-end="url(#pa-warn)" />
+  <path d="M588 282 C588 316, 768 304, 768 345" stroke="#5c97cf" stroke-width="2.2" fill="none" marker-end="url(#pa-accent)" />
+
+  <!-- Opaque condition badges -->
+  <rect x="180" y="302" width="154" height="20" rx="10" fill="#142923" stroke="#2f8f6f" stroke-width="1.1" />
+  <text x="257" y="316" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#7fd4b6">digest == completed</text>
+
+  <rect x="398" y="302" width="164" height="20" rx="10" fill="#2b1b1a" stroke="#c96b52" stroke-width="1.1" />
+  <text x="480" y="316" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#f0afa0">invoked (unfinished)</text>
+
+  <rect x="636" y="302" width="134" height="20" rx="10" fill="#162638" stroke="#5c97cf" stroke-width="1.1" />
+  <text x="703" y="316" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#8db7df">new release_key</text>
+
+  <!-- STAGE 3: PRUNED / RECOVERY / PLAIN FINGERPRINT GATES -->
+  <!-- Column 1: Pruned container & LLM -->
+  <rect x="84" y="351" width="216" height="42" rx="6" fill="#202733" stroke="#495463" stroke-width="1.3" stroke-dasharray="4 3" />
+  <text x="192" y="369" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#bac2cc">Container + LLM synthesis</text>
+  <text x="192" y="385" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#7fd4b6">PRUNED · 0 TOKENS</text>
+  <path d="M192 393 L192 445" stroke="#2f8f6f" stroke-width="1.7" stroke-dasharray="3.5 3" marker-end="url(#pa-prune)" />
+
+  <!-- Column 2: Crash recovery -->
+  <rect x="372" y="351" width="216" height="42" rx="6" fill="#2b1b1a" stroke="#c96b52" stroke-width="1.4" />
+  <text x="480" y="369" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#f0afa0">resume-publication</text>
+  <text x="480" y="385" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#bac2cc">Reuses committed build · 0 LLM</text>
+  <path d="M480 393 L480 445" stroke="#c96b52" stroke-width="1.8" marker-end="url(#pa-warn)" />
+
+  <!-- Column 3: Plain content hash gate -->
+  <rect x="660" y="351" width="216" height="42" rx="6" fill="#202733" stroke="#495463" stroke-width="1.4" />
+  <text x="768" y="369" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#f1eee7">pretriage / manifest hash</text>
+  <text x="768" y="385" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#bac2cc">Plain file · skips if unchanged</text>
+  <path d="M768 393 L768 445" stroke="#5c97cf" stroke-width="2.2" marker-end="url(#pa-accent)" />
+  <rect x="731" y="411" width="74" height="18" rx="9" fill="#162638" stroke="#5c97cf" stroke-width="1" />
+  <text x="768" y="424" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#8db7df">changed</text>
+
+  <!-- STAGE 4: OUTCOMES -->
+  <rect x="84" y="451" width="216" height="42" rx="6" fill="#142923" stroke="#2f8f6f" stroke-width="1.7" />
+  <text x="192" y="469" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#7fd4b6">Skip cycle · 0 tokens</text>
+  <text x="192" y="485" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#bac2cc">Preflight receipt recorded</text>
+
+  <rect x="372" y="451" width="216" height="42" rx="6" fill="#181e26" stroke="#c96b52" stroke-width="1.7" />
+  <text x="480" y="469" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#f0afa0">Seal live · 0 new tokens</text>
+  <text x="480" y="485" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#bac2cc">Verifies CDN + appends completed</text>
+
+  <rect x="660" y="451" width="216" height="42" rx="6" fill="#181e26" stroke="#5c97cf" stroke-width="1.9" />
+  <text x="768" y="469" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#8db7df">Synthesize + CAS commit</text>
+  <text x="768" y="485" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#bac2cc">Seals next Git segment</text>
+
+  <!-- Bottom architectural boundary callouts -->
+  <path d="M192 503 L192 512 L480 512 L480 503" stroke="#8f99a6" stroke-width="1.2" fill="none" />
+  <line x1="336" y1="512" x2="336" y2="520" stroke="#8f99a6" stroke-width="1.2" />
+  <text x="336" y="537" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#f1eee7">Event-sourced boundary: admission &amp; crash recovery</text>
+
+  <path d="M768 520 L768 499" stroke="#8f99a6" stroke-width="1.2" marker-end="url(#pa-ptr)" />
+  <text x="768" y="537" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#8db7df">Plain SHA-256 gates synthesis</text>
+</svg>

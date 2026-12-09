@@ -43,13 +43,13 @@ const architectureWritingPost = {
       stem: "causal-state-binding",
       alt: "In-place overwrite versus same-commit event log and read view",
       width: 920,
-      height: 504,
+      height: 536,
     },
     {
       stem: "pipeline-pruning",
       alt: "Causal pruning across static security pipelines",
       width: 920,
-      height: 524,
+      height: 556,
     },
   ],
   commitPinnedLinks: [

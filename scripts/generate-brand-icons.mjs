@@ -28,6 +28,15 @@ const projectIllustrations = [
   "GRCInsight",
 ];
 
+const writingIllustrations = [
+  "causal-state-ledger",
+];
+
+const illustrationGroups = [
+  { baseDir: "public/images", names: projectIllustrations },
+  { baseDir: "public/images/writing", names: writingIllustrations },
+];
+
 const projectIllustrationThemes = ["", "-dark"];
 
 const projectIllustrationVariants = [
@@ -46,17 +55,21 @@ const staticBrandOutputPaths = [
 ];
 
 export function getExpectedSourcePaths() {
-  return projectIllustrations.flatMap((name) =>
-    projectIllustrationThemes.map((themeSuffix) => `public/images/${name}${themeSuffix}.jpg`),
+  return illustrationGroups.flatMap(({ baseDir, names }) =>
+    names.flatMap((name) =>
+      projectIllustrationThemes.map((themeSuffix) => `${baseDir}/${name}${themeSuffix}.jpg`),
+    ),
   );
 }
 
 export function getExpectedOutputPaths() {
   return [
     ...staticBrandOutputPaths,
-    ...projectIllustrations.flatMap((name) =>
-      projectIllustrationThemes.flatMap((themeSuffix) =>
-        projectIllustrationVariants.map(({ suffix }) => `public/images/${name}${themeSuffix}-${suffix}.webp`),
+    ...illustrationGroups.flatMap(({ baseDir, names }) =>
+      names.flatMap((name) =>
+        projectIllustrationThemes.flatMap((themeSuffix) =>
+          projectIllustrationVariants.map(({ suffix }) => `${baseDir}/${name}${themeSuffix}-${suffix}.webp`),
+        ),
       ),
     ),
   ];
@@ -337,18 +350,20 @@ async function buildExpectedOutputs(root, sharpFn) {
     size,
     bytes: await rasterize(svg, size, sharpFn),
   })));
-  const projectIllustrationOutputs = await Promise.all(
-    projectIllustrations.flatMap((name) =>
-      projectIllustrationThemes.flatMap((themeSuffix) => {
-        const sourcePath = path.join(root, "public/images", `${name}${themeSuffix}.jpg`);
-        return projectIllustrationVariants.map(async ({ suffix, width, height }) => ({
-          relativePath: `public/images/${name}${themeSuffix}-${suffix}.webp`,
-          expected: await renderProjectIllustrationWebp(sourcePath, width, height, sharpFn),
-          comparison: "webp",
-          width,
-          height,
-        }));
-      }),
+  const illustrationOutputs = await Promise.all(
+    illustrationGroups.flatMap(({ baseDir, names }) =>
+      names.flatMap((name) =>
+        projectIllustrationThemes.flatMap((themeSuffix) => {
+          const sourcePath = path.join(root, baseDir, `${name}${themeSuffix}.jpg`);
+          return projectIllustrationVariants.map(async ({ suffix, width, height }) => ({
+            relativePath: `${baseDir}/${name}${themeSuffix}-${suffix}.webp`,
+            expected: await renderProjectIllustrationWebp(sourcePath, width, height, sharpFn),
+            comparison: "webp",
+            width,
+            height,
+          }));
+        }),
+      ),
     ),
   );
   const outputs = [
@@ -359,7 +374,7 @@ async function buildExpectedOutputs(root, sharpFn) {
     { relativePath: "public/icons/icon-192.png", expected: await rasterize(svg, 192, sharpFn), comparison: "raster" },
     { relativePath: "public/icons/icon-512.png", expected: await rasterize(svg, 512, sharpFn), comparison: "raster" },
     { relativePath: "public/icons/icon-512-maskable.png", expected: await rasterize(maskableSvg(), 512, sharpFn), comparison: "raster" },
-    ...projectIllustrationOutputs,
+    ...illustrationOutputs,
   ];
 
   return { icoImages, outputs };

@@ -63,10 +63,14 @@ if (fs.existsSync(socialCardPath)) {
   }
 }
 
-const writingSocialCardFiles = [
-  "brand/writing/sending-out-my-security-notes.svg",
-  "brand/writing/what-overwriting-state-hid-in-my-security-tools.svg",
+const writingSocialCards = [
+  { slug: "sending-out-my-security-notes", title: "Sending Out My Security Notes" },
+  { slug: "what-overwriting-state-hid-in-my-security-tools", title: "What Overwriting State" },
 ];
+
+const writingSocialCardFiles = writingSocialCards.map(
+  ({ slug }) => `brand/writing/${slug}.svg`,
+);
 
 const projectSocialCards = [
   { slug: "sentrysearch", title: "SentrySearch" },
@@ -79,9 +83,10 @@ const projectSocialCardFiles = projectSocialCards.map(
   ({ slug }) => `brand/projects/${slug}.svg`,
 );
 
-const projectSocialCardTitles = new Map(
-  projectSocialCards.map(({ slug, title }) => [`brand/projects/${slug}.svg`, title]),
-);
+const socialCardTitles = new Map([
+  ...writingSocialCards.map(({ slug, title }) => [`brand/writing/${slug}.svg`, title]),
+  ...projectSocialCards.map(({ slug, title }) => [`brand/projects/${slug}.svg`, title]),
+]);
 
 for (const relativeCardPath of [...writingSocialCardFiles, ...projectSocialCardFiles]) {
   const cardPath = path.join(root, "public", relativeCardPath);
@@ -91,9 +96,9 @@ for (const relativeCardPath of [...writingSocialCardFiles, ...projectSocialCardF
 
   const cardName = path.basename(relativeCardPath);
   const cardSource = fs.readFileSync(cardPath, "utf8");
-  const expectedTitle = projectSocialCardTitles.get(relativeCardPath);
+  const expectedTitle = socialCardTitles.get(relativeCardPath);
   if (expectedTitle && !cardSource.includes(expectedTitle)) {
-    failures.push(`${cardName} includes canonical project title "${expectedTitle}"`);
+    failures.push(`${cardName} includes canonical title "${expectedTitle}"`);
   }
   if (!/data-mark="editorial-r-period"/.test(cardSource)) {
     failures.push(`${cardName} uses the editorial R period identity`);
@@ -118,6 +123,17 @@ const requiredBrandFiles = [
   ...projectSocialCardFiles,
 ];
 
+const writingOgImages = writingSocialCards.map(({ slug }) => ({
+  src: `images/writing/${slug}.png`,
+  width: 1200,
+  height: 630,
+  type: "png",
+  maxBytes: 200 * 1024,
+  maxBitDepth: 8,
+  minMeanBrightness: 12,
+  maxMeanBrightness: 55,
+}));
+
 const projectOgImages = projectSocialCards.map(({ slug }) => ({
   src: `images/projects/${slug}-og.png`,
   width: 1200,
@@ -135,17 +151,20 @@ const requiredBrandImages = [
   { src: "icons/icon-512.png", width: 512, height: 512 },
   { src: "icons/icon-512-maskable.png", width: 512, height: 512 },
   { src: "images/social-card.png", width: 1200, height: 630 },
-  { src: "images/writing/sending-out-my-security-notes.png", width: 1200, height: 630 },
-  { src: "images/writing/what-overwriting-state-hid-in-my-security-tools.png", width: 1200, height: 630 },
+  ...writingOgImages.map(({ src, width, height }) => ({ src, width, height })),
   ...projectOgImages.map(({ src, width, height }) => ({ src, width, height })),
   { src: "images/profile-384.webp", width: 384, height: 833 },
 ];
 
 const requiredWritingDiagrams = [
-  { src: "images/writing/causal-state-binding.svg", width: 920, height: 504 },
-  { src: "images/writing/causal-state-binding-mobile.svg", width: 460, height: 756 },
-  { src: "images/writing/pipeline-pruning.svg", width: 920, height: 524 },
-  { src: "images/writing/pipeline-pruning-mobile.svg", width: 460, height: 688 },
+  { src: "images/writing/causal-state-binding.svg", width: 920, height: 536, theme: "light", mobile: false },
+  { src: "images/writing/causal-state-binding-dark.svg", width: 920, height: 536, theme: "dark", mobile: false },
+  { src: "images/writing/causal-state-binding-mobile.svg", width: 380, height: 764, theme: "light", mobile: true },
+  { src: "images/writing/causal-state-binding-dark-mobile.svg", width: 380, height: 764, theme: "dark", mobile: true },
+  { src: "images/writing/pipeline-pruning.svg", width: 920, height: 556, theme: "light", mobile: false },
+  { src: "images/writing/pipeline-pruning-dark.svg", width: 920, height: 556, theme: "dark", mobile: false },
+  { src: "images/writing/pipeline-pruning-mobile.svg", width: 380, height: 724, theme: "light", mobile: true },
+  { src: "images/writing/pipeline-pruning-dark-mobile.svg", width: 380, height: 724, theme: "dark", mobile: true },
 ];
 
 const requiredProjectInterfaceDiagrams = [
@@ -180,7 +199,17 @@ const allProjectIllustrationAssets = [
   ...darkProjectIllustrationAssets,
 ];
 
-const projectIllustrationWebpVariants = allProjectIllustrationAssets.flatMap(({ src }) => {
+const writingIllustrationAssets = [
+  { src: "images/writing/causal-state-ledger.jpg", width: 2048, height: 1280, maxBytes: 300 * 1024, theme: "light", minMeanBrightness: 180 },
+  { src: "images/writing/causal-state-ledger-dark.jpg", width: 2048, height: 1280, maxBytes: 300 * 1024, theme: "dark", maxMeanBrightness: 85 },
+];
+
+const allEditorialIllustrationAssets = [
+  ...allProjectIllustrationAssets,
+  ...writingIllustrationAssets,
+];
+
+const editorialIllustrationWebpVariants = allEditorialIllustrationAssets.flatMap(({ src }) => {
   const baseSrc = src.replace(/\.jpg$/i, "");
   return [
     { src: `${baseSrc}-640.webp`, width: 640, height: 400, type: "webp", maxBytes: 35 * 1024 },
@@ -196,11 +225,10 @@ const rasterAssetBudgets = [
   { src: "icons/icon-512.png", type: "png", maxBytes: 50 * 1024, maxBitDepth: 8 },
   { src: "icons/icon-512-maskable.png", type: "png", maxBytes: 50 * 1024, maxBitDepth: 8 },
   { src: "images/social-card.png", type: "png", maxBytes: 100 * 1024, maxBitDepth: 8 },
-  { src: "images/writing/sending-out-my-security-notes.png", type: "png", maxBytes: 200 * 1024, maxBitDepth: 8 },
-  { src: "images/writing/what-overwriting-state-hid-in-my-security-tools.png", type: "png", maxBytes: 200 * 1024, maxBitDepth: 8 },
+  ...writingOgImages.map(({ src, type, maxBytes, maxBitDepth }) => ({ src, type, maxBytes, maxBitDepth })),
   ...projectOgImages.map(({ src, type, maxBytes, maxBitDepth }) => ({ src, type, maxBytes, maxBitDepth })),
-  ...allProjectIllustrationAssets.map(({ src, maxBytes }) => ({ src, type: "jpg", maxBytes })),
-  ...projectIllustrationWebpVariants.map(({ src, type, maxBytes }) => ({ src, type, maxBytes })),
+  ...allEditorialIllustrationAssets.map(({ src, maxBytes }) => ({ src, type: "jpg", maxBytes })),
+  ...editorialIllustrationWebpVariants.map(({ src, type, maxBytes }) => ({ src, type, maxBytes })),
 ];
 
 for (const brandFile of requiredBrandFiles) {
@@ -216,7 +244,8 @@ for (const diagram of [...requiredWritingDiagrams, ...requiredProjectInterfaceDi
     continue;
   }
 
-  const rootTag = fs.readFileSync(diagramPath, "utf8").match(/<svg\b[^>]*>/i)?.[0] ?? "";
+  const diagramSource = fs.readFileSync(diagramPath, "utf8");
+  const rootTag = diagramSource.match(/<svg\b[^>]*>/i)?.[0] ?? "";
   const actualWidth = Number(rootTag.match(/\bwidth="(\d+)"/i)?.[1]);
   const actualHeight = Number(rootTag.match(/\bheight="(\d+)"/i)?.[1]);
 
@@ -225,9 +254,33 @@ for (const diagram of [...requiredWritingDiagrams, ...requiredProjectInterfaceDi
       `${diagram.src}: expected root <svg> dimensions ${diagram.width}x${diagram.height}, received ${actualWidth || "missing"}x${actualHeight || "missing"}`,
     );
   }
+
+  if (diagram.theme) {
+    const expectedCardFill = diagram.theme === "dark" ? "#181e26" : "#faf8f3";
+    const firstRect = diagramSource.match(/<rect\b[^>]*>/i)?.[0] ?? "";
+    if (!firstRect.toLowerCase().includes(`fill="${expectedCardFill}"`)) {
+      failures.push(`${diagram.src}: expected ${diagram.theme} root card fill ${expectedCardFill}`);
+    }
+  }
+
+  if (diagram.mobile) {
+    const textTags = diagramSource.match(/<text\b[^>]*>/gi) ?? [];
+    if (textTags.length === 0) {
+      failures.push(`${diagram.src}: expected mobile diagram to declare <text> labels`);
+    }
+    for (const textTag of textTags) {
+      const fontSizeMatch = textTag.match(/\bfont-size="([0-9.]+)"/i);
+      const fontSize = fontSizeMatch ? Number(fontSizeMatch[1]) : Number.NaN;
+      if (!Number.isFinite(fontSize) || fontSize < 12) {
+        failures.push(
+          `${diagram.src}: expected every mobile <text> tag to declare font-size >= 12, received ${fontSizeMatch?.[1] ?? "missing"}`,
+        );
+      }
+    }
+  }
 }
 
-for (const brandImage of [...requiredBrandImages, ...projectIllustrationWebpVariants]) {
+for (const brandImage of [...requiredBrandImages, ...editorialIllustrationWebpVariants]) {
   const actualDimensions = await readImageDimensions(path.join(root, "public", brandImage.src));
 
   if (!actualDimensions) {
@@ -242,7 +295,7 @@ for (const brandImage of [...requiredBrandImages, ...projectIllustrationWebpVari
   }
 }
 
-for (const illustration of allProjectIllustrationAssets) {
+for (const illustration of allEditorialIllustrationAssets) {
   const illustrationPath = path.join(root, "public", illustration.src);
   const actualDimensions = await readImageDimensions(illustrationPath);
 
@@ -277,7 +330,7 @@ for (const illustration of allProjectIllustrationAssets) {
   }
 }
 
-for (const ogImage of projectOgImages) {
+for (const ogImage of [...writingOgImages, ...projectOgImages]) {
   const ogPath = path.join(root, "public", ogImage.src);
   if (!fs.existsSync(ogPath)) {
     continue;
