@@ -116,8 +116,8 @@ export const projects: readonly PortfolioProject[] = [
       caseStudy: {
         audience: "Threat analysts and detection engineers who want research they can check and reuse.",
         problem: "Notes on malware, attack tools, and exposed software end up scattered across tabs and advisories, making them hard to verify later or turn into detections.",
-        outcome: "Analysts move from scattered advisories to one reusable threat profile where weak sections, source gaps, and post-vintage 30-day developments are flagged before detections are written.",
-        trust: "Each report keeps its source links attached and marks failed or unevaluated section checks instead of hiding weak coverage. Post-vintage 30-day developments are surfaced alongside saved profiles as separate context rather than rewriting historical reports or disguising inferred threads as direct evidence.",
+        outcome: "Analysts move from scattered advisories or cross-app briefing seeds carrying optional active-exploitation signal tiers into /generate, orienting defender hunting queries toward post-exploitation artifacts, emergency mitigations, and detection rules in one reusable threat profile where weak sections, source gaps, and post-vintage 30-day developments are flagged before detections are written.",
+        trust: "Each report keeps its source links attached and marks failed or unevaluated section checks instead of hiding weak coverage. Cross-app active-exploitation orientation signals remain strictly non-evidential until live operational sources are captured, and post-vintage 30-day developments are surfaced alongside saved profiles as separate context rather than rewriting historical reports or disguising inferred threads as direct evidence.",
       },
       interfaceDiagram: {
         src: "/images/projects/sentrysearch-interface.svg",
@@ -175,8 +175,8 @@ export const projects: readonly PortfolioProject[] = [
       caseStudy: {
         audience: "Security analysts who want a quick, repeatable check on what changed across public feeds.",
         problem: "Useful advisories get buried under duplicate coverage, stale posts, and broken feeds, so morning triage often starts from scratch.",
-        outcome: "Analysts start each shift with one deduplicated briefing instead of manually checking dozens of RSS feeds, with quiet sources flagged upfront and follow-up reporting linked across the last 30 days of issues.",
-        trust: "Feed health and source links stay visible on every issue, so readers can check what was polled before sharing an item. Bounded 30-day backward connections distinguish exact CVE or URL matches, citation backlinks, and distinctive-entity threads without mutating closed archives or presenting inferred threads as direct source evidence.",
+        outcome: "Analysts start each shift with one deduplicated three-hour briefing polling 18 security news, vendor, and frontline MDR research feeds, with quiet sources flagged upfront, corroborated active exploitation signals published in cve-signals.json, and follow-up reporting linked across the last 30 days of issues.",
+        trust: "Feed health and source links stay visible on every issue, so readers can check what was polled before sharing an item. Corroborated active exploitation signals fuse multi-publisher velocity with CISA KEV, ENISA EUVD, and FIRST EPSS telemetry without fabricating unverified severity scores. Bounded 30-day backward connections distinguish exact CVE or URL matches, citation backlinks, and distinctive-entity threads without mutating closed archives or presenting inferred threads as direct source evidence.",
       },
       interfaceDiagram: {
         src: "/images/projects/sentrydigest-interface.svg",
@@ -229,8 +229,8 @@ export const projects: readonly PortfolioProject[] = [
       caseStudy: {
         audience: "Threat analysts and incident responders triaging actively exploited vulnerabilities.",
         problem: "CVE records, vendor advisories, and in-the-wild exploitation reports usually live in separate places when teams are trying to set patching order.",
-        outcome: "Responders set patching order from one verified exploitation brief that links follow-up CVE and non-CVE citation threads across the prior 30 days of issues without stitching together separate advisories.",
-        trust: "Deterministic digest and candidate-fingerprint checks skip model calls when upstream exploitation sources have not changed. Bounded 30-day backward connections keep exact CVE matches and citation backlinks separate from inferred entity threads without rewriting closed archives. If a run fails validation, publishing stops and the last verified report stays live alongside dated archives.",
+        outcome: "Responders set patching order from one verified exploitation brief ingesting SentryDigest feeds and attested active exploitation signals, linking follow-up CVE and non-CVE citation threads across the prior 30 days of issues without stitching together separate advisories.",
+        trust: "Deterministic digest and candidate-fingerprint checks skip model calls when upstream exploitation sources have not changed. Malformed multi-CVE vendor tables are isolated so unparsed version spans degrade cleanly to unresolved status instead of rejecting corroborated active-exploitation findings. Bounded 30-day backward connections keep exact CVE matches and citation backlinks separate from inferred entity threads without rewriting closed archives. If a run fails validation, publishing stops and the last verified report stays live alongside dated archives.",
       },
       interfaceDiagram: {
         src: "/images/projects/sentryinsight-interface.svg",
@@ -283,8 +283,8 @@ export const projects: readonly PortfolioProject[] = [
       caseStudy: {
         audience: "Security and compliance teams tracking how regulatory updates affect existing controls.",
         problem: "New regulatory notices and security news rarely spell out which framework controls they touch or whether a report run had enough evidence to publish.",
-        outcome: "Compliance teams see which existing controls are affected by new regulatory notices and track cross-control shifts and citation threads across the prior 30 days of issues, with an explicit source manifest and public run history.",
-        trust: "Deterministic digest and evidence-set checks skip generative synthesis when upstream GRC or primary regulatory sources are unchanged or absent. Bounded 30-day backward connections surface prior cross-control shifts and citation links without altering closed archives or disguising inferred threads as direct regulatory evidence. The public run journal records whether each scheduled build was published, kept as-is, or refused.",
+        outcome: "Compliance teams prioritize actively exploited CVEs within a bounded evidence window alongside regulatory updates, mapping confirmed in-the-wild exploitation to emergency active-exploitation response controls (remediation timelines, compensating WAF or config mitigations, service restarts, and pre-patch compromise checks) and tracking cross-control shifts and citation threads across the prior 30 days of issues with an explicit source manifest and public run history.",
+        trust: "Deterministic digest and evidence-set checks skip generative synthesis when upstream GRC or primary regulatory sources are unchanged or absent, and keep active-exploitation prioritization inside the bounded evidence window. Bounded 30-day backward connections surface prior cross-control shifts and citation links without altering closed archives or disguising inferred threads as direct regulatory evidence. The public run journal records whether each scheduled build was published, kept as-is, or refused.",
       },
       interfaceDiagram: {
         src: "/images/projects/grcinsight-interface.svg",

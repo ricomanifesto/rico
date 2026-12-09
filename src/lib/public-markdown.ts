@@ -11,7 +11,7 @@ export const NEWSLETTER_TITLE = "Security & GRC Notes";
 export const NEWSLETTER_URL = "https://newsletter.ricomanifesto.com/";
 export const NEWSLETTER_PRIVACY_URL = "https://newsletter.ricomanifesto.com/privacy/";
 export const NEWSLETTER_DESCRIPTION =
-  "Concise evening email briefings on active CVE exploitation, governance and regulatory shifts, and monitored security feeds, with links back to primary sources.";
+  "Concise evening briefings and out-of-band flash alerts on active CVE exploitation, governance and regulatory shifts, and monitored security feeds, with links back to primary sources.";
 
 export const SENTRYSEARCH_EVALUATION_PATH = "/projects/sentrysearch/llm-evaluation/";
 export const SENTRYSEARCH_EVALUATION_MARKDOWN_PATH = "/projects/sentrysearch/llm-evaluation.md";
@@ -56,7 +56,7 @@ export const MACHINE_READABLE_ENDPOINTS: readonly MachineEndpointLink[] = [
   {
     label: "SentryDigest LLM Context Index",
     url: "https://sentrydigest.ricomanifesto.com/llms.txt",
-    summary: "LLM context index listing SentryDigest Markdown, structured bundle, 30-day connections, feed, and upstream context endpoints.",
+    summary: "LLM context index listing SentryDigest Markdown, structured bundle, active exploitation signals, 30-day connections, feed, and upstream context endpoints.",
   },
   {
     label: "SentryDigest Latest Issue Markdown Twin",
@@ -97,6 +97,16 @@ export const MACHINE_READABLE_ENDPOINTS: readonly MachineEndpointLink[] = [
     label: "SentryDigest Reporting Connections Contract v1 (JSON)",
     url: "https://sentrydigest.ricomanifesto.com/contracts/reporting-connections-v1.json",
     summary: "Versioned JSON contract defining the 30-day reporting connections schema, match classes, and epistemic boundaries across portfolio reporting apps.",
+  },
+  {
+    label: "SentryDigest Active Exploitation Signals (JSON)",
+    url: "https://sentrydigest.ricomanifesto.com/cve-signals.json",
+    summary: "Structured JSON snapshot of multi-signal CVE exploitation tiers combining frontline MDR reporting velocity, CISA KEV, ENISA EUVD, and FIRST EPSS telemetry.",
+  },
+  {
+    label: "SentryDigest Exploitation Signals Contract v1 (JSON)",
+    url: "https://sentrydigest.ricomanifesto.com/contracts/exploitation-signals-v1.json",
+    summary: "Versioned JSON contract defining active exploitation signal tiers, public telemetry provenance, and non-fabricated orientation boundaries across portfolio apps.",
   },
   {
     label: "SentryInsight LLM Context Index",
