@@ -146,6 +146,17 @@ const structuredData = {
               View live project
             </a>
           )}
+          {project.page.sampleReport && (
+            <a
+              href={project.page.sampleReport.href}
+              target={project.page.sampleReport.external ? "_blank" : undefined}
+              rel={project.page.sampleReport.external ? "noopener noreferrer" : undefined}
+              class="project-detail-action"
+            >
+              <ExternalLink size={19} aria-hidden="true" focusable="false" />
+              {project.page.sampleReport.label}
+            </a>
+          )}
         </div>
 
         <section

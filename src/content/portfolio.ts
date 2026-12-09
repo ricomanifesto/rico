@@ -36,6 +36,7 @@ export interface ProjectPageDetails {
   readonly metaDescription: string;
   readonly programmingLanguages: readonly string[];
   readonly caseStudy: ProjectCaseStudy;
+  readonly sampleReport?: ProjectPageLink;
   readonly evidence: ProjectPageLink;
 }
 
@@ -99,6 +100,11 @@ export const projects: readonly PortfolioProject[] = [
         problem: "Notes on malware, attack tools, and exposed software end up scattered across tabs and advisories, making them hard to verify later or turn into detections.",
         outcome: "Analysts move from scattered advisories to one reusable threat profile where weak sections, source gaps, and post-vintage 30-day developments are flagged before detections are written.",
         trust: "Each report keeps its source links attached and marks failed or unevaluated section checks instead of hiding weak coverage. Post-vintage 30-day developments are surfaced alongside saved profiles as separate context rather than rewriting historical reports or disguising inferred threads as direct evidence.",
+      },
+      sampleReport: {
+        href: "https://sentrysearch.ricomanifesto.com/sample",
+        label: "Read the SentrySearch sample threat report",
+        external: true,
       },
       evidence: {
         href: "/projects/sentrysearch/llm-evaluation/",
