@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+  <title id="title">SentryDigest | Scheduled Security Briefings</title>
+  <desc id="description">Editorial OpenGraph card for SentryDigest showing monitored RSS feed lanes and a quiet-source flag routed through a three-bay sluice into three deduplicated briefings.</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#8db7df" stroke-opacity=".045" />
+    </pattern>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#181e26" />
+      <stop offset="1" stop-color="#141920" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="#11151b" />
+  <rect width="1200" height="630" fill="url(#grid)" />
+  <rect x="48" y="48" width="1104" height="534" rx="24" fill="url(#panel)" stroke="#303741" stroke-width="2" />
+
+  <g transform="translate(86 82)">
+    <g transform="scale(.92)">
+      <rect width="64" height="64" rx="14" fill="#11151b" stroke="#303741" stroke-width="1.5" />
+      <g data-mark="editorial-r-period">
+        <path fill="#f1eee7" fill-rule="evenodd" d="M10 11H31C41 11 47 17 47 27C47 34 43 39 36 41L47 52H37L29 42H22V47H28V53H10V47H15V17H10ZM22 17V36H30C37 36 40 33 40 27C40 20 37 17 30 17Z" />
+        <circle cx="53" cy="49" r="3.5" fill="#8db7df" />
+      </g>
+    </g>
+    <text x="84" y="38" fill="#8db7df" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="700" letter-spacing="3">RICO MANIFESTO / PROJECTS</text>
+  </g>
+
+  <text x="86" y="238" fill="#f1eee7" font-family="Georgia, Times New Roman, serif" font-size="56" font-weight="700">SentryDigest</text>
+  <text x="86" y="306" fill="#f1eee7" font-family="Georgia, Times New Roman, serif" font-size="52" font-weight="700">Security Briefings</text>
+  <text x="88" y="366" fill="#bac2cc" font-family="Helvetica, Arial, sans-serif" font-size="25">Scheduled three-hour RSS briefings with</text>
+  <text x="88" y="401" fill="#bac2cc" font-family="Helvetica, Arial, sans-serif" font-size="25">quiet-source flags and archived issues.</text>
+
+  <g transform="translate(804 156)">
+    <rect width="310" height="254" rx="18" fill="#11151b" stroke="#303741" stroke-width="1.5" />
+    <text x="22" y="32" fill="#8f99a6" font-family="Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.4">FEEDS</text>
+    <text x="114" y="32" fill="#8db7df" font-family="Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.4">SLUICE</text>
+    <text x="198" y="32" fill="#2b8468" font-family="Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.4">3 LANES</text>
+
+    <!-- Monitored RSS feed lanes -->
+    <circle cx="28" cy="70" r="4" fill="#8db7df" />
+    <line x1="34" y1="70" x2="112" y2="70" stroke="#8db7df" stroke-width="2" />
+    <circle cx="28" cy="100" r="4" fill="#8db7df" opacity=".82" />
+    <line x1="34" y1="100" x2="112" y2="100" stroke="#8db7df" stroke-width="2" opacity=".82" />
+    <circle cx="28" cy="130" r="4" fill="#8db7df" opacity=".68" />
+    <line x1="34" y1="130" x2="112" y2="130" stroke="#8db7df" stroke-width="2" opacity=".68" />
+
+    <!-- Quiet-source flagged lane -->
+    <circle cx="28" cy="164" r="4" fill="#8f99a6" />
+    <line x1="34" y1="164" x2="72" y2="164" stroke="#8f99a6" stroke-width="1.5" stroke-dasharray="4 3" />
+    <rect x="74" y="154" width="38" height="20" rx="5" fill="#181e26" stroke="#8db7df" stroke-width="1.2" />
+    <text x="93" y="168" text-anchor="middle" fill="#8db7df" font-family="Menlo, Consolas, monospace" font-size="9.5" font-weight="700">QUIET</text>
+
+    <!-- Three-bay sluice gate -->
+    <rect x="118" y="52" width="44" height="128" rx="8" fill="#181e26" stroke="#303741" stroke-width="1.5" />
+    <rect x="124" y="60" width="32" height="28" rx="4" fill="#11151b" stroke="#8db7df" stroke-width="1.2" />
+    <rect x="124" y="96" width="32" height="28" rx="4" fill="#11151b" stroke="#8db7df" stroke-width="1.2" />
+    <rect x="124" y="132" width="32" height="28" rx="4" fill="#11151b" stroke="#303741" stroke-width="1.2" />
+    <line x1="128" y1="146" x2="152" y2="146" stroke="#8f99a6" stroke-width="1.5" />
+
+    <!-- Output connectors into 3 deduplicated briefing lanes -->
+    <line x1="162" y1="74" x2="192" y2="74" stroke="#2b8468" stroke-width="2" />
+    <line x1="162" y1="110" x2="192" y2="110" stroke="#2b8468" stroke-width="2" />
+    <line x1="162" y1="146" x2="192" y2="146" stroke="#2b8468" stroke-width="2" />
+
+    <!-- Three deduplicated briefing slabs -->
+    <rect x="194" y="58" width="94" height="30" rx="6" fill="#2b8468" fill-opacity=".25" stroke="#2b8468" stroke-width="1.5" />
+    <rect x="206" y="69" width="54" height="4.5" rx="2.25" fill="#f1eee7" opacity=".9" />
+    <rect x="206" y="77" width="36" height="3.5" rx="1.75" fill="#8db7df" opacity=".8" />
+
+    <rect x="194" y="96" width="94" height="30" rx="6" fill="#2b8468" fill-opacity=".25" stroke="#2b8468" stroke-width="1.5" />
+    <rect x="206" y="107" width="62" height="4.5" rx="2.25" fill="#f1eee7" opacity=".9" />
+    <rect x="206" y="115" width="40" height="3.5" rx="1.75" fill="#8db7df" opacity=".8" />
+
+    <rect x="194" y="134" width="94" height="30" rx="6" fill="#2b8468" fill-opacity=".25" stroke="#2b8468" stroke-width="1.5" />
+    <rect x="206" y="145" width="48" height="4.5" rx="2.25" fill="#f1eee7" opacity=".9" />
+    <rect x="206" y="153" width="34" height="3.5" rx="1.75" fill="#8db7df" opacity=".8" />
+
+    <line x1="22" y1="202" x2="288" y2="202" stroke="#303741" stroke-width="1" />
+    <text x="22" y="229" fill="#bac2cc" font-family="Menlo, Consolas, monospace" font-size="12.5" letter-spacing="1.2">3-BAY SLUICE · QUIET FLAGGED</text>
+  </g>
+
+  <line x1="86" y1="452" x2="1114" y2="452" stroke="#303741" />
+  <text x="86" y="510" fill="#8db7df" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="700">THREE-HOUR BRIEFINGS  ·  FEED HEALTH  ·  TYPESCRIPT  ·  EFFECT</text>
+  <text x="86" y="548" fill="#bac2cc" font-family="Helvetica, Arial, sans-serif" font-size="22">Michael Rico  ·  Open-source security system</text>
+</svg>

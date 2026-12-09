@@ -68,7 +68,18 @@ const writingSocialCardFiles = [
   "brand/writing/what-overwriting-state-hid-in-my-security-tools.svg",
 ];
 
-for (const relativeCardPath of writingSocialCardFiles) {
+const projectSocialCardSlugs = [
+  "sentrysearch",
+  "sentrydigest",
+  "sentryinsight",
+  "grcinsight",
+];
+
+const projectSocialCardFiles = projectSocialCardSlugs.map(
+  (slug) => `brand/projects/${slug}.svg`,
+);
+
+for (const relativeCardPath of [...writingSocialCardFiles, ...projectSocialCardFiles]) {
   const cardPath = path.join(root, "public", relativeCardPath);
   if (!fs.existsSync(cardPath)) {
     continue;
@@ -96,7 +107,17 @@ const requiredBrandFiles = [
   "site.webmanifest",
   "brand/social-card.svg",
   ...writingSocialCardFiles,
+  ...projectSocialCardFiles,
 ];
+
+const projectOgImages = projectSocialCardSlugs.map((slug) => ({
+  src: `images/projects/${slug}-og.png`,
+  width: 1200,
+  height: 630,
+  type: "png",
+  maxBytes: 200 * 1024,
+  maxBitDepth: 8,
+}));
 
 const requiredBrandImages = [
   { src: "apple-touch-icon.png", width: 180, height: 180 },
@@ -106,6 +127,7 @@ const requiredBrandImages = [
   { src: "images/social-card.png", width: 1200, height: 630 },
   { src: "images/writing/sending-out-my-security-notes.png", width: 1200, height: 630 },
   { src: "images/writing/what-overwriting-state-hid-in-my-security-tools.png", width: 1200, height: 630 },
+  ...projectOgImages.map(({ src, width, height }) => ({ src, width, height })),
   { src: "images/profile-384.webp", width: 384, height: 833 },
 ];
 
@@ -117,13 +139,27 @@ const requiredWritingDiagrams = [
 ];
 
 const projectIllustrationAssets = [
-  { src: "images/SentrySearch.jpg", width: 2048, height: 1280, maxBytes: 300 * 1024 },
-  { src: "images/SentryDigest.jpg", width: 2048, height: 1280, maxBytes: 300 * 1024 },
-  { src: "images/SentryInsight.jpg", width: 2048, height: 1280, maxBytes: 300 * 1024 },
-  { src: "images/GRCInsight.jpg", width: 2048, height: 1280, maxBytes: 300 * 1024 },
+  { src: "images/SentrySearch.jpg", width: 2048, height: 1280, maxBytes: 300 * 1024, theme: "light", minMeanBrightness: 180 },
+  { src: "images/SentryDigest.jpg", width: 2048, height: 1280, maxBytes: 300 * 1024, theme: "light", minMeanBrightness: 180 },
+  { src: "images/SentryInsight.jpg", width: 2048, height: 1280, maxBytes: 300 * 1024, theme: "light", minMeanBrightness: 180 },
+  { src: "images/GRCInsight.jpg", width: 2048, height: 1280, maxBytes: 300 * 1024, theme: "light", minMeanBrightness: 180 },
 ];
 
-const projectIllustrationWebpVariants = projectIllustrationAssets.flatMap(({ src }) => {
+const darkProjectIllustrationAssets = projectIllustrationAssets.map(({ src, width, height, maxBytes }) => ({
+  src: src.replace(/\.jpg$/i, "-dark.jpg"),
+  width,
+  height,
+  maxBytes,
+  theme: "dark",
+  maxMeanBrightness: 85,
+}));
+
+const allProjectIllustrationAssets = [
+  ...projectIllustrationAssets,
+  ...darkProjectIllustrationAssets,
+];
+
+const projectIllustrationWebpVariants = allProjectIllustrationAssets.flatMap(({ src }) => {
   const baseSrc = src.replace(/\.jpg$/i, "");
   return [
     { src: `${baseSrc}-640.webp`, width: 640, height: 400, type: "webp", maxBytes: 35 * 1024 },
@@ -141,7 +177,8 @@ const rasterAssetBudgets = [
   { src: "images/social-card.png", type: "png", maxBytes: 100 * 1024, maxBitDepth: 8 },
   { src: "images/writing/sending-out-my-security-notes.png", type: "png", maxBytes: 200 * 1024, maxBitDepth: 8 },
   { src: "images/writing/what-overwriting-state-hid-in-my-security-tools.png", type: "png", maxBytes: 200 * 1024, maxBitDepth: 8 },
-  ...projectIllustrationAssets.map(({ src, maxBytes }) => ({ src, type: "jpg", maxBytes })),
+  ...projectOgImages.map(({ src, type, maxBytes, maxBitDepth }) => ({ src, type, maxBytes, maxBitDepth })),
+  ...allProjectIllustrationAssets.map(({ src, maxBytes }) => ({ src, type: "jpg", maxBytes })),
   ...projectIllustrationWebpVariants.map(({ src, type, maxBytes }) => ({ src, type, maxBytes })),
 ];
 
@@ -184,12 +221,12 @@ for (const brandImage of [...requiredBrandImages, ...projectIllustrationWebpVari
   }
 }
 
-for (const illustration of projectIllustrationAssets) {
+for (const illustration of allProjectIllustrationAssets) {
   const illustrationPath = path.join(root, "public", illustration.src);
   const actualDimensions = await readImageDimensions(illustrationPath);
 
   if (!actualDimensions) {
-    failures.push(`${illustration.src}: warm-ground editorial illustration dimensions can be read`);
+    failures.push(`${illustration.src}: ${illustration.theme}-theme editorial illustration dimensions can be read`);
     continue;
   }
 
@@ -206,9 +243,15 @@ for (const illustration of projectIllustrationAssets) {
     .slice(0, 3)
     .reduce((sum, channel) => sum + channel.mean, 0) / 3;
 
-  if (meanBrightness < 180) {
+  if (illustration.minMeanBrightness !== undefined && meanBrightness < illustration.minMeanBrightness) {
     failures.push(
-      `${illustration.src}: expected a warm-ground editorial illustration, received mean brightness ${meanBrightness.toFixed(1)}`,
+      `${illustration.src}: expected a warm-ground editorial illustration (mean brightness >= ${illustration.minMeanBrightness}), received ${meanBrightness.toFixed(1)}`,
+    );
+  }
+
+  if (illustration.maxMeanBrightness !== undefined && meanBrightness > illustration.maxMeanBrightness) {
+    failures.push(
+      `${illustration.src}: expected a dark nocturnal editorial illustration (mean brightness <= ${illustration.maxMeanBrightness}), received ${meanBrightness.toFixed(1)}`,
     );
   }
 }
@@ -254,12 +297,17 @@ if (!/<img[\s\S]*src="\/images\/profile\.jpg"[\s\S]*fetchPriority="low"[\s\S]*\/
 const projectImageInterfaceBlock = portfolioSource.match(/export interface ProjectImage \{([\s\S]*?)\}/)?.[1] ?? "";
 if (
   !/readonly src:\s*string;/.test(projectImageInterfaceBlock)
+  || !/readonly webpSrcSet:\s*string;/.test(projectImageInterfaceBlock)
+  || !/readonly darkSrc:\s*string;/.test(projectImageInterfaceBlock)
+  || !/readonly darkWebpSrcSet:\s*string;/.test(projectImageInterfaceBlock)
+  || !/readonly ogImageSrc:\s*string;/.test(projectImageInterfaceBlock)
+  || !/readonly ogImageAlt:\s*string;/.test(projectImageInterfaceBlock)
   || !/readonly width:\s*number;/.test(projectImageInterfaceBlock)
   || !/readonly height:\s*number;/.test(projectImageInterfaceBlock)
   || !/readonly alt:\s*string;/.test(projectImageInterfaceBlock)
   || !/readonly decorative:\s*true;/.test(projectImageInterfaceBlock)
 ) {
-  failures.push("project images declare src, width, height, alt, and decorative metadata");
+  failures.push("project images declare src, webpSrcSet, darkSrc, darkWebpSrcSet, ogImageSrc, ogImageAlt, width, height, alt, and decorative metadata");
 }
 
 if (/readonly bgImage:\s*string;/.test(portfolioSource) || /\n\s*bgImage:\s*"/.test(portfolioSource)) {
@@ -286,13 +334,44 @@ if (projectImages.length !== projectIllustrationAssets.length) {
 }
 
 for (const image of projectImages) {
-  if (!image.src || image.width === null || image.height === null || image.decorative !== true) {
-    failures.push(`${image.src ?? "project image"}: metadata must declare src, width, height, and decorative: true`);
+  if (
+    !image.src
+    || !image.webpSrcSet
+    || !image.darkSrc
+    || !image.darkWebpSrcSet
+    || !image.ogImageSrc
+    || !image.ogImageAlt
+    || image.width === null
+    || image.height === null
+    || image.decorative !== true
+  ) {
+    failures.push(`${image.src ?? "project image"}: metadata must declare src, webpSrcSet, darkSrc, darkWebpSrcSet, ogImageSrc, ogImageAlt, width, height, and decorative: true`);
     continue;
   }
 
   if (!image.alt || image.alt.trim().length < 20) {
     failures.push(`${image.src}: project image metadata must declare descriptive alt text (>= 20 chars)`);
+  }
+
+  if (image.ogImageAlt.trim().length < 20) {
+    failures.push(`${image.src}: project image metadata must declare descriptive ogImageAlt text (>= 20 chars)`);
+  }
+
+  const expectedLightBase = image.src.replace(/\.jpg$/i, "");
+  const expectedLightSrcSet = `/${expectedLightBase}-640.webp 640w, /${expectedLightBase}-1280.webp 1280w`;
+  if (image.webpSrcSet !== expectedLightSrcSet) {
+    failures.push(`${image.src}: webpSrcSet "${image.webpSrcSet}" does not match expected "${expectedLightSrcSet}"`);
+  }
+
+  const expectedDarkSrc = `${expectedLightBase}-dark.jpg`;
+  if (image.darkSrc !== expectedDarkSrc) {
+    failures.push(`${image.src}: darkSrc "/${image.darkSrc}" does not match expected "/${expectedDarkSrc}"`);
+  }
+
+  const expectedDarkBase = image.darkSrc.replace(/\.jpg$/i, "");
+  const expectedDarkSrcSet = `/${expectedDarkBase}-640.webp 640w, /${expectedDarkBase}-1280.webp 1280w`;
+  if (image.darkWebpSrcSet !== expectedDarkSrcSet) {
+    failures.push(`${image.src}: darkWebpSrcSet "${image.darkWebpSrcSet}" does not match expected "${expectedDarkSrcSet}"`);
   }
 
   const actualDimensions = await readImageDimensions(path.join(root, "public", image.src));
@@ -305,6 +384,24 @@ for (const image of projectImages) {
   if (actualDimensions.width !== image.width || actualDimensions.height !== image.height) {
     failures.push(
       `${image.src}: metadata dimensions ${image.width}x${image.height} do not match asset dimensions ${actualDimensions.width}x${actualDimensions.height}`,
+    );
+  }
+
+  const darkDimensions = await readImageDimensions(path.join(root, "public", image.darkSrc));
+  if (!darkDimensions) {
+    failures.push(`${image.darkSrc}: dark image dimensions can be read`);
+  } else if (darkDimensions.width !== image.width || darkDimensions.height !== image.height) {
+    failures.push(
+      `${image.darkSrc}: dark asset dimensions ${darkDimensions.width}x${darkDimensions.height} do not match metadata dimensions ${image.width}x${image.height}`,
+    );
+  }
+
+  const ogDimensions = await readImageDimensions(path.join(root, "public", image.ogImageSrc));
+  if (!ogDimensions) {
+    failures.push(`${image.ogImageSrc}: project OG image dimensions can be read`);
+  } else if (ogDimensions.width !== 1200 || ogDimensions.height !== 630) {
+    failures.push(
+      `${image.ogImageSrc}: expected 1200x630 project OG image, received ${ogDimensions.width}x${ogDimensions.height}`,
     );
   }
 }
@@ -387,6 +484,11 @@ function findProjectImages(source) {
       ts.isObjectLiteralExpression(node.initializer)
     ) {
       const src = stringProperty(node.initializer, "src");
+      const webpSrcSet = stringProperty(node.initializer, "webpSrcSet");
+      const darkSrc = stringProperty(node.initializer, "darkSrc");
+      const darkWebpSrcSet = stringProperty(node.initializer, "darkWebpSrcSet");
+      const ogImageSrc = stringProperty(node.initializer, "ogImageSrc");
+      const ogImageAlt = stringProperty(node.initializer, "ogImageAlt");
       const width = numberProperty(node.initializer, "width");
       const height = numberProperty(node.initializer, "height");
       const alt = stringProperty(node.initializer, "alt");
@@ -394,6 +496,11 @@ function findProjectImages(source) {
 
       images.push({
         src: src ? src.replace(/^\//, "") : null,
+        webpSrcSet,
+        darkSrc: darkSrc ? darkSrc.replace(/^\//, "") : null,
+        darkWebpSrcSet,
+        ogImageSrc: ogImageSrc ? ogImageSrc.replace(/^\//, "") : null,
+        ogImageAlt,
         width,
         height,
         alt,

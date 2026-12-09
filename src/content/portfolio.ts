@@ -1,6 +1,10 @@
 export interface ProjectImage {
   readonly src: string;
   readonly webpSrcSet: string;
+  readonly darkSrc: string;
+  readonly darkWebpSrcSet: string;
+  readonly ogImageSrc: string;
+  readonly ogImageAlt: string;
   readonly width: number;
   readonly height: number;
   readonly alt: string;
@@ -85,9 +89,13 @@ export const projects: readonly PortfolioProject[] = [
     image: {
       src: "/images/SentrySearch.jpg",
       webpSrcSet: "/images/SentrySearch-640.webp 640w, /images/SentrySearch-1280.webp 1280w",
+      darkSrc: "/images/SentrySearch-dark.jpg",
+      darkWebpSrcSet: "/images/SentrySearch-dark-640.webp 640w, /images/SentrySearch-dark-1280.webp 1280w",
+      ogImageSrc: "/images/projects/sentrysearch-og.png",
+      ogImageAlt: "Editorial card for SentrySearch illustrating three linked source channels feeding a threat profile card and binary pass or fail rubric gate.",
       width: 2048,
       height: 1280,
-      alt: "Architectural limestone illustration of scattered dark-slate fragments channeling into a stepped slate-cobalt monolith beside an isolated pale verification block, representing SentrySearch's linked-source threat research and explicit verification boundaries.",
+      alt: "Architectural stone model of dark-slate fragments feeding along datum-grooved tracks into a stepped cobalt-and-travertine monolith linked by a causal channel to an isolated verification cube with a cobalt inlay, representing SentrySearch's linked-source threat profiles and binary section checks.",
       decorative: true,
     },
     page: {
@@ -131,9 +139,13 @@ export const projects: readonly PortfolioProject[] = [
     image: {
       src: "/images/SentryDigest.jpg",
       webpSrcSet: "/images/SentryDigest-640.webp 640w, /images/SentryDigest-1280.webp 1280w",
+      darkSrc: "/images/SentryDigest-dark.jpg",
+      darkWebpSrcSet: "/images/SentryDigest-dark-640.webp 640w, /images/SentryDigest-dark-1280.webp 1280w",
+      ogImageSrc: "/images/projects/sentrydigest-og.png",
+      ogImageAlt: "Editorial card for SentryDigest illustrating monitored RSS feed lanes and a quiet-source flag routed through a three-bay sluice into three deduplicated briefings.",
       width: 2048,
       height: 1280,
-      alt: "Architectural limestone illustration of scattered raw stone fragments passing through a three-bay sluice gate into evenly spaced mineral-jade slabs, representing SentryDigest's scheduled three-hour security briefings.",
+      alt: "Architectural stone model of scattered raw fragments passing a dark quiet-source check-bar inside a three-bay sluice gate to output three aligned mineral-jade slabs, representing SentryDigest's scheduled three-hour security briefings and feed health checks.",
       decorative: true,
     },
     page: {
@@ -172,9 +184,13 @@ export const projects: readonly PortfolioProject[] = [
     image: {
       src: "/images/SentryInsight.jpg",
       webpSrcSet: "/images/SentryInsight-640.webp 640w, /images/SentryInsight-1280.webp 1280w",
+      darkSrc: "/images/SentryInsight-dark.jpg",
+      darkWebpSrcSet: "/images/SentryInsight-dark-640.webp 640w, /images/SentryInsight-dark-1280.webp 1280w",
+      ogImageSrc: "/images/projects/sentryinsight-og.png",
+      ogImageAlt: "Editorial card for SentryInsight illustrating a lowered fail-closed validation bar halting an invalid run while keeping the last verified CVE exploitation report live.",
       width: 2048,
       height: 1280,
-      alt: "Architectural limestone illustration of an intact stepped stone plinth protected behind a lowered gate bar while a fractured terracotta block is halted outside, representing SentryInsight keeping the last verified CVE report when a new run fails validation.",
+      alt: "Architectural stone model of a bolted fail-closed gate bar protecting an intact datum-trimmed travertine plinth while a fractured terracotta block is halted outside, representing SentryInsight keeping the last verified CVE exploitation report when a new run fails validation.",
       decorative: true,
     },
     page: {
@@ -213,9 +229,13 @@ export const projects: readonly PortfolioProject[] = [
     image: {
       src: "/images/GRCInsight.jpg",
       webpSrcSet: "/images/GRCInsight-640.webp 640w, /images/GRCInsight-1280.webp 1280w",
+      darkSrc: "/images/GRCInsight-dark.jpg",
+      darkWebpSrcSet: "/images/GRCInsight-dark-640.webp 640w, /images/GRCInsight-dark-1280.webp 1280w",
+      ogImageSrc: "/images/projects/grcinsight-og.png",
+      ogImageAlt: "Editorial card for GRCInsight illustrating a regulatory notice routing grid leading into published, kept, and refused outcome lanes.",
       width: 2048,
       height: 1280,
-      alt: "Architectural limestone illustration of flat stone tablets routed through a rectilinear grid into published ochre, retained stone, and refused side-tray lanes, representing GRCInsight's framework mapping and outcome journal.",
+      alt: "Architectural stone model of flat tablets routed across a control-mapping grid into forest-emerald published, ochre retained, and charcoal-terracotta refused outcome blocks, representing GRCInsight's control-framework mapping and public run outcome journal.",
       decorative: true,
     },
     page: {

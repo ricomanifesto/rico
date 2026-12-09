@@ -144,6 +144,24 @@ test("resolves default and overridden cache paths and invalidates fingerprint on
       sharpVersions: sharp.versions,
     });
     assert.notEqual(changedSource, baseline);
+
+    await cp(path.join(repoRoot, "public/images/SentrySearch.jpg"), path.join(workspace, "public/images/SentrySearch.jpg"));
+    await mutateSingleByte(path.join(workspace, "public/images/SentrySearch-dark.jpg"), 0);
+    const changedDarkSource = computeVerificationFingerprint({
+      root: workspace,
+      scriptPath: scriptCopyPath,
+      sharpVersions: sharp.versions,
+    });
+    assert.notEqual(changedDarkSource, baseline);
+
+    await cp(path.join(repoRoot, "public/images/SentrySearch-dark.jpg"), path.join(workspace, "public/images/SentrySearch-dark.jpg"));
+    await mutateSingleByte(path.join(workspace, "public/brand/projects/sentrysearch.svg"), 10);
+    const changedOgSource = computeVerificationFingerprint({
+      root: workspace,
+      scriptPath: scriptCopyPath,
+      sharpVersions: sharp.versions,
+    });
+    assert.notEqual(changedOgSource, baseline);
   } finally {
     await rm(workspace, { recursive: true, force: true });
   }
@@ -222,6 +240,8 @@ test("mutating a single byte of any committed output invalidates cache and fails
     { relativePath: "public/favicon.svg", byteIndex: 10 },
     { relativePath: "public/apple-touch-icon.png", byteIndex: 0 },
     { relativePath: "public/images/SentrySearch-640.webp", byteIndex: 0 },
+    { relativePath: "public/images/SentrySearch-dark-640.webp", byteIndex: 0 },
+    { relativePath: "public/images/projects/sentrysearch-og.png", byteIndex: 0 },
   ];
 
   await Promise.all(

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+  <title id="title">SentryInsight | Active Exploitation Reports</title>
+  <desc id="description">Editorial OpenGraph card for SentryInsight showing a lowered fail-closed validation bar halting an invalid run while keeping the last verified CVE exploitation report live.</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#8db7df" stroke-opacity=".045" />
+    </pattern>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#181e26" />
+      <stop offset="1" stop-color="#141920" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="#11151b" />
+  <rect width="1200" height="630" fill="url(#grid)" />
+  <rect x="48" y="48" width="1104" height="534" rx="24" fill="url(#panel)" stroke="#303741" stroke-width="2" />
+
+  <g transform="translate(86 82)">
+    <g transform="scale(.92)">
+      <rect width="64" height="64" rx="14" fill="#11151b" stroke="#303741" stroke-width="1.5" />
+      <g data-mark="editorial-r-period">
+        <path fill="#f1eee7" fill-rule="evenodd" d="M10 11H31C41 11 47 17 47 27C47 34 43 39 36 41L47 52H37L29 42H22V47H28V53H10V47H15V17H10ZM22 17V36H30C37 36 40 33 40 27C40 20 37 17 30 17Z" />
+        <circle cx="53" cy="49" r="3.5" fill="#8db7df" />
+      </g>
+    </g>
+    <text x="84" y="38" fill="#8db7df" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="700" letter-spacing="3">RICO MANIFESTO / PROJECTS</text>
+  </g>
+
+  <text x="86" y="238" fill="#f1eee7" font-family="Georgia, Times New Roman, serif" font-size="56" font-weight="700">SentryInsight</text>
+  <text x="86" y="306" fill="#f1eee7" font-family="Georgia, Times New Roman, serif" font-size="50" font-weight="700">Exploitation Reports</text>
+  <text x="88" y="366" fill="#bac2cc" font-family="Helvetica, Arial, sans-serif" font-size="25">Dated active CVE exploitation briefs that</text>
+  <text x="88" y="401" fill="#bac2cc" font-family="Helvetica, Arial, sans-serif" font-size="25">hold the last verified report on failure.</text>
+
+  <g transform="translate(804 156)">
+    <rect width="310" height="254" rx="18" fill="#11151b" stroke="#303741" stroke-width="1.5" />
+    <text x="22" y="32" fill="#c05a40" font-family="Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.4">HALTED</text>
+    <text x="122" y="32" fill="#8f99a6" font-family="Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.4">GATE</text>
+    <text x="190" y="32" fill="#8db7df" font-family="Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.4">VERIFIED</text>
+
+    <!-- Invalid run block halted outside the gate -->
+    <rect x="22" y="72" width="76" height="84" rx="10" fill="#c05a40" fill-opacity=".22" stroke="#c05a40" stroke-width="1.6" />
+    <path d="M52 72 L60 100 L48 122 L62 156" fill="none" stroke="#c05a40" stroke-width="2" />
+    <rect x="34" y="130" width="52" height="16" rx="4" fill="#11151b" stroke="#c05a40" stroke-width="1" />
+    <text x="60" y="141.5" text-anchor="middle" fill="#c05a40" font-family="Menlo, Consolas, monospace" font-size="9.5" font-weight="700">INVALID</text>
+
+    <!-- Halted forward arrow -->
+    <line x1="98" y1="114" x2="122" y2="114" stroke="#c05a40" stroke-width="2" stroke-dasharray="4 3" />
+
+    <!-- Lowered fail-closed validation bar -->
+    <rect x="126" y="48" width="24" height="14" rx="4" fill="#181e26" stroke="#8db7df" stroke-width="1.4" />
+    <rect x="134" y="62" width="8" height="104" rx="3" fill="#8db7df" />
+    <rect x="126" y="166" width="24" height="14" rx="4" fill="#181e26" stroke="#8db7df" stroke-width="1.4" />
+    <circle cx="138" cy="55" r="2.2" fill="#f1eee7" />
+    <circle cx="138" cy="173" r="2.2" fill="#f1eee7" />
+
+    <!-- Protected live verified report plinth -->
+    <rect x="174" y="54" width="114" height="124" rx="12" fill="#181e26" stroke="#8db7df" stroke-width="1.6" />
+    <rect x="188" y="68" width="46" height="18" rx="5" fill="#8db7df" fill-opacity=".22" stroke="#8db7df" stroke-width="1.1" />
+    <text x="211" y="80.5" text-anchor="middle" fill="#f1eee7" font-family="Menlo, Consolas, monospace" font-size="10" font-weight="700">LIVE</text>
+    <rect x="188" y="98" width="84" height="6" rx="3" fill="#f1eee7" opacity=".92" />
+    <rect x="188" y="112" width="68" height="5" rx="2.5" fill="#bac2cc" opacity=".78" />
+    <rect x="188" y="128" width="84" height="4" rx="2" fill="#8db7df" />
+    <rect x="188" y="142" width="74" height="4.5" rx="2.25" fill="#f1eee7" opacity=".75" />
+    <rect x="188" y="154" width="58" height="4" rx="2" fill="#8f99a6" opacity=".68" />
+
+    <line x1="22" y1="202" x2="288" y2="202" stroke="#303741" stroke-width="1" />
+    <text x="22" y="229" fill="#bac2cc" font-family="Menlo, Consolas, monospace" font-size="12.5" letter-spacing="1.2">FAIL-CLOSED · LAST VERIFIED</text>
+  </g>
+
+  <line x1="86" y1="452" x2="1114" y2="452" stroke="#303741" />
+  <text x="86" y="510" fill="#8db7df" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="700">ACTIVE CVE EXPLOITATION  ·  FAIL-CLOSED  ·  PYTHON  ·  LANGGRAPH</text>
+  <text x="86" y="548" fill="#bac2cc" font-family="Helvetica, Arial, sans-serif" font-size="22">Michael Rico  ·  Open-source security system</text>
+</svg>
