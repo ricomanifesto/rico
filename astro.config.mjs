@@ -52,8 +52,51 @@ function createResponsiveWritingDiagramsPlugin() {
           return;
         }
 
+        const darkMobileSvgPath = path.join(writingImagesDir, `${stem}-dark-mobile.svg`);
+        const darkSvgPath = path.join(writingImagesDir, `${stem}-dark.svg`);
         const mobileSvgPath = path.join(writingImagesDir, `${stem}-mobile.svg`);
+        const sources = [];
+
+        if (fs.existsSync(darkMobileSvgPath)) {
+          sources.push({
+            type: "element",
+            tagName: "source",
+            properties: {
+              "data-theme-media": "dark",
+              "data-viewport-media": "(max-width: 680px)",
+              media: "(max-width: 680px) and (prefers-color-scheme: dark)",
+              srcSet: `/images/writing/${stem}-dark-mobile.svg`,
+            },
+            children: [],
+          });
+        }
+
+        if (fs.existsSync(darkSvgPath)) {
+          sources.push({
+            type: "element",
+            tagName: "source",
+            properties: {
+              "data-theme-media": "dark",
+              media: "(prefers-color-scheme: dark)",
+              srcSet: `/images/writing/${stem}-dark.svg`,
+            },
+            children: [],
+          });
+        }
+
         if (fs.existsSync(mobileSvgPath)) {
+          sources.push({
+            type: "element",
+            tagName: "source",
+            properties: {
+              media: "(max-width: 680px)",
+              srcSet: `/images/writing/${stem}-mobile.svg`,
+            },
+            children: [],
+          });
+        }
+
+        if (sources.length > 0) {
           return {
             type: "element",
             tagName: "picture",
@@ -61,15 +104,7 @@ function createResponsiveWritingDiagramsPlugin() {
               className: ["writing-diagram"],
             },
             children: [
-              {
-                type: "element",
-                tagName: "source",
-                properties: {
-                  media: "(max-width: 680px)",
-                  srcSet: `/images/writing/${stem}-mobile.svg`,
-                },
-                children: [],
-              },
+              ...sources,
               {
                 type: "element",
                 tagName: "img",

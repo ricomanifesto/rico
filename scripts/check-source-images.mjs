@@ -10,11 +10,13 @@ const projectsSectionPath = path.join(componentsRoot, "ProjectsSection.tsx");
 const aboutMePath = path.join(componentsRoot, "AboutMe.tsx");
 const headerPath = path.join(componentsRoot, "Header.tsx");
 const projectDetailPagePath = path.join(root, "src/pages/projects/[slug].astro");
+const writingArticlePagePath = path.join(root, "src/pages/writing/[...slug].astro");
 const faviconPath = path.join(root, "public/favicon.svg");
 const portfolioSource = fs.readFileSync(portfolioPath, "utf8");
 const projectsSectionSource = fs.readFileSync(projectsSectionPath, "utf8");
 const aboutMeSource = fs.readFileSync(aboutMePath, "utf8");
 const projectDetailPageSource = fs.readFileSync(projectDetailPagePath, "utf8");
+const writingArticlePageSource = fs.readFileSync(writingArticlePagePath, "utf8");
 
 const checks = [
   {
@@ -418,6 +420,10 @@ if (!/<picture>[\s\S]*<source(?=[\s\S]*data-theme-media="dark")(?=[\s\S]*media="
 
 if (!/<picture class="project-interface-diagram">[\s\S]*<source(?=[\s\S]*media="\(max-width: 680px\)")(?=[\s\S]*srcset=\{project\.page\.interfaceDiagram\.mobileSrc\})[\s\S]*\/>[\s\S]*<img(?=[\s\S]*src=\{project\.page\.interfaceDiagram\.src\})(?=[\s\S]*loading="lazy")(?=[\s\S]*decoding="async")[\s\S]*\/>[\s\S]*<\/picture>/.test(projectDetailPageSource)) {
   failures.push("project detail pages render responsive <picture class=\"project-interface-diagram\"> cutaway diagrams");
+}
+
+if (!/\{post\.data\.heroImage && \([\s\S]*<div class="writing-article-media">[\s\S]*<picture>[\s\S]*<source(?=[^>]*data-theme-media="dark")(?=[^>]*media="\(prefers-color-scheme: dark\)")(?=[^>]*type="image\/webp")(?=[^>]*srcset=\{post\.data\.heroImage\.darkWebpSrcSet\})(?=[^>]*sizes=)[^>]*\/>[\s\S]*<source(?=[^>]*type="image\/webp")(?=[^>]*srcset=\{post\.data\.heroImage\.webpSrcSet\})(?=[^>]*sizes=)[^>]*\/>[\s\S]*<img(?=[^>]*src=\{post\.data\.heroImage\.src\})(?=[^>]*width=\{post\.data\.heroImage\.width\})(?=[^>]*height=\{post\.data\.heroImage\.height\})(?=[^>]*alt=\{post\.data\.heroImage\.alt\})(?=[^>]*loading="eager")(?=[^>]*decoding="async")(?=[^>]*fetchpriority="high")[^>]*\/>[\s\S]*<\/picture>[\s\S]*<\/div>[\s\S]*\)\}/.test(writingArticlePageSource)) {
+  failures.push("writing article pages render optional post.data.heroImage inside .writing-article-media with dark and light WebP <source>, eager JPEG fallback, and fetchpriority=\"high\"");
 }
 
 const projectImages = findProjectImages(portfolioSource);

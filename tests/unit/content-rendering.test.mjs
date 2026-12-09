@@ -404,9 +404,13 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.match(html, /<link rel="alternate" type="text\/markdown" title="Markdown version" href="\/writing\/formatting&amp;notes(?:&#39;|')edition\.md">/);
     });
 
-    await t.test("upgrades writing SVG diagrams to responsive <picture> in HTML while keeping Markdown twins pure", async () => {
+    await t.test("upgrades writing SVG diagrams to 4-way responsive <picture> and renders lead hero media in HTML while keeping Markdown twins pure", async () => {
       const postHtml = await readFile(
         join(output, "writing", "what-overwriting-state-hid-in-my-security-tools", "index.html"),
+        "utf8",
+      );
+      const newsletterHtml = await readFile(
+        join(output, "writing", "sending-out-my-security-notes", "index.html"),
         "utf8",
       );
       const postMd = await readFile(
@@ -416,13 +420,17 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
 
       assert.match(
         postHtml,
-        /<picture class="writing-diagram"><source media="\(max-width: 680px\)" srcset="\/images\/writing\/causal-state-binding-mobile\.svg"><img src="\/images\/writing\/causal-state-binding\.svg" alt="In-place overwrite versus same-commit event log and read view" width="920" height="536" loading="lazy" decoding="async"><\/picture>/,
+        /<picture class="writing-diagram"><source(?=[^>]*data-theme-media="dark")(?=[^>]*data-viewport-media="\(max-width: 680px\)")(?=[^>]*media="\(max-width: 680px\) and \(prefers-color-scheme: dark\)")(?=[^>]*srcset="\/images\/writing\/causal-state-binding-dark-mobile\.svg")[^>]*><source(?=[^>]*data-theme-media="dark")(?=[^>]*media="\(prefers-color-scheme: dark\)")(?=[^>]*srcset="\/images\/writing\/causal-state-binding-dark\.svg")[^>]*><source(?=[^>]*media="\(max-width: 680px\)")(?=[^>]*srcset="\/images\/writing\/causal-state-binding-mobile\.svg")[^>]*><img(?=[^>]*src="\/images\/writing\/causal-state-binding\.svg")(?=[^>]*alt="In-place overwrite versus same-commit event log and read view")(?=[^>]*width="920")(?=[^>]*height="536")(?=[^>]*loading="lazy")(?=[^>]*decoding="async")[^>]*><\/picture>/,
       );
       assert.match(
         postHtml,
-        /<picture class="writing-diagram"><source media="\(max-width: 680px\)" srcset="\/images\/writing\/pipeline-pruning-mobile\.svg"><img src="\/images\/writing\/pipeline-pruning\.svg" alt="Causal pruning across static security pipelines" width="920" height="556" loading="lazy" decoding="async"><\/picture>/,
+        /<picture class="writing-diagram"><source(?=[^>]*data-theme-media="dark")(?=[^>]*data-viewport-media="\(max-width: 680px\)")(?=[^>]*media="\(max-width: 680px\) and \(prefers-color-scheme: dark\)")(?=[^>]*srcset="\/images\/writing\/pipeline-pruning-dark-mobile\.svg")[^>]*><source(?=[^>]*data-theme-media="dark")(?=[^>]*media="\(prefers-color-scheme: dark\)")(?=[^>]*srcset="\/images\/writing\/pipeline-pruning-dark\.svg")[^>]*><source(?=[^>]*media="\(max-width: 680px\)")(?=[^>]*srcset="\/images\/writing\/pipeline-pruning-mobile\.svg")[^>]*><img(?=[^>]*src="\/images\/writing\/pipeline-pruning\.svg")(?=[^>]*alt="Causal pruning across static security pipelines")(?=[^>]*width="920")(?=[^>]*height="556")(?=[^>]*loading="lazy")(?=[^>]*decoding="async")[^>]*><\/picture>/,
       );
+      const articleMedia = postHtml.match(/<div class="writing-article-media">[\s\S]*?<\/div>/)?.[0] ?? "";
+      assert.ok(articleMedia.includes("/images/writing/causal-state-ledger-dark-640.webp"));
+      assert.ok(articleMedia.includes("/images/writing/causal-state-ledger-640.webp"));
       assert.ok(!postHtml.includes("<astro-island"));
+      assert.ok(!newsletterHtml.includes("writing-article-media"));
       assert.ok(postMd.includes("![In-place overwrite versus same-commit event log and read view](/images/writing/causal-state-binding.svg)"));
       assert.ok(postMd.includes("![Causal pruning across static security pipelines](/images/writing/pipeline-pruning.svg)"));
       assert.ok(!postMd.includes("<picture"));

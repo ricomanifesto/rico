@@ -775,20 +775,93 @@ test("serves the newsletter announcement article with metadata and subscribe lin
   expect(viewportMetrics.scrollWidth).toBe(viewportMetrics.clientWidth);
 });
 
-test("renders the architecture field note with responsive causal diagrams and zero-JS support", async ({ page, browser, baseURL }) => {
+test("renders the architecture field note with adaptive dark/light surface, lead media, 4-way causal diagrams, and zero-JS support", async ({ page, browser, baseURL }) => {
   const route = "/writing/what-overwriting-state-hid-in-my-security-tools/";
   const expectedStems = ["causal-state-binding", "pipeline-pruning"];
 
-  for (const { viewport, expectedSuffix } of [
-    { viewport: { width: 1280, height: 900 }, expectedSuffix: ".svg" },
-    { viewport: { width: 900, height: 800 }, expectedSuffix: ".svg" },
-    { viewport: { width: 390, height: 844 }, expectedSuffix: "-mobile.svg" },
-    { viewport: { width: 320, height: 740 }, expectedSuffix: "-mobile.svg" },
+  const measureContrast = async (locator) => locator.evaluate((element) => {
+    const parseRgb = (color) => {
+      const match = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([0-9.]+))?\)/);
+      if (!match) {
+        return null;
+      }
+      return {
+        r: Number(match[1]),
+        g: Number(match[2]),
+        b: Number(match[3]),
+        a: match[4] === undefined ? 1 : Number(match[4]),
+      };
+    };
+    const channelLuminance = (value) => {
+      const srgb = value / 255;
+      return srgb <= 0.03928 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+    };
+    const relativeLuminance = ({ r, g, b }) => (
+      0.2126 * channelLuminance(r)
+      + 0.7152 * channelLuminance(g)
+      + 0.0722 * channelLuminance(b)
+    );
+
+    const foreground = parseRgb(getComputedStyle(element).color);
+    let background = null;
+    let current = element;
+    while (current) {
+      const candidate = parseRgb(getComputedStyle(current).backgroundColor);
+      if (candidate && candidate.a > 0) {
+        background = candidate;
+        break;
+      }
+      current = current.parentElement;
+    }
+
+    const fgLum = relativeLuminance(foreground);
+    const bgLum = relativeLuminance(background);
+    return (Math.max(fgLum, bgLum) + 0.05) / (Math.min(fgLum, bgLum) + 0.05);
+  });
+
+  const expectDecodedSrc = async (img, pattern) => {
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((el) => ({
+      complete: el.complete,
+      naturalWidth: el.naturalWidth,
+      currentSrc: el.currentSrc,
+    }))).toMatchObject({
+      complete: true,
+      currentSrc: expect.stringMatching(pattern),
+    });
+    expect(await img.evaluate((el) => el.naturalWidth)).toBeGreaterThan(0);
+  };
+
+  for (const { viewport, darkSuffix, lightSuffix, checkContrast } of [
+    {
+      viewport: { width: 1280, height: 900 },
+      darkSuffix: "-dark.svg",
+      lightSuffix: ".svg",
+      checkContrast: true,
+    },
+    {
+      viewport: { width: 390, height: 844 },
+      darkSuffix: "-dark-mobile.svg",
+      lightSuffix: "-mobile.svg",
+      checkContrast: false,
+    },
+    {
+      viewport: { width: 320, height: 740 },
+      darkSuffix: "-dark-mobile.svg",
+      lightSuffix: "-mobile.svg",
+      checkContrast: false,
+    },
   ]) {
     await page.setViewportSize(viewport);
+    await page.emulateMedia({ colorScheme: "dark" });
     const response = await page.goto(route);
 
     expect(response?.status()).toBe(200);
+    await page.evaluate(() => {
+      localStorage.removeItem("theme");
+    });
+    await page.reload();
+
     await expect(page.locator("astro-island")).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Skip to main content" })).toBeAttached();
     await expect(page.getByRole("banner")).toBeVisible();
@@ -799,71 +872,110 @@ test("renders the architecture field note with responsive causal diagrams and ze
     await expect(page.getByText("2 min read", { exact: true })).toBeVisible();
     await expect(page.getByRole("contentinfo")).toContainText("Rico Manifesto");
 
+    const article = page.locator(".writing-article");
+    await expect(article).toHaveCSS("background-color", "rgb(24, 30, 38)");
+
+    if (checkContrast) {
+      for (const target of [
+        article.locator("h1"),
+        page.locator(".writing-prose p").first(),
+        page.locator(".writing-prose a").first(),
+      ]) {
+        expect(await measureContrast(target)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+
+    const heroImg = page.locator(".writing-article-media picture img");
+    await expectDecodedSrc(heroImg, /\/images\/writing\/causal-state-ledger-dark-(?:640|1280)\.webp$/);
+
     const diagrams = page.locator(".writing-prose picture.writing-diagram");
     await expect(diagrams).toHaveCount(2);
 
     for (let index = 0; index < expectedStems.length; index += 1) {
       const stem = expectedStems[index];
       const diagram = diagrams.nth(index);
-      const source = diagram.locator('source[media="(max-width: 680px)"]');
+      const darkMobileSource = diagram.locator('source[data-theme-media="dark"][data-viewport-media="(max-width: 680px)"]');
+      const darkSource = diagram.locator('source[data-theme-media="dark"]:not([data-viewport-media])');
+      const mobileSource = diagram.locator('source:not([data-theme-media])[media="(max-width: 680px)"]');
       const img = diagram.locator("img");
 
-      await expect(source).toHaveAttribute("srcset", `/images/writing/${stem}-mobile.svg`);
+      await expect(darkMobileSource).toHaveAttribute("srcset", `/images/writing/${stem}-dark-mobile.svg`);
+      await expect(darkSource).toHaveAttribute("srcset", `/images/writing/${stem}-dark.svg`);
+      await expect(mobileSource).toHaveAttribute("srcset", `/images/writing/${stem}-mobile.svg`);
       await expect(img).toHaveAttribute("src", `/images/writing/${stem}.svg`);
       await expect(img).toHaveAttribute("loading", "lazy");
       await expect(img).toHaveAttribute("decoding", "async");
 
-      await img.scrollIntoViewIfNeeded();
-      await expect.poll(() => img.evaluate((el) => ({
-        complete: el.complete,
-        naturalWidth: el.naturalWidth,
-        currentSrc: el.currentSrc,
-      }))).toMatchObject({
-        complete: true,
-        currentSrc: expect.stringMatching(new RegExp(`/images/writing/${stem}${expectedSuffix.replace(".", "\\.")}$`)),
-      });
-      const naturalWidth = await img.evaluate((el) => el.naturalWidth);
-      expect(naturalWidth).toBeGreaterThan(0);
+      await expectDecodedSrc(img, new RegExp(`/images/writing/${stem}${darkSuffix.replace(".", "\\.")}$`));
     }
 
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBe(0);
-  }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+    ).toBe(0);
 
-  const noJsContext = await browser.newContext({
-    baseURL,
-    javaScriptEnabled: false,
-    viewport: { width: 390, height: 844 },
-  });
-  try {
-    const noJsPage = await noJsContext.newPage();
-    const response = await noJsPage.goto(route);
-    expect(response?.status()).toBe(200);
-    await expect(
-      noJsPage.getByRole("heading", { level: 1, name: "What Overwriting State Hid in My Security Tools" }),
-    ).toBeVisible();
-    await expect(noJsPage.locator(".writing-prose picture.writing-diagram")).toHaveCount(2);
+    await page.locator("#theme-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(article).toHaveCSS("background-color", "rgb(250, 248, 243)");
+
+    if (checkContrast) {
+      for (const target of [
+        article.locator("h1"),
+        page.locator(".writing-prose p").first(),
+        page.locator(".writing-prose a").first(),
+      ]) {
+        expect(await measureContrast(target)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+
+    await expectDecodedSrc(heroImg, /\/images\/writing\/causal-state-ledger-(?:640|1280)\.webp$/);
+
     for (let index = 0; index < expectedStems.length; index += 1) {
       const stem = expectedStems[index];
-      const img = noJsPage.locator(".writing-prose picture.writing-diagram img").nth(index);
-      await img.scrollIntoViewIfNeeded();
-      await expect.poll(() => img.evaluate((el) => ({
-        complete: el.complete,
-        naturalWidth: el.naturalWidth,
-        currentSrc: el.currentSrc,
-      }))).toMatchObject({
-        complete: true,
-        currentSrc: expect.stringMatching(new RegExp(`/images/writing/${stem}-mobile\\.svg$`)),
-      });
+      const img = diagrams.nth(index).locator("img");
+      await expectDecodedSrc(img, new RegExp(`/images/writing/${stem}${lightSuffix.replace(".", "\\.")}$`));
     }
-    const noJsOverflow = await noJsPage.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(noJsOverflow).toBe(0);
-  } finally {
-    await noJsContext.close();
+
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+    ).toBe(0);
+  }
+
+  await page.goto("/writing/sending-out-my-security-notes/");
+  await expect(page.locator(".writing-article-media")).toHaveCount(0);
+
+  for (const { colorScheme, expectedBg, expectedSuffix } of [
+    { colorScheme: "light", expectedBg: "rgb(250, 248, 243)", expectedSuffix: "-mobile.svg" },
+    { colorScheme: "dark", expectedBg: "rgb(24, 30, 38)", expectedSuffix: "-dark-mobile.svg" },
+  ]) {
+    const noJsContext = await browser.newContext({
+      baseURL,
+      colorScheme,
+      javaScriptEnabled: false,
+      viewport: { width: 390, height: 844 },
+    });
+    try {
+      const noJsPage = await noJsContext.newPage();
+      const response = await noJsPage.goto(route);
+      expect(response?.status()).toBe(200);
+      await expect(
+        noJsPage.getByRole("heading", { level: 1, name: "What Overwriting State Hid in My Security Tools" }),
+      ).toBeVisible();
+      await expect(noJsPage.locator(".writing-article")).toHaveCSS("background-color", expectedBg);
+      await expect(noJsPage.locator(".writing-prose picture.writing-diagram")).toHaveCount(2);
+
+      for (let index = 0; index < expectedStems.length; index += 1) {
+        const stem = expectedStems[index];
+        const img = noJsPage.locator(".writing-prose picture.writing-diagram img").nth(index);
+        await expectDecodedSrc(img, new RegExp(`/images/writing/${stem}${expectedSuffix.replace(".", "\\.")}$`));
+      }
+
+      const noJsOverflow = await noJsPage.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(noJsOverflow).toBe(0);
+    } finally {
+      await noJsContext.close();
+    }
   }
 });
 

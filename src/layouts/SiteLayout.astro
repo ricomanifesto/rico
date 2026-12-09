@@ -108,12 +108,13 @@ const imageType = imagePath.toLowerCase().match(/\.jpe?g$/) ? "image/jpeg" : "im
       (() => {
         const syncThemeMedia = () => {
           const theme = document.documentElement.dataset.theme;
-          const media = theme === "dark"
-            ? "all"
-            : theme === "light"
-              ? "not all"
-              : "(prefers-color-scheme: dark)";
           for (const source of document.querySelectorAll('source[data-theme-media="dark"]')) {
+            const viewport = source.getAttribute("data-viewport-media");
+            const media = theme === "dark"
+              ? (viewport || "all")
+              : theme === "light"
+                ? "not all"
+                : (viewport ? `${viewport} and (prefers-color-scheme: dark)` : "(prefers-color-scheme: dark)");
             source.setAttribute("media", media);
           }
         };

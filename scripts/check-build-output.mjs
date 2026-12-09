@@ -728,6 +728,10 @@ if (existsSync(newsletterWritingPostPath)) {
       failures.push(`Newsletter announcement article is missing ${label}`);
     }
   }
+
+  if (article.includes("writing-article-media")) {
+    failures.push("Newsletter announcement article unexpectedly renders writing-article-media");
+  }
 }
 
 const newsletterWritingMarkdownPath = join(dist, newsletterWritingPost.markdownPath);
@@ -772,12 +776,31 @@ if (existsSync(architectureWritingPostPath)) {
     }
   }
 
+  const articleMediaMatch = article.match(/<div class="writing-article-media">[\s\S]*?<\/div>/);
+  if (
+    !articleMediaMatch
+    || !articleMediaMatch[0].includes("/images/writing/causal-state-ledger-dark-640.webp")
+    || !articleMediaMatch[0].includes("/images/writing/causal-state-ledger-640.webp")
+  ) {
+    failures.push('Architecture field note article is missing class="writing-article-media" with dark and light causal-state-ledger WebP sources');
+  }
+
+  if (article.includes("<astro-island")) {
+    failures.push("Architecture field note article unexpectedly contains <astro-island");
+  }
+
   for (const { stem, alt, width, height } of architectureWritingPost.diagrams) {
+    const escapedStem = escapeRegExp(stem);
     const picturePattern = new RegExp(
-      `<picture class="writing-diagram">\\s*<source(?=[^>]*media="\\(max-width: 680px\\)")(?=[^>]*srcset="/images/writing/${escapeRegExp(stem)}-mobile\\.svg")[^>]*>\\s*<img(?=[^>]*src="/images/writing/${escapeRegExp(stem)}\\.svg")(?=[^>]*alt="${escapeRegExp(alt)}")(?=[^>]*width="${width}")(?=[^>]*height="${height}")(?=[^>]*loading="lazy")(?=[^>]*decoding="async")[^>]*>\\s*</picture>`,
+      `<picture class="writing-diagram">\\s*`
+      + `<source(?=[^>]*data-theme-media="dark")(?=[^>]*data-viewport-media="\\(max-width: 680px\\)")(?=[^>]*media="\\(max-width: 680px\\) and \\(prefers-color-scheme: dark\\)")(?=[^>]*srcset="/images/writing/${escapedStem}-dark-mobile\\.svg")[^>]*>\\s*`
+      + `<source(?=[^>]*data-theme-media="dark")(?=[^>]*media="\\(prefers-color-scheme: dark\\)")(?=[^>]*srcset="/images/writing/${escapedStem}-dark\\.svg")[^>]*>\\s*`
+      + `<source(?=[^>]*media="\\(max-width: 680px\\)")(?=[^>]*srcset="/images/writing/${escapedStem}-mobile\\.svg")[^>]*>\\s*`
+      + `<img(?=[^>]*src="/images/writing/${escapedStem}\\.svg")(?=[^>]*alt="${escapeRegExp(alt)}")(?=[^>]*width="${width}")(?=[^>]*height="${height}")(?=[^>]*loading="lazy")(?=[^>]*decoding="async")[^>]*>\\s*`
+      + `</picture>`,
     );
     if (!picturePattern.test(article)) {
-      failures.push(`Architecture field note article is missing responsive <picture class="writing-diagram"> for ${stem}`);
+      failures.push(`Architecture field note article is missing 4-way responsive <picture class="writing-diagram"> for ${stem}`);
     }
   }
 }

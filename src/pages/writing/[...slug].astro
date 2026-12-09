@@ -104,6 +104,33 @@ const structuredData = {
             {post.data.topics.map((topic) => <li>{topic}</li>)}
           </ul>
         </header>
+        {post.data.heroImage && (
+          <div class="writing-article-media">
+            <picture>
+              <source
+                data-theme-media="dark"
+                media="(prefers-color-scheme: dark)"
+                type="image/webp"
+                srcset={post.data.heroImage.darkWebpSrcSet}
+                sizes="(min-width: 960px) 784px, calc(100vw - 5rem)"
+              />
+              <source
+                type="image/webp"
+                srcset={post.data.heroImage.webpSrcSet}
+                sizes="(min-width: 960px) 784px, calc(100vw - 5rem)"
+              />
+              <img
+                src={post.data.heroImage.src}
+                width={post.data.heroImage.width}
+                height={post.data.heroImage.height}
+                alt={post.data.heroImage.alt}
+                loading="eager"
+                decoding="async"
+                fetchpriority="high"
+              />
+            </picture>
+          </div>
+        )}
         <div class="writing-prose">
           <Content />
         </div>
