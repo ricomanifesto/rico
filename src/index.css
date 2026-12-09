@@ -136,8 +136,8 @@
       --portfolio-surface: #181e26;
       --portfolio-rule: #303741;
       --portfolio-separator: #68727e;
-      --portfolio-media-matte: #090c10;
-      --portfolio-detail-matte: #080b0f;
+      --portfolio-media-matte: #141921;
+      --portfolio-detail-matte: #181e26;
       --portfolio-proof-rule: #6f7f90;
       --portfolio-focus-ring: #b9d9f5;
       --portfolio-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
@@ -167,8 +167,8 @@
     --portfolio-surface: #181e26;
     --portfolio-rule: #303741;
     --portfolio-separator: #68727e;
-    --portfolio-media-matte: #090c10;
-    --portfolio-detail-matte: #080b0f;
+    --portfolio-media-matte: #141921;
+    --portfolio-detail-matte: #181e26;
     --portfolio-proof-rule: #6f7f90;
     --portfolio-focus-ring: #b9d9f5;
     --portfolio-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
@@ -523,17 +523,13 @@
   align-self: start;
   overflow: hidden;
   padding: clamp(0.3rem, 0.65vw, 0.5rem);
+  border: 1px solid var(--portfolio-rule);
   border-radius: 0.3rem;
   background: var(--portfolio-media-matte);
 }
 
 .project-card-media picture {
   display: block;
-}
-
-.project-card-gradient {
-  aspect-ratio: 16 / 10;
-  background: var(--portfolio-surface);
 }
 
 .project-card-image {
@@ -1175,7 +1171,9 @@ html[data-theme="dark"] .theme-icon-moon {
 
 .project-detail-media {
   overflow: hidden;
-  border-radius: 0.2rem;
+  padding: clamp(0.35rem, 0.75vw, 0.55rem);
+  border: 1px solid var(--portfolio-rule);
+  border-radius: 0.3rem;
   background: var(--portfolio-detail-matte);
   box-shadow: var(--portfolio-shadow);
 }
@@ -1219,6 +1217,33 @@ html[data-theme="dark"] .theme-icon-moon {
 .project-detail-evidence .project-evidence-link {
   margin-top: 0.65rem;
   font-size: 0.9375rem;
+}
+
+.project-interface-figure {
+  margin: 1.5rem 0 1.25rem;
+}
+
+.project-interface-diagram {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 0.625rem;
+  box-shadow: var(--portfolio-shadow);
+}
+
+.project-interface-diagram img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
+
+.project-interface-caption {
+  max-width: 48rem;
+  margin-top: 0.85rem;
+  color: var(--portfolio-muted);
+  font-size: 0.9rem;
+  line-height: 1.65;
 }
 
 .project-detail-back {

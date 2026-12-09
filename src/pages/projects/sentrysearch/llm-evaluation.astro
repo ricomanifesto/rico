@@ -18,7 +18,8 @@ import {
 } from "@/lib/public-markdown";
 
 const sentrySearchProject = projects.find((project) => project.page.slug === "sentrysearch");
-const imageAlt = sentrySearchProject?.image?.alt ?? "SentrySearch project overview";
+const imagePath = sentrySearchProject?.image.ogImageSrc ?? "/images/projects/sentrysearch-og.png";
+const imageAlt = sentrySearchProject?.image.ogImageAlt ?? "SentrySearch project overview";
 
 const canonicalPath = SENTRYSEARCH_EVALUATION_PATH;
 const title = SENTRYSEARCH_EVALUATION_TITLE;
@@ -66,7 +67,7 @@ const structuredData = {
   description={description}
   canonicalPath={canonicalPath}
   pageType="article"
-  imagePath="/images/SentrySearch.jpg"
+  imagePath={imagePath}
   imageAlt={imageAlt}
   structuredData={structuredData}
 >

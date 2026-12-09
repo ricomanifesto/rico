@@ -1239,3 +1239,175 @@ test("supports system theme, explicit toggle persistence, contrast, and 320px la
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe("dark");
 });
+
+test("switches project illustration <picture> WebP sources across dark system preference and live #theme-toggle", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ colorScheme: "dark" });
+
+  await page.goto("/");
+  const homeImg = page.locator("#projects .project-card-media picture img").first();
+  await homeImg.scrollIntoViewIfNeeded();
+  await expect.poll(() => homeImg.evaluate((el) => ({
+    complete: el.complete,
+    naturalWidth: el.naturalWidth,
+    currentSrc: el.currentSrc,
+  }))).toMatchObject({
+    complete: true,
+    currentSrc: expect.stringMatching(/\/images\/SentrySearch-dark-(?:640|1280)\.webp$/),
+  });
+  expect(await homeImg.evaluate((el) => el.naturalWidth)).toBeGreaterThan(0);
+
+  const toggle = page.getByRole("button", { name: "Toggle color theme" });
+  await toggle.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect.poll(() => homeImg.evaluate((el) => ({
+    complete: el.complete,
+    naturalWidth: el.naturalWidth,
+    currentSrc: el.currentSrc,
+  }))).toMatchObject({
+    complete: true,
+    currentSrc: expect.stringMatching(/\/images\/SentrySearch-(?:640|1280)\.webp$/),
+  });
+  expect(await homeImg.evaluate((el) => el.naturalWidth)).toBeGreaterThan(0);
+
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("astro-island:not([ssr])")).toHaveCount(1);
+  await homeImg.scrollIntoViewIfNeeded();
+  await expect.poll(() => homeImg.evaluate((el) => ({
+    complete: el.complete,
+    naturalWidth: el.naturalWidth,
+    currentSrc: el.currentSrc,
+  }))).toMatchObject({
+    complete: true,
+    currentSrc: expect.stringMatching(/\/images\/SentrySearch-(?:640|1280)\.webp$/),
+  });
+  expect(await homeImg.evaluate((el) => el.naturalWidth)).toBeGreaterThan(0);
+
+  await toggle.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect.poll(() => homeImg.evaluate((el) => ({
+    complete: el.complete,
+    naturalWidth: el.naturalWidth,
+    currentSrc: el.currentSrc,
+  }))).toMatchObject({
+    complete: true,
+    currentSrc: expect.stringMatching(/\/images\/SentrySearch-dark-(?:640|1280)\.webp$/),
+  });
+  expect(await homeImg.evaluate((el) => el.naturalWidth)).toBeGreaterThan(0);
+
+  await page.evaluate(() => localStorage.removeItem("theme"));
+  await page.goto("/projects/sentrysearch/");
+  await expect(page.locator("astro-island")).toHaveCount(0);
+
+  const detailImg = page.locator(".project-detail-media picture img");
+  await expect.poll(() => detailImg.evaluate((el) => ({
+    complete: el.complete,
+    naturalWidth: el.naturalWidth,
+    currentSrc: el.currentSrc,
+  }))).toMatchObject({
+    complete: true,
+    currentSrc: expect.stringMatching(/\/images\/SentrySearch-dark-(?:640|1280)\.webp$/),
+  });
+  expect(await detailImg.evaluate((el) => el.naturalWidth)).toBeGreaterThan(0);
+
+  const detailToggle = page.getByRole("button", { name: "Toggle color theme" });
+  await detailToggle.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect.poll(() => detailImg.evaluate((el) => ({
+    complete: el.complete,
+    naturalWidth: el.naturalWidth,
+    currentSrc: el.currentSrc,
+  }))).toMatchObject({
+    complete: true,
+    currentSrc: expect.stringMatching(/\/images\/SentrySearch-(?:640|1280)\.webp$/),
+  });
+  expect(await detailImg.evaluate((el) => el.naturalWidth)).toBeGreaterThan(0);
+
+  await detailToggle.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect.poll(() => detailImg.evaluate((el) => ({
+    complete: el.complete,
+    naturalWidth: el.naturalWidth,
+    currentSrc: el.currentSrc,
+  }))).toMatchObject({
+    complete: true,
+    currentSrc: expect.stringMatching(/\/images\/SentrySearch-dark-(?:640|1280)\.webp$/),
+  });
+  expect(await detailImg.evaluate((el) => el.naturalWidth)).toBeGreaterThan(0);
+});
+
+test("serves project OG cards and responsive interface cutaways across viewports and zero-JS mobile", async ({ page, request, browser, baseURL }) => {
+  const projectSlugs = ["sentrysearch", "sentrydigest", "sentryinsight", "grcinsight"];
+
+  for (const slug of projectSlugs) {
+    const ogResponse = await request.get(`/images/projects/${slug}-og.png`);
+    expect(ogResponse.status()).toBe(200);
+
+    for (const { viewport, expectedSuffix } of [
+      { viewport: { width: 1280, height: 900 }, expectedSuffix: "-interface.svg" },
+      { viewport: { width: 390, height: 844 }, expectedSuffix: "-interface-mobile.svg" },
+      { viewport: { width: 320, height: 740 }, expectedSuffix: "-interface-mobile.svg" },
+    ]) {
+      await page.setViewportSize(viewport);
+      const response = await page.goto(`/projects/${slug}/`);
+      expect(response?.status()).toBe(200);
+      await expect(page.locator("astro-island")).toHaveCount(0);
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+        "content",
+        `https://ricomanifesto.com/images/projects/${slug}-og.png`,
+      );
+      await expect(page.locator('meta[property="og:image:type"]')).toHaveAttribute("content", "image/png");
+      await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute("content", "1200");
+      await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute("content", "630");
+
+      const diagramImg = page.locator("picture.project-interface-diagram img");
+      await diagramImg.scrollIntoViewIfNeeded();
+      await expect.poll(() => diagramImg.evaluate((el) => ({
+        complete: el.complete,
+        naturalWidth: el.naturalWidth,
+        currentSrc: el.currentSrc,
+      }))).toMatchObject({
+        complete: true,
+        currentSrc: expect.stringMatching(new RegExp(`/images/projects/${slug}${expectedSuffix.replace(".", "\\.")}$`)),
+      });
+      expect(await diagramImg.evaluate((el) => el.naturalWidth)).toBeGreaterThan(0);
+
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBe(0);
+    }
+  }
+
+  const noJsContext = await browser.newContext({
+    baseURL,
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+  });
+  try {
+    const noJsPage = await noJsContext.newPage();
+    for (const slug of projectSlugs) {
+      const response = await noJsPage.goto(`/projects/${slug}/`);
+      expect(response?.status()).toBe(200);
+      const diagramImg = noJsPage.locator("picture.project-interface-diagram img");
+      await diagramImg.scrollIntoViewIfNeeded();
+      await expect.poll(() => diagramImg.evaluate((el) => ({
+        complete: el.complete,
+        naturalWidth: el.naturalWidth,
+        currentSrc: el.currentSrc,
+      }))).toMatchObject({
+        complete: true,
+        currentSrc: expect.stringMatching(new RegExp(`/images/projects/${slug}-interface-mobile\\.svg$`)),
+      });
+      expect(await diagramImg.evaluate((el) => el.naturalWidth)).toBeGreaterThan(0);
+
+      const noJsOverflow = await noJsPage.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(noJsOverflow).toBe(0);
+    }
+  } finally {
+    await noJsContext.close();
+  }
+});

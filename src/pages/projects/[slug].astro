@@ -59,8 +59,8 @@ const structuredData = {
   description={project.page.metaDescription}
   canonicalPath={canonicalPath}
   pageType="article"
-  imagePath={project.image?.src ?? "/images/social-card.png"}
-  imageAlt={project.image?.alt ?? `${project.page.name} project overview`}
+  imagePath={project.image.ogImageSrc}
+  imageAlt={project.image.ogImageAlt}
   structuredData={structuredData}
 >
   <div class="writing-page-shell project-page-shell">
@@ -104,26 +104,31 @@ const structuredData = {
           </dl>
         </section>
 
-        {project.image && (
-          <div class="project-detail-media">
-            <picture>
-              <source
-                type="image/webp"
-                srcset={project.image.webpSrcSet}
-                sizes="(min-width: 1088px) 1024px, calc(100vw - 2.5rem)"
-              />
-              <img
-                src={project.image.src}
-                width={project.image.width}
-                height={project.image.height}
-                alt={project.image.alt}
-                loading="eager"
-                decoding="async"
-                fetchpriority="high"
-              />
-            </picture>
-          </div>
-        )}
+        <div class="project-detail-media">
+          <picture>
+            <source
+              data-theme-media="dark"
+              media="(prefers-color-scheme: dark)"
+              type="image/webp"
+              srcset={project.image.darkWebpSrcSet}
+              sizes="(min-width: 1088px) 1024px, calc(100vw - 2.5rem)"
+            />
+            <source
+              type="image/webp"
+              srcset={project.image.webpSrcSet}
+              sizes="(min-width: 1088px) 1024px, calc(100vw - 2.5rem)"
+            />
+            <img
+              src={project.image.src}
+              width={project.image.width}
+              height={project.image.height}
+              alt={project.image.alt}
+              loading="eager"
+              decoding="async"
+              fetchpriority="high"
+            />
+          </picture>
+        </div>
 
         <div class="project-detail-actions">
           <a
@@ -165,6 +170,27 @@ const structuredData = {
           data-contract="Portfolio.EvidenceLink.v1"
         >
           <h2 id="project-evidence-heading">Inspect the evidence</h2>
+          <figure class="project-interface-figure">
+            <picture class="project-interface-diagram">
+              <source
+                media="(max-width: 680px)"
+                srcset={project.page.interfaceDiagram.mobileSrc}
+                width={project.page.interfaceDiagram.mobileWidth}
+                height={project.page.interfaceDiagram.mobileHeight}
+              />
+              <img
+                src={project.page.interfaceDiagram.src}
+                width={project.page.interfaceDiagram.width}
+                height={project.page.interfaceDiagram.height}
+                alt={project.page.interfaceDiagram.alt}
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+            <figcaption class="project-interface-caption">
+              {project.page.interfaceDiagram.caption}
+            </figcaption>
+          </figure>
           <a
             href={project.page.evidence.href}
             target={project.page.evidence.external ? "_blank" : undefined}

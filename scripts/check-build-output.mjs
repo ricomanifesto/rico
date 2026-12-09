@@ -311,6 +311,9 @@ for (const removedArtifactPath of removedWritingPosts.flatMap((post) => [
 for (const { slug } of projectPages) {
   requireFile(join(dist, "projects", slug, "index.html"), `${slug} project page`);
   requireFile(join(dist, "projects", `${slug}.md`), `${slug} project Markdown twin`);
+  requireFile(join(dist, "images", "projects", `${slug}-og.png`), `${slug} project OG card`);
+  requireFile(join(dist, "images", "projects", `${slug}-interface.svg`), `${slug} desktop interface cutaway SVG`);
+  requireFile(join(dist, "images", "projects", `${slug}-interface-mobile.svg`), `${slug} mobile interface cutaway SVG`);
 }
 requireFile(join(dist, sentrySearchCaseStudy.path), "SentrySearch LLM evaluation case study");
 requireFile(
@@ -582,11 +585,11 @@ if (existsSync(indexPath)) {
 
   for (const { name } of projectPages) {
     const webpPicturePattern = new RegExp(
-      `<picture>[\\s\\S]*?<source(?=[^>]*type="image/webp")(?=[^>]*srcset="/images/${escapeRegExp(name)}-640\\.webp 640w, /images/${escapeRegExp(name)}-1280\\.webp 1280w")(?=[^>]*sizes="[^"]+")[^>]*>[\\s\\S]*?<img(?=[^>]*src="/images/${escapeRegExp(name)}\\.jpg")(?=[^>]*loading="lazy")(?=[^>]*decoding="async")(?=[^>]*fetchpriority="low")[^>]*>[\\s\\S]*?</picture>`,
+      `<picture>[\\s\\S]*?<source(?=[^>]*data-theme-media="dark")(?=[^>]*media="\\(prefers-color-scheme: dark\\)")(?=[^>]*type="image/webp")(?=[^>]*srcset="/images/${escapeRegExp(name)}-dark-640\\.webp 640w, /images/${escapeRegExp(name)}-dark-1280\\.webp 1280w")(?=[^>]*sizes="[^"]+")[^>]*>[\\s\\S]*?<source(?=[^>]*type="image/webp")(?=[^>]*srcset="/images/${escapeRegExp(name)}-640\\.webp 640w, /images/${escapeRegExp(name)}-1280\\.webp 1280w")(?=[^>]*sizes="[^"]+")[^>]*>[\\s\\S]*?<img(?=[^>]*src="/images/${escapeRegExp(name)}\\.jpg")(?=[^>]*loading="lazy")(?=[^>]*decoding="async")(?=[^>]*fetchpriority="low")[^>]*>[\\s\\S]*?</picture>`,
       "i",
     );
     if (!webpPicturePattern.test(index)) {
-      failures.push(`Built index is missing responsive WebP <picture> with fetchpriority="low" for ${name}`);
+      failures.push(`Built index is missing theme-adaptive dark/light WebP <picture> with fetchpriority="low" for ${name}`);
     }
   }
 
@@ -1010,6 +1013,11 @@ if (existsSync(caseStudyPath)) {
     ["short evidence revision", `>${sentrySearchEvidenceShortRevision}</code>`],
     ["structured evidence revision", `"version":"${sentrySearchEvidenceRevision}"`],
     ["structured data", 'type="application/ld+json"'],
+    ["Open Graph project OG card", `<meta property="og:image" content="${siteUrl}/images/projects/sentrysearch-og.png">`],
+    ["Open Graph image type", '<meta property="og:image:type" content="image/png">'],
+    ["Open Graph image width", '<meta property="og:image:width" content="1200">'],
+    ["Open Graph image height", '<meta property="og:image:height" content="630">'],
+    ["Twitter project OG card", `<meta name="twitter:image" content="${siteUrl}/images/projects/sentrysearch-og.png">`],
   ];
 
   for (const evidenceUrl of sentrySearchCaseStudy.evidenceUrls) {
@@ -1071,11 +1079,18 @@ for (const { slug, name, title, claim, trust, techStack, programmingLanguage, re
   }
 
   const detailWebpPattern = new RegExp(
-    `<picture>[\\s\\S]*?<source(?=[^>]*type="image/webp")(?=[^>]*srcset="/images/${escapeRegExp(name)}-640\\.webp 640w, /images/${escapeRegExp(name)}-1280\\.webp 1280w")(?=[^>]*sizes="[^"]+")[^>]*>[\\s\\S]*?<img(?=[^>]*src="/images/${escapeRegExp(name)}\\.jpg")(?=[^>]*loading="eager")(?=[^>]*decoding="async")(?=[^>]*fetchpriority="high")[^>]*>[\\s\\S]*?</picture>`,
+    `<picture>[\\s\\S]*?<source(?=[^>]*data-theme-media="dark")(?=[^>]*media="\\(prefers-color-scheme: dark\\)")(?=[^>]*type="image/webp")(?=[^>]*srcset="/images/${escapeRegExp(name)}-dark-640\\.webp 640w, /images/${escapeRegExp(name)}-dark-1280\\.webp 1280w")(?=[^>]*sizes="[^"]+")[^>]*>[\\s\\S]*?<source(?=[^>]*type="image/webp")(?=[^>]*srcset="/images/${escapeRegExp(name)}-640\\.webp 640w, /images/${escapeRegExp(name)}-1280\\.webp 1280w")(?=[^>]*sizes="[^"]+")[^>]*>[\\s\\S]*?<img(?=[^>]*src="/images/${escapeRegExp(name)}\\.jpg")(?=[^>]*loading="eager")(?=[^>]*decoding="async")(?=[^>]*fetchpriority="high")[^>]*>[\\s\\S]*?</picture>`,
     "i",
   );
   if (!detailWebpPattern.test(projectPage)) {
-    failures.push(`${slug} project page is missing responsive WebP <picture> with fetchpriority="high"`);
+    failures.push(`${slug} project page is missing theme-adaptive dark/light WebP <picture> with fetchpriority="high"`);
+  }
+
+  const interfacePicturePattern = new RegExp(
+    `<picture class="project-interface-diagram">\\s*<source(?=[^>]*media="\\(max-width: 680px\\)")(?=[^>]*srcset="/images/projects/${escapeRegExp(slug)}-interface-mobile\\.svg")[^>]*>\\s*<img(?=[^>]*src="/images/projects/${escapeRegExp(slug)}-interface\\.svg")(?=[^>]*loading="lazy")(?=[^>]*decoding="async")[^>]*>\\s*</picture>`,
+  );
+  if (!interfacePicturePattern.test(projectPage)) {
+    failures.push(`${slug} project page is missing responsive <picture class="project-interface-diagram">`);
   }
 
   for (const [label, expected] of [
@@ -1083,6 +1098,11 @@ for (const { slug, name, title, claim, trust, techStack, programmingLanguage, re
     ["heading", `<h1>${title}</h1>`],
     ["current project claim", claim],
     ["canonical URL", `rel="canonical" href="${expectedCanonical}"`],
+    ["Open Graph project OG card", `<meta property="og:image" content="${siteUrl}/images/projects/${slug}-og.png">`],
+    ["Open Graph image type", '<meta property="og:image:type" content="image/png">'],
+    ["Open Graph image width", '<meta property="og:image:width" content="1200">'],
+    ["Open Graph image height", '<meta property="og:image:height" content="630">'],
+    ["Twitter project OG card", `<meta name="twitter:image" content="${siteUrl}/images/projects/${slug}-og.png">`],
     ["Markdown twin alternate link", `<link rel="alternate" type="text/markdown" title="Markdown version" href="/projects/${slug}.md">`],
     ["repository link", `href="${repository}"`],
     ["evidence link", `href="${evidence}"`],
@@ -1152,6 +1172,10 @@ for (const { slug, name, title, claim, trust, techStack, programmingLanguage, re
       }
     }
 
+    if (projectMarkdown.includes("<picture")) {
+      failures.push(`${slug} project Markdown twin unexpectedly contains raw <picture HTML`);
+    }
+
     for (const marker of retiredProjectMarkers) {
       if (projectMarkdown.toLowerCase().includes(marker.toLowerCase())) {
         failures.push(`${slug} project Markdown twin contains retired project marker: ${marker}`);
@@ -1177,6 +1201,9 @@ if (existsSync(sourceContentPath)) {
     const baseImage = relativeImage.replace(/\.jpg$/i, "");
     requireFile(join(dist, `${baseImage}-640.webp`), `responsive 640w WebP for ${imagePath}`);
     requireFile(join(dist, `${baseImage}-1280.webp`), `responsive 1280w WebP for ${imagePath}`);
+    requireFile(join(dist, `${baseImage}-dark.jpg`), `dark project image for ${imagePath}`);
+    requireFile(join(dist, `${baseImage}-dark-640.webp`), `responsive dark 640w WebP for ${imagePath}`);
+    requireFile(join(dist, `${baseImage}-dark-1280.webp`), `responsive dark 1280w WebP for ${imagePath}`);
   }
 }
 
@@ -1202,6 +1229,9 @@ for (const htmlPath of builtHtmlFiles) {
   }
   if (!html.includes('localStorage.setItem("theme"')) {
     failures.push(`${relPath} is missing the theme toggle persistence script`);
+  }
+  if (!html.includes('source[data-theme-media="dark"]')) {
+    failures.push(`${relPath} is missing the theme-adaptive <picture> media sync script`);
   }
 
   for (const thirdPartyFontHost of ["fonts.googleapis.com", "fonts.gstatic.com"]) {

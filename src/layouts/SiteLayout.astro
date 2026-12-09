@@ -106,6 +106,21 @@ const imageType = imagePath.toLowerCase().match(/\.jpe?g$/) ? "image/jpeg" : "im
     <slot />
     <script is:inline>
       (() => {
+        const syncThemeMedia = () => {
+          const theme = document.documentElement.dataset.theme;
+          const media = theme === "dark"
+            ? "all"
+            : theme === "light"
+              ? "not all"
+              : "(prefers-color-scheme: dark)";
+          for (const source of document.querySelectorAll('source[data-theme-media="dark"]')) {
+            source.setAttribute("media", media);
+          }
+        };
+
+        syncThemeMedia();
+        document.addEventListener("astro:hydrate", syncThemeMedia, true);
+
         document.addEventListener("click", (event) => {
           const target = event.target instanceof Element ? event.target.closest("#theme-toggle") : null;
           if (!target) return;
@@ -113,6 +128,7 @@ const imageType = imagePath.toLowerCase().match(/\.jpe?g$/) ? "image/jpeg" : "im
             || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
           const next = current === "dark" ? "light" : "dark";
           document.documentElement.dataset.theme = next;
+          syncThemeMedia();
           try { localStorage.setItem("theme", next); } catch {}
           const meta = document.querySelector('meta[name="theme-color"]');
           if (meta) meta.setAttribute("content", next === "light" ? "#f3efe5" : "#11151b");

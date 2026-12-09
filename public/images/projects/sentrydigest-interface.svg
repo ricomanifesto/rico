@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="484" viewBox="0 0 920 484" fill="none" role="img" aria-labelledby="sd-title sd-desc">
+  <title id="sd-title">SentryDigest scheduled briefing triage interface</title>
+  <desc id="sd-desc">Close-crop of SentryDigest showing feed health across 7 active feeds with 3 quiet sources flagged and UTC timestamps, three operator scan lanes for Incident watch, Vulnerability triage, and Governance watch, and a 30-day connection trail separating exact CVE or URL citations from entity threads.</desc>
+
+  <!-- Full-bleed warm-paper card background -->
+  <rect x="1" y="1" width="918" height="482" rx="10" fill="#faf8f3" stroke="#d1c9bc" stroke-width="1.5" />
+
+  <!-- Top window bar -->
+  <path d="M11 1 H909 Q919 1 919 11 V44 H1 V11 Q1 1 11 1 Z" fill="#f3efe5" />
+  <line x1="1" y1="44" x2="919" y2="44" stroke="#d1c9bc" stroke-width="1.2" />
+  <text x="28" y="27" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="0.4" fill="#546072">SENTRYDIGEST · SCHEDULED 3-HOUR BRIEFING</text>
+  <rect x="698" y="11" width="194" height="22" rx="11" fill="#faf8f3" stroke="#d1c9bc" stroke-width="1" />
+  <text x="795" y="26" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#1a2637">2026-12-09 · 15:00 UTC</text>
+
+  <!-- Feed health status strip -->
+  <rect x="28" y="60" width="864" height="58" rx="8" fill="#f7f0df" stroke="#cfa968" stroke-width="1.3" />
+  <circle cx="48" cy="81" r="5" fill="#1f6a52" />
+  <text x="62" y="86" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#1a2637">Feed health: 7 active feeds · 3 quiet sources flagged · UTC timestamps</text>
+  <text x="62" y="106" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#3c495b">Polled source manifest stays visible on every issue so silent feed outages are never hidden.</text>
+
+  <!-- Three operator scan lanes -->
+  <!-- Lane 1: Incident watch -->
+  <rect x="28" y="134" width="276" height="196" rx="8" fill="#faf8f3" stroke="#d1c9bc" stroke-width="1.3" />
+  <path d="M36 134 H296 Q304 134 304 142 V145 H28 V142 Q28 134 36 134 Z" fill="#b55239" />
+  <text x="44" y="170" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1a2637">Incident watch</text>
+  <line x1="44" y1="181" x2="288" y2="181" stroke="#e4ddd0" stroke-width="1" />
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif">
+    <text x="44" y="203" font-size="13" font-weight="700" fill="#1a2637">Edge appliance intrusion campaign</text>
+    <text x="44" y="220" font-family="Menlo, Consolas, monospace" font-size="11" fill="#546072">cisa.gov · 14:12 UTC</text>
+    <text x="44" y="250" font-size="13" font-weight="700" fill="#1a2637">Backup targeting loader advisory</text>
+    <text x="44" y="267" font-family="Menlo, Consolas, monospace" font-size="11" fill="#546072">cert.org · 13:40 UTC</text>
+  </g>
+  <rect x="44" y="288" width="212" height="24" rx="5" fill="#fbf0ec" stroke="#d89b89" stroke-width="1.1" />
+  <text x="150" y="304" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#8f3923">Deduplicated · 2 feeds merged</text>
+
+  <!-- Lane 2: Vulnerability triage -->
+  <rect x="322" y="134" width="276" height="196" rx="8" fill="#faf8f3" stroke="#d1c9bc" stroke-width="1.3" />
+  <path d="M330 134 H590 Q598 134 598 142 V145 H322 V142 Q322 134 330 134 Z" fill="#075caa" />
+  <text x="338" y="170" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1a2637">Vulnerability triage</text>
+  <line x1="338" y1="181" x2="582" y2="181" stroke="#e4ddd0" stroke-width="1" />
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif">
+    <text x="338" y="203" font-size="13" font-weight="700" fill="#1a2637">CVE-2026-21410 auth bypass PoC</text>
+    <text x="338" y="220" font-family="Menlo, Consolas, monospace" font-size="11" fill="#546072">nvd.nist.gov · 14:35 UTC</text>
+    <text x="338" y="250" font-size="13" font-weight="700" fill="#1a2637">VPN gateway patch bulletin</text>
+    <text x="338" y="267" font-family="Menlo, Consolas, monospace" font-size="11" fill="#546072">vendor.example · 12:50 UTC</text>
+  </g>
+  <rect x="338" y="288" width="212" height="24" rx="5" fill="#e8eff7" stroke="#8ab2dc" stroke-width="1.1" />
+  <text x="444" y="304" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#075caa">Primary advisory linked</text>
+
+  <!-- Lane 3: Governance watch -->
+  <rect x="616" y="134" width="276" height="196" rx="8" fill="#faf8f3" stroke="#d1c9bc" stroke-width="1.3" />
+  <path d="M624 134 H884 Q892 134 892 142 V145 H616 V142 Q616 134 624 134 Z" fill="#1f6a52" />
+  <text x="632" y="170" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1a2637">Governance watch</text>
+  <line x1="632" y1="181" x2="876" y2="181" stroke="#e4ddd0" stroke-width="1" />
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif">
+    <text x="632" y="203" font-size="13" font-weight="700" fill="#1a2637">Incident notification timeline</text>
+    <text x="632" y="220" font-family="Menlo, Consolas, monospace" font-size="11" fill="#546072">enisa.europa.eu · 13:18 UTC</text>
+    <text x="632" y="250" font-size="13" font-weight="700" fill="#1a2637">Cloud audit log retention note</text>
+    <text x="632" y="267" font-family="Menlo, Consolas, monospace" font-size="11" fill="#546072">csrc.nist.gov · 12:05 UTC</text>
+  </g>
+  <rect x="632" y="288" width="212" height="24" rx="5" fill="#ebf4f0" stroke="#8abaa8" stroke-width="1.1" />
+  <text x="738" y="304" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#1f6a52">Control scope tagged</text>
+
+  <!-- 30-day connection trail -->
+  <rect x="28" y="348" width="864" height="110" rx="8" fill="#f3efe5" stroke="#b8b09f" stroke-width="1.3" />
+  <text x="46" y="373" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700" fill="#1a2637">30-day connection trail</text>
+  <text x="874" y="373" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#546072">Read-only across closed issues</text>
+
+  <!-- Exact CVE / URL citation box -->
+  <rect x="46" y="386" width="406" height="58" rx="6" fill="#e8eff7" stroke="#075caa" stroke-width="1.3" />
+  <text x="60" y="405" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#075caa">EXACT CVE / URL CITATION</text>
+  <text x="60" y="427" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#1a2637">CVE-2026-21410 matches issue 2026-11-29 and vendor URL</text>
+
+  <!-- Entity thread box -->
+  <rect x="468" y="386" width="406" height="58" rx="6" fill="#faf8f3" stroke="#7a8494" stroke-width="1.3" stroke-dasharray="4.5 3" />
+  <text x="482" y="405" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#546072">ENTITY THREAD (SEPARATE FROM DIRECT CITATIONS)</text>
+  <text x="482" y="427" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#3c495b">Shared campaign naming in issue 2026-11-18 · labeled inferred</text>
+</svg>

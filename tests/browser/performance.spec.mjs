@@ -370,10 +370,21 @@ test("serves responsive WebP project illustrations with expected priority hints"
   await expect(projectMedia).toHaveCount(4);
 
   for (const frame of await projectMedia.all()) {
-    const source = frame.locator('picture > source[type="image/webp"]');
-    await expect(source).toHaveCount(1);
-    await expect(source).toHaveAttribute("srcset", /-640\.webp 640w, .*-1280\.webp 1280w/);
-    await expect(source).toHaveAttribute("sizes", /.+/);
+    const sources = frame.locator('picture > source[type="image/webp"]');
+    await expect(sources).toHaveCount(2);
+
+    const darkSource = frame.locator('picture > source[type="image/webp"][data-theme-media="dark"]');
+    await expect(darkSource).toHaveCount(1);
+    await expect(darkSource).toHaveAttribute("srcset", /-dark-640\.webp 640w, .*-dark-1280\.webp 1280w/);
+    await expect(darkSource).toHaveAttribute("sizes", /.+/);
+
+    const lightSource = frame.locator('picture > source[type="image/webp"]:not([data-theme-media])');
+    await expect(lightSource).toHaveCount(1);
+    await expect(lightSource).toHaveAttribute(
+      "srcset",
+      /^\/images\/[A-Za-z]+-640\.webp 640w, \/images\/[A-Za-z]+-1280\.webp 1280w$/,
+    );
+    await expect(lightSource).toHaveAttribute("sizes", /.+/);
 
     const img = frame.locator("picture > img.project-card-image");
     await expect(img).toHaveAttribute("src", /^\/images\/[A-Za-z]+\.jpg$/);
@@ -397,13 +408,28 @@ test("serves responsive WebP project illustrations with expected priority hints"
   }
 
   await page.goto("/projects/sentrysearch/");
-  const detailSource = page.locator('.project-detail-media picture > source[type="image/webp"]');
-  await expect(detailSource).toHaveCount(1);
-  await expect(detailSource).toHaveAttribute(
+  const detailSources = page.locator('.project-detail-media picture > source[type="image/webp"]');
+  await expect(detailSources).toHaveCount(2);
+
+  const detailDarkSource = page.locator(
+    '.project-detail-media picture > source[type="image/webp"][data-theme-media="dark"]',
+  );
+  await expect(detailDarkSource).toHaveCount(1);
+  await expect(detailDarkSource).toHaveAttribute(
+    "srcset",
+    "/images/SentrySearch-dark-640.webp 640w, /images/SentrySearch-dark-1280.webp 1280w",
+  );
+  await expect(detailDarkSource).toHaveAttribute("sizes", /.+/);
+
+  const detailLightSource = page.locator(
+    '.project-detail-media picture > source[type="image/webp"]:not([data-theme-media])',
+  );
+  await expect(detailLightSource).toHaveCount(1);
+  await expect(detailLightSource).toHaveAttribute(
     "srcset",
     "/images/SentrySearch-640.webp 640w, /images/SentrySearch-1280.webp 1280w",
   );
-  await expect(detailSource).toHaveAttribute("sizes", /.+/);
+  await expect(detailLightSource).toHaveAttribute("sizes", /.+/);
 
   const detailImg = page.locator(".project-detail-media picture > img");
   await expect(detailImg).toHaveAttribute("src", "/images/SentrySearch.jpg");

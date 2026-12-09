@@ -138,6 +138,17 @@ const requiredWritingDiagrams = [
   { src: "images/writing/pipeline-pruning-mobile.svg", width: 460, height: 688 },
 ];
 
+const requiredProjectInterfaceDiagrams = [
+  { src: "images/projects/sentrysearch-interface.svg", width: 920, height: 476 },
+  { src: "images/projects/sentrysearch-interface-mobile.svg", width: 460, height: 688 },
+  { src: "images/projects/sentrydigest-interface.svg", width: 920, height: 484 },
+  { src: "images/projects/sentrydigest-interface-mobile.svg", width: 460, height: 736 },
+  { src: "images/projects/sentryinsight-interface.svg", width: 920, height: 484 },
+  { src: "images/projects/sentryinsight-interface-mobile.svg", width: 460, height: 724 },
+  { src: "images/projects/grcinsight-interface.svg", width: 920, height: 504 },
+  { src: "images/projects/grcinsight-interface-mobile.svg", width: 460, height: 768 },
+];
+
 const projectIllustrationAssets = [
   { src: "images/SentrySearch.jpg", width: 2048, height: 1280, maxBytes: 300 * 1024, theme: "light", minMeanBrightness: 180 },
   { src: "images/SentryDigest.jpg", width: 2048, height: 1280, maxBytes: 300 * 1024, theme: "light", minMeanBrightness: 180 },
@@ -188,10 +199,10 @@ for (const brandFile of requiredBrandFiles) {
   }
 }
 
-for (const diagram of requiredWritingDiagrams) {
+for (const diagram of [...requiredWritingDiagrams, ...requiredProjectInterfaceDiagrams]) {
   const diagramPath = path.join(root, "public", diagram.src);
   if (!fs.existsSync(diagramPath)) {
-    failures.push(`${diagram.src}: required writing diagram SVG exists`);
+    failures.push(`${diagram.src}: required diagram SVG exists`);
     continue;
   }
 
@@ -314,16 +325,16 @@ if (/readonly bgImage:\s*string;/.test(portfolioSource) || /\n\s*bgImage:\s*"/.t
   failures.push("project data avoids bare background image strings");
 }
 
-if (!/project\.image\?\.decorative[\s\S]*src=\{project\.image\.src\}[\s\S]*alt=""[\s\S]*aria-hidden="true"/.test(projectsSectionSource)) {
-  failures.push("project cards render decorative image metadata accessibly");
+if (!/<picture>[\s\S]*<source(?=[\s\S]*data-theme-media="dark")(?=[\s\S]*media="\(prefers-color-scheme: dark\)")(?=[\s\S]*type="image\/webp")(?=[\s\S]*srcSet=\{project\.image\.darkWebpSrcSet\})(?=[\s\S]*sizes=)[\s\S]*\/>[\s\S]*<source(?=[\s\S]*type="image\/webp")(?=[\s\S]*srcSet=\{project\.image\.webpSrcSet\})(?=[\s\S]*sizes=)[\s\S]*\/>[\s\S]*<img(?=[\s\S]*src=\{project\.image\.src\})(?=[\s\S]*alt="")(?=[\s\S]*aria-hidden="true")(?=[\s\S]*loading="lazy")(?=[\s\S]*decoding="async")(?=[\s\S]*fetchPriority="low")[\s\S]*\/>[\s\S]*<\/picture>/.test(projectsSectionSource)) {
+  failures.push("project cards wrap images in theme-adaptive <picture> with dark and light WebP <source>, decorative JPEG fallback, and fetchPriority=\"low\"");
 }
 
-if (!/<picture>[\s\S]*<source(?=[\s\S]*type="image\/webp")(?=[\s\S]*srcSet=)(?=[\s\S]*sizes=)[\s\S]*\/>[\s\S]*<img(?=[\s\S]*src=\{project\.image\.src\})(?=[\s\S]*loading="lazy")(?=[\s\S]*decoding="async")(?=[\s\S]*fetchPriority="low")[\s\S]*\/>[\s\S]*<\/picture>/.test(projectsSectionSource)) {
-  failures.push("project cards wrap images in <picture> with responsive WebP <source>, JPEG fallback, and fetchPriority=\"low\"");
+if (!/<picture>[\s\S]*<source(?=[\s\S]*data-theme-media="dark")(?=[\s\S]*media="\(prefers-color-scheme: dark\)")(?=[\s\S]*type="image\/webp")(?=[\s\S]*srcset=\{project\.image\.darkWebpSrcSet\})(?=[\s\S]*sizes=)[\s\S]*\/>[\s\S]*<source(?=[\s\S]*type="image\/webp")(?=[\s\S]*srcset=\{project\.image\.webpSrcSet\})(?=[\s\S]*sizes=)[\s\S]*\/>[\s\S]*<img(?=[\s\S]*src=\{project\.image\.src\})(?=[\s\S]*width=\{project\.image\.width\})(?=[\s\S]*height=\{project\.image\.height\})(?=[\s\S]*alt=\{project\.image\.alt\})(?=[\s\S]*loading="eager")(?=[\s\S]*decoding="async")(?=[\s\S]*fetchpriority="high")[\s\S]*\/>[\s\S]*<\/picture>/.test(projectDetailPageSource)) {
+  failures.push("project detail pages wrap images in theme-adaptive <picture> with dark and light WebP <source>, JPEG fallback, and fetchpriority=\"high\"");
 }
 
-if (!/<picture>[\s\S]*<source(?=[\s\S]*type="image\/webp")(?=[\s\S]*srcset=)(?=[\s\S]*sizes=)[\s\S]*\/>[\s\S]*<img(?=[\s\S]*src=\{project\.image\.src\})(?=[\s\S]*width=\{project\.image\.width\})(?=[\s\S]*height=\{project\.image\.height\})(?=[\s\S]*alt=\{project\.image\.alt\})(?=[\s\S]*loading="eager")(?=[\s\S]*decoding="async")(?=[\s\S]*fetchpriority="high")[\s\S]*\/>[\s\S]*<\/picture>/.test(projectDetailPageSource)) {
-  failures.push("project detail pages wrap images in <picture> with responsive WebP <source>, JPEG fallback, and fetchpriority=\"high\"");
+if (!/<picture class="project-interface-diagram">[\s\S]*<source(?=[\s\S]*media="\(max-width: 680px\)")(?=[\s\S]*srcset=\{project\.page\.interfaceDiagram\.mobileSrc\})[\s\S]*\/>[\s\S]*<img(?=[\s\S]*src=\{project\.page\.interfaceDiagram\.src\})(?=[\s\S]*loading="lazy")(?=[\s\S]*decoding="async")[\s\S]*\/>[\s\S]*<\/picture>/.test(projectDetailPageSource)) {
+  failures.push("project detail pages render responsive <picture class=\"project-interface-diagram\"> cutaway diagrams");
 }
 
 const projectImages = findProjectImages(portfolioSource);

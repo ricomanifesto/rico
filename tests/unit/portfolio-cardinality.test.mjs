@@ -349,3 +349,50 @@ test("elevates Newsletter in Header primary navigation without false-matching ro
     "writing route never marks external Newsletter link as active",
   );
 });
+
+test("requires non-null ProjectImage on PortfolioProject and retires dead bgGradient fallback", () => {
+  const portfolioAst = parseTypeScript("src/content/portfolio.ts");
+  const projectInterface = findInterface(portfolioAst, "PortfolioProject");
+  assert.ok(projectInterface, "PortfolioProject interface must exist");
+
+  const propertyNames = getInterfacePropertyNames(projectInterface);
+  assert.ok(
+    !propertyNames.includes("bgGradient"),
+    "PortfolioProject must not declare dead bgGradient field",
+  );
+
+  const imageProp = getInterfaceProperty(projectInterface, "image");
+  assert.ok(imageProp?.type, "PortfolioProject must declare image");
+  assert.equal(
+    imageProp.type.getText(portfolioAst),
+    "ProjectImage",
+    "PortfolioProject.image must be required non-null ProjectImage",
+  );
+
+  const { projects } = loadTranspiledModule("src/content/portfolio.ts");
+  for (const project of projects) {
+    assert.equal(
+      "bgGradient" in project,
+      false,
+      `${project.page.slug} must not carry retired bgGradient property`,
+    );
+    assert.ok(
+      project.image && typeof project.image.src === "string" && project.image.src.length > 0,
+      `${project.page.slug} must own a non-null ProjectImage`,
+    );
+  }
+
+  const projectsSection = readSource("src/components/ProjectsSection.tsx");
+  assert.doesNotMatch(
+    projectsSection,
+    /project-card-gradient|bgGradient/,
+    "src/components/ProjectsSection.tsx must not retain the unreachable gradient fallback",
+  );
+
+  const stylesheet = readSource("src/index.css");
+  assert.doesNotMatch(
+    stylesheet,
+    /\.project-card-gradient\b/,
+    "src/index.css must not retain the dead .project-card-gradient rule",
+  );
+});
