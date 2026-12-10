@@ -1449,17 +1449,17 @@ test("switches project illustration <picture> WebP sources across dark system pr
   expect(await detailImg.evaluate((el) => el.naturalWidth)).toBeGreaterThan(0);
 });
 
-test("serves project OG cards and responsive interface cutaways across viewports and zero-JS mobile", async ({ page, request, browser, baseURL }) => {
+test("serves project OG cards and an image-free evidence section across viewports and zero-JS mobile", async ({ page, request, browser, baseURL }) => {
   const projectSlugs = ["sentrysearch", "sentrydigest", "sentryinsight", "grcinsight"];
 
   for (const slug of projectSlugs) {
     const ogResponse = await request.get(`/images/projects/${slug}-og.png`);
     expect(ogResponse.status()).toBe(200);
 
-    for (const { viewport, expectedSuffix } of [
-      { viewport: { width: 1280, height: 900 }, expectedSuffix: "-interface.svg" },
-      { viewport: { width: 390, height: 844 }, expectedSuffix: "-interface-mobile.svg" },
-      { viewport: { width: 320, height: 740 }, expectedSuffix: "-interface-mobile.svg" },
+    for (const viewport of [
+      { width: 1280, height: 900 },
+      { width: 390, height: 844 },
+      { width: 320, height: 740 },
     ]) {
       await page.setViewportSize(viewport);
       const response = await page.goto(`/projects/${slug}/`);
@@ -1472,18 +1472,7 @@ test("serves project OG cards and responsive interface cutaways across viewports
       await expect(page.locator('meta[property="og:image:type"]')).toHaveAttribute("content", "image/png");
       await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute("content", "1200");
       await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute("content", "630");
-
-      const diagramImg = page.locator("picture.project-interface-diagram img");
-      await diagramImg.scrollIntoViewIfNeeded();
-      await expect.poll(() => diagramImg.evaluate((el) => ({
-        complete: el.complete,
-        naturalWidth: el.naturalWidth,
-        currentSrc: el.currentSrc,
-      }))).toMatchObject({
-        complete: true,
-        currentSrc: expect.stringMatching(new RegExp(`/images/projects/${slug}${expectedSuffix.replace(".", "\\.")}$`)),
-      });
-      expect(await diagramImg.evaluate((el) => el.naturalWidth)).toBeGreaterThan(0);
+      await expect(page.locator(".project-detail-evidence img")).toHaveCount(0);
 
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -1502,17 +1491,6 @@ test("serves project OG cards and responsive interface cutaways across viewports
     for (const slug of projectSlugs) {
       const response = await noJsPage.goto(`/projects/${slug}/`);
       expect(response?.status()).toBe(200);
-      const diagramImg = noJsPage.locator("picture.project-interface-diagram img");
-      await diagramImg.scrollIntoViewIfNeeded();
-      await expect.poll(() => diagramImg.evaluate((el) => ({
-        complete: el.complete,
-        naturalWidth: el.naturalWidth,
-        currentSrc: el.currentSrc,
-      }))).toMatchObject({
-        complete: true,
-        currentSrc: expect.stringMatching(new RegExp(`/images/projects/${slug}-interface-mobile\\.svg$`)),
-      });
-      expect(await diagramImg.evaluate((el) => el.naturalWidth)).toBeGreaterThan(0);
 
       const noJsOverflow = await noJsPage.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

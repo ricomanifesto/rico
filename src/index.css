@@ -1243,33 +1243,6 @@ html[data-theme="dark"] .theme-icon-moon {
   font-size: 0.9375rem;
 }
 
-.project-interface-figure {
-  margin: 1.5rem 0 1.25rem;
-}
-
-.project-interface-diagram {
-  display: block;
-  max-width: 100%;
-  overflow: hidden;
-  border-radius: 0.625rem;
-  box-shadow: var(--portfolio-shadow);
-}
-
-.project-interface-diagram img {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  height: auto;
-}
-
-.project-interface-caption {
-  max-width: 48rem;
-  margin-top: 0.85rem;
-  color: var(--portfolio-muted);
-  font-size: 0.9rem;
-  line-height: 1.65;
-}
-
 .project-detail-back {
   display: flex;
   flex-wrap: wrap;

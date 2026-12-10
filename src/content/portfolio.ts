@@ -34,24 +34,12 @@ export interface ProjectCaseStudy {
   readonly trust: string;
 }
 
-export interface ProjectInterfaceDiagram {
-  readonly src: string;
-  readonly mobileSrc: string;
-  readonly width: number;
-  readonly height: number;
-  readonly mobileWidth: number;
-  readonly mobileHeight: number;
-  readonly alt: string;
-  readonly caption: string;
-}
-
 export interface ProjectPageDetails {
   readonly slug: string;
   readonly name: string;
   readonly metaDescription: string;
   readonly programmingLanguages: readonly string[];
   readonly caseStudy: ProjectCaseStudy;
-  readonly interfaceDiagram: ProjectInterfaceDiagram;
   readonly sampleReport?: ProjectPageLink;
   readonly evidence: ProjectPageLink;
 }
@@ -116,18 +104,8 @@ export const projects: readonly PortfolioProject[] = [
       caseStudy: {
         audience: "Threat analysts and detection engineers who want research they can check and reuse.",
         problem: "Notes on malware, attack tools, and exposed software end up scattered across tabs and advisories, making them hard to verify later or turn into detections.",
-        outcome: "Analysts move from scattered advisories to one reusable threat profile where weak sections, source gaps, and post-vintage 30-day developments are flagged before detections are written.",
-        trust: "Each report keeps its source links attached and marks failed or unevaluated section checks instead of hiding weak coverage. Post-vintage 30-day developments are surfaced alongside saved profiles as separate context rather than rewriting historical reports or disguising inferred threads as direct evidence.",
-      },
-      interfaceDiagram: {
-        src: "/images/projects/sentrysearch-interface.svg",
-        mobileSrc: "/images/projects/sentrysearch-interface-mobile.svg",
-        width: 920,
-        height: 476,
-        mobileWidth: 460,
-        mobileHeight: 688,
-        alt: "SentrySearch threat profile verification interface showing a Cobalt Strike header with a Passed rubric badge, binary section checks (required_fields_populated PASS, evidence_admissibility_gate PASS, blocking failures 0), attributed finding and detection guidance rows citing cobaltstrike.com and attack.mitre.org, and a separate post-vintage 30-day developments context strip.",
-        caption: "Close-crop of the SentrySearch profile verification surface: deterministic pre-judge checks, attributed finding and detection rows, and a separate post-vintage 30-day developments strip that leaves saved profiles untouched.",
+        outcome: "Analysts move from scattered advisories to one reusable threat profile where weak sections and source gaps are flagged before detections are written.",
+        trust: "Each report keeps its source links attached and marks failed or unevaluated section checks instead of hiding weak coverage.",
       },
       sampleReport: {
         href: "https://sentrysearch.ricomanifesto.com/sample",
@@ -175,18 +153,8 @@ export const projects: readonly PortfolioProject[] = [
       caseStudy: {
         audience: "Security analysts who want a quick, repeatable check on what changed across public feeds.",
         problem: "Useful advisories get buried under duplicate coverage, stale posts, and broken feeds, so morning triage often starts from scratch.",
-        outcome: "Analysts start each shift with one deduplicated briefing instead of manually checking dozens of RSS feeds, with quiet sources flagged upfront and follow-up reporting linked across the last 30 days of issues.",
-        trust: "Feed health and source links stay visible on every issue, so readers can check what was polled before sharing an item. Bounded 30-day backward connections distinguish exact CVE or URL matches, citation backlinks, and distinctive-entity threads without mutating closed archives or presenting inferred threads as direct source evidence.",
-      },
-      interfaceDiagram: {
-        src: "/images/projects/sentrydigest-interface.svg",
-        mobileSrc: "/images/projects/sentrydigest-interface-mobile.svg",
-        width: 920,
-        height: 484,
-        mobileWidth: 460,
-        mobileHeight: 736,
-        alt: "SentryDigest scheduled briefing triage interface showing feed health across 7 active feeds with 3 quiet sources flagged and UTC timestamps, three operator scan lanes for Incident watch, Vulnerability triage, and Governance watch, and a 30-day connection trail separating exact CVE or URL citations from inferred entity threads.",
-        caption: "Close-crop of the SentryDigest three-hour briefing surface: visible feed health and quiet-source flags, three operator scan lanes, and a 30-day connection trail that separates exact CVE or URL citations from entity threads.",
+        outcome: "Analysts start each shift with one deduplicated briefing instead of manually checking dozens of RSS feeds, with quiet sources flagged upfront.",
+        trust: "Feed health and source links stay visible on every issue, so readers can check what was polled before sharing an item.",
       },
       evidence: {
         href: "https://sentrydigest.ricomanifesto.com/archive/",
@@ -229,18 +197,8 @@ export const projects: readonly PortfolioProject[] = [
       caseStudy: {
         audience: "Threat analysts and incident responders triaging actively exploited vulnerabilities.",
         problem: "CVE records, vendor advisories, and in-the-wild exploitation reports usually live in separate places when teams are trying to set patching order.",
-        outcome: "Responders set patching order from one verified exploitation brief that links follow-up CVE and non-CVE citation threads across the prior 30 days of issues without stitching together separate advisories.",
-        trust: "Deterministic digest and candidate-fingerprint checks skip model calls when upstream exploitation sources have not changed. Bounded 30-day backward connections keep exact CVE matches and citation backlinks separate from inferred entity threads without rewriting closed archives. If a run fails validation, publishing stops and the last verified report stays live alongside dated archives.",
-      },
-      interfaceDiagram: {
-        src: "/images/projects/sentryinsight-interface.svg",
-        mobileSrc: "/images/projects/sentryinsight-interface-mobile.svg",
-        width: 920,
-        height: 484,
-        mobileWidth: 460,
-        mobileHeight: 724,
-        alt: "SentryInsight dated exploitation report interface showing an On This Page section rail, an Exploitation Report executive summary, CVE reporting history date backlinks, and a fail-closed status notice stating that unconfirmed active exploitation remains labeled unknown and failed validation runs keep the last verified report live.",
-        caption: "Close-crop of the SentryInsight exploitation report surface: section rail, executive triage summary, 30-day CVE reporting history backlinks, and the fail-closed status notice keeping unconfirmed exploitation labeled unknown.",
+        outcome: "Responders set patching order from one verified exploitation brief without stitching together separate CVE entries and vendor advisories.",
+        trust: "Deterministic digest and candidate-fingerprint checks skip model calls when upstream exploitation sources have not changed. If a run fails validation, publishing stops and the last verified report stays live alongside dated archives.",
       },
       evidence: {
         href: "https://sentryinsight.ricomanifesto.com/reports/",
@@ -283,18 +241,8 @@ export const projects: readonly PortfolioProject[] = [
       caseStudy: {
         audience: "Security and compliance teams tracking how regulatory updates affect existing controls.",
         problem: "New regulatory notices and security news rarely spell out which framework controls they touch or whether a report run had enough evidence to publish.",
-        outcome: "Compliance teams see which existing controls are affected by new regulatory notices and track cross-control shifts and citation threads across the prior 30 days of issues, with an explicit source manifest and public run history.",
-        trust: "Deterministic digest and evidence-set checks skip generative synthesis when upstream GRC or primary regulatory sources are unchanged or absent. Bounded 30-day backward connections surface prior cross-control shifts and citation links without altering closed archives or disguising inferred threads as direct regulatory evidence. The public run journal records whether each scheduled build was published, kept as-is, or refused.",
-      },
-      interfaceDiagram: {
-        src: "/images/projects/grcinsight-interface.svg",
-        mobileSrc: "/images/projects/grcinsight-interface-mobile.svg",
-        width: 920,
-        height: 504,
-        mobileWidth: 460,
-        mobileHeight: 768,
-        alt: "GRCInsight editorial compliance briefing interface showing a GRC Intelligence Report four-column count strip for Findings, High Priority, Control Areas, and Sources Reviewed, an ISO/IEC 27001:2022 and NIST CSF 2.0 control mapping row with [1]; [7] source receipt links and Earlier coverage first-citation tracking, and a Publication History ledger showing Published, Kept as-is, and Refused run dispositions.",
-        caption: "Close-crop of the GRCInsight editorial compliance briefing: summary counts, ISO/IEC 27001:2022 and NIST CSF 2.0 control mappings with source receipts and earlier-coverage tracking, and the public Publication History run ledger.",
+        outcome: "Compliance teams see which existing controls are affected by new regulatory notices, with an explicit source manifest and public run history for every issue.",
+        trust: "Deterministic digest and evidence-set checks skip generative synthesis when upstream GRC or primary regulatory sources are unchanged or absent. The public run journal records whether each scheduled build was published, kept as-is, or refused.",
       },
       evidence: {
         href: "https://grcinsight.ricomanifesto.com/publication-history/",

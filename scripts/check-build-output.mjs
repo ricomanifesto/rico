@@ -94,7 +94,7 @@ const projectPages = [
     name: "SentrySearch",
     title: "Threat Research Workspace",
     claim: "SentrySearch researches malware, attack tools, and exposed technologies, then builds reports with linked sources, detection ideas, a saved report library, and binary section checks.",
-    trust: "Each report keeps its source links attached and marks failed or unevaluated section checks instead of hiding weak coverage. Post-vintage 30-day developments are surfaced alongside saved profiles as separate context rather than rewriting historical reports or disguising inferred threads as direct evidence.",
+    trust: "Each report keeps its source links attached and marks failed or unevaluated section checks instead of hiding weak coverage.",
     techStack: ["Next.js", "TypeScript", "FastAPI", "PostgreSQL", "Supabase", "AWS S3"],
     programmingLanguage: ["TypeScript", "Python"],
     repository: "https://github.com/ricomanifesto/SentrySearch",
@@ -105,7 +105,7 @@ const projectPages = [
     name: "SentryDigest",
     title: "Scheduled Security Briefings",
     claim: "SentryDigest pulls from monitored security feeds and publishes a scheduled three-hour briefing with UTC timestamps, feed health checks, and an archive of past issues.",
-    trust: "Feed health and source links stay visible on every issue, so readers can check what was polled before sharing an item. Bounded 30-day backward connections distinguish exact CVE or URL matches, citation backlinks, and distinctive-entity threads without mutating closed archives or presenting inferred threads as direct source evidence.",
+    trust: "Feed health and source links stay visible on every issue, so readers can check what was polled before sharing an item.",
     techStack: ["TypeScript", "Effect", "Node.js", "RSS", "GitHub Actions"],
     programmingLanguage: "TypeScript",
     repository: "https://github.com/ricomanifesto/SentryDigest",
@@ -116,7 +116,7 @@ const projectPages = [
     name: "SentryInsight",
     title: "Active Exploitation Reports",
     claim: "SentryInsight tracks active CVE exploitation in dated reports covering affected products, attack details, and patching priorities. If a new run fails validation, the site keeps the last verified report.",
-    trust: "Deterministic digest and candidate-fingerprint checks skip model calls when upstream exploitation sources have not changed. Bounded 30-day backward connections keep exact CVE matches and citation backlinks separate from inferred entity threads without rewriting closed archives. If a run fails validation, publishing stops and the last verified report stays live alongside dated archives.",
+    trust: "Deterministic digest and candidate-fingerprint checks skip model calls when upstream exploitation sources have not changed. If a run fails validation, publishing stops and the last verified report stays live alongside dated archives.",
     techStack: ["Python", "TypeScript", "Effect", "LangGraph", "Pydantic", "OpenRouter"],
     programmingLanguage: ["Python", "TypeScript"],
     repository: "https://github.com/ricomanifesto/SentryInsight",
@@ -127,7 +127,7 @@ const projectPages = [
     name: "GRCInsight",
     title: "Regulatory and Compliance Reports",
     claim: "GRCInsight maps regulatory and security updates to common control frameworks, attaches the source list, and logs whether each run was published, kept as-is, or rejected.",
-    trust: "Deterministic digest and evidence-set checks skip generative synthesis when upstream GRC or primary regulatory sources are unchanged or absent. Bounded 30-day backward connections surface prior cross-control shifts and citation links without altering closed archives or disguising inferred threads as direct regulatory evidence. The public run journal records whether each scheduled build was published, kept as-is, or refused.",
+    trust: "Deterministic digest and evidence-set checks skip generative synthesis when upstream GRC or primary regulatory sources are unchanged or absent. The public run journal records whether each scheduled build was published, kept as-is, or refused.",
     techStack: ["Python", "TypeScript", "Effect", "FastAPI", "OpenRouter"],
     programmingLanguage: ["Python", "TypeScript"],
     repository: "https://github.com/ricomanifesto/GRCInsight",
@@ -312,8 +312,6 @@ for (const { slug } of projectPages) {
   requireFile(join(dist, "projects", slug, "index.html"), `${slug} project page`);
   requireFile(join(dist, "projects", `${slug}.md`), `${slug} project Markdown twin`);
   requireFile(join(dist, "images", "projects", `${slug}-og.png`), `${slug} project OG card`);
-  requireFile(join(dist, "images", "projects", `${slug}-interface.svg`), `${slug} desktop interface cutaway SVG`);
-  requireFile(join(dist, "images", "projects", `${slug}-interface-mobile.svg`), `${slug} mobile interface cutaway SVG`);
 }
 requireFile(join(dist, sentrySearchCaseStudy.path), "SentrySearch LLM evaluation case study");
 requireFile(
@@ -1109,13 +1107,6 @@ for (const { slug, name, title, claim, trust, techStack, programmingLanguage, re
   );
   if (!detailWebpPattern.test(projectPage)) {
     failures.push(`${slug} project page is missing theme-adaptive dark/light WebP <picture> with fetchpriority="high"`);
-  }
-
-  const interfacePicturePattern = new RegExp(
-    `<picture class="project-interface-diagram">\\s*<source(?=[^>]*media="\\(max-width: 680px\\)")(?=[^>]*srcset="/images/projects/${escapeRegExp(slug)}-interface-mobile\\.svg")[^>]*>\\s*<img(?=[^>]*src="/images/projects/${escapeRegExp(slug)}-interface\\.svg")(?=[^>]*loading="lazy")(?=[^>]*decoding="async")[^>]*>\\s*</picture>`,
-  );
-  if (!interfacePicturePattern.test(projectPage)) {
-    failures.push(`${slug} project page is missing responsive <picture class="project-interface-diagram">`);
   }
 
   for (const [label, expected] of [

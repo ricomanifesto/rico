@@ -291,39 +291,39 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       }
     });
 
-    await t.test("renders 30-day connection outcomes and trust contracts across project HTML pages and Markdown twins", async () => {
+    await t.test("renders case study outcomes and trust contracts across project HTML pages and Markdown twins", async () => {
       const projectCases = [
         {
           slug: "sentrysearch",
           heading: "# SentrySearch: Threat Research Workspace",
           outcome:
-            "Analysts move from scattered advisories to one reusable threat profile where weak sections, source gaps, and post-vintage 30-day developments are flagged before detections are written.",
+            "Analysts move from scattered advisories to one reusable threat profile where weak sections and source gaps are flagged before detections are written.",
           trust:
-            "Each report keeps its source links attached and marks failed or unevaluated section checks instead of hiding weak coverage. Post-vintage 30-day developments are surfaced alongside saved profiles as separate context rather than rewriting historical reports or disguising inferred threads as direct evidence.",
+            "Each report keeps its source links attached and marks failed or unevaluated section checks instead of hiding weak coverage.",
         },
         {
           slug: "sentrydigest",
           heading: "# SentryDigest: Scheduled Security Briefings",
           outcome:
-            "Analysts start each shift with one deduplicated briefing instead of manually checking dozens of RSS feeds, with quiet sources flagged upfront and follow-up reporting linked across the last 30 days of issues.",
+            "Analysts start each shift with one deduplicated briefing instead of manually checking dozens of RSS feeds, with quiet sources flagged upfront.",
           trust:
-            "Feed health and source links stay visible on every issue, so readers can check what was polled before sharing an item. Bounded 30-day backward connections distinguish exact CVE or URL matches, citation backlinks, and distinctive-entity threads without mutating closed archives or presenting inferred threads as direct source evidence.",
+            "Feed health and source links stay visible on every issue, so readers can check what was polled before sharing an item.",
         },
         {
           slug: "sentryinsight",
           heading: "# SentryInsight: Active Exploitation Reports",
           outcome:
-            "Responders set patching order from one verified exploitation brief that links follow-up CVE and non-CVE citation threads across the prior 30 days of issues without stitching together separate advisories.",
+            "Responders set patching order from one verified exploitation brief without stitching together separate CVE entries and vendor advisories.",
           trust:
-            "Deterministic digest and candidate-fingerprint checks skip model calls when upstream exploitation sources have not changed. Bounded 30-day backward connections keep exact CVE matches and citation backlinks separate from inferred entity threads without rewriting closed archives. If a run fails validation, publishing stops and the last verified report stays live alongside dated archives.",
+            "Deterministic digest and candidate-fingerprint checks skip model calls when upstream exploitation sources have not changed. If a run fails validation, publishing stops and the last verified report stays live alongside dated archives.",
         },
         {
           slug: "grcinsight",
           heading: "# GRCInsight: Regulatory and Compliance Reports",
           outcome:
-            "Compliance teams see which existing controls are affected by new regulatory notices and track cross-control shifts and citation threads across the prior 30 days of issues, with an explicit source manifest and public run history.",
+            "Compliance teams see which existing controls are affected by new regulatory notices, with an explicit source manifest and public run history for every issue.",
           trust:
-            "Deterministic digest and evidence-set checks skip generative synthesis when upstream GRC or primary regulatory sources are unchanged or absent. Bounded 30-day backward connections surface prior cross-control shifts and citation links without altering closed archives or disguising inferred threads as direct regulatory evidence. The public run journal records whether each scheduled build was published, kept as-is, or refused.",
+            "Deterministic digest and evidence-set checks skip generative synthesis when upstream GRC or primary regulatory sources are unchanged or absent. The public run journal records whether each scheduled build was published, kept as-is, or refused.",
         },
       ];
 

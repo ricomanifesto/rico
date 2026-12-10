@@ -169,17 +169,6 @@ const requiredWritingDiagrams = [
   { src: "images/writing/pipeline-pruning-dark-mobile.svg", width: 380, height: 724, theme: "dark", mobile: true },
 ];
 
-const requiredProjectInterfaceDiagrams = [
-  { src: "images/projects/sentrysearch-interface.svg", width: 920, height: 476 },
-  { src: "images/projects/sentrysearch-interface-mobile.svg", width: 460, height: 688 },
-  { src: "images/projects/sentrydigest-interface.svg", width: 920, height: 484 },
-  { src: "images/projects/sentrydigest-interface-mobile.svg", width: 460, height: 736 },
-  { src: "images/projects/sentryinsight-interface.svg", width: 920, height: 484 },
-  { src: "images/projects/sentryinsight-interface-mobile.svg", width: 460, height: 724 },
-  { src: "images/projects/grcinsight-interface.svg", width: 920, height: 504 },
-  { src: "images/projects/grcinsight-interface-mobile.svg", width: 460, height: 768 },
-];
-
 const projectIllustrationAssets = [
   { src: "images/SentrySearch.jpg", width: 2048, height: 1280, maxBytes: 300 * 1024, theme: "light", minMeanBrightness: 180 },
   { src: "images/SentryDigest.jpg", width: 2048, height: 1280, maxBytes: 300 * 1024, theme: "light", minMeanBrightness: 180 },
@@ -239,10 +228,10 @@ for (const brandFile of requiredBrandFiles) {
   }
 }
 
-for (const diagram of [...requiredWritingDiagrams, ...requiredProjectInterfaceDiagrams]) {
+for (const diagram of requiredWritingDiagrams) {
   const diagramPath = path.join(root, "public", diagram.src);
   if (!fs.existsSync(diagramPath)) {
-    failures.push(`${diagram.src}: required diagram SVG exists`);
+    failures.push(`${diagram.src}: required writing diagram SVG exists`);
     continue;
   }
 
@@ -418,9 +407,6 @@ if (!/<picture>[\s\S]*<source(?=[\s\S]*data-theme-media="dark")(?=[\s\S]*media="
   failures.push("project detail pages wrap images in theme-adaptive <picture> with dark and light WebP <source>, JPEG fallback, and fetchpriority=\"high\"");
 }
 
-if (!/<picture class="project-interface-diagram">[\s\S]*<source(?=[\s\S]*media="\(max-width: 680px\)")(?=[\s\S]*srcset=\{project\.page\.interfaceDiagram\.mobileSrc\})[\s\S]*\/>[\s\S]*<img(?=[\s\S]*src=\{project\.page\.interfaceDiagram\.src\})(?=[\s\S]*loading="lazy")(?=[\s\S]*decoding="async")[\s\S]*\/>[\s\S]*<\/picture>/.test(projectDetailPageSource)) {
-  failures.push("project detail pages render responsive <picture class=\"project-interface-diagram\"> cutaway diagrams");
-}
 
 if (!/\{post\.data\.heroImage && \([\s\S]*<div class="writing-article-media">[\s\S]*<picture>[\s\S]*<source(?=[^>]*data-theme-media="dark")(?=[^>]*media="\(prefers-color-scheme: dark\)")(?=[^>]*type="image\/webp")(?=[^>]*srcset=\{post\.data\.heroImage\.darkWebpSrcSet\})(?=[^>]*sizes=)[^>]*\/>[\s\S]*<source(?=[^>]*type="image\/webp")(?=[^>]*srcset=\{post\.data\.heroImage\.webpSrcSet\})(?=[^>]*sizes=)[^>]*\/>[\s\S]*<img(?=[^>]*src=\{post\.data\.heroImage\.src\})(?=[^>]*width=\{post\.data\.heroImage\.width\})(?=[^>]*height=\{post\.data\.heroImage\.height\})(?=[^>]*alt=\{post\.data\.heroImage\.alt\})(?=[^>]*loading="eager")(?=[^>]*decoding="async")(?=[^>]*fetchpriority="high")[^>]*\/>[\s\S]*<\/picture>[\s\S]*<\/div>[\s\S]*\)\}/.test(writingArticlePageSource)) {
   failures.push("writing article pages render optional post.data.heroImage inside .writing-article-media with dark and light WebP <source>, eager JPEG fallback, and fetchpriority=\"high\"");
