@@ -125,94 +125,148 @@ test("omits unread topics from WritingSummary while keeping article keywords and
   );
 });
 
-test("defines techStack once per project and types programmingLanguages uniformly as readonly string[]", () => {
+test("retires tech stack and programming language inventories across data, templates, styles, SVGs, and README", () => {
   const portfolioAst = parseTypeScript("src/content/portfolio.ts");
   const projectInterface = findInterface(portfolioAst, "PortfolioProject");
   const pageDetailsInterface = findInterface(portfolioAst, "ProjectPageDetails");
 
   assert.ok(projectInterface, "PortfolioProject interface must exist");
   assert.ok(pageDetailsInterface, "ProjectPageDetails interface must exist");
-
+  assert.equal(
+    findInterface(portfolioAst, "AboutContent"),
+    null,
+    "src/content/portfolio.ts must not retain obsolete AboutContent interface",
+  );
   assert.ok(
-    getInterfacePropertyNames(projectInterface).includes("techStack"),
-    "PortfolioProject must own techStack",
+    !getInterfacePropertyNames(projectInterface).includes("techStack"),
+    "PortfolioProject must not declare techStack",
   );
   assert.ok(
     !getInterfacePropertyNames(pageDetailsInterface).includes("techStack"),
-    "ProjectPageDetails must not duplicate techStack",
+    "ProjectPageDetails must not declare techStack",
+  );
+  assert.ok(
+    !getInterfacePropertyNames(pageDetailsInterface).includes("programmingLanguages"),
+    "ProjectPageDetails must not declare programmingLanguages",
   );
 
-  const programmingLanguagesProp = getInterfaceProperty(
-    pageDetailsInterface,
-    "programmingLanguages",
-  );
-  assert.ok(programmingLanguagesProp?.type, "ProjectPageDetails must declare programmingLanguages");
-  const programmingLanguagesTypeText = programmingLanguagesProp.type.getText(portfolioAst);
+  const portfolioModule = loadTranspiledModule("src/content/portfolio.ts");
   assert.equal(
-    programmingLanguagesTypeText,
-    "readonly string[]",
-    "ProjectPageDetails.programmingLanguages must be typed uniformly as readonly string[]",
+    "aboutContent" in portfolioModule,
+    false,
+    "src/content/portfolio.ts must not export obsolete aboutContent",
   );
-
-  const { projects } = loadTranspiledModule("src/content/portfolio.ts");
-  assert.ok(Array.isArray(projects) && projects.length > 0, "projects must be a non-empty array");
+  const { projects } = portfolioModule;
+  assert.ok(Array.isArray(projects) && projects.length === 4, "projects must contain the four portfolio projects");
 
   for (const project of projects) {
-    assert.ok(
-      Array.isArray(project.techStack) && project.techStack.length > 0,
-      `${project.page.slug} must define a non-empty techStack`,
-    );
+    assert.equal("techStack" in project, false, `${project.page.slug} must not define techStack`);
+    assert.equal("techStack" in project.page, false, `${project.page.slug} must not define page.techStack`);
     assert.equal(
-      "techStack" in project.page,
+      "programmingLanguages" in project.page,
       false,
-      `${project.page.slug} must not duplicate techStack inside page`,
-    );
-    assert.ok(
-      Array.isArray(project.page.programmingLanguages)
-        && project.page.programmingLanguages.length > 0
-        && project.page.programmingLanguages.every((lang) => typeof lang === "string" && lang.length > 0),
-      `${project.page.slug} programmingLanguages must be a non-empty string array`,
+      `${project.page.slug} must not define page.programmingLanguages`,
     );
   }
+
+  const navigation = loadTranspiledModule("src/content/navigation.ts");
+  const { default: AboutMe } = loadTranspiledModule("src/components/AboutMe.tsx", {
+    react: React,
+    "../content/navigation": navigation,
+  });
+  const aboutMarkup = renderToStaticMarkup(React.createElement(AboutMe));
+  assert.match(aboutMarkup, /<section id="about" aria-labelledby="about-heading"/);
+  assert.match(aboutMarkup, /<h2 id="about-heading"[^>]*>About<\/h2>/);
+  assert.doesNotMatch(aboutMarkup, /<h[13456]\b/i, "About must not introduce subheadings beyond About");
+  assert.doesNotMatch(aboutMarkup, /<(?:ul|ol)\b/i, "About must not render lists");
+  assert.doesNotMatch(
+    aboutMarkup,
+    /Technologies|about-technology|around one rule|The projects below apply that approach/i,
+    "About must omit retired slogans, project previews, and technology lists",
+  );
+  assert.match(
+    aboutMarkup,
+    /I work on threat hunting, detection engineering, and incident response\. When two reports describe the same attack, I want to know whether two teams saw it or both reports point back to the same advisory\./,
+    "About must render the updated personal introduction",
+  );
+  assert.match(
+    aboutMarkup,
+    /Outside of work, I read a lot about geopolitics, security history, and how software shapes decisions under uncertainty\./,
+    "About must preserve the outside reading line",
+  );
+  assert.match(
+    aboutMarkup,
+    /<a(?=[^>]*href="https:\/\/github\.com\/ricomanifesto")(?=[^>]*target="_blank")(?=[^>]*rel="noopener noreferrer")[^>]*>Michael Rico on GitHub<\/a>/,
+    "About must retain the accessible GitHub profile link",
+  );
+  assert.match(
+    aboutMarkup,
+    /<source\s+srcset="\/images\/profile-384\.webp"\s+type="image\/webp"\s*\/?>/i,
+    "About portrait must preserve the WebP source",
+  );
+  assert.match(
+    aboutMarkup,
+    /<img(?=[^>]*src="\/images\/profile\.jpg")(?=[^>]*loading="lazy")(?=[^>]*decoding="async")(?=[^>]*fetchpriority="low")[^>]*\/?>/i,
+    "About portrait must preserve fallback source and low-priority lazy loading",
+  );
+
+  const projectsSection = readSource("src/components/ProjectsSection.tsx");
+  assert.doesNotMatch(
+    projectsSection,
+    /project-card-tech-stack|Built with|\btechStack\b/,
+    "src/components/ProjectsSection.tsx must not render Built with stack lines",
+  );
 
   const projectSlugAstro = readSource("src/pages/projects/[slug].astro");
   assert.doesNotMatch(
     projectSlugAstro,
-    /\bproject\.page\.techStack\b/,
-    "src/pages/projects/[slug].astro must read project.techStack, not project.page.techStack",
-  );
-  assert.match(
-    projectSlugAstro,
-    /\bproject\.techStack\.map\(/,
-    "src/pages/projects/[slug].astro must render technologies from project.techStack",
-  );
-  assert.match(
-    projectSlugAstro,
-    /programmingLanguage:\s*project\.page\.programmingLanguages\.length\s*===\s*1\s*\?\s*project\.page\.programmingLanguages\[0\]\s*:\s*project\.page\.programmingLanguages/,
-    "src/pages/projects/[slug].astro must preserve single-string JSON-LD serialization for single-language projects",
+    /project-detail-tech|programmingLanguage|\btechStack\b|aria-label="Technologies"/,
+    "src/pages/projects/[slug].astro must not render stack lists or programmingLanguage JSON-LD",
   );
 
   const publicMarkdown = readSource("src/lib/public-markdown.ts");
   assert.doesNotMatch(
     publicMarkdown,
-    /\bproject\.page\.techStack\b/,
-    "src/lib/public-markdown.ts must read project.techStack, not project.page.techStack",
+    /Tech stack:|Programming languages:|\btechStack\b|\bprogrammingLanguages\b/,
+    "src/lib/public-markdown.ts must not emit tech stack or programming language lines",
   );
+
+  const stylesheet = readSource("src/index.css");
   assert.doesNotMatch(
-    publicMarkdown,
-    /\bnormalizeProgrammingLanguages\b/,
-    "src/lib/public-markdown.ts must not keep the normalizeProgrammingLanguages union helper",
+    stylesheet,
+    /\.(?:about-technology-grid|about-technology-item|project-card-tech-stack|project-detail-tech)\b/,
+    "src/index.css must not retain obsolete tech stack styles",
   );
-  assert.match(
-    publicMarkdown,
-    /- Tech stack: \$\{project\.techStack\.join\(", "\)\}/,
-    "src/lib/public-markdown.ts must read project.techStack directly",
+
+  for (const [slug, expectedLine, forbiddenTerms] of [
+    ["sentrysearch", "THREAT PROFILES  ·  BINARY RUBRIC", ["FASTAPI", "POSTGRESQL"]],
+    ["sentrydigest", "THREE-HOUR BRIEFINGS  ·  FEED HEALTH", ["TYPESCRIPT", "EFFECT"]],
+    ["sentryinsight", "ACTIVE CVE EXPLOITATION  ·  FAIL-CLOSED", ["PYTHON", "LANGGRAPH"]],
+    ["grcinsight", "CONTROL MAPPING  ·  OUTCOME JOURNAL", ["PYTHON", "FASTAPI"]],
+  ]) {
+    const svg = readSource(`public/brand/projects/${slug}.svg`);
+    const footerLine = svg.match(/<text[^>]*y="510"[^>]*>([^<]+)<\/text>/)?.[1] ?? "";
+    assert.equal(
+      footerLine,
+      expectedLine,
+      `public/brand/projects/${slug}.svg blue footer line must keep only the two descriptive terms`,
+    );
+    for (const term of forbiddenTerms) {
+      assert.doesNotMatch(
+        footerLine,
+        new RegExp(`\\b${term}\\b`, "i"),
+        `public/brand/projects/${slug}.svg must omit ${term} from its footer line`,
+      );
+    }
+  }
+
+  const readme = readSource("README.md");
+  assert.doesNotMatch(
+    readme,
+    /plain-language description,\s*stack,/i,
+    "README.md must not promise a per-project stack listing",
   );
-  assert.match(
-    publicMarkdown,
-    /- Programming languages: \$\{project\.page\.programmingLanguages\.join\(", "\)\}/,
-    "src/lib/public-markdown.ts must read project.page.programmingLanguages directly",
-  );
+  assert.match(readme, /^## Stack$/m, "README.md must preserve its contributor Stack section");
 });
 
 test("renders homepage All writing link only when hasMoreWriting is true", () => {

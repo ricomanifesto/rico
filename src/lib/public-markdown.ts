@@ -239,7 +239,7 @@ export function renderLlmsTxt(
       `Repository: ${project.links.repository.href}`,
     ].join(" | ");
 
-    return `- [${project.page.name}: ${project.title}](${canonicalUrl}) ([Markdown](${markdownUrl})): ${project.description} Tech stack: ${project.techStack.join(", ")}. ${linkDetails}`;
+    return `- [${project.page.name}: ${project.title}](${canonicalUrl}) ([Markdown](${markdownUrl})): ${project.description} ${linkDetails}`;
   });
 
   const evaluationCanonicalUrl = formatMarkdownUrl(toAbsoluteSiteUrl(SENTRYSEARCH_EVALUATION_PATH));
@@ -296,8 +296,6 @@ export function renderProjectMarkdown(project: PortfolioProject): string {
     `- Canonical URL: ${canonicalUrl}`,
     `- Repository: ${project.links.repository.href}`,
     ...(project.links.demo ? [`- Live demo: ${project.links.demo.href}`] : []),
-    `- Tech stack: ${project.techStack.join(", ")}`,
-    `- Programming languages: ${project.page.programmingLanguages.join(", ")}`,
   ];
 
   const evidenceLines = [

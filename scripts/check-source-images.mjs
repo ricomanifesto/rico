@@ -75,14 +75,34 @@ const writingSocialCardFiles = writingSocialCards.map(
 );
 
 const projectSocialCards = [
-  { slug: "sentrysearch", title: "SentrySearch" },
-  { slug: "sentrydigest", title: "SentryDigest" },
-  { slug: "sentryinsight", title: "SentryInsight" },
-  { slug: "grcinsight", title: "GRCInsight" },
+  {
+    slug: "sentrysearch",
+    title: "SentrySearch",
+    footerLine: "THREAT PROFILES  ·  BINARY RUBRIC",
+  },
+  {
+    slug: "sentrydigest",
+    title: "SentryDigest",
+    footerLine: "THREE-HOUR BRIEFINGS  ·  FEED HEALTH",
+  },
+  {
+    slug: "sentryinsight",
+    title: "SentryInsight",
+    footerLine: "ACTIVE CVE EXPLOITATION  ·  FAIL-CLOSED",
+  },
+  {
+    slug: "grcinsight",
+    title: "GRCInsight",
+    footerLine: "CONTROL MAPPING  ·  OUTCOME JOURNAL",
+  },
 ];
 
 const projectSocialCardFiles = projectSocialCards.map(
   ({ slug }) => `brand/projects/${slug}.svg`,
+);
+
+const projectSocialCardFooters = new Map(
+  projectSocialCards.map(({ slug, footerLine }) => [`brand/projects/${slug}.svg`, footerLine]),
 );
 
 const socialCardTitles = new Map([
@@ -112,6 +132,15 @@ for (const relativeCardPath of [...writingSocialCardFiles, ...projectSocialCardF
   }
   if (/#0a192f|#66b2ff/i.test(cardSource)) {
     failures.push(`${cardName} excludes the retired navy and electric-blue palette`);
+  }
+  const expectedFooterLine = projectSocialCardFooters.get(relativeCardPath);
+  if (expectedFooterLine) {
+    const actualFooterLine = cardSource.match(/<text[^>]*y="510"[^>]*>([^<]+)<\/text>/)?.[1] ?? "";
+    if (actualFooterLine !== expectedFooterLine) {
+      failures.push(
+        `${cardName} blue footer line must be "${expectedFooterLine}" without tech stack terms (found "${actualFooterLine}")`,
+      );
+    }
   }
 }
 

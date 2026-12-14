@@ -97,7 +97,6 @@ export default function ProjectsSection() {
                     <span className="project-card-outcome-label">Operator outcome: </span>
                     {project.page.caseStudy.outcome}
                   </p>
-                  <p className="project-card-tech-stack">Built with {project.techStack.join(", ")}.</p>
 
                   <div className="project-card-links">
                     <ProjectActionLink

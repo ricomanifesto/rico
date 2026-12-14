@@ -6,8 +6,6 @@ const projects = [
     name: "SentrySearch",
     slug: "sentrysearch",
     claim: "SentrySearch researches malware, attack tools, and exposed technologies, then builds reports with linked sources, detection ideas, a saved report library, and binary section checks.",
-    techStack: ["Next.js", "TypeScript", "FastAPI", "PostgreSQL", "Supabase", "AWS S3"],
-    programmingLanguage: ["TypeScript", "Python"],
     evidenceHref: "/projects/sentrysearch/llm-evaluation/",
     evidenceExternal: false,
     caseStudy: [
@@ -22,8 +20,6 @@ const projects = [
     name: "SentryDigest",
     slug: "sentrydigest",
     claim: "SentryDigest pulls from monitored security feeds and publishes a scheduled three-hour briefing with UTC timestamps, feed health checks, and an archive of past issues.",
-    techStack: ["TypeScript", "Effect", "Node.js", "RSS", "GitHub Actions"],
-    programmingLanguage: "TypeScript",
     evidenceHref: "https://sentrydigest.ricomanifesto.com/archive/",
     evidenceExternal: true,
     caseStudy: [
@@ -38,8 +34,6 @@ const projects = [
     name: "SentryInsight",
     slug: "sentryinsight",
     claim: "SentryInsight tracks active CVE exploitation in dated reports covering affected products, attack details, and patching priorities. If a new run fails validation, the site keeps the last verified report.",
-    techStack: ["Python", "TypeScript", "Effect", "LangGraph", "Pydantic", "OpenRouter"],
-    programmingLanguage: ["Python", "TypeScript"],
     evidenceHref: "https://sentryinsight.ricomanifesto.com/reports/",
     evidenceExternal: true,
     caseStudy: [
@@ -54,8 +48,6 @@ const projects = [
     name: "GRCInsight",
     slug: "grcinsight",
     claim: "GRCInsight maps regulatory and security updates to common control frameworks, attaches the source list, and logs whether each run was published, kept as-is, or rejected.",
-    techStack: ["Python", "TypeScript", "Effect", "FastAPI", "OpenRouter"],
-    programmingLanguage: ["Python", "TypeScript"],
     evidenceHref: "https://grcinsight.ricomanifesto.com/publication-history/",
     evidenceExternal: true,
     caseStudy: [
@@ -96,9 +88,8 @@ test("shows all project case studies as an editorial desktop sequence", async ({
     await expect(card).toHaveCount(1);
     await expect(card.locator(".project-card-description")).toHaveText(project.claim);
     await expect(card.locator(".project-card-outcome")).toContainText(project.caseStudy[2]);
-    await expect(card.locator(".project-card-tech-stack")).toHaveText(
-      `Built with ${project.techStack.join(", ")}.`,
-    );
+    await expect(card.locator(".project-card-tech-stack")).toHaveCount(0);
+    await expect(card).not.toContainText("Built with");
     const titleLink = card.locator(".project-card-title a");
     await expect(titleLink).toHaveAttribute("href", `/projects/${project.slug}/`);
     await expect(titleLink).not.toHaveAttribute("target", "_blank");
@@ -226,7 +217,6 @@ test("keeps every project action tappable and project copy at readable contrast"
           ".project-card-description",
           ".project-card-outcome",
           ".project-card-outcome-label",
-          ".project-card-tech-stack",
           ".project-action-link",
         ].join(","))).map((element) => ({
           ratio: contrast(getComputedStyle(element).color, background),
@@ -249,7 +239,7 @@ test("keeps meaningful homepage content available before it enters the viewport"
     const selectors = [
       "#about .section-title",
       "#about .about-body-copy",
-      "#about .about-technology-item",
+      "#about .about-profile-link",
       "#projects .section-title",
       "#projects .projects-intro",
       "#projects h3",
@@ -304,14 +294,15 @@ for (const project of projects) {
     await expect(page.locator("main#main-content")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1, name: project.title })).toBeVisible();
     await expect(page.locator(".project-detail-description")).toHaveText(project.claim);
-    await expect(page.locator(".project-detail-tech li")).toHaveText(project.techStack);
+    await expect(page.locator(".project-detail-tech")).toHaveCount(0);
+    await expect(page.getByRole("list", { name: "Technologies" })).toHaveCount(0);
     const structuredData = JSON.parse(
       await page.locator('script[type="application/ld+json"]').textContent(),
     );
     const projectSchema = structuredData["@graph"].find(
       (entry) => entry["@type"] === "SoftwareSourceCode",
     );
-    expect(projectSchema.programmingLanguage).toEqual(project.programmingLanguage);
+    expect(projectSchema).not.toHaveProperty("programmingLanguage");
     const caseStudy = page.getByRole("region", { name: "What this project changes" });
     await expect(caseStudy.getByRole("term")).toHaveText([
       "Built for",

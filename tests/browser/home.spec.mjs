@@ -287,27 +287,85 @@ test("pairs the navbar wordmark with the personal mark", async ({ page }) => {
   expect((await brandLabel.boundingBox())?.height).toBeLessThanOrEqual(24);
 });
 
-test("exposes about technologies as a semantic list", async ({ page }) => {
-  await page.goto("/");
+test("presents About as a compact personal introduction with an aligned portrait across viewports", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/#about");
 
-  const technologies = page.getByRole("list", { name: "Technologies" });
-  await expect(technologies).toBeVisible();
-  await expect(technologies.getByRole("listitem")).toHaveCount(6);
-  await expect(technologies.getByRole("listitem")).toHaveText([
-    "Python",
-    "TypeScript",
-    "Effect",
-    "PostgreSQL",
-    "FastAPI",
-    "LangGraph",
-  ]);
+  const aboutSection = page.getByRole("region", { name: "About" });
+  await expect(aboutSection.getByRole("heading")).toHaveCount(1);
+  await expect(aboutSection.getByRole("heading", { level: 2, name: "About" })).toBeVisible();
+  await expect(aboutSection.getByRole("list")).toHaveCount(0);
+  await expect(aboutSection.getByText(
+    "I work on threat hunting, detection engineering, and incident response. When two reports describe the same attack, I want to know whether two teams saw it or both reports point back to the same advisory.",
+  )).toBeVisible();
+  await expect(aboutSection.getByText(
+    "Outside of work, I read a lot about geopolitics, security history, and how software shapes decisions under uncertainty.",
+  )).toBeVisible();
+  await expect(aboutSection).not.toContainText("around one rule");
+  await expect(aboutSection).not.toContainText("The projects below apply that approach");
 
-  for (const technology of ["Python", "TypeScript", "Effect", "PostgreSQL", "FastAPI", "LangGraph"]) {
-    await expect(technologies.getByText(technology, { exact: true })).toBeVisible();
+  const githubLink = aboutSection.getByRole("link", { name: "Michael Rico on GitHub" });
+  await expect(githubLink).toHaveAttribute("href", "https://github.com/ricomanifesto");
+  await expect(githubLink).toHaveAttribute("target", "_blank");
+  await expect(githubLink).toHaveAttribute("rel", "noopener noreferrer");
+  const githubBox = await githubLink.boundingBox();
+  expect(githubBox).not.toBeNull();
+  expect(githubBox.height).toBeGreaterThanOrEqual(44);
+
+  const portrait = aboutSection.locator("img.about-profile-surface");
+  await portrait.scrollIntoViewIfNeeded();
+  await expect(portrait).toBeVisible();
+  await expect.poll(() => portrait.evaluate((el) => el.complete && el.naturalWidth > 0)).toBe(true);
+
+  const desktopGeometry = await page.evaluate(() => {
+    const heading = document.querySelector("#about #about-heading")?.getBoundingClientRect();
+    const copy = document.querySelector("#about .about-copy")?.getBoundingClientRect();
+    const img = document.querySelector("#about img.about-profile-surface")?.getBoundingClientRect();
+    const link = document.querySelector("#about .about-profile-link")?.getBoundingClientRect();
+    return {
+      heading,
+      copy,
+      img,
+      link,
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    };
+  });
+
+  expect(desktopGeometry.overflow).toBe(0);
+  expect(desktopGeometry.copy.top - desktopGeometry.heading.bottom).toBeLessThanOrEqual(32);
+  expect(desktopGeometry.img.left).toBeGreaterThan(desktopGeometry.copy.right);
+  expect(desktopGeometry.img.left - desktopGeometry.copy.right).toBeLessThanOrEqual(80);
+  expect(Math.abs(desktopGeometry.img.top - desktopGeometry.heading.top)).toBeLessThanOrEqual(24);
+  expect(desktopGeometry.link.top).toBeGreaterThan(desktopGeometry.heading.bottom);
+  expect(Math.abs((desktopGeometry.img.width / desktopGeometry.img.height) - 0.8)).toBeLessThan(0.05);
+
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 320, height: 740 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/#about");
+    await expect(portrait).toBeVisible();
+
+    const mobileGeometry = await page.evaluate(() => {
+      const heading = document.querySelector("#about #about-heading")?.getBoundingClientRect();
+      const copy = document.querySelector("#about .about-copy")?.getBoundingClientRect();
+      const img = document.querySelector("#about img.about-profile-surface")?.getBoundingClientRect();
+      return {
+        heading,
+        copy,
+        img,
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    });
+
+    expect(mobileGeometry.overflow).toBe(0);
+    expect(mobileGeometry.img.top).toBeLessThan(mobileGeometry.copy.top);
+    expect(mobileGeometry.img.bottom).toBeLessThanOrEqual(mobileGeometry.copy.top + 4);
+    expect(mobileGeometry.img.left).toBeGreaterThan(mobileGeometry.heading.right - 2);
+    expect(mobileGeometry.copy.top - mobileGeometry.heading.bottom).toBeLessThanOrEqual(32);
+    expect(Math.abs((mobileGeometry.img.width / mobileGeometry.img.height) - 0.8)).toBeLessThan(0.05);
   }
-
-  await expect(technologies).toHaveCSS("display", "flex");
-  await expect(technologies.getByRole("listitem").first()).toHaveCSS("font-family", /Open Sans/);
 });
 
 test("keeps header social links easy to tap on mobile", async ({ page }) => {
@@ -504,6 +562,12 @@ test("renders visible focus for keyboard navigation controls", async ({ page }) 
     await emailLink.focus();
     await expect(emailLink).toBeFocused();
     await expect(emailLink).toHaveCSS("outline-style", "solid");
+
+    const aboutGithubLink = page.getByRole("link", { name: "Michael Rico on GitHub" });
+    await aboutGithubLink.focus();
+    await expect(aboutGithubLink).toBeFocused();
+    await expect(aboutGithubLink).toHaveCSS("outline-style", "solid");
+    await expect(aboutGithubLink).toHaveCSS("outline-color", expectedOutline);
 
     await page.getByRole("link", { name: "Projects" }).click();
     await page.keyboard.press("Tab");
@@ -1215,30 +1279,26 @@ test("renders the RSS feed as an understandable subscription page", async ({ pag
   expect(rssBox.height).toBeGreaterThanOrEqual(44);
 });
 
-for (const { slug, heading, repository, programmingLanguage } of [
+for (const { slug, heading, repository } of [
   {
     slug: "sentrysearch",
     heading: "Threat Research Workspace",
     repository: "https://github.com/ricomanifesto/SentrySearch",
-    programmingLanguage: ["TypeScript", "Python"],
   },
   {
     slug: "sentrydigest",
     heading: "Scheduled Security Briefings",
     repository: "https://github.com/ricomanifesto/SentryDigest",
-    programmingLanguage: "TypeScript",
   },
   {
     slug: "sentryinsight",
     heading: "Active Exploitation Reports",
     repository: "https://github.com/ricomanifesto/SentryInsight",
-    programmingLanguage: ["Python", "TypeScript"],
   },
   {
     slug: "grcinsight",
     heading: "Regulatory and Compliance Reports",
     repository: "https://github.com/ricomanifesto/GRCInsight",
-    programmingLanguage: ["Python", "TypeScript"],
   },
 ]) {
   test(`serves the ${slug} project route as crawlable HTML`, async ({ page }) => {
@@ -1256,6 +1316,7 @@ for (const { slug, heading, repository, programmingLanguage } of [
       repository,
     );
     await expect(page.getByRole("navigation", { name: "Project navigation" })).toBeVisible();
+    await expect(page.locator(".project-detail-tech")).toHaveCount(0);
 
     const structuredData = JSON.parse(
       await page.locator('script[type="application/ld+json"]').textContent(),
@@ -1269,7 +1330,7 @@ for (const { slug, heading, repository, programmingLanguage } of [
       name: "Michael Rico",
       url: "https://ricomanifesto.com/",
     });
-    expect(projectSchema.programmingLanguage).toEqual(programmingLanguage);
+    expect(projectSchema).not.toHaveProperty("programmingLanguage");
 
     const mainBox = await page.locator("main").boundingBox();
     expect(mainBox).not.toBeNull();
@@ -1383,6 +1444,8 @@ test("supports system theme, explicit toggle persistence, contrast, and 320px la
     { locator: page.locator(".hero-headline"), min: 4.5 },
     { locator: page.locator(".hero-body"), min: 4.5 },
     { locator: page.locator(".hero-links a").first(), min: 4.5 },
+    { locator: page.locator("#about .about-body-copy").first(), min: 4.5 },
+    { locator: page.locator("#about .about-profile-link"), min: 4.5 },
     { locator: page.locator(".footer-copy"), min: 4.5 },
     { locator: toggle, min: 3.0 },
   ]) {
@@ -1400,6 +1463,8 @@ test("supports system theme, explicit toggle persistence, contrast, and 320px la
     { locator: page.locator(".hero-headline"), min: 4.5 },
     { locator: page.locator(".hero-body"), min: 4.5 },
     { locator: page.locator(".hero-links a").first(), min: 4.5 },
+    { locator: page.locator("#about .about-body-copy").first(), min: 4.5 },
+    { locator: page.locator("#about .about-profile-link"), min: 4.5 },
     { locator: page.locator(".footer-copy"), min: 4.5 },
     { locator: toggle, min: 3.0 },
   ]) {

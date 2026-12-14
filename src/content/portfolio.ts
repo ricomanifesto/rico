@@ -38,7 +38,6 @@ export interface ProjectPageDetails {
   readonly slug: string;
   readonly name: string;
   readonly metaDescription: string;
-  readonly programmingLanguages: readonly string[];
   readonly caseStudy: ProjectCaseStudy;
   readonly sampleReport?: ProjectPageLink;
   readonly evidence: ProjectPageLink;
@@ -47,7 +46,6 @@ export interface ProjectPageDetails {
 export interface PortfolioProject {
   readonly title: string;
   readonly description: string;
-  readonly techStack: readonly string[];
   readonly links: {
     readonly repository: ProjectActionLink;
     readonly demo: ProjectActionLink | null;
@@ -55,14 +53,6 @@ export interface PortfolioProject {
   readonly image: ProjectImage;
   readonly page: ProjectPageDetails;
 }
-
-export interface AboutContent {
-  readonly technologies: readonly string[];
-}
-
-export const aboutContent: AboutContent = {
-  technologies: ["Python", "TypeScript", "Effect", "PostgreSQL", "FastAPI", "LangGraph"],
-};
 
 export const projectActionLinkBehavior: ProjectActionLinkBehavior = {
   externalTarget: "_blank",
@@ -73,7 +63,6 @@ export const projects: readonly PortfolioProject[] = [
   {
     title: "Threat Research Workspace",
     description: "SentrySearch researches malware, attack tools, and exposed technologies, then builds reports with linked sources, detection ideas, a saved report library, and binary section checks.",
-    techStack: ["Next.js", "TypeScript", "FastAPI", "PostgreSQL", "Supabase", "AWS S3"],
     links: {
       repository: {
         href: "https://github.com/ricomanifesto/SentrySearch",
@@ -100,7 +89,6 @@ export const projects: readonly PortfolioProject[] = [
       slug: "sentrysearch",
       name: "SentrySearch",
       metaDescription: "SentrySearch builds security profiles with linked sources, saved reports, authenticated library search, detection ideas, and binary section checks.",
-      programmingLanguages: ["TypeScript", "Python"],
       caseStudy: {
         audience: "Threat analysts and detection engineers who want research they can check and reuse.",
         problem: "Notes on malware, attack tools, and exposed software end up scattered across tabs and advisories, making them hard to verify later or turn into detections.",
@@ -122,7 +110,6 @@ export const projects: readonly PortfolioProject[] = [
   {
     title: "Scheduled Security Briefings",
     description: "SentryDigest pulls from monitored security feeds and publishes a scheduled three-hour briefing with UTC timestamps, feed health checks, and an archive of past issues.",
-    techStack: ["TypeScript", "Effect", "Node.js", "RSS", "GitHub Actions"],
     links: {
       repository: {
         href: "https://github.com/ricomanifesto/SentryDigest",
@@ -149,7 +136,6 @@ export const projects: readonly PortfolioProject[] = [
       slug: "sentrydigest",
       name: "SentryDigest",
       metaDescription: "SentryDigest publishes a scheduled three-hour security briefing with UTC timestamps, feed health checks, and an archive of past issues.",
-      programmingLanguages: ["TypeScript"],
       caseStudy: {
         audience: "Security analysts who want a quick, repeatable check on what changed across public feeds.",
         problem: "Useful advisories get buried under duplicate coverage, stale posts, and broken feeds, so morning triage often starts from scratch.",
@@ -166,7 +152,6 @@ export const projects: readonly PortfolioProject[] = [
   {
     title: "Active Exploitation Reports",
     description: "SentryInsight tracks active CVE exploitation in dated reports covering affected products, attack details, and patching priorities. If a new run fails validation, the site keeps the last verified report.",
-    techStack: ["Python", "TypeScript", "Effect", "LangGraph", "Pydantic", "OpenRouter"],
     links: {
       repository: {
         href: "https://github.com/ricomanifesto/SentryInsight",
@@ -193,7 +178,6 @@ export const projects: readonly PortfolioProject[] = [
       slug: "sentryinsight",
       name: "SentryInsight",
       metaDescription: "SentryInsight publishes dated active exploitation reports with CVE sources, archived issues, and automatic retention of the last verified report when a run fails validation.",
-      programmingLanguages: ["Python", "TypeScript"],
       caseStudy: {
         audience: "Threat analysts and incident responders triaging actively exploited vulnerabilities.",
         problem: "CVE records, vendor advisories, and in-the-wild exploitation reports usually live in separate places when teams are trying to set patching order.",
@@ -210,7 +194,6 @@ export const projects: readonly PortfolioProject[] = [
   {
     title: "Regulatory and Compliance Reports",
     description: "GRCInsight maps regulatory and security updates to common control frameworks, attaches the source list, and logs whether each run was published, kept as-is, or rejected.",
-    techStack: ["Python", "TypeScript", "Effect", "FastAPI", "OpenRouter"],
     links: {
       repository: {
         href: "https://github.com/ricomanifesto/GRCInsight",
@@ -237,7 +220,6 @@ export const projects: readonly PortfolioProject[] = [
       slug: "grcinsight",
       name: "GRCInsight",
       metaDescription: "GRCInsight maps regulatory and security updates to control frameworks, attaches source manifests, and logs whether each run was published, kept, or rejected.",
-      programmingLanguages: ["Python", "TypeScript"],
       caseStudy: {
         audience: "Security and compliance teams tracking how regulatory updates affect existing controls.",
         problem: "New regulatory notices and security news rarely spell out which framework controls they touch or whether a report run had enough evidence to publish.",

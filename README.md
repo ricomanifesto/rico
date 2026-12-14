@@ -13,7 +13,7 @@ The home page introduces Michael's work and links to four public projects:
 - [SentryInsight](https://github.com/ricomanifesto/SentryInsight) ([Live](https://sentryinsight.ricomanifesto.com/)): exploitation reports with CVE and source evidence.
 - [GRCInsight](https://github.com/ricomanifesto/GRCInsight) ([Live](https://grcinsight.ricomanifesto.com/)): GRC reports with framework mapping and publication history.
 
-Each project has its own page with a plain-language description, stack, repository, live demo, and evidence link. The shared project data lives in `src/content/portfolio.ts`.
+Each project has its own page with a plain-language description, repository, live demo, and evidence link. The shared project data lives in `src/content/portfolio.ts`.
 
 First-party articles live in `src/content/writing/`. Astro turns them into the writing archive, permanent article pages, RSS feed, sitemap entries, and structured metadata.
 

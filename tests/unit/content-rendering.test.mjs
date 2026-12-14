@@ -230,25 +230,26 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(llms.includes("(2026-01-02): Benign punctuation and Markdown formatting."));
       assert.ok(!llms.includes(draftSlug), "draft writing entries are excluded from /llms.txt");
       assert.ok(!llms.includes("Unpublished Draft Note"), "draft writing titles are excluded from /llms.txt");
+      assert.doesNotMatch(llms, /Tech stack:|Programming languages:/i);
       assert.doesNotMatch(llms, /\u2014|&mdash;|&#8212;|&#x2014;/i);
       assert.doesNotMatch(llms, /source-backed|CVE-backed|code-backed|framework-mapped|vercel\.app|pages\.dev|workers\.dev/i);
       assert.deepEqual(findExcludedMarkers(llms), []);
     });
 
-    await t.test("emits static Markdown twins for SentrySearch, single-language projects, and the evaluation case study", async () => {
+    await t.test("emits static Markdown twins for projects and the evaluation case study without stack inventories", async () => {
       const sentrySearchMd = await readFile(join(output, "projects", "sentrysearch.md"), "utf8");
       assert.ok(sentrySearchMd.startsWith("# SentrySearch: Threat Research Workspace\n"));
       assert.ok(sentrySearchMd.includes("Canonical URL: https://ricomanifesto.com/projects/sentrysearch/"));
       assert.ok(sentrySearchMd.includes("Repository: https://github.com/ricomanifesto/SentrySearch"));
       assert.ok(sentrySearchMd.includes("Live demo: https://sentrysearch.ricomanifesto.com/"));
-      assert.ok(sentrySearchMd.includes("Tech stack: Next.js, TypeScript, FastAPI, PostgreSQL, Supabase, AWS S3"));
-      assert.ok(sentrySearchMd.includes("Programming languages: TypeScript, Python"));
+      assert.ok(sentrySearchMd.includes("exposed technologies"));
+      assert.doesNotMatch(sentrySearchMd, /Tech stack:|Programming languages:/i);
       assert.ok(sentrySearchMd.includes("https://ricomanifesto.com/projects/sentrysearch/llm-evaluation/"));
       assert.doesNotMatch(sentrySearchMd, /\u2014|&mdash;|&#8212;|&#x2014;/i);
 
       const sentryDigestMd = await readFile(join(output, "projects", "sentrydigest.md"), "utf8");
       assert.ok(sentryDigestMd.startsWith("# SentryDigest: Scheduled Security Briefings\n"));
-      assert.ok(sentryDigestMd.includes("Programming languages: TypeScript\n"));
+      assert.doesNotMatch(sentryDigestMd, /Tech stack:|Programming languages:/i);
       assert.doesNotMatch(sentryDigestMd, /\u2014|&mdash;|&#8212;|&#x2014;/i);
 
       const evaluationMd = await readFile(join(output, "projects", "sentrysearch", "llm-evaluation.md"), "utf8");
@@ -269,9 +270,17 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(evaluationHtml.includes("<h2>What this solves in practice</h2>"));
       const indexHtml = await readFile(join(output, "index.html"), "utf8");
       assert.ok(!indexHtml.includes('type="text/markdown"'));
+      const aboutSection = indexHtml.match(/<section[^>]*id="about"[\s\S]*?<\/section>/)?.[0] ?? "";
+      assert.match(aboutSection, /I work on threat hunting, detection engineering, and incident response\./);
+      assert.match(aboutSection, /Outside of work, I read a lot about geopolitics, security history, and how software shapes decisions under uncertainty\./);
+      assert.match(
+        aboutSection,
+        /<a(?=[^>]*href="https:\/\/github\.com\/ricomanifesto")(?=[^>]*target="_blank")(?=[^>]*rel="noopener noreferrer")[^>]*>Michael Rico on GitHub<\/a>/,
+      );
+      assert.doesNotMatch(aboutSection, /aria-label="Technologies"|about-technology|<ul\b|around one rule|The projects below apply that approach/i);
       const selectedWorkSection = indexHtml.match(/<section[^>]*id="projects"[\s\S]*?<\/section>/)?.[0] ?? "";
       assert.ok(selectedWorkSection.includes('data-contract="Portfolio.SelectedWork.v1"'));
-      assert.doesNotMatch(selectedWorkSection, /Connected workflow|projects-pipeline|<ol\b/i);
+      assert.doesNotMatch(selectedWorkSection, /Connected workflow|projects-pipeline|<ol\b|project-card-tech-stack|\bBuilt with\b/i);
       const projectsIntroMatch = selectedWorkSection.match(/<p[^>]*class="projects-intro"[^>]*>([\s\S]*?)<\/p>/);
       assert.ok(projectsIntroMatch, "Selected work section renders the compact projects-intro paragraph");
       const projectsIntroHtml = projectsIntroMatch[1];
@@ -345,11 +354,13 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
         assert.ok(projectMd.startsWith(`${heading}\n`));
         assert.ok(projectMd.includes(`- The outcome: ${outcome}\n`));
         assert.ok(projectMd.includes(`- Why it can be trusted: ${trust}\n`));
+        assert.doesNotMatch(projectMd, /Tech stack:|Programming languages:/i);
 
         const projectHtml = await readFile(join(output, "projects", slug, "index.html"), "utf8");
         assert.ok(
           projectHtml.includes(`<link rel="alternate" type="text/markdown" title="Markdown version" href="/projects/${slug}.md">`),
         );
+        assert.doesNotMatch(projectHtml, /project-detail-tech|aria-label="Technologies"|programmingLanguage/i);
         assert.match(
           projectHtml,
           new RegExp(`<dt>The outcome<\\/dt>\\s*<dd>${escapedOutcome}<\\/dd>`),

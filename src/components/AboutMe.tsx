@@ -1,26 +1,27 @@
-import { aboutContent } from "../content/portfolio";
 import { githubProfileLink, socialLinkBehavior } from "../content/navigation";
 
 export default function AboutMe() {
   return (
     <section id="about" aria-labelledby="about-heading" className="portfolio-section">
       <div className="about-content">
-        <h2 id="about-heading" className="section-title">
-          About
-        </h2>
-
         <div className="about-layout">
+          <h2 id="about-heading" className="section-title about-section-title">
+            About
+          </h2>
+
           <div className="about-copy">
             <p className="about-body-copy about-body-spaced">
-              I build security tools around one rule: a finding is only useful if someone else can check how you got it. My work spans proactive threat hunting, detection engineering, automation, and incident readiness and response.
+              I work on threat hunting, detection engineering, and incident response. When two
+              reports describe the same attack, I want to know whether two teams saw it or both
+              reports point back to the same advisory.
             </p>
 
-            <p className="about-body-copy about-body-spaced">
-              The projects below apply that approach to threat research, security briefings, exploitation tracking, and compliance reporting. Each one keeps its inputs visible so you can verify a result before acting on it.
+            <p className="about-body-copy">
+              Outside of work, I read a lot about geopolitics, security history, and how software
+              shapes decisions under uncertainty.
             </p>
 
-            <p className="about-body-copy about-body-spaced">
-              See{" "}
+            <p className="about-profile-action">
               <a
                 href={githubProfileLink.href}
                 target={socialLinkBehavior.externalTarget}
@@ -28,27 +29,7 @@ export default function AboutMe() {
                 className="about-profile-link"
               >
                 Michael Rico on GitHub
-              </a>{" "}
-              for public code and project evidence.
-            </p>
-
-            <ul
-              aria-label="Technologies"
-              role="list"
-              className="about-technology-grid"
-            >
-              {aboutContent.technologies.map((tech) => (
-                <li
-                  key={tech}
-                  className="about-technology-item"
-                >
-                  <span className="about-technology-label">{tech}</span>
-                </li>
-              ))}
-            </ul>
-
-            <p className="about-body-copy">
-              Outside of work, I read a lot about geopolitics, security history, and how software shapes decisions under uncertainty.
+              </a>
             </p>
           </div>
 

@@ -101,8 +101,6 @@ const projectPages = [
     title: "Threat Research Workspace",
     claim: "SentrySearch researches malware, attack tools, and exposed technologies, then builds reports with linked sources, detection ideas, a saved report library, and binary section checks.",
     trust: "Each report keeps its source links attached and marks failed or unevaluated section checks instead of hiding weak coverage.",
-    techStack: ["Next.js", "TypeScript", "FastAPI", "PostgreSQL", "Supabase", "AWS S3"],
-    programmingLanguage: ["TypeScript", "Python"],
     repository: "https://github.com/ricomanifesto/SentrySearch",
     evidence: "/projects/sentrysearch/llm-evaluation/",
   },
@@ -112,8 +110,6 @@ const projectPages = [
     title: "Scheduled Security Briefings",
     claim: "SentryDigest pulls from monitored security feeds and publishes a scheduled three-hour briefing with UTC timestamps, feed health checks, and an archive of past issues.",
     trust: "Feed health and source links stay visible on every issue, so readers can check what was polled before sharing an item.",
-    techStack: ["TypeScript", "Effect", "Node.js", "RSS", "GitHub Actions"],
-    programmingLanguage: "TypeScript",
     repository: "https://github.com/ricomanifesto/SentryDigest",
     evidence: "https://sentrydigest.ricomanifesto.com/archive/",
   },
@@ -123,8 +119,6 @@ const projectPages = [
     title: "Active Exploitation Reports",
     claim: "SentryInsight tracks active CVE exploitation in dated reports covering affected products, attack details, and patching priorities. If a new run fails validation, the site keeps the last verified report.",
     trust: "Deterministic digest and candidate-fingerprint checks skip model calls when upstream exploitation sources have not changed. If a run fails validation, publishing stops and the last verified report stays live alongside dated archives.",
-    techStack: ["Python", "TypeScript", "Effect", "LangGraph", "Pydantic", "OpenRouter"],
-    programmingLanguage: ["Python", "TypeScript"],
     repository: "https://github.com/ricomanifesto/SentryInsight",
     evidence: "https://sentryinsight.ricomanifesto.com/reports/",
   },
@@ -134,8 +128,6 @@ const projectPages = [
     title: "Regulatory and Compliance Reports",
     claim: "GRCInsight maps regulatory and security updates to common control frameworks, attaches the source list, and logs whether each run was published, kept as-is, or rejected.",
     trust: "Deterministic digest and evidence-set checks skip generative synthesis when upstream GRC or primary regulatory sources are unchanged or absent. The public run journal records whether each scheduled build was published, kept as-is, or refused.",
-    techStack: ["Python", "TypeScript", "Effect", "FastAPI", "OpenRouter"],
-    programmingLanguage: ["Python", "TypeScript"],
     repository: "https://github.com/ricomanifesto/GRCInsight",
     evidence: "https://grcinsight.ricomanifesto.com/publication-history/",
   },
@@ -175,7 +167,6 @@ const forbiddenEmDashMarkers = [
   { label: "&#8212;", pattern: /&#8212;/ },
   { label: "&#x2014;", pattern: /&#x2014;/i },
 ];
-const aboutTechnologies = ["Python", "TypeScript", "Effect", "PostgreSQL", "FastAPI", "LangGraph"];
 const sentrySearchCaseStudy = {
   path: join("projects", "sentrysearch", "llm-evaluation", "index.html"),
   url: `${siteUrl}/projects/sentrysearch/llm-evaluation/`,
@@ -548,7 +539,7 @@ if (existsSync(indexPath)) {
 
   const indexVisibleText = visibleText(index);
 
-  for (const { slug, name, title, claim, techStack } of projectPages) {
+  for (const { slug, name, title, claim } of projectPages) {
     if (index.includes(`aria-label="Inspect ${name} evidence"`)
       || index.includes(`aria-label="Read ${name} case study"`)) {
       failures.push(`Built index still shows retired ${slug} evidence or legacy case-study links`);
@@ -569,10 +560,10 @@ if (existsSync(indexPath)) {
     if (!index.includes(claim)) {
       failures.push(`Built index is missing current ${slug} claim`);
     }
-    const expectedStack = `Built with ${techStack.join(", ")}.`;
-    if (!indexVisibleText.includes(expectedStack)) {
-      failures.push(`Built index is missing current ${slug} technology stack: ${expectedStack}`);
-    }
+  }
+
+  if (index.includes("project-card-tech-stack") || /\bBuilt with\b/.test(indexVisibleText)) {
+    failures.push("Built index unexpectedly retains project tech stack lines");
   }
 
   for (const marker of retiredProjectMarkers) {
@@ -581,16 +572,22 @@ if (existsSync(indexPath)) {
     }
   }
 
-  const aboutTechnologyLists = Array.from(
-    index.matchAll(/<ul[^>]*aria-label="Technologies"[^>]*>([\s\S]*?)<\/ul>/g),
-    (match) => Array.from(
-      match[1].matchAll(/<li[^>]*>[\s\S]*?<span[^>]*>([^<]+)<\/span>[\s\S]*?<\/li>/g),
-      (item) => item[1],
-    ),
-  );
-  if (aboutTechnologyLists.length !== 1
-    || JSON.stringify(aboutTechnologyLists[0]) !== JSON.stringify(aboutTechnologies)) {
-    failures.push("Built index About technologies do not match the current public stack contract");
+  const aboutSectionHtml = index.match(/<section[^>]*id="about"[\s\S]*?<\/section>/)?.[0] ?? "";
+  if (!aboutSectionHtml) {
+    failures.push("Built index is missing the #about section");
+  } else {
+    if (/aria-label="Technologies"|about-technology|<ul\b|around one rule|The projects below apply that approach/i.test(aboutSectionHtml)) {
+      failures.push("Built index About section retains retired copy or technology list markup");
+    }
+    for (const [label, expected] of [
+      ["About intro copy", "I work on threat hunting, detection engineering, and incident response."],
+      ["About outside reading copy", "Outside of work, I read a lot about geopolitics, security history, and how software shapes decisions under uncertainty."],
+      ["About GitHub profile link", "Michael Rico on GitHub"],
+    ]) {
+      if (!aboutSectionHtml.includes(expected)) {
+        failures.push(`Built index is missing ${label}`);
+      }
+    }
   }
 
   for (const { name } of projectPages) {
@@ -950,6 +947,10 @@ if (existsSync(llmsPath)) {
       failures.push(`llms.txt contains retired project marker: ${marker}`);
     }
   }
+
+  if (/Tech stack:|Programming languages:/i.test(llmsOutput)) {
+    failures.push("llms.txt unexpectedly contains tech stack or programming language listings");
+  }
 }
 
 const publishedWritingArticlePaths = walkFiles(join(dist, "writing"))
@@ -1117,7 +1118,7 @@ if (existsSync(caseStudyMarkdownPath)) {
   }
 }
 
-for (const { slug, name, title, claim, trust, techStack, programmingLanguage, repository, evidence } of projectPages) {
+for (const { slug, name, title, claim, trust, repository, evidence } of projectPages) {
   const projectPath = join(dist, "projects", slug, "index.html");
 
   if (!existsSync(projectPath)) {
@@ -1170,13 +1171,8 @@ for (const { slug, name, title, claim, trust, techStack, programmingLanguage, re
     observedSurfaceContracts.add("Portfolio.EvidenceLink.v1");
   }
 
-  const projectStackItems = Array.from(
-    projectPage.matchAll(/<ul class="project-detail-tech"[^>]*>([\s\S]*?)<\/ul>/g),
-    (match) => Array.from(match[1].matchAll(/<li>([^<]+)<\/li>/g), (item) => item[1]),
-  );
-  if (projectStackItems.length !== 1
-    || JSON.stringify(projectStackItems[0]) !== JSON.stringify(techStack)) {
-    failures.push(`${slug} project page technology stack does not match its current contract`);
+  if (projectPage.includes("project-detail-tech") || projectPage.includes('aria-label="Technologies"')) {
+    failures.push(`${slug} project page unexpectedly retains technology stack markup`);
   }
 
   const projectStructuredDataMatch = projectPage.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
@@ -1185,8 +1181,10 @@ for (const { slug, name, title, claim, trust, techStack, programmingLanguage, re
       (entry) => entry["@type"] === "SoftwareSourceCode",
     )
     : null;
-  if (JSON.stringify(projectSchema?.programmingLanguage) !== JSON.stringify(programmingLanguage)) {
-    failures.push(`${slug} project page structured programmingLanguage does not match its current contract`);
+  if (!projectSchema || projectSchema.codeRepository !== repository) {
+    failures.push(`${slug} project page structured SoftwareSourceCode metadata is missing or mismatched`);
+  } else if ("programmingLanguage" in projectSchema) {
+    failures.push(`${slug} project page structured data unexpectedly retains programmingLanguage`);
   }
 
   for (const marker of retiredProjectMarkers) {
@@ -1199,23 +1197,22 @@ for (const { slug, name, title, claim, trust, techStack, programmingLanguage, re
   if (existsSync(projectMarkdownPath)) {
     const projectMarkdown = readFileSync(projectMarkdownPath, "utf8");
     const expectedEvidenceUrl = evidence.startsWith("/") ? `${siteUrl}${evidence}` : evidence;
-    const expectedLanguages = Array.isArray(programmingLanguage)
-      ? programmingLanguage.join(", ")
-      : programmingLanguage;
 
     for (const [label, expected] of [
       ["heading", `# ${name}: ${title}`],
       ["canonical URL", `Canonical URL: ${expectedCanonical}`],
       ["repository link", `Repository: ${repository}`],
       ["current project claim", claim],
-      ["technology stack", `Tech stack: ${techStack.join(", ")}`],
-      ["programming languages", `Programming languages: ${expectedLanguages}`],
       ...(trust ? [["current trust contract", `- Why it can be trusted: ${trust}`]] : []),
       ["evidence link", expectedEvidenceUrl],
     ]) {
       if (!projectMarkdown.includes(expected)) {
         failures.push(`${slug} project Markdown twin is missing ${label}`);
       }
+    }
+
+    if (/Tech stack:|Programming languages:/i.test(projectMarkdown)) {
+      failures.push(`${slug} project Markdown twin unexpectedly contains tech stack or programming language lines`);
     }
 
     if (projectMarkdown.includes("<picture")) {
