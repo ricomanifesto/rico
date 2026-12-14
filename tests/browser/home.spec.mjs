@@ -353,6 +353,25 @@ test("keeps mobile opening lines compact and balanced without overflow", async (
   }
 });
 
+test("keeps mobile opening links in view at 320x640 with wider paragraph metrics", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  await page.addStyleTag({
+    content: "#intro .hero-introduction, #intro .hero-body { letter-spacing: 0.03em; }",
+  });
+
+  const introLinks = page.locator("#intro .hero-links a");
+  await expect(introLinks).toHaveCount(3);
+  for (const link of await introLinks.all()) {
+    await expect(link).toBeVisible();
+    const box = await link.boundingBox();
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.y + box.height).toBeLessThanOrEqual(640);
+  }
+});
+
 test("pairs the navbar wordmark with the personal mark", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
