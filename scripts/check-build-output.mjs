@@ -30,7 +30,7 @@ const newsletterWritingPost = {
     stem: "evening-notes",
     width: 2048,
     height: 1280,
-    alt: "Three notes in green, terracotta, and gold tucked into one stone envelope.",
+    alt: "Isometric stone model where one origin block splits into five echoed channels that reconverge through a sluice gate into a stone envelope holding jade, terracotta, ochre, and slate-cobalt notes.",
   },
   newsletterUrl: "https://newsletter.ricomanifesto.com/",
   newsletterPrivacyUrl: "https://newsletter.ricomanifesto.com/privacy/",

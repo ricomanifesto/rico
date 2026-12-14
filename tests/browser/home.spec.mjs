@@ -973,7 +973,7 @@ test("serves the newsletter announcement article with metadata and subscribe lin
 
 test("renders the newsletter announcement lead artwork across dark/light theme switching and zero-JS", async ({ page, browser, baseURL }) => {
   const route = "/writing/how-one-security-report-can-look-like-five/";
-  const expectedAlt = "Three notes in green, terracotta, and gold tucked into one stone envelope.";
+  const expectedAlt = "Isometric stone model where one origin block splits into five echoed channels that reconverge through a sluice gate into a stone envelope holding jade, terracotta, ochre, and slate-cobalt notes.";
   const darkPattern = /\/images\/writing\/evening-notes-dark-(?:640|1280)\.webp$/;
   const lightPattern = /\/images\/writing\/evening-notes-(?:640|1280)\.webp$/;
 

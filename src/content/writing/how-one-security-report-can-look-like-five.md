@@ -17,7 +17,7 @@ heroImage:
   darkWebpSrcSet: /images/writing/evening-notes-dark-640.webp 640w, /images/writing/evening-notes-dark-1280.webp 1280w
   width: 2048
   height: 1280
-  alt: Three notes in green, terracotta, and gold tucked into one stone envelope.
+  alt: Isometric stone model where one origin block splits into five echoed channels that reconverge through a sluice gate into a stone envelope holding jade, terracotta, ochre, and slate-cobalt notes.
 draft: false
 ---
 

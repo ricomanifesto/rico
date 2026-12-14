@@ -430,7 +430,7 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(newsletterMedia.includes("/images/writing/evening-notes-dark-640.webp"));
       assert.ok(newsletterMedia.includes("/images/writing/evening-notes-640.webp"));
       assert.ok(newsletterMedia.includes("/images/writing/evening-notes.jpg"));
-      assert.ok(newsletterMedia.includes('alt="Three notes in green, terracotta, and gold tucked into one stone envelope."'));
+      assert.ok(newsletterMedia.includes('alt="Isometric stone model where one origin block splits into five echoed channels that reconverge through a sluice gate into a stone envelope holding jade, terracotta, ochre, and slate-cobalt notes."'));
       assert.ok(newsletterHtml.includes('<link rel="canonical" href="https://ricomanifesto.com/writing/how-one-security-report-can-look-like-five/">'));
       assert.ok(newsletterHtml.includes("<h1>How One Security Report Can Look Like Five</h1>"));
       assert.ok(newsletterMd.startsWith("# How One Security Report Can Look Like Five\n"));
