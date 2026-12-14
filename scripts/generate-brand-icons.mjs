@@ -30,6 +30,7 @@ const projectIllustrations = [
 
 const writingIllustrations = [
   "causal-state-ledger",
+  "evening-notes",
 ];
 
 const illustrationGroups = [

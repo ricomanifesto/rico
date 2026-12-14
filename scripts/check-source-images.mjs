@@ -193,6 +193,8 @@ const allProjectIllustrationAssets = [
 const writingIllustrationAssets = [
   { src: "images/writing/causal-state-ledger.jpg", width: 2048, height: 1280, maxBytes: 300 * 1024, theme: "light", minMeanBrightness: 180 },
   { src: "images/writing/causal-state-ledger-dark.jpg", width: 2048, height: 1280, maxBytes: 300 * 1024, theme: "dark", maxMeanBrightness: 85 },
+  { src: "images/writing/evening-notes.jpg", width: 2048, height: 1280, maxBytes: 300 * 1024, theme: "light", minMeanBrightness: 180 },
+  { src: "images/writing/evening-notes-dark.jpg", width: 2048, height: 1280, maxBytes: 300 * 1024, theme: "dark", maxMeanBrightness: 85 },
 ];
 
 const allEditorialIllustrationAssets = [

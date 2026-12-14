@@ -24,6 +24,12 @@ const newsletterWritingPost = {
   updatedAt: "2026-12-14",
   imagePath: "/images/writing/sending-out-my-security-notes.png",
   imageAlt: "Calm editorial header card for Sending Out My Security Notes on Rico Manifesto.",
+  heroImage: {
+    stem: "evening-notes",
+    width: 2048,
+    height: 1280,
+    alt: "Three notes in green, terracotta, and gold tucked into one stone envelope.",
+  },
   newsletterUrl: "https://newsletter.ricomanifesto.com/",
   newsletterPrivacyUrl: "https://newsletter.ricomanifesto.com/privacy/",
 };
@@ -280,6 +286,12 @@ requireFile(
   join(dist, newsletterWritingPost.imagePath.replace(/^\//, "")),
   "newsletter announcement social image",
 );
+for (const suffix of [".jpg", "-640.webp", "-1280.webp", "-dark.jpg", "-dark-640.webp", "-dark-1280.webp"]) {
+  requireFile(
+    join(dist, "images", "writing", `${newsletterWritingPost.heroImage.stem}${suffix}`),
+    `newsletter announcement lead artwork ${newsletterWritingPost.heroImage.stem}${suffix}`,
+  );
+}
 requireFile(join(dist, architectureWritingPost.path), "architecture field note writing article");
 requireFile(
   join(dist, architectureWritingPost.markdownPath),
@@ -729,14 +741,28 @@ if (existsSync(newsletterWritingPostPath)) {
     }
   }
 
-  if (article.includes("writing-article-media")) {
-    failures.push("Newsletter announcement article unexpectedly renders writing-article-media");
+  const newsletterMediaMatch = article.match(/<div class="writing-article-media">[\s\S]*?<\/div>/);
+  const { stem, width, height, alt } = newsletterWritingPost.heroImage;
+  const escapedStem = escapeRegExp(stem);
+  const newsletterHeroPattern = new RegExp(
+    `<picture>\\s*`
+    + `<source(?=[^>]*data-theme-media="dark")(?=[^>]*media="\\(prefers-color-scheme: dark\\)")(?=[^>]*type="image/webp")(?=[^>]*srcset="/images/writing/${escapedStem}-dark-640\\.webp 640w, /images/writing/${escapedStem}-dark-1280\\.webp 1280w")(?=[^>]*sizes="[^"]+")[^>]*>\\s*`
+    + `<source(?=[^>]*type="image/webp")(?=[^>]*srcset="/images/writing/${escapedStem}-640\\.webp 640w, /images/writing/${escapedStem}-1280\\.webp 1280w")(?=[^>]*sizes="[^"]+")[^>]*>\\s*`
+    + `<img(?=[^>]*src="/images/writing/${escapedStem}\\.jpg")(?=[^>]*width="${width}")(?=[^>]*height="${height}")(?=[^>]*alt="${escapeRegExp(alt)}")(?=[^>]*loading="eager")(?=[^>]*decoding="async")(?=[^>]*fetchpriority="high")[^>]*>\\s*`
+    + `</picture>`,
+  );
+  if (!newsletterMediaMatch || !newsletterHeroPattern.test(newsletterMediaMatch[0])) {
+    failures.push('Newsletter announcement article is missing class="writing-article-media" with dark and light evening-notes WebP sources and eager JPEG fallback');
   }
 }
 
 const newsletterWritingMarkdownPath = join(dist, newsletterWritingPost.markdownPath);
 if (existsSync(newsletterWritingMarkdownPath)) {
   const markdown = readFileSync(newsletterWritingMarkdownPath, "utf8");
+
+  if (markdown.includes("<picture")) {
+    failures.push("Newsletter announcement Markdown twin unexpectedly contains raw <picture HTML");
+  }
 
   for (const [label, expected] of [
     ["updated date", `Updated: ${newsletterWritingPost.updatedAt}`],

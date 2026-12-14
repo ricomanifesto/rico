@@ -1,5 +1,18 @@
 import { expect, test } from "@playwright/test";
 
+async function expectDecodedSrc(img, pattern) {
+  await img.scrollIntoViewIfNeeded();
+  await expect.poll(() => img.evaluate((el) => ({
+    complete: el.complete,
+    naturalWidth: el.naturalWidth,
+    currentSrc: el.currentSrc,
+  }))).toMatchObject({
+    complete: true,
+    currentSrc: expect.stringMatching(pattern),
+  });
+  expect(await img.evaluate((el) => el.naturalWidth)).toBeGreaterThan(0);
+}
+
 test("renders the complete personal heading in initial HTML", async ({ request }) => {
   const response = await request.get("/");
   const html = await response.text();
@@ -775,6 +788,83 @@ test("serves the newsletter announcement article with metadata and subscribe lin
   expect(viewportMetrics.scrollWidth).toBe(viewportMetrics.clientWidth);
 });
 
+test("renders the newsletter announcement lead artwork across dark/light theme switching and zero-JS", async ({ page, browser, baseURL }) => {
+  const route = "/writing/sending-out-my-security-notes/";
+  const expectedAlt = "Three notes in green, terracotta, and gold tucked into one stone envelope.";
+  const darkPattern = /\/images\/writing\/evening-notes-dark-(?:640|1280)\.webp$/;
+  const lightPattern = /\/images\/writing\/evening-notes-(?:640|1280)\.webp$/;
+
+  await page.emulateMedia({ colorScheme: "dark" });
+
+  for (const viewport of [
+    { width: 1280, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    const response = await page.goto(route);
+    expect(response?.status()).toBe(200);
+
+    await expect(page.locator("astro-island")).toHaveCount(0);
+    const media = page.locator(".writing-article-media");
+    await expect(media).toHaveCount(1);
+    const picture = media.locator("picture");
+    await expect(picture.locator('source[data-theme-media="dark"]')).toHaveAttribute(
+      "srcset",
+      "/images/writing/evening-notes-dark-640.webp 640w, /images/writing/evening-notes-dark-1280.webp 1280w",
+    );
+    await expect(picture.locator("source:not([data-theme-media])")).toHaveAttribute(
+      "srcset",
+      "/images/writing/evening-notes-640.webp 640w, /images/writing/evening-notes-1280.webp 1280w",
+    );
+
+    const heroImg = picture.locator("img");
+    await expect(heroImg).toBeVisible();
+    await expect(heroImg).toHaveAttribute("src", "/images/writing/evening-notes.jpg");
+    await expect(heroImg).toHaveAttribute("width", "2048");
+    await expect(heroImg).toHaveAttribute("height", "1280");
+    await expect(heroImg).toHaveAttribute("alt", expectedAlt);
+    await expect(heroImg).toHaveAttribute("loading", "eager");
+    await expect(heroImg).toHaveAttribute("decoding", "async");
+    await expect(heroImg).toHaveAttribute("fetchpriority", "high");
+
+    await expectDecodedSrc(heroImg, darkPattern);
+
+    await page.locator("#theme-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expectDecodedSrc(heroImg, lightPattern);
+
+    await page.locator("#theme-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expectDecodedSrc(heroImg, darkPattern);
+
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+    ).toBe(0);
+  }
+
+  for (const { colorScheme, expectedPattern } of [
+    { colorScheme: "light", expectedPattern: lightPattern },
+    { colorScheme: "dark", expectedPattern: darkPattern },
+  ]) {
+    const noJsContext = await browser.newContext({
+      baseURL,
+      colorScheme,
+      javaScriptEnabled: false,
+      viewport: { width: 390, height: 844 },
+    });
+    try {
+      const noJsPage = await noJsContext.newPage();
+      const response = await noJsPage.goto(route);
+      expect(response?.status()).toBe(200);
+      const heroImg = noJsPage.locator(".writing-article-media picture img");
+      await expect(heroImg).toBeVisible();
+      await expectDecodedSrc(heroImg, expectedPattern);
+    } finally {
+      await noJsContext.close();
+    }
+  }
+});
+
 test("renders the architecture field note with adaptive dark/light surface, lead media, 4-way causal diagrams, and zero-JS support", async ({ page, browser, baseURL }) => {
   const route = "/writing/what-overwriting-state-hid-in-my-security-tools/";
   const expectedStems = ["causal-state-binding", "pipeline-pruning"];
@@ -818,19 +908,6 @@ test("renders the architecture field note with adaptive dark/light surface, lead
     const bgLum = relativeLuminance(background);
     return (Math.max(fgLum, bgLum) + 0.05) / (Math.min(fgLum, bgLum) + 0.05);
   });
-
-  const expectDecodedSrc = async (img, pattern) => {
-    await img.scrollIntoViewIfNeeded();
-    await expect.poll(() => img.evaluate((el) => ({
-      complete: el.complete,
-      naturalWidth: el.naturalWidth,
-      currentSrc: el.currentSrc,
-    }))).toMatchObject({
-      complete: true,
-      currentSrc: expect.stringMatching(pattern),
-    });
-    expect(await img.evaluate((el) => el.naturalWidth)).toBeGreaterThan(0);
-  };
 
   for (const { viewport, darkSuffix, lightSuffix, checkContrast } of [
     {
@@ -939,9 +1016,6 @@ test("renders the architecture field note with adaptive dark/light surface, lead
       await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
     ).toBe(0);
   }
-
-  await page.goto("/writing/sending-out-my-security-notes/");
-  await expect(page.locator(".writing-article-media")).toHaveCount(0);
 
   for (const { colorScheme, expectedBg, expectedSuffix } of [
     { colorScheme: "light", expectedBg: "rgb(250, 248, 243)", expectedSuffix: "-mobile.svg" },

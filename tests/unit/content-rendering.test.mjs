@@ -398,6 +398,10 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
         join(output, "writing", "what-overwriting-state-hid-in-my-security-tools.md"),
         "utf8",
       );
+      const newsletterMd = await readFile(
+        join(output, "writing", "sending-out-my-security-notes.md"),
+        "utf8",
+      );
 
       assert.match(
         postHtml,
@@ -411,7 +415,15 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(articleMedia.includes("/images/writing/causal-state-ledger-dark-640.webp"));
       assert.ok(articleMedia.includes("/images/writing/causal-state-ledger-640.webp"));
       assert.ok(!postHtml.includes("<astro-island"));
-      assert.ok(!newsletterHtml.includes("writing-article-media"));
+      const newsletterMedia = newsletterHtml.match(/<div class="writing-article-media">[\s\S]*?<\/div>/)?.[0] ?? "";
+      assert.ok(newsletterMedia.includes("/images/writing/evening-notes-dark-640.webp"));
+      assert.ok(newsletterMedia.includes("/images/writing/evening-notes-640.webp"));
+      assert.ok(newsletterMedia.includes("/images/writing/evening-notes.jpg"));
+      assert.ok(newsletterMedia.includes('alt="Three notes in green, terracotta, and gold tucked into one stone envelope."'));
+      assert.ok(!newsletterHtml.includes("<astro-island"));
+      assert.ok(!newsletterMd.includes("<picture"));
+      assert.ok(!newsletterMd.includes("writing-article-media"));
+      assert.ok(!html.includes("writing-article-media"), "writing entries without heroImage omit .writing-article-media");
       assert.ok(postMd.includes("![In-place overwrite versus same-commit event log and read view](/images/writing/causal-state-binding.svg)"));
       assert.ok(postMd.includes("![Causal pruning across static security pipelines](/images/writing/pipeline-pruning.svg)"));
       assert.ok(!postMd.includes("<picture"));

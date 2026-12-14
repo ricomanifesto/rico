@@ -10,6 +10,14 @@ topics:
 image:
   path: /images/writing/sending-out-my-security-notes.png
   alt: Calm editorial header card for Sending Out My Security Notes on Rico Manifesto.
+heroImage:
+  src: /images/writing/evening-notes.jpg
+  webpSrcSet: /images/writing/evening-notes-640.webp 640w, /images/writing/evening-notes-1280.webp 1280w
+  darkSrc: /images/writing/evening-notes-dark.jpg
+  darkWebpSrcSet: /images/writing/evening-notes-dark-640.webp 640w, /images/writing/evening-notes-dark-1280.webp 1280w
+  width: 2048
+  height: 1280
+  alt: Three notes in green, terracotta, and gold tucked into one stone envelope.
 draft: false
 ---
 
