@@ -578,7 +578,7 @@ test("links the homepage to the first-party article", async ({ page }) => {
     headline: "Sending Out My Security Notes",
     image: "https://ricomanifesto.com/images/writing/sending-out-my-security-notes.png",
     datePublished: "2026-11-23",
-    dateModified: "2026-12-06",
+    dateModified: "2026-12-14",
   });
 });
 
@@ -706,9 +706,9 @@ test("serves the newsletter announcement article with metadata and subscribe lin
   );
   await expect(page.locator('meta[property="article:modified_time"]')).toHaveAttribute(
     "content",
-    "2026-12-06",
+    "2026-12-14",
   );
-  await expect(page.getByText("1 min read", { exact: true })).toBeVisible();
+  await expect(page.getByText("2 min read", { exact: true })).toBeVisible();
   await expect(page.locator('meta[property="article:author"]')).toHaveAttribute(
     "content",
     "https://ricomanifesto.com/",
@@ -736,7 +736,7 @@ test("serves the newsletter announcement article with metadata and subscribe lin
   expect(blogPosting.image).toBe(
     "https://ricomanifesto.com/images/writing/sending-out-my-security-notes.png",
   );
-  expect(blogPosting.dateModified).toBe("2026-12-06");
+  expect(blogPosting.dateModified).toBe("2026-12-14");
   await expect(page.getByRole("link", { name: "Michael Rico", exact: true })).toHaveAttribute("href", "/");
   await expect(page.getByRole("link", { name: "Michael Rico", exact: true })).toHaveAttribute("rel", "author");
   await expect(page.getByRole("link", { name: "Security & GRC Notes", exact: true })).toHaveAttribute(
@@ -745,7 +745,7 @@ test("serves the newsletter announcement article with metadata and subscribe lin
   );
   await expect(
     page.getByRole("link", { name: "Subscribe to Security & GRC Notes by email", exact: true }),
-  ).toHaveAttribute("href", "https://newsletter.ricomanifesto.com/subscribe/");
+  ).toHaveAttribute("href", "https://newsletter.ricomanifesto.com/");
   await expect(page.getByRole("link", { name: "SentryDigest" })).toHaveAttribute(
     "href",
     "https://sentrydigest.ricomanifesto.com/",
@@ -1107,9 +1107,9 @@ test("publishes content-backed modification dates for Writing routes", async ({ 
   expect(response.headers()["content-type"]).toContain("xml");
   const body = await response.text();
   for (const [url, lastModified] of [
-    ["https://ricomanifesto.com/writing/", "2026-12-06"],
+    ["https://ricomanifesto.com/writing/", "2026-12-14"],
     ["https://ricomanifesto.com/writing/what-overwriting-state-hid-in-my-security-tools/", "2026-12-06"],
-    ["https://ricomanifesto.com/writing/sending-out-my-security-notes/", "2026-12-06"],
+    ["https://ricomanifesto.com/writing/sending-out-my-security-notes/", "2026-12-14"],
   ]) {
     const entry = Array.from(body.matchAll(/<url>[\s\S]*?<\/url>/g), ([match]) => match)
       .find((candidate) => candidate.includes(`<loc>${url}</loc>`));

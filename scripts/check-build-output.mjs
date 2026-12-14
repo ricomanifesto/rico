@@ -19,9 +19,9 @@ const newsletterWritingPost = {
   markdownPath: join("writing", "sending-out-my-security-notes.md"),
   url: `${siteUrl}/writing/sending-out-my-security-notes/`,
   title: "Sending Out My Security Notes",
-  description: "Fluent security summaries often hide what is still unconfirmed, and standalone dashboards are easy to forget. Security & GRC Notes sends short evening briefings with primary sources attached and stays quiet when nothing new clears validation.",
+  description: "Fluent security summaries often hide what is still unconfirmed, and standalone dashboards are easy to forget. Security & GRC Notes sends short evening briefings across active exploitation, governance shifts, practitioner discussions, and primary sources, and stays quiet when nothing new clears validation.",
   publishedAt: "2026-11-23",
-  updatedAt: "2026-12-06",
+  updatedAt: "2026-12-14",
   imagePath: "/images/writing/sending-out-my-security-notes.png",
   imageAlt: "Calm editorial header card for Sending Out My Security Notes on Rico Manifesto.",
   newsletterUrl: "https://newsletter.ricomanifesto.com/",
@@ -712,7 +712,7 @@ if (existsSync(newsletterWritingPostPath)) {
     ["article metadata", '<meta property="og:type" content="article">'],
     ["publication date", `<meta property="article:published_time" content="${newsletterWritingPost.publishedAt}">`],
     ["modified date", `<meta property="article:modified_time" content="${newsletterWritingPost.updatedAt}">`],
-    ["reading time", "<span>1 min read</span>"],
+    ["reading time", "<span>2 min read</span>"],
     ["social image", `<meta property="og:image" content="${siteUrl}${newsletterWritingPost.imagePath}">`],
     ["social image alt", `<meta property="og:image:alt" content="${newsletterWritingPost.imageAlt}">`],
     ["BlogPosting image", `"image":"${siteUrl}${newsletterWritingPost.imagePath}"`],
@@ -721,6 +721,8 @@ if (existsSync(newsletterWritingPostPath)) {
     ["SentryDigest source link", 'href="https://sentrydigest.ricomanifesto.com/"'],
     ["SentryInsight source link", 'href="https://sentryinsight.ricomanifesto.com/"'],
     ["GRCInsight source link", 'href="https://grcinsight.ricomanifesto.com/"'],
+    ["Practitioner Pulse mention", "Practitioner Pulse"],
+    ["CVE telemetry signals mention", "CISA KEV, ENISA EUVD, and FIRST EPSS"],
   ]) {
     if (!article.includes(expected)) {
       failures.push(`Newsletter announcement article is missing ${label}`);
@@ -741,6 +743,8 @@ if (existsSync(newsletterWritingMarkdownPath)) {
     ["SentryDigest pipeline URL", "https://sentrydigest.ricomanifesto.com/"],
     ["SentryInsight pipeline URL", "https://sentryinsight.ricomanifesto.com/"],
     ["GRCInsight pipeline URL", "https://grcinsight.ricomanifesto.com/"],
+    ["Practitioner Pulse mention", "Practitioner Pulse"],
+    ["CVE telemetry signals mention", "CISA KEV, ENISA EUVD, and FIRST EPSS"],
   ]) {
     if (!markdown.includes(expected)) {
       failures.push(`Newsletter announcement Markdown twin is missing ${label}`);

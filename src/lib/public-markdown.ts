@@ -11,7 +11,7 @@ export const NEWSLETTER_TITLE = "Security & GRC Notes";
 export const NEWSLETTER_URL = "https://newsletter.ricomanifesto.com/";
 export const NEWSLETTER_PRIVACY_URL = "https://newsletter.ricomanifesto.com/privacy/";
 export const NEWSLETTER_DESCRIPTION =
-  "Concise evening briefings and out-of-band flash alerts on active CVE exploitation, governance and regulatory shifts, and monitored security feeds, with links back to primary sources.";
+  "Concise evening briefings and out-of-band flash alerts on active CVE exploitation, governance and regulatory shifts, practitioner pulse, and monitored security feeds, with links back to primary sources.";
 
 export const SENTRYSEARCH_EVALUATION_PATH = "/projects/sentrysearch/llm-evaluation/";
 export const SENTRYSEARCH_EVALUATION_MARKDOWN_PATH = "/projects/sentrysearch/llm-evaluation.md";
