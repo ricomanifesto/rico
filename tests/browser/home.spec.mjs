@@ -945,6 +945,16 @@ test("serves the newsletter announcement article with metadata and subscribe lin
   const callout = page.locator(".writing-newsletter-callout");
   await expect(callout).toBeVisible();
   await expect(callout.getByRole("heading", { level: 2, name: "Security & GRC Notes" })).toBeVisible();
+  const calloutCopy = callout.locator(".writing-newsletter-copy");
+  await expect(calloutCopy).toHaveText(
+    "I’m often just as interested in the discussion that follows an advisory as I am in the advisory itself. You can get both in my evening email, along with regulatory updates and links to the original sources.",
+  );
+  await expect(calloutCopy).not.toContainText("practitioner pulse");
+  await expect(calloutCopy).not.toContainText("security radar");
+  const calloutNote = callout.locator(".writing-newsletter-note");
+  await expect(calloutNote).toHaveText(
+    "It’s free. I don’t track opens or clicks. You can unsubscribe at any time.",
+  );
   const calloutSubscribeLink = callout.getByRole("link", { name: "Subscribe by email" });
   await expect(calloutSubscribeLink).toHaveAttribute("href", "https://newsletter.ricomanifesto.com/");
   const calloutBox = await calloutSubscribeLink.boundingBox();
