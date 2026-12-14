@@ -270,6 +270,89 @@ test("keeps the tablet transition from the hero to About compact", async ({ page
   expect(transition.gap).toBeLessThanOrEqual(160);
 });
 
+async function readOpeningMetrics(page, viewport) {
+  await page.setViewportSize(viewport);
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  return page.evaluate(() => {
+    const readLines = (selector) => {
+      const node = document.querySelector(selector)?.firstChild;
+      const range = document.createRange();
+      const lines = [];
+      let lastTop = null;
+      for (const { 0: word, index } of (node?.textContent ?? "").matchAll(/\S+/g)) {
+        range.setStart(node, index);
+        range.setEnd(node, index + word.length);
+        const { top } = range.getBoundingClientRect();
+        if (lastTop === null || Math.abs(top - lastTop) > 4) { lines.push(word); lastTop = top; }
+        else lines[lines.length - 1] += ` ${word}`;
+      }
+      return lines;
+    };
+    const header = document.querySelector("header").getBoundingClientRect();
+    const headline = document.querySelector("#intro .hero-headline");
+    const aboutHeading = document.querySelector("#about .section-title");
+    const aboutRect = aboutHeading.getBoundingClientRect();
+    return {
+      viewportHeight: window.innerHeight,
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      headerClearance: headline.getBoundingClientRect().top - header.bottom,
+      headlineSize: parseFloat(getComputedStyle(headline).fontSize),
+      aboutSize: parseFloat(getComputedStyle(aboutHeading).fontSize),
+      gapToAbout: aboutRect.top - document.querySelector("#intro .hero-links").getBoundingClientRect().bottom,
+      aboutBottom: aboutRect.bottom,
+      headlineLines: readLines("#intro .hero-headline"),
+      bodyLines: readLines("#intro .hero-body"),
+    };
+  });
+}
+
+test("keeps desktop opening balanced on two lines with a smooth transition into About", async ({ page }) => {
+  for (const viewport of [{ width: 1280, height: 800 }, { width: 1440, height: 900 }]) {
+    const m = await readOpeningMetrics(page, viewport);
+    expect(m.headlineLines).toEqual(["I build security systems", "that show their work."]);
+    expect(m.overflow).toBe(0);
+    expect(m.headerClearance).toBeGreaterThan(0);
+    expect(m.headlineSize).toBeGreaterThan(m.aboutSize * 1.15);
+    expect(m.gapToAbout).toBeGreaterThan(0);
+    expect(m.aboutBottom).toBeLessThanOrEqual(m.viewportHeight);
+  }
+  const at899 = await readOpeningMetrics(page, { width: 899, height: 1280 });
+  const at900 = await readOpeningMetrics(page, { width: 900, height: 1280 });
+  for (const m of [at899, at900]) {
+    expect(m.headerClearance).toBeGreaterThan(0);
+    expect(m.gapToAbout).toBeGreaterThan(0);
+    expect(m.aboutBottom).toBeLessThanOrEqual(m.viewportHeight);
+  }
+  expect(Math.abs(at900.gapToAbout - at899.gapToAbout)).toBeLessThanOrEqual(40);
+});
+
+test("keeps mobile opening lines compact and balanced without overflow", async ({ page }) => {
+  for (const [viewport, maxLines, checkLast] of [
+    [{ width: 390, height: 844 }, 3, true],
+    [{ width: 320, height: 640 }, 4, false],
+  ]) {
+    const m = await readOpeningMetrics(page, viewport);
+    expect(m.overflow).toBe(0);
+    expect(m.headerClearance).toBeGreaterThan(0);
+    expect(m.headlineSize).toBeGreaterThan(m.aboutSize * 1.15);
+    expect(m.headlineLines.length).toBeLessThanOrEqual(maxLines);
+    if (checkLast) {
+      expect(m.headlineLines.at(-1).split(" ").length).toBeGreaterThanOrEqual(2);
+      expect(m.bodyLines.at(-1).split(" ").length).toBeGreaterThanOrEqual(3);
+    }
+    const introLinks = page.locator("#intro .hero-links a");
+    await expect(introLinks).toHaveCount(3);
+    for (const link of await introLinks.all()) {
+      await expect(link).toBeVisible();
+      const box = await link.boundingBox();
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
+    }
+  }
+});
+
 test("pairs the navbar wordmark with the personal mark", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
