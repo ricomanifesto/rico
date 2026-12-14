@@ -600,8 +600,8 @@ if (existsSync(indexPath)) {
     ["footer newsletter link", `href="${newsletterWritingPost.newsletterUrl}"`],
     ["footer newsletter label", ">Newsletter</a>"],
     ["homepage writing subscribe link", "Subscribe by email"],
-    ["connected workflow heading", "Connected workflow"],
-    ["connected workflow newsletter label", "Security &amp; GRC Notes</a>"],
+    ["selected work intro", 'class="projects-intro"'],
+    ["selected work intro newsletter label", "Security &amp; GRC Notes</a>"],
     ["operator outcome label", "Operator outcome:"],
     ["selected work surface contract", 'data-contract="Portfolio.SelectedWork.v1"'],
   ]) {

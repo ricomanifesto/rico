@@ -456,77 +456,37 @@
   box-shadow: var(--portfolio-shadow);
 }
 
+.projects-header {
+  margin-bottom: clamp(1.75rem, 3.5vw, 2.5rem);
+}
+
 .projects-section-title {
-  margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+  margin-bottom: 0;
 }
 
-.projects-pipeline {
-  margin-bottom: clamp(2.25rem, 4.5vw, 3.5rem);
-  padding: clamp(1.35rem, 3vw, 2rem);
-  border: 1px solid var(--portfolio-rule);
-  border-radius: 0.25rem;
-  background: var(--portfolio-surface);
-}
-
-.projects-pipeline-eyebrow {
-  color: var(--portfolio-accent);
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
-
-.projects-pipeline-summary {
+.projects-intro {
   max-width: 48rem;
-  margin-top: 0.55rem;
-  color: var(--portfolio-heading);
-  font-size: clamp(1rem, 1.5vw, 1.12rem);
-  line-height: 1.65;
-}
-
-.projects-pipeline-steps {
-  display: grid;
-  gap: 1.15rem;
-  margin: 1.4rem 0 0;
-  padding: 1.35rem 0 0;
-  border-top: 1px solid var(--portfolio-rule);
-  list-style: none;
-}
-
-.projects-pipeline-step {
-  min-width: 0;
-}
-
-.projects-pipeline-step-label {
-  display: block;
-  color: var(--portfolio-accent);
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-
-.projects-pipeline-step-copy {
-  margin-top: 0.45rem;
+  margin-top: clamp(0.8rem, 1.6vw, 1.15rem);
   color: var(--portfolio-copy);
-  font-size: 0.94rem;
+  font-size: clamp(1rem, 1.45vw, 1.125rem);
   line-height: 1.68;
 }
 
-.projects-pipeline-link {
+.projects-intro-link {
   color: var(--portfolio-accent);
   font-weight: 600;
   text-decoration: underline;
   text-decoration-color: var(--portfolio-accent-underline);
+  white-space: nowrap;
   transition: color 160ms ease, text-decoration-color 160ms ease;
 }
 
-.projects-pipeline-link:hover {
+.projects-intro-link:hover {
   color: var(--portfolio-accent-strong);
   text-decoration-color: currentColor;
 }
 
-.projects-pipeline-link:focus-visible {
+.projects-intro-link:focus-visible {
   border-radius: 0.1rem;
   outline: 2px solid var(--portfolio-focus-ring);
   outline-offset: 4px;
@@ -1659,31 +1619,12 @@ html[data-theme="dark"] .theme-icon-moon {
   .portfolio-section {
     scroll-margin-top: 8.5rem;
   }
-
-  .projects-pipeline-step + .projects-pipeline-step {
-    padding-top: 1.15rem;
-    border-top: 1px solid var(--portfolio-rule);
-  }
 }
 
 @media (min-width: 900px) {
   .hero-section {
     min-height: 100svh;
     padding-top: 8.5rem;
-  }
-
-  .projects-pipeline-steps {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0;
-  }
-
-  .projects-pipeline-step + .projects-pipeline-step {
-    padding-left: 1.5rem;
-    border-left: 1px solid var(--portfolio-rule);
-  }
-
-  .projects-pipeline-step:not(:last-child) {
-    padding-right: 1.5rem;
   }
 
   .header-brand-link {

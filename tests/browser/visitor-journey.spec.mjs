@@ -69,18 +69,25 @@ const projects = [
 
 test("shows all project case studies as an editorial desktop sequence", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/");
+  await page.goto("/#projects");
 
-  const pipeline = page.locator("#projects .projects-pipeline");
-  await expect(pipeline).toBeVisible();
-  const pipelineNewsletter = pipeline.getByRole("link", { name: "Security & GRC Notes" });
-  await expect(pipelineNewsletter).toHaveAttribute("href", "https://newsletter.ricomanifesto.com/");
-  await expect(pipelineNewsletter).toHaveAttribute("target", "_blank");
-  await expect(pipelineNewsletter).toHaveAttribute("rel", "noopener noreferrer");
+  const intro = page.locator("#projects .projects-intro");
+  await expect(intro).toBeVisible();
+  await expect(page.locator("#projects .projects-pipeline")).toHaveCount(0);
+  await expect(page.locator("#projects ol")).toHaveCount(0);
+  const introNewsletter = intro.getByRole("link", { name: "Security & GRC Notes" });
+  await expect(introNewsletter).toHaveAttribute("href", "https://newsletter.ricomanifesto.com/");
+  await expect(introNewsletter).toHaveAttribute("target", "_blank");
+  await expect(introNewsletter).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(introNewsletter).toHaveCSS("white-space", "nowrap");
+  await page.keyboard.press("Tab");
+  await expect(introNewsletter).toBeFocused();
+  await expect(introNewsletter).toHaveCSS("outline-style", "solid");
 
   const collection = page.getByTestId("project-collection");
   const cards = collection.getByRole("article");
   await expect(cards).toHaveCount(4);
+  await expect(cards.first().locator(".project-card-image")).toBeInViewport();
 
   for (const project of projects) {
     const card = collection.getByRole("article").filter({
@@ -120,11 +127,14 @@ test("shows all project case studies as an editorial desktop sequence", async ({
 
 test("uses a natural vertical project sequence on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/#projects");
 
+  const intro = page.locator("#projects .projects-intro");
+  await expect(intro).toBeVisible();
   const collection = page.getByTestId("project-collection");
   const cards = collection.getByRole("article");
   await expect(cards).toHaveCount(4);
+  await expect(cards.first().locator(".project-card-image")).toBeInViewport();
   await expect(page.getByRole("button", { name: "Previous project" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Next project" })).toHaveCount(0);
 
@@ -200,21 +210,30 @@ test("keeps every project action tappable and project copy at readable contrast"
       return "rgb(255, 255, 255)";
     };
 
-    return elements.flatMap((card) => {
-      const background = effectiveBackground(card);
-      return Array.from(card.querySelectorAll([
-        ".project-card-name",
-        ".project-card-title",
-        ".project-card-description",
-        ".project-card-outcome",
-        ".project-card-outcome-label",
-        ".project-card-tech-stack",
-        ".project-action-link",
-      ].join(","))).map((element) => ({
-        ratio: contrast(getComputedStyle(element).color, background),
+    const introTargets = Array.from(document.querySelectorAll("#projects .projects-intro, #projects .projects-intro-link"))
+      .map((element) => ({
+        ratio: contrast(getComputedStyle(element).color, effectiveBackground(element)),
         text: element.textContent?.trim(),
       }));
-    });
+
+    return [
+      ...introTargets,
+      ...elements.flatMap((card) => {
+        const background = effectiveBackground(card);
+        return Array.from(card.querySelectorAll([
+          ".project-card-name",
+          ".project-card-title",
+          ".project-card-description",
+          ".project-card-outcome",
+          ".project-card-outcome-label",
+          ".project-card-tech-stack",
+          ".project-action-link",
+        ].join(","))).map((element) => ({
+          ratio: contrast(getComputedStyle(element).color, background),
+          text: element.textContent?.trim(),
+        }));
+      }),
+    ];
   });
 
   for (const result of contrastRatios) {
@@ -232,6 +251,7 @@ test("keeps meaningful homepage content available before it enters the viewport"
       "#about .about-body-copy",
       "#about .about-technology-item",
       "#projects .section-title",
+      "#projects .projects-intro",
       "#projects h3",
       "#writing .section-title",
       "footer .footer-copy",

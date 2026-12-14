@@ -269,7 +269,18 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(evaluationHtml.includes("<h2>What this solves in practice</h2>"));
       const indexHtml = await readFile(join(output, "index.html"), "utf8");
       assert.ok(!indexHtml.includes('type="text/markdown"'));
-      assert.ok(indexHtml.includes("Connected workflow"));
+      const selectedWorkSection = indexHtml.match(/<section[^>]*id="projects"[\s\S]*?<\/section>/)?.[0] ?? "";
+      assert.ok(selectedWorkSection.includes('data-contract="Portfolio.SelectedWork.v1"'));
+      assert.doesNotMatch(selectedWorkSection, /Connected workflow|projects-pipeline|<ol\b/i);
+      const projectsIntroMatch = selectedWorkSection.match(/<p[^>]*class="projects-intro"[^>]*>([\s\S]*?)<\/p>/);
+      assert.ok(projectsIntroMatch, "Selected work section renders the compact projects-intro paragraph");
+      const projectsIntroHtml = projectsIntroMatch[1];
+      assert.match(
+        projectsIntroHtml,
+        /<a(?=[^>]*href="https:\/\/newsletter\.ricomanifesto\.com\/")(?=[^>]*target="_blank")(?=[^>]*rel="noopener noreferrer")(?=[^>]*class="projects-intro-link")[^>]*>Security &amp; GRC Notes<\/a>/,
+      );
+      assert.match(projectsIntroHtml, /I use SentrySearch to trace a claim back to its source before I write a detection\./);
+      assert.match(projectsIntroHtml, /brings the day’s findings from my other three tools into one email\./);
       assert.ok(indexHtml.includes("Security &amp; GRC Notes</a>"));
       assert.ok(indexHtml.includes("Subscribe by email"));
       assert.match(indexHtml, /aria-label="Primary"[\s\S]*href="https:\/\/newsletter\.ricomanifesto\.com\/"[^>]*>Newsletter<\/a>/);

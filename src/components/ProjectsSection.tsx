@@ -31,46 +31,22 @@ export default function ProjectsSection() {
       data-contract="Portfolio.SelectedWork.v1"
     >
       <div className="projects-content">
-        <h2 id="projects-heading" className="section-title projects-section-title">
-          Selected work
-        </h2>
-
-        <div className="projects-pipeline">
-          <p className="projects-pipeline-eyebrow">Connected workflow</p>
-          <p className="projects-pipeline-summary">
-            These public tools run as one continuous, fail-closed security and GRC workflow rather
-            than four isolated repositories.
+        <div className="projects-header">
+          <h2 id="projects-heading" className="section-title projects-section-title">
+            Selected work
+          </h2>
+          <p className="projects-intro">
+            I use SentrySearch to trace a claim back to its source before I write a detection.{" "}
+            <a
+              href="https://newsletter.ricomanifesto.com/"
+              target={projectActionLinkBehavior.externalTarget}
+              rel={projectActionLinkBehavior.externalRel}
+              className="projects-intro-link"
+            >
+              Security &amp; GRC Notes
+            </a>{" "}
+            brings the day’s findings from my other three tools into one email.
           </p>
-          <ol className="projects-pipeline-steps" aria-label="Security and GRC workflow steps">
-            <li className="projects-pipeline-step">
-              <span className="projects-pipeline-step-label">01 · Collect</span>
-              <p className="projects-pipeline-step-copy">
-                SentryDigest polls public security feeds every three hours and flags quiet sources.
-              </p>
-            </li>
-            <li className="projects-pipeline-step">
-              <span className="projects-pipeline-step-label">02 · Verify and publish</span>
-              <p className="projects-pipeline-step-copy">
-                SentryInsight and GRCInsight turn those issues into dated CVE triage and
-                control-assurance reports, keeping the last verified report if validation fails.
-              </p>
-            </li>
-            <li className="projects-pipeline-step">
-              <span className="projects-pipeline-step-label">03 · Deliver and investigate</span>
-              <p className="projects-pipeline-step-copy">
-                <a
-                  href="https://newsletter.ricomanifesto.com/"
-                  target={projectActionLinkBehavior.externalTarget}
-                  rel={projectActionLinkBehavior.externalRel}
-                  className="projects-pipeline-link"
-                >
-                  Security &amp; GRC Notes
-                </a>{" "}
-                sends concise evening updates by email, while SentrySearch builds on-demand threat
-                profiles with linked sources and detection ideas.
-              </p>
-            </li>
-          </ol>
         </div>
 
         <div
