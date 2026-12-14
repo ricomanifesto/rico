@@ -402,7 +402,7 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
         "utf8",
       );
       const newsletterHtml = await readFile(
-        join(output, "writing", "sending-out-my-security-notes", "index.html"),
+        join(output, "writing", "how-one-security-report-can-look-like-five", "index.html"),
         "utf8",
       );
       const postMd = await readFile(
@@ -410,7 +410,7 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
         "utf8",
       );
       const newsletterMd = await readFile(
-        join(output, "writing", "sending-out-my-security-notes.md"),
+        join(output, "writing", "how-one-security-report-can-look-like-five.md"),
         "utf8",
       );
 
@@ -431,6 +431,10 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(newsletterMedia.includes("/images/writing/evening-notes-640.webp"));
       assert.ok(newsletterMedia.includes("/images/writing/evening-notes.jpg"));
       assert.ok(newsletterMedia.includes('alt="Three notes in green, terracotta, and gold tucked into one stone envelope."'));
+      assert.ok(newsletterHtml.includes('<link rel="canonical" href="https://ricomanifesto.com/writing/how-one-security-report-can-look-like-five/">'));
+      assert.ok(newsletterHtml.includes("<h1>How One Security Report Can Look Like Five</h1>"));
+      assert.ok(newsletterMd.startsWith("# How One Security Report Can Look Like Five\n"));
+      assert.ok(newsletterMd.includes("\nCanonical URL: https://ricomanifesto.com/writing/how-one-security-report-can-look-like-five/\n"));
       assert.ok(!newsletterHtml.includes("<astro-island"));
       assert.ok(!newsletterMd.includes("<picture"));
       assert.ok(!newsletterMd.includes("writing-article-media"));

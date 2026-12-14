@@ -280,9 +280,9 @@ test("renders homepage All writing link only when hasMoreWriting is true", () =>
 
   const samplePosts = [
     {
-      title: "Sending Out My Security Notes",
+      title: "How One Security Report Can Look Like Five",
       description: "A short summary of security and GRC reports.",
-      href: "/writing/sending-out-my-security-notes/",
+      href: "/writing/how-one-security-report-can-look-like-five/",
       publishedAt: "2026-11-23",
       publishedLabel: "November 23, 2026",
       readingMinutes: 2,
@@ -302,7 +302,8 @@ test("renders homepage All writing link only when hasMoreWriting is true", () =>
     /All writing/,
     "omits All writing label when hasMoreWriting is omitted",
   );
-  assert.match(defaultMarkup, /Sending Out My Security Notes/);
+  assert.match(defaultMarkup, /How One Security Report Can Look Like Five/);
+  assert.match(defaultMarkup, /href="\/writing\/how-one-security-report-can-look-like-five\/"/);
   assert.match(
     defaultMarkup,
     /<a[^>]*href="https:\/\/newsletter\.ricomanifesto\.com\/"[^>]*class="writing-rss-link"[^>]*>[\s\S]*?Subscribe by email/,

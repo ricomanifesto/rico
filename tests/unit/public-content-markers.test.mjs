@@ -104,7 +104,7 @@ test("permits public Markdown twins and llms.txt while rejecting private Markdow
     "projects/sentryinsight.md",
     "projects/grcinsight.md",
     "projects/sentrysearch/llm-evaluation.md",
-    "writing/sending-out-my-security-notes.md",
+    "writing/how-one-security-report-can-look-like-five.md",
   ]) {
     assert.equal(assertPublicArtifactPath(allowedPath), allowedPath);
   }

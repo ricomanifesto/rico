@@ -8,7 +8,7 @@ topics:
   - Threat intelligence
   - Newsletter
 image:
-  path: /images/writing/sending-out-my-security-notes.png
+  path: /images/writing/how-one-security-report-can-look-like-five.png
   alt: Calm editorial header card for How One Security Report Can Look Like Five on Rico Manifesto.
 heroImage:
   src: /images/writing/evening-notes.jpg

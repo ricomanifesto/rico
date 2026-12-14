@@ -66,7 +66,7 @@ if (fs.existsSync(socialCardPath)) {
 }
 
 const writingSocialCards = [
-  { slug: "sending-out-my-security-notes", title: "How One Security Report Can Look Like Five" },
+  { slug: "how-one-security-report-can-look-like-five", title: "How One Security Report Can Look Like Five" },
   { slug: "what-overwriting-state-hid-in-my-security-tools", title: "What Overwriting State" },
 ];
 
@@ -142,7 +142,10 @@ for (const relativeCardPath of [...writingSocialCardFiles, ...projectSocialCardF
       );
     }
   }
-  if (relativeCardPath === "brand/writing/sending-out-my-security-notes.svg") {
+  if (relativeCardPath === "brand/writing/how-one-security-report-can-look-like-five.svg") {
+    if (!cardSource.includes('<title id="title">How One Security Report Can Look Like Five</title>')) {
+      failures.push(`${cardName} includes exact <title> "How One Security Report Can Look Like Five"`);
+    }
     if (!cardSource.includes("Security &amp; GRC Notes: evening")) {
       failures.push(`${cardName} includes evening cadence subtitle wording`);
     }

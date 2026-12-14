@@ -15,14 +15,16 @@ const observedSurfaceContracts = new Set();
 
 const siteUrl = "https://ricomanifesto.com";
 const newsletterWritingPost = {
-  path: join("writing", "sending-out-my-security-notes", "index.html"),
-  markdownPath: join("writing", "sending-out-my-security-notes.md"),
-  url: `${siteUrl}/writing/sending-out-my-security-notes/`,
+  slug: "how-one-security-report-can-look-like-five",
+  path: join("writing", "how-one-security-report-can-look-like-five", "index.html"),
+  markdownPath: join("writing", "how-one-security-report-can-look-like-five.md"),
+  url: `${siteUrl}/writing/how-one-security-report-can-look-like-five/`,
+  markdownUrl: `${siteUrl}/writing/how-one-security-report-can-look-like-five.md`,
   title: "How One Security Report Can Look Like Five",
   description: "I can read five different articles about a vulnerability and still have to go back to the original report to figure out what’s actually been confirmed. That’s one of the reasons I built Security & GRC Notes.",
   publishedAt: "2026-11-23",
   updatedAt: "2026-12-14",
-  imagePath: "/images/writing/sending-out-my-security-notes.png",
+  imagePath: "/images/writing/how-one-security-report-can-look-like-five.png",
   imageAlt: "Calm editorial header card for How One Security Report Can Look Like Five on Rico Manifesto.",
   heroImage: {
     stem: "evening-notes",
@@ -692,7 +694,7 @@ if (existsSync(writingArchivePath)) {
     ["title", "<title>Writing | Michael Rico</title>"],
     ["heading", "<h1>Writing</h1>"],
     ["canonical URL", `<link rel="canonical" href="${siteUrl}/writing/">`],
-    ["newsletter article link", 'href="/writing/sending-out-my-security-notes/"'],
+    ["newsletter article link", `href="/writing/${newsletterWritingPost.slug}/"`],
     ["architecture field note link", `href="/writing/${architectureWritingPost.slug}/"`],
     ["RSS link", 'href="/rss.xml"'],
     ["email subscribe link", `href="${newsletterWritingPost.newsletterUrl}"`],
@@ -716,7 +718,10 @@ if (existsSync(newsletterWritingPostPath)) {
 
   for (const [label, expected] of [
     ["title", `<title>${newsletterWritingPost.title} | Michael Rico</title>`],
+    ["Open Graph title", `<meta property="og:title" content="${newsletterWritingPost.title} | Michael Rico">`],
+    ["Twitter title", `<meta name="twitter:title" content="${newsletterWritingPost.title} | Michael Rico">`],
     ["heading", `<h1>${newsletterWritingPost.title}</h1>`],
+    ["BlogPosting headline", `"headline":"${newsletterWritingPost.title}"`],
     ["description", newsletterWritingPost.description],
     ["article header description", `<p class="writing-article-description">${htmlEscapedDescription}</p>`],
     ["meta description", `<meta name="description" content="${htmlEscapedDescription}">`],
@@ -743,9 +748,13 @@ if (existsSync(newsletterWritingPostPath)) {
     }
   }
 
+  const articleHeadings = Array.from(article.matchAll(/<h1(?:\s[^>]*)?>([^<]+)<\/h1>/g), (match) => match[1]);
+  if (articleHeadings.length !== 1 || articleHeadings[0] !== newsletterWritingPost.title) {
+    failures.push(`Newsletter announcement article must render exactly one <h1> matching "${newsletterWritingPost.title}"`);
+  }
+
   for (const [label, forbidden] of [
     ["obsolete scheduled time", "8 p.m."],
-    ["obsolete article title", "Sending Out My Security Notes"],
     ["obsolete CTA label", "Subscribe to Security &amp; GRC Notes by email"],
   ]) {
     if (article.includes(forbidden)) {
@@ -776,8 +785,13 @@ if (existsSync(newsletterWritingMarkdownPath)) {
     failures.push("Newsletter announcement Markdown twin unexpectedly contains raw <picture HTML");
   }
 
+  if (!markdown.startsWith(`# ${newsletterWritingPost.title}\n`)) {
+    failures.push(`Newsletter announcement Markdown twin must start with exact title heading "# ${newsletterWritingPost.title}"`);
+  }
+
   for (const [label, expected] of [
     ["title heading", `# ${newsletterWritingPost.title}`],
+    ["canonical URL", `Canonical URL: ${newsletterWritingPost.url}`],
     ["updated date", `Updated: ${newsletterWritingPost.updatedAt}`],
     ["SentryDigest pipeline URL", "https://sentrydigest.ricomanifesto.com/"],
     ["SentryInsight pipeline URL", "https://sentryinsight.ricomanifesto.com/"],
@@ -794,7 +808,6 @@ if (existsSync(newsletterWritingMarkdownPath)) {
 
   for (const [label, forbidden] of [
     ["obsolete scheduled time", "8 p.m."],
-    ["obsolete article title", "Sending Out My Security Notes"],
     ["obsolete CTA label", "Subscribe to Security & GRC Notes by email"],
   ]) {
     if (markdown.includes(forbidden)) {
@@ -947,7 +960,7 @@ if (existsSync(llmsPath)) {
     ["newsletter article URL", newsletterWritingPost.url],
     [
       "newsletter article Markdown twin",
-      `${siteUrl}/writing/sending-out-my-security-notes.md`,
+      newsletterWritingPost.markdownUrl,
     ],
     ["newsletter article date", newsletterWritingPost.publishedAt],
     ["architecture field note URL", architectureWritingPost.url],
