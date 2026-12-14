@@ -66,7 +66,7 @@ if (fs.existsSync(socialCardPath)) {
 }
 
 const writingSocialCards = [
-  { slug: "sending-out-my-security-notes", title: "Sending Out My Security Notes" },
+  { slug: "sending-out-my-security-notes", title: "How One Security Report Can Look Like Five" },
   { slug: "what-overwriting-state-hid-in-my-security-tools", title: "What Overwriting State" },
 ];
 
@@ -140,6 +140,17 @@ for (const relativeCardPath of [...writingSocialCardFiles, ...projectSocialCardF
       failures.push(
         `${cardName} blue footer line must be "${expectedFooterLine}" without tech stack terms (found "${actualFooterLine}")`,
       );
+    }
+  }
+  if (relativeCardPath === "brand/writing/sending-out-my-security-notes.svg") {
+    if (!cardSource.includes("Security &amp; GRC Notes: evening")) {
+      failures.push(`${cardName} includes evening cadence subtitle wording`);
+    }
+    if (!cardSource.includes("SOURCES · EVENING")) {
+      failures.push(`${cardName} includes "SOURCES · EVENING" panel label`);
+    }
+    if (/\bdaily\b/i.test(cardSource)) {
+      failures.push(`${cardName} excludes obsolete daily wording`);
     }
   }
 }

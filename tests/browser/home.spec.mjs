@@ -728,10 +728,10 @@ test("links the homepage to the first-party article", async ({ page }) => {
     writingSection.getByRole("link", { name: "Read What Overwriting State Hid in My Security Tools" }),
   ).toHaveAttribute("href", "/writing/what-overwriting-state-hid-in-my-security-tools/");
   await expect(
-    writingSection.getByRole("heading", { level: 3, name: "Sending Out My Security Notes" }),
+    writingSection.getByRole("heading", { level: 3, name: "How One Security Report Can Look Like Five" }),
   ).toBeVisible();
   await expect(
-    writingSection.getByRole("link", { name: "Read Sending Out My Security Notes" }),
+    writingSection.getByRole("link", { name: "Read How One Security Report Can Look Like Five" }),
   ).toHaveAttribute("href", "/writing/sending-out-my-security-notes/");
 
   const structuredData = JSON.parse(
@@ -754,7 +754,7 @@ test("links the homepage to the first-party article", async ({ page }) => {
   );
   expect(newsletterBlogPosting).toMatchObject({
     url: "https://ricomanifesto.com/writing/sending-out-my-security-notes/",
-    headline: "Sending Out My Security Notes",
+    headline: "How One Security Report Can Look Like Five",
     image: "https://ricomanifesto.com/images/writing/sending-out-my-security-notes.png",
     datePublished: "2026-11-23",
     dateModified: "2026-12-14",
@@ -779,7 +779,7 @@ test("serves the writing archive as crawlable HTML", async ({ page }) => {
     page.getByRole("link", { name: "Read What Overwriting State Hid in My Security Tools" }),
   ).toHaveAttribute("href", "/writing/what-overwriting-state-hid-in-my-security-tools/");
   await expect(
-    page.getByRole("link", { name: "Read Sending Out My Security Notes" }),
+    page.getByRole("link", { name: "Read How One Security Report Can Look Like Five" }),
   ).toHaveAttribute("href", "/writing/sending-out-my-security-notes/");
   await expect(
     page.getByRole("link", { name: "Read I Thought I Was Reading a Repo" }),
@@ -802,7 +802,7 @@ test("exposes the Writing hierarchy as visible and structured breadcrumbs", asyn
     },
     {
       href: "/writing/sending-out-my-security-notes/",
-      currentName: "Sending Out My Security Notes",
+      currentName: "How One Security Report Can Look Like Five",
       expectedItems: 3,
     },
   ]) {
@@ -873,7 +873,10 @@ test("serves the newsletter announcement article with metadata and subscribe lin
 
   expect(response?.status()).toBe(200);
   await expect(page.locator("astro-island")).toHaveCount(0);
-  await expect(page.getByRole("heading", { level: 1, name: "Sending Out My Security Notes" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "How One Security Report Can Look Like Five" })).toBeVisible();
+  await expect(page.locator(".writing-article-description")).toHaveText(
+    "I can read five different articles about a vulnerability and still have to go back to the original report to figure out what’s actually been confirmed. That’s one of the reasons I built Security & GRC Notes.",
+  );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
     "https://ricomanifesto.com/writing/sending-out-my-security-notes/",
@@ -887,7 +890,7 @@ test("serves the newsletter announcement article with metadata and subscribe lin
     "content",
     "2026-12-14",
   );
-  await expect(page.getByText("2 min read", { exact: true })).toBeVisible();
+  await expect(page.getByText("4 min read", { exact: true })).toBeVisible();
   await expect(page.locator('meta[property="article:author"]')).toHaveAttribute(
     "content",
     "https://ricomanifesto.com/",
@@ -906,7 +909,7 @@ test("serves the newsletter announcement article with metadata and subscribe lin
   );
   await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute(
     "content",
-    "Calm editorial header card for Sending Out My Security Notes on Rico Manifesto.",
+    "Calm editorial header card for How One Security Report Can Look Like Five on Rico Manifesto.",
   );
   const structuredData = JSON.parse(
     await page.locator('script[type="application/ld+json"]').textContent(),
@@ -923,8 +926,10 @@ test("serves the newsletter announcement article with metadata and subscribe lin
     "https://newsletter.ricomanifesto.com/",
   );
   await expect(
-    page.getByRole("link", { name: "Subscribe to Security & GRC Notes by email", exact: true }),
+    page.getByRole("link", { name: "Subscribe to Security & GRC Notes", exact: true }),
   ).toHaveAttribute("href", "https://newsletter.ricomanifesto.com/");
+  await expect(page.locator(".writing-prose")).toContainText("goes out in the evening");
+  await expect(page.locator(".writing-prose")).not.toContainText("8 p.m.");
   await expect(page.getByRole("link", { name: "SentryDigest" })).toHaveAttribute(
     "href",
     "https://sentrydigest.ricomanifesto.com/",
@@ -1317,7 +1322,7 @@ test("publishes the newsletter article in the writing RSS feed", async ({ reques
   expect(body).toMatch(/<\?xml-stylesheet (?=[^?]*href="\/rss\.xsl")(?=[^?]*type="text\/xsl")[^?]*\?>/);
   expect(body).not.toContain("I Thought I Was Reading a Repo");
   expect(body).not.toContain("https://ricomanifesto.com/writing/i-thought-i-was-reading-a-repo/");
-  expect(body).toContain("Sending Out My Security Notes");
+  expect(body).toContain("How One Security Report Can Look Like Five");
   expect(body).toContain("https://ricomanifesto.com/writing/sending-out-my-security-notes/");
   expect(body).not.toContain("The Deploy Wasn’t the Proof");
   expect(body).not.toContain("https://ricomanifesto.com/writing/the-deploy-wasnt-the-proof/");
@@ -1368,7 +1373,7 @@ test("renders the RSS feed as an understandable subscription page", async ({ pag
   await expect(page.getByText("11 Aug 2026", { exact: true })).toHaveCount(0);
   await expect(page.getByText("13 Aug 2026", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "The Deploy Wasn’t the Proof" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Sending Out My Security Notes" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "How One Security Report Can Look Like Five" })).toHaveAttribute(
     "href",
     "https://ricomanifesto.com/writing/sending-out-my-security-notes/",
   );

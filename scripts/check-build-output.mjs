@@ -18,12 +18,12 @@ const newsletterWritingPost = {
   path: join("writing", "sending-out-my-security-notes", "index.html"),
   markdownPath: join("writing", "sending-out-my-security-notes.md"),
   url: `${siteUrl}/writing/sending-out-my-security-notes/`,
-  title: "Sending Out My Security Notes",
-  description: "Fluent security summaries often hide what is still unconfirmed, and standalone dashboards are easy to forget. Security & GRC Notes sends short evening briefings across active exploitation, governance shifts, practitioner discussions, and primary sources, and stays quiet when nothing new clears validation.",
+  title: "How One Security Report Can Look Like Five",
+  description: "I can read five different articles about a vulnerability and still have to go back to the original report to figure out what’s actually been confirmed. That’s one of the reasons I built Security & GRC Notes.",
   publishedAt: "2026-11-23",
   updatedAt: "2026-12-14",
   imagePath: "/images/writing/sending-out-my-security-notes.png",
-  imageAlt: "Calm editorial header card for Sending Out My Security Notes on Rico Manifesto.",
+  imageAlt: "Calm editorial header card for How One Security Report Can Look Like Five on Rico Manifesto.",
   heroImage: {
     stem: "evening-notes",
     width: 2048,
@@ -712,16 +712,19 @@ if (existsSync(writingArchivePath)) {
 const newsletterWritingPostPath = join(dist, newsletterWritingPost.path);
 if (existsSync(newsletterWritingPostPath)) {
   const article = readFileSync(newsletterWritingPostPath, "utf8");
+  const htmlEscapedDescription = newsletterWritingPost.description.replace(/&/g, "&amp;");
 
   for (const [label, expected] of [
     ["title", `<title>${newsletterWritingPost.title} | Michael Rico</title>`],
     ["heading", `<h1>${newsletterWritingPost.title}</h1>`],
     ["description", newsletterWritingPost.description],
+    ["article header description", `<p class="writing-article-description">${htmlEscapedDescription}</p>`],
+    ["meta description", `<meta name="description" content="${htmlEscapedDescription}">`],
     ["canonical URL", `<link rel="canonical" href="${newsletterWritingPost.url}">`],
     ["article metadata", '<meta property="og:type" content="article">'],
     ["publication date", `<meta property="article:published_time" content="${newsletterWritingPost.publishedAt}">`],
     ["modified date", `<meta property="article:modified_time" content="${newsletterWritingPost.updatedAt}">`],
-    ["reading time", "<span>2 min read</span>"],
+    ["reading time", "<span>4 min read</span>"],
     ["social image", `<meta property="og:image" content="${siteUrl}${newsletterWritingPost.imagePath}">`],
     ["social image alt", `<meta property="og:image:alt" content="${newsletterWritingPost.imageAlt}">`],
     ["BlogPosting image", `"image":"${siteUrl}${newsletterWritingPost.imagePath}"`],
@@ -730,11 +733,23 @@ if (existsSync(newsletterWritingPostPath)) {
     ["SentryDigest source link", 'href="https://sentrydigest.ricomanifesto.com/"'],
     ["SentryInsight source link", 'href="https://sentryinsight.ricomanifesto.com/"'],
     ["GRCInsight source link", 'href="https://grcinsight.ricomanifesto.com/"'],
+    ["evening cadence wording", "goes out in the evening"],
     ["Practitioner Pulse mention", "Practitioner Pulse"],
-    ["CVE telemetry signals mention", "CISA KEV, ENISA EUVD, and FIRST EPSS"],
+    ["CVE telemetry signals mention", "CISA’s Known Exploited Vulnerabilities catalog, ENISA’s European Vulnerability Database, and FIRST’s Exploit Prediction Scoring System"],
+    ["subscribe CTA", '<strong><a href="https://newsletter.ricomanifesto.com/">Subscribe to Security &amp; GRC Notes</a></strong>'],
   ]) {
     if (!article.includes(expected)) {
       failures.push(`Newsletter announcement article is missing ${label}`);
+    }
+  }
+
+  for (const [label, forbidden] of [
+    ["obsolete scheduled time", "8 p.m."],
+    ["obsolete article title", "Sending Out My Security Notes"],
+    ["obsolete CTA label", "Subscribe to Security &amp; GRC Notes by email"],
+  ]) {
+    if (article.includes(forbidden)) {
+      failures.push(`Newsletter announcement article unexpectedly contains ${label}`);
     }
   }
 
@@ -762,15 +777,28 @@ if (existsSync(newsletterWritingMarkdownPath)) {
   }
 
   for (const [label, expected] of [
+    ["title heading", `# ${newsletterWritingPost.title}`],
     ["updated date", `Updated: ${newsletterWritingPost.updatedAt}`],
     ["SentryDigest pipeline URL", "https://sentrydigest.ricomanifesto.com/"],
     ["SentryInsight pipeline URL", "https://sentryinsight.ricomanifesto.com/"],
     ["GRCInsight pipeline URL", "https://grcinsight.ricomanifesto.com/"],
+    ["evening cadence wording", "goes out in the evening"],
     ["Practitioner Pulse mention", "Practitioner Pulse"],
-    ["CVE telemetry signals mention", "CISA KEV, ENISA EUVD, and FIRST EPSS"],
+    ["CVE telemetry signals mention", "CISA’s Known Exploited Vulnerabilities catalog, ENISA’s European Vulnerability Database, and FIRST’s Exploit Prediction Scoring System"],
+    ["subscribe CTA", "**[Subscribe to Security & GRC Notes](https://newsletter.ricomanifesto.com/)**"],
   ]) {
     if (!markdown.includes(expected)) {
       failures.push(`Newsletter announcement Markdown twin is missing ${label}`);
+    }
+  }
+
+  for (const [label, forbidden] of [
+    ["obsolete scheduled time", "8 p.m."],
+    ["obsolete article title", "Sending Out My Security Notes"],
+    ["obsolete CTA label", "Subscribe to Security & GRC Notes by email"],
+  ]) {
+    if (markdown.includes(forbidden)) {
+      failures.push(`Newsletter announcement Markdown twin unexpectedly contains ${label}`);
     }
   }
 }

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
-  <title id="title">Sending Out My Security Notes</title>
-  <desc id="description">Calm editorial header card for Sending Out My Security Notes on Rico Manifesto.</desc>
+  <title id="title">How One Security Report Can Look Like Five</title>
+  <desc id="description">Calm editorial header card for How One Security Report Can Look Like Five on Rico Manifesto.</desc>
   <defs>
     <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
       <path d="M40 0H0V40" fill="none" stroke="#8db7df" stroke-opacity=".045" />
@@ -26,10 +26,10 @@
     <text x="84" y="38" fill="#8db7df" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="700" letter-spacing="3">RICO MANIFESTO / WRITING</text>
   </g>
 
-  <text x="86" y="243" fill="#f1eee7" font-family="Georgia, Times New Roman, serif" font-size="68" font-weight="700">Sending Out My</text>
-  <text x="86" y="323" fill="#f1eee7" font-family="Georgia, Times New Roman, serif" font-size="68" font-weight="700">Security Notes</text>
-  <text x="90" y="376" fill="#bac2cc" font-family="Helvetica, Arial, sans-serif" font-size="27">Security &amp; GRC Notes: daily reading</text>
-  <text x="90" y="411" fill="#bac2cc" font-family="Helvetica, Arial, sans-serif" font-size="27">notes with primary sources, by email.</text>
+  <text x="86" y="236" fill="#f1eee7" font-family="Georgia, Times New Roman, serif" font-size="52" font-weight="700">How One Security Report</text>
+  <text x="86" y="302" fill="#f1eee7" font-family="Georgia, Times New Roman, serif" font-size="52" font-weight="700">Can Look Like Five</text>
+  <text x="88" y="362" fill="#bac2cc" font-family="Helvetica, Arial, sans-serif" font-size="26">Security &amp; GRC Notes: evening reading</text>
+  <text x="88" y="397" fill="#bac2cc" font-family="Helvetica, Arial, sans-serif" font-size="26">notes with primary sources, by email.</text>
 
   <g transform="translate(824 166)">
     <rect width="270" height="242" rx="18" fill="#11151b" stroke="#303741" stroke-width="1.5" />
@@ -47,7 +47,7 @@
     <circle cx="50" cy="156" r="3.5" fill="#8db7df" />
     <rect x="64" y="153" width="150" height="5" rx="2.5" fill="#f1eee7" opacity=".88" />
     <rect x="64" y="163" width="90" height="4" rx="2" fill="#8f99a6" opacity=".68" />
-    <text x="28" y="213" fill="#bac2cc" font-family="Menlo, Consolas, monospace" font-size="13.5" letter-spacing="1.4">SOURCES · DAILY</text>
+    <text x="28" y="213" fill="#bac2cc" font-family="Menlo, Consolas, monospace" font-size="13.5" letter-spacing="1.4">SOURCES · EVENING</text>
   </g>
 
   <line x1="86" y1="452" x2="1114" y2="452" stroke="#303741" />
