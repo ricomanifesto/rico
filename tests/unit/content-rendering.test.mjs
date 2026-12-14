@@ -253,12 +253,56 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.doesNotMatch(sentryDigestMd, /\u2014|&mdash;|&#8212;|&#x2014;/i);
 
       const evaluationMd = await readFile(join(output, "projects", "sentrysearch", "llm-evaluation.md"), "utf8");
-      assert.ok(evaluationMd.startsWith("# Evaluating Threat Research Sections in SentrySearch\n"));
+      assert.ok(evaluationMd.startsWith("# Why I’d Keep the Version That Failed More Checks\n"));
       assert.ok(evaluationMd.includes("Canonical URL: https://ricomanifesto.com/projects/sentrysearch/llm-evaluation/"));
       assert.ok(evaluationMd.includes("c70749ffe7c1b8a38f890680187b8f3d9613f1b6"));
+      assert.ok(!evaluationMd.includes("Evaluating Threat Research Sections in SentrySearch"));
       assert.ok(!evaluationMd.includes("Five-dimension rubric"));
       assert.ok(!evaluationMd.includes("overall quality score"));
-      assert.ok(evaluationMd.includes("## What this solves in practice"));
+      assert.ok(!evaluationMd.includes("## What this solves in practice"));
+      assert.ok(evaluationMd.includes(
+        "Evidence commit: https://github.com/ricomanifesto/SentrySearch/commit/c70749ffe7c1b8a38f890680187b8f3d9613f1b6\n\nThere’s a test in SentrySearch where the section on forensic artifacts passes three out of six checks.\n\nThe rewritten version passes four.",
+      ));
+      assert.ok(evaluationMd.includes("If I search a thousand endpoints for it and get zero results, what have I actually ruled out?"));
+      assert.ok(evaluationMd.includes("## Which checks did it fail?"));
+      assert.ok(evaluationMd.includes("## What I’ll let the model decide"));
+      assert.ok(evaluationMd.includes("## How do I know the evaluator is any good?"));
+      assert.ok(evaluationMd.includes("I’d want to know what we missed.\n\n## How this is implemented in SentrySearch"));
+      assert.ok(evaluationMd.includes("### The evaluation contract"));
+      assert.ok(evaluationMd.includes("### Bounded parallel validation"));
+      assert.ok(evaluationMd.includes("### Calibration and regression checks"));
+      assert.ok(evaluationMd.includes("### Inspectable output"));
+      const assertAppearsBefore = (haystack, earlier, later, message) => {
+        const earlierIndex = haystack.indexOf(earlier);
+        const laterIndex = haystack.indexOf(later);
+        assert.notEqual(earlierIndex, -1, `Missing expected text: ${earlier}`);
+        assert.notEqual(laterIndex, -1, `Missing expected text: ${later}`);
+        assert.ok(earlierIndex < laterIndex, message);
+      };
+
+      assert.ok(evaluationMd.includes("`webSearchSources`"));
+      assert.ok(evaluationMd.includes("`reviewable`"));
+      assert.ok(evaluationMd.includes("`needs_attention`"));
+      assert.ok(evaluationMd.includes("`needs_revision`"));
+      assert.ok(evaluationMd.includes("`accepted`"));
+      assert.ok(evaluationMd.includes("`rejected`"));
+      assert.ok(!evaluationMd.includes("flagged_for_review"));
+      assert.ok(evaluationMd.includes("unreviewed"));
+      assert.ok(evaluationMd.includes("registry key"));
+      assert.ok(evaluationMd.includes("tests/test_llm_evaluation.py#L643-L701"));
+      assert.ok(evaluationMd.includes("src/core/validation_criteria.py#L315-L356"));
+      assert.ok(evaluationMd.includes("src/core/section_validator.py#L101-L119"));
+      assert.ok(evaluationMd.includes("src/core/validation_criteria.py#L13-L101"));
+      assert.ok(evaluationMd.includes("src/core/section_validator.py#L377-L509"));
+      assert.ok(evaluationMd.includes("src/core/parallel_section_validator.py#L36-L138"));
+      assert.ok(evaluationMd.includes("src/core/eval_calibration.py#L52-L158"));
+      assert.ok(evaluationMd.includes("src/core/markdown_generator.py#L60-L224"));
+      assertAppearsBefore(
+        evaluationMd,
+        "tests/test_llm_evaluation.py#L643-L701",
+        "src/core/validation_criteria.py#L13-L101",
+        "Example evidence link must appear before existing evidence links in Markdown",
+      );
       assert.ok(evaluationMd.includes("What this proves and what it does not"));
       assert.doesNotMatch(evaluationMd, /\u2014|&mdash;|&#8212;|&#x2014;/i);
       assert.doesNotMatch(evaluationMd, /source-backed|CVE-backed|code-backed|framework-mapped|pages\.dev|workers\.dev/i);
@@ -267,7 +311,45 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(sentrySearchHtml.includes('<link rel="alternate" type="text/markdown" title="Markdown version" href="/projects/sentrysearch.md">'));
       const evaluationHtml = await readFile(join(output, "projects", "sentrysearch", "llm-evaluation", "index.html"), "utf8");
       assert.ok(evaluationHtml.includes('<link rel="alternate" type="text/markdown" title="Markdown version" href="/projects/sentrysearch/llm-evaluation.md">'));
-      assert.ok(evaluationHtml.includes("<h2>What this solves in practice</h2>"));
+      assert.ok(evaluationHtml.includes("<title>Why I’d Keep the Version That Failed More Checks | Michael Rico</title>"));
+      assert.ok(evaluationHtml.includes("<h1>Why I’d Keep the Version That Failed More Checks</h1>"));
+      assert.ok(evaluationHtml.includes(
+        '<meta name="description" content="Why SentrySearch rejects a threat report rewrite that passes more checks when it introduces a blocking failure, and how its binary evaluation checks work.">',
+      ));
+      assert.ok(evaluationHtml.includes(
+        '<p class="project-detail-description">There’s a test in SentrySearch where the section on forensic artifacts passes three out of six checks.</p>',
+      ));
+      assert.ok(evaluationHtml.includes("<h2>Which checks did it fail?</h2>"));
+      assert.ok(evaluationHtml.includes("<h2>What I’ll let the model decide</h2>"));
+      assert.ok(evaluationHtml.includes("<h2>How do I know the evaluator is any good?</h2>"));
+      assert.ok(evaluationHtml.includes("<h2>How this is implemented in SentrySearch</h2>"));
+      assert.ok(evaluationHtml.includes("<h3>The evaluation contract</h3>"));
+      assert.ok(evaluationHtml.includes("<h3>Bounded parallel validation</h3>"));
+      assert.ok(evaluationHtml.includes("<h3>Calibration and regression checks</h3>"));
+      assert.ok(evaluationHtml.includes("<h3>Inspectable output</h3>"));
+      assert.ok(evaluationHtml.includes("<h2>Public implementation evidence</h2>"));
+      assert.ok(evaluationHtml.includes("<h2>What this proves and what it does not</h2>"));
+      assert.ok(evaluationHtml.includes("<code>needs_revision</code>"));
+      assert.ok(!evaluationHtml.includes("flagged_for_review"));
+      assert.ok(!evaluationHtml.includes("<h2>What this solves in practice</h2>"));
+      assertAppearsBefore(
+        evaluationHtml,
+        "The rewritten version passes four.",
+        "View SentrySearch repository",
+        "Repository CTA must not interrupt the opening narrative hook",
+      );
+      assertAppearsBefore(
+        evaluationHtml,
+        "I’d want to know what we missed.",
+        "<h2>How this is implemented in SentrySearch</h2>",
+        "Technical implementation heading must appear after the narrative",
+      );
+      assertAppearsBefore(
+        evaluationHtml,
+        "tests/test_llm_evaluation.py#L643-L701",
+        "src/core/validation_criteria.py#L13-L101",
+        "Example evidence link must appear before existing evidence links in HTML",
+      );
       const indexHtml = await readFile(join(output, "index.html"), "utf8");
       assert.ok(!indexHtml.includes('type="text/markdown"'));
       const aboutSection = indexHtml.match(/<section[^>]*id="about"[\s\S]*?<\/section>/)?.[0] ?? "";

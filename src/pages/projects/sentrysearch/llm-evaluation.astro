@@ -10,7 +10,14 @@ import { breadcrumbStructuredData } from "@/lib/breadcrumbs";
 import {
   SENTRYSEARCH_EVALUATION_DESCRIPTION,
   SENTRYSEARCH_EVALUATION_EVIDENCE,
+  SENTRYSEARCH_EVALUATION_EVIDENCE_NOTE,
+  SENTRYSEARCH_EVALUATION_LEAD,
+  SENTRYSEARCH_EVALUATION_LIMITATIONS,
+  SENTRYSEARCH_EVALUATION_NARRATIVE_SECTIONS,
+  SENTRYSEARCH_EVALUATION_OPENING_PARAGRAPHS,
   SENTRYSEARCH_EVALUATION_PATH,
+  SENTRYSEARCH_EVALUATION_TECHNICAL_HEADING,
+  SENTRYSEARCH_EVALUATION_TECHNICAL_SECTIONS,
   SENTRYSEARCH_EVALUATION_TITLE,
   SENTRYSEARCH_EVIDENCE_COMMIT_URL,
   SENTRYSEARCH_EVIDENCE_REVISION,
@@ -28,6 +35,13 @@ const evidenceRevision = SENTRYSEARCH_EVIDENCE_REVISION;
 const evidenceShortRevision = SENTRYSEARCH_EVIDENCE_SHORT_REVISION;
 const evidenceCommitUrl = SENTRYSEARCH_EVIDENCE_COMMIT_URL;
 const evidence = SENTRYSEARCH_EVALUATION_EVIDENCE;
+const leadParagraph = SENTRYSEARCH_EVALUATION_LEAD;
+const openingParagraphs = SENTRYSEARCH_EVALUATION_OPENING_PARAGRAPHS;
+const narrativeSections = SENTRYSEARCH_EVALUATION_NARRATIVE_SECTIONS;
+const technicalHeading = SENTRYSEARCH_EVALUATION_TECHNICAL_HEADING;
+const technicalSections = SENTRYSEARCH_EVALUATION_TECHNICAL_SECTIONS;
+const evidenceNote = SENTRYSEARCH_EVALUATION_EVIDENCE_NOTE;
+const limitations = SENTRYSEARCH_EVALUATION_LIMITATIONS;
 const breadcrumbs = [
   { name: "Home", path: "/" },
   { name: "Projects", path: "/#projects" },
@@ -80,65 +94,34 @@ const structuredData = {
         <header class="project-detail-header">
           <p class="project-detail-eyebrow">SentrySearch evidence</p>
           <h1>{title}</h1>
-          <p class="project-detail-description">{description}</p>
+          <p class="project-detail-description">{leadParagraph}</p>
         </header>
 
-        <div class="project-detail-actions">
-          <a
-            href="https://github.com/ricomanifesto/SentrySearch"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="project-detail-action"
-          >
-            <ExternalLink size={19} aria-hidden="true" focusable="false" />
-            View SentrySearch repository
-          </a>
-        </div>
-
         <div class="project-detail-prose">
-          <h2>What this solves in practice</h2>
-          <p>
-            When an analyst researches an unfamiliar malware family or attack tool, fluent model
-            prose can hide thin sources, unsupported claims, or vague detection ideas. Checking each
-            section against explicit pass or fail criteria and showing weak areas alongside the
-            profile lets a reviewer spot coverage gaps before relying on the report or saving it
-            into a shared library.
-          </p>
+          {openingParagraphs.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
 
-          <h2>The evaluation contract</h2>
-          <p>
-            Deterministic pre-judge step checks (<code>required_fields_populated</code>,{" "}
-            <code>no_placeholder_filler</code>, and <code>evidence_admissibility_gate</code>) run
-            before model evaluation. Each eligible profile section is then checked against named
-            binary <code>PASS</code> or <code>FAIL</code> criteria marked <code>blocking</code> or{" "}
-            <code>advisory</code>. Application code derives the section verdict and the{" "}
-            <code>PASS</code>, <code>ENHANCE</code>, <code>RETRY</code>, or <code>UNAVAILABLE</code>{" "}
-            action directly from those boolean checks rather than averaging numeric dimension scores.
-          </p>
+          {narrativeSections.map((section) => (
+            <>
+              <h2>{section.heading}</h2>
+              {section.paragraphs.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+            </>
+          ))}
 
-          <h2>Bounded parallel validation</h2>
-          <p>
-            <code>ParallelSectionValidator</code> separates initial validation concurrency from
-            enhancement concurrency so each path keeps an explicit execution bound. Claim-attributed
-            sections stay protected from prose rewrites, and an enhanced section draft is accepted
-            only when blocking failures do not rise and total passed checks strictly increase.
-          </p>
-
-          <h2>Calibration and regression checks</h2>
-          <p>
-            An offline golden-trace corpus exercises concrete failure classes without live network
-            calls. Alongside those regression checks, <code>build_judge_calibration</code> compares
-            automated review-gate verdicts against recorded analyst dispositions (<code>accepted</code>{" "}
-            versus <code>flagged_for_review</code>) in a 2x2 matrix to track agreement and false-pass
-            rates.
-          </p>
-
-          <h2>Inspectable output</h2>
-          <p>
-            Rendered profiles expose the gate verdict, passed check counts, blocking and advisory
-            criterion findings, four binary cross-section consistency checks, and unverified
-            recommendation notices alongside the threat profile.
-          </p>
+          <h2>{technicalHeading}</h2>
+          {technicalSections.map((section) => (
+            <>
+              <h3>{section.heading}</h3>
+              <p>
+                {section.segments.map((segment) => (
+                  typeof segment === "string" ? segment : <code>{segment.code}</code>
+                ))}
+              </p>
+            </>
+          ))}
 
           <h2>Public implementation evidence</h2>
           <p class="project-evidence-vintage">
@@ -150,6 +133,7 @@ const structuredData = {
               aria-label={`View SentrySearch evidence revision ${evidenceShortRevision}`}
             ><code>{evidenceShortRevision}</code></a>
           </p>
+          <p>{evidenceNote}</p>
           <ul class="project-evidence-list">
             {evidence.map((item) => (
               <li>
@@ -163,12 +147,20 @@ const structuredData = {
 
           <h2>What this proves and what it does not</h2>
           <div class="project-proof-boundary">
-            <p>
-              This page documents public code structure. It does not claim production accuracy,
-              live reviewer agreement rates, latency improvement, cost reduction, or search
-              performance.
-            </p>
+            <p>{limitations}</p>
           </div>
+        </div>
+
+        <div class="project-detail-actions">
+          <a
+            href="https://github.com/ricomanifesto/SentrySearch"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="project-detail-action"
+          >
+            <ExternalLink size={19} aria-hidden="true" focusable="false" />
+            View SentrySearch repository
+          </a>
         </div>
 
         <nav aria-label="Project navigation" class="project-detail-back project-detail-back-split">

@@ -172,8 +172,12 @@ const forbiddenEmDashMarkers = [
 const sentrySearchCaseStudy = {
   path: join("projects", "sentrysearch", "llm-evaluation", "index.html"),
   url: `${siteUrl}/projects/sentrysearch/llm-evaluation/`,
-  title: "Evaluating Threat Research Sections in SentrySearch",
+  title: "Why I’d Keep the Version That Failed More Checks",
+  description: "Why SentrySearch rejects a threat report rewrite that passes more checks when it introduces a blocking failure, and how its binary evaluation checks work.",
   evidenceUrls: [
+    `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/tests/test_llm_evaluation.py#L643-L701`,
+    `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/src/core/validation_criteria.py#L315-L356`,
+    `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/src/core/section_validator.py#L101-L119`,
     `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/src/core/validation_criteria.py#L13-L101`,
     `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/src/core/section_validator.py#L377-L509`,
     `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/src/core/parallel_section_validator.py#L36-L138`,
@@ -1099,10 +1103,22 @@ if (existsSync(caseStudyPath)) {
   const caseStudy = readFileSync(caseStudyPath, "utf8");
   const expectations = [
     ["title", `<title>${sentrySearchCaseStudy.title} | Michael Rico</title>`],
+    ["meta description", `<meta name="description" content="${sentrySearchCaseStudy.description}">`],
     ["heading", `<h1>${sentrySearchCaseStudy.title}</h1>`],
     ["canonical URL", `rel="canonical" href="${sentrySearchCaseStudy.url}"`],
     ["Markdown twin alternate link", '<link rel="alternate" type="text/markdown" title="Markdown version" href="/projects/sentrysearch/llm-evaluation.md">'],
-    ["analyst outcome lead", "<h2>What this solves in practice</h2>"],
+    ["opening lead", "There’s a test in SentrySearch where the section on forensic artifacts passes three out of six checks."],
+    ["narrative checks heading", "<h2>Which checks did it fail?</h2>"],
+    ["narrative model boundary heading", "<h2>What I’ll let the model decide</h2>"],
+    ["narrative evaluator quality heading", "<h2>How do I know the evaluator is any good?</h2>"],
+    ["technical implementation heading", "<h2>How this is implemented in SentrySearch</h2>"],
+    ["evaluation contract subheading", "<h3>The evaluation contract</h3>"],
+    ["bounded parallel subheading", "<h3>Bounded parallel validation</h3>"],
+    ["calibration subheading", "<h3>Calibration and regression checks</h3>"],
+    ["inspectable output subheading", "<h3>Inspectable output</h3>"],
+    ["webSearchSources admissibility detail", "<code>webSearchSources</code>"],
+    ["calibration reviewable verdict", "<code>reviewable</code>"],
+    ["calibration needs_attention verdict", "<code>needs_attention</code>"],
     ["claim boundary", "What this proves and what it does not"],
     ["visible evidence vintage", `Evidence pinned at <a href="https://github.com/ricomanifesto/SentrySearch/commit/${sentrySearchEvidenceRevision}"`],
     ["short evidence revision", `>${sentrySearchEvidenceShortRevision}</code>`],
@@ -1113,13 +1129,14 @@ if (existsSync(caseStudyPath)) {
     ["Open Graph image width", '<meta property="og:image:width" content="1200">'],
     ["Open Graph image height", '<meta property="og:image:height" content="630">'],
     ["Twitter project OG card", `<meta name="twitter:image" content="${siteUrl}/images/projects/sentrysearch-og.png">`],
+    ["accessible repository link", "View SentrySearch repository"],
   ];
 
   for (const evidenceUrl of sentrySearchCaseStudy.evidenceUrls) {
     expectations.push(["commit-pinned public evidence", `href="${evidenceUrl}"`]);
   }
 
-  const movingSentrySearchRef = /https:\/\/github\.com\/ricomanifesto\/SentrySearch\/blob\/(?:main|master)\/src\/core\//;
+  const movingSentrySearchRef = /https:\/\/github\.com\/ricomanifesto\/SentrySearch\/blob\/(?:main|master)\//;
   if (movingSentrySearchRef.test(caseStudy)) {
     failures.push("SentrySearch case study uses a moving branch evidence link");
   }
@@ -1137,7 +1154,15 @@ if (existsSync(caseStudyMarkdownPath)) {
   const markdownExpectations = [
     ["heading", `# ${sentrySearchCaseStudy.title}`],
     ["canonical URL", `Canonical URL: ${sentrySearchCaseStudy.url}`],
-    ["analyst outcome lead", "## What this solves in practice"],
+    ["opening lead", "There’s a test in SentrySearch where the section on forensic artifacts passes three out of six checks."],
+    ["narrative checks heading", "## Which checks did it fail?"],
+    ["narrative model boundary heading", "## What I’ll let the model decide"],
+    ["narrative evaluator quality heading", "## How do I know the evaluator is any good?"],
+    ["technical implementation heading", "## How this is implemented in SentrySearch"],
+    ["evaluation contract subheading", "### The evaluation contract"],
+    ["bounded parallel subheading", "### Bounded parallel validation"],
+    ["calibration subheading", "### Calibration and regression checks"],
+    ["inspectable output subheading", "### Inspectable output"],
     ["claim boundary", "What this proves and what it does not"],
     ["evidence revision", sentrySearchEvidenceRevision],
     ["short evidence revision", sentrySearchEvidenceShortRevision],
@@ -1147,7 +1172,7 @@ if (existsSync(caseStudyMarkdownPath)) {
     ]),
   ];
 
-  const movingSentrySearchRef = /https:\/\/github\.com\/ricomanifesto\/SentrySearch\/blob\/(?:main|master)\/src\/core\//;
+  const movingSentrySearchRef = /https:\/\/github\.com\/ricomanifesto\/SentrySearch\/blob\/(?:main|master)\//;
   if (movingSentrySearchRef.test(caseStudyMarkdown)) {
     failures.push("SentrySearch case study Markdown twin uses a moving branch evidence link");
   }

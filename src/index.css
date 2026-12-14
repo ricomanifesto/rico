@@ -1089,6 +1089,14 @@ html[data-theme="dark"] .theme-icon-moon {
   padding-bottom: 2.5rem;
 }
 
+.project-evaluation-detail .project-detail-header {
+  padding-bottom: 0;
+}
+
+.project-evaluation-detail .project-detail-header h1 {
+  text-wrap: balance;
+}
+
 .project-detail-story {
   margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
   padding-top: 2rem;
@@ -1194,6 +1202,14 @@ html[data-theme="dark"] .theme-icon-moon {
 
 .project-detail-prose h2 {
   margin-top: 2.75rem;
+}
+
+.project-detail-prose h3 {
+  margin-top: 2rem;
+  color: var(--portfolio-heading);
+  font-size: clamp(1.2rem, 2.2vw, 1.45rem);
+  font-weight: 500;
+  line-height: 1.3;
 }
 
 .project-detail-prose p,

@@ -1464,8 +1464,16 @@ test("serves the SentrySearch LLM evaluation case study as crawlable HTML", asyn
 
   expect(response?.status()).toBe(200);
   await expect(
-    page.getByRole("heading", { level: 1, name: "Evaluating Threat Research Sections in SentrySearch" }),
+    page.getByRole("heading", { level: 1, name: "Why I’d Keep the Version That Failed More Checks" }),
   ).toBeVisible();
+  await expect(page.locator(".project-detail-description")).toHaveText(
+    "There’s a test in SentrySearch where the section on forensic artifacts passes three out of six checks.",
+  );
+  await expect(page.getByRole("heading", { level: 2, name: "Which checks did it fail?" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "What I’ll let the model decide" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "How do I know the evaluator is any good?" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "How this is implemented in SentrySearch" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 3, name: "The evaluation contract" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "What this proves and what it does not" })).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
@@ -1485,12 +1493,17 @@ test("serves the SentrySearch LLM evaluation case study as crawlable HTML", asyn
     `https://github.com/ricomanifesto/SentrySearch/commit/${evidenceRevision}`,
   );
   const evidenceLinks = page.locator(".project-evidence-list a");
-  await expect(evidenceLinks).toHaveCount(5);
+  await expect(evidenceLinks).toHaveCount(8);
   const evidenceHrefs = await evidenceLinks.evaluateAll((links) => (
     links.map((link) => link.getAttribute("href"))
   ));
+  expect(evidenceHrefs.slice(0, 3)).toEqual([
+    `https://github.com/ricomanifesto/SentrySearch/blob/${evidenceRevision}/tests/test_llm_evaluation.py#L643-L701`,
+    `https://github.com/ricomanifesto/SentrySearch/blob/${evidenceRevision}/src/core/validation_criteria.py#L315-L356`,
+    `https://github.com/ricomanifesto/SentrySearch/blob/${evidenceRevision}/src/core/section_validator.py#L101-L119`,
+  ]);
   expect(evidenceHrefs.every((href) => (
-    /^https:\/\/github\.com\/ricomanifesto\/SentrySearch\/blob\/[0-9a-f]{40}\/src\/core\//.test(href)
+    /^https:\/\/github\.com\/ricomanifesto\/SentrySearch\/blob\/[0-9a-f]{40}\/(?:src\/core|tests)\//.test(href)
   ))).toBe(true);
   expect(evidenceHrefs.some((href) => /\/blob\/(?:main|master)\//.test(href))).toBe(false);
 
@@ -1498,7 +1511,9 @@ test("serves the SentrySearch LLM evaluation case study as crawlable HTML", asyn
     await page.locator('script[type="application/ld+json"]').textContent(),
   );
   const articleSchema = structuredData["@graph"].find((entry) => entry["@type"] === "Article");
+  expect(articleSchema.headline).toBe("Why I’d Keep the Version That Failed More Checks");
   expect(articleSchema.about.version).toBe(evidenceRevision);
+  expect(articleSchema.citation).toHaveLength(8);
   expect(articleSchema.author).toMatchObject({
     "@type": "Person",
     "@id": "https://ricomanifesto.com/#michael-rico",

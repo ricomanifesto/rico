@@ -328,12 +328,20 @@ test("keeps the nested LLM evaluation inside the shared site shell", async ({ pa
   await expect(page.getByRole("banner")).toBeVisible();
   await expect(page.getByRole("heading", {
     level: 1,
-    name: "Evaluating Threat Research Sections in SentrySearch",
+    name: "Why I’d Keep the Version That Failed More Checks",
   })).toBeVisible();
   await expect(page.getByRole("heading", {
     level: 2,
-    name: "What this solves in practice",
+    name: "Which checks did it fail?",
   })).toBeVisible();
+  await expect(page.getByRole("heading", {
+    level: 2,
+    name: "How this is implemented in SentrySearch",
+  })).toBeVisible();
+  await expect(page.getByRole("link", { name: "View SentrySearch repository" })).toHaveAttribute(
+    "href",
+    "https://github.com/ricomanifesto/SentrySearch",
+  );
   await expect(page.getByRole("link", { name: "SentrySearch case study" })).toHaveAttribute(
     "href",
     "/projects/sentrysearch/",
@@ -348,11 +356,11 @@ test("keeps the nested LLM evaluation inside the shared site shell", async ({ pa
   })).toHaveAttribute("href", `https://github.com/ricomanifesto/SentrySearch/commit/${revision}`);
 
   const evidenceLinks = page.locator(".project-evidence-list a");
-  await expect(evidenceLinks).toHaveCount(5);
+  await expect(evidenceLinks).toHaveCount(8);
   for (const link of await evidenceLinks.all()) {
     await expect(link).toHaveAttribute(
       "href",
-      /https:\/\/github\.com\/ricomanifesto\/SentrySearch\/blob\/[0-9a-f]{40}\/src\/core\//,
+      /https:\/\/github\.com\/ricomanifesto\/SentrySearch\/blob\/[0-9a-f]{40}\/(?:src\/core|tests)\//,
     );
     await expect(link).not.toHaveAttribute("href", /\/blob\/(?:main|master)\//);
   }
