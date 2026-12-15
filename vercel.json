@@ -1,5 +1,22 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run check:release",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/sentrydigest",
+      "destination": "/projects/sentrydigest/",
+      "permanent": true
+    },
+    {
+      "source": "/sentryinsight",
+      "destination": "/projects/sentryinsight/",
+      "permanent": true
+    },
+    {
+      "source": "/grcinsight",
+      "destination": "/projects/grcinsight/",
+      "permanent": true
+    }
+  ]
 }

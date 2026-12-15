@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 
 const root = process.cwd();
 const read = (path) => readFileSync(join(root, path), "utf8");
@@ -147,6 +148,12 @@ if (releaseSteps.includes("npm run browser") || /\bbrowser\b/.test(releaseCheck)
   failures.push("Release check must exclude browser checks");
 }
 
+const expectedRedirects = ["sentrydigest", "sentryinsight", "grcinsight"].map((slug) => ({
+  source: `/${slug}`,
+  destination: `/projects/${slug}/`,
+  permanent: true,
+}));
+
 const vercelConfigPath = join(root, "vercel.json");
 if (!existsSync(vercelConfigPath)) {
   failures.push("Missing root vercel.json");
@@ -158,6 +165,9 @@ if (!existsSync(vercelConfigPath)) {
     }
     if (vercelConfig?.outputDirectory !== "dist") {
       failures.push('vercel.json outputDirectory must be "dist"');
+    }
+    if (!isDeepStrictEqual(vercelConfig?.redirects, expectedRedirects)) {
+      failures.push("vercel.json redirects must contain only the exact permanent rules for /sentrydigest, /sentryinsight, and /grcinsight");
     }
   } catch {
     failures.push("vercel.json must be valid JSON");
