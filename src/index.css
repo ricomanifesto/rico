@@ -1716,6 +1716,13 @@ html[data-theme="dark"] .theme-icon-moon {
   }
 }
 
+@media (min-width: 375px) and (max-width: 479px) {
+  .hero-body:last-of-type {
+    max-width: 18rem;
+    min-height: 3lh;
+  }
+}
+
 @media (max-width: 374px) {
   .hero-section {
     padding: 9.25rem 1rem clamp(0.75rem, 1.5vw, 1.5rem);
