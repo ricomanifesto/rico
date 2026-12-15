@@ -174,7 +174,8 @@ test("ignores malformed section fragments without crashing the header", async ({
 test("keeps hero contact CTA accessible and easy to tap", async ({ page }) => {
   await page.goto("/");
 
-  const contactLink = page.getByRole("link", { name: "Email me" });
+  const heroSection = page.locator("#intro");
+  const contactLink = heroSection.getByRole("link", { name: "Email me" });
   await expect(contactLink).toBeVisible();
   await expect(contactLink).toHaveAttribute("href", "mailto:michaelrico124@gmail.com");
 
@@ -183,6 +184,16 @@ test("keeps hero contact CTA accessible and easy to tap", async ({ page }) => {
   expect(box).not.toBeNull();
   expect(box.width).toBeGreaterThanOrEqual(44);
   expect(box.height).toBeGreaterThanOrEqual(44);
+
+  const essayLink = heroSection.getByRole("link", {
+    name: "I’d like to know what happened to the word possible.",
+  });
+  await expect(essayLink).toBeVisible();
+  await expect(essayLink).toHaveAttribute(
+    "href",
+    "/writing/how-one-security-report-can-look-like-five/",
+  );
+  await expect(heroSection.locator("em")).toHaveText(["possible", "possible"]);
 });
 
 test("links to Michael Rico's GitHub profile from the About section", async ({ page }) => {
@@ -201,14 +212,23 @@ test("keeps mobile hero content visible before the next section", async ({ page 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
 
+  const heroSection = page.locator("#intro");
   const heading = page.getByRole("heading", { name: "I build security systems that show their work." });
-  const subtitle = page.getByText("I'm Michael Rico. I work on threat intelligence, incident readiness, and detection engineering.");
-  const body = page.getByText("My tools keep primary sources, scoring limits, and run history in plain view so you can check how a finding was put together before acting on it.");
-  const contactLink = page.getByRole("link", { name: "Email me" });
+  const subtitle = heroSection.getByText(
+    "I’m Michael Rico. I work on threat intelligence and detection engineering, and I build open-source tools for both.",
+  );
+  const body = heroSection.getByText(
+    "Say I read five articles about a vulnerability being exploited. I follow the links back to the original researcher, who’s still investigating possible exploitation.",
+  );
+  const followup = heroSection.getByText(
+    "Before I move that patch up the queue, I’d like to know what happened to the word possible.",
+  );
+  const contactLink = heroSection.getByRole("link", { name: "Email me" });
 
   await expect(heading).toBeVisible();
   await expect(subtitle).toBeVisible();
   await expect(body).toBeVisible();
+  await expect(followup).toBeVisible();
   await expect(contactLink).toBeVisible();
   await expect(body).toHaveCSS("opacity", "1");
 
@@ -234,6 +254,7 @@ test("keeps mobile hero content visible before the next section", async ({ page 
       heading: toBox(heading),
       subtitle: toBox(paragraphs[0]),
       body: toBox(paragraphs[1]),
+      followup: toBox(paragraphs[2]),
       contactLink: toBox(contactLink),
       aboutSection: toBox(aboutSection),
     };
@@ -242,12 +263,14 @@ test("keeps mobile hero content visible before the next section", async ({ page 
   expect(layout.heading).not.toBeNull();
   expect(layout.subtitle).not.toBeNull();
   expect(layout.body).not.toBeNull();
+  expect(layout.followup).not.toBeNull();
   expect(layout.contactLink).not.toBeNull();
   expect(layout.aboutSection).not.toBeNull();
   expect(layout.heading.top).toBeGreaterThanOrEqual(96);
   expect(layout.heading.bottom).toBeLessThan(layout.subtitle.top);
   expect(layout.subtitle.bottom).toBeLessThan(layout.body.top);
-  expect(layout.body.bottom).toBeLessThan(layout.contactLink.top);
+  expect(layout.body.bottom).toBeLessThan(layout.followup.top);
+  expect(layout.followup.bottom).toBeLessThan(layout.contactLink.top);
   expect(layout.contactLink.bottom).toBeLessThanOrEqual(layout.viewportHeight);
   expect(layout.contactLink.bottom).toBeLessThanOrEqual(layout.aboutSection.top);
 });
@@ -276,16 +299,32 @@ async function readOpeningMetrics(page, viewport) {
   await page.evaluate(() => document.fonts.ready);
   return page.evaluate(() => {
     const readLines = (selector) => {
-      const node = document.querySelector(selector)?.firstChild;
+      const element = document.querySelector(selector);
+      if (!element) {
+        return [];
+      }
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
       const range = document.createRange();
       const lines = [];
       let lastTop = null;
-      for (const { 0: word, index } of (node?.textContent ?? "").matchAll(/\S+/g)) {
-        range.setStart(node, index);
-        range.setEnd(node, index + word.length);
-        const { top } = range.getBoundingClientRect();
-        if (lastTop === null || Math.abs(top - lastTop) > 4) { lines.push(word); lastTop = top; }
-        else lines[lines.length - 1] += ` ${word}`;
+      let prevEndedWithSpace = false;
+      let node = walker.nextNode();
+      while (node) {
+        const text = node.textContent ?? "";
+        for (const { 0: word, index } of text.matchAll(/\S+/g)) {
+          range.setStart(node, index);
+          range.setEnd(node, index + word.length);
+          const { top } = range.getBoundingClientRect();
+          if (lastTop === null || Math.abs(top - lastTop) > 4) {
+            lines.push(word);
+            lastTop = top;
+          } else {
+            const separated = index > 0 ? /\s/.test(text[index - 1]) : prevEndedWithSpace;
+            lines[lines.length - 1] += separated ? ` ${word}` : word;
+          }
+        }
+        prevEndedWithSpace = /\s$/.test(text);
+        node = walker.nextNode();
       }
       return lines;
     };
@@ -302,15 +341,22 @@ async function readOpeningMetrics(page, viewport) {
       gapToAbout: aboutRect.top - document.querySelector("#intro .hero-links").getBoundingClientRect().bottom,
       aboutBottom: aboutRect.bottom,
       headlineLines: readLines("#intro .hero-headline"),
-      bodyLines: readLines("#intro .hero-body"),
+      bodyLines: readLines("#intro .hero-body:nth-of-type(2)"),
+      followupLines: readLines("#intro .hero-body:nth-of-type(3)"),
     };
   });
 }
 
 test("keeps desktop opening balanced on two lines with a smooth transition into About", async ({ page }) => {
-  for (const viewport of [{ width: 1280, height: 800 }, { width: 1440, height: 900 }]) {
+  for (const viewport of [
+    { width: 1280, height: 800 },
+    { width: 1366, height: 768 },
+    { width: 1440, height: 900 },
+  ]) {
     const m = await readOpeningMetrics(page, viewport);
     expect(m.headlineLines).toEqual(["I build security systems", "that show their work."]);
+    expect(m.bodyLines.join(" ")).toContain("investigating possible exploitation.");
+    expect(m.followupLines.join(" ")).toContain("what happened to the word possible.");
     expect(m.overflow).toBe(0);
     expect(m.headerClearance).toBeGreaterThan(0);
     expect(m.headlineSize).toBeGreaterThan(m.aboutSize * 1.15);
@@ -328,15 +374,18 @@ test("keeps desktop opening balanced on two lines with a smooth transition into 
 });
 
 test("keeps mobile opening lines compact and balanced without overflow", async ({ page }) => {
-  for (const [viewport, maxLines, checkLast] of [
-    [{ width: 390, height: 844 }, 3, true],
-    [{ width: 320, height: 640 }, 4, false],
+  for (const [viewport, maxLines, checkLast, minClearance] of [
+    [{ width: 390, height: 844 }, 3, true, 12],
+    [{ width: 320, height: 640 }, 4, false, 12],
+    [{ width: 305, height: 640 }, 4, false, 12],
   ]) {
     const m = await readOpeningMetrics(page, viewport);
     expect(m.overflow).toBe(0);
-    expect(m.headerClearance).toBeGreaterThan(0);
+    expect(m.headerClearance).toBeGreaterThanOrEqual(minClearance);
     expect(m.headlineSize).toBeGreaterThan(m.aboutSize * 1.15);
     expect(m.headlineLines.length).toBeLessThanOrEqual(maxLines);
+    expect(m.bodyLines.join(" ")).toContain("investigating possible exploitation.");
+    expect(m.followupLines.join(" ")).toContain("what happened to the word possible.");
     if (checkLast) {
       expect(m.headlineLines.at(-1).split(" ").length).toBeGreaterThanOrEqual(2);
       expect(m.bodyLines.at(-1).split(" ").length).toBeGreaterThanOrEqual(3);
@@ -398,10 +447,17 @@ test("presents About as a compact personal introduction with an aligned portrait
   await expect(aboutSection.getByRole("heading", { level: 2, name: "About" })).toBeVisible();
   await expect(aboutSection.getByRole("list")).toHaveCount(0);
   await expect(aboutSection.getByText(
-    "I work on threat hunting, detection engineering, and incident response. When two reports describe the same attack, I want to know whether two teams saw it or both reports point back to the same advisory.",
+    "I’m based in Chicago. One of the things I really enjoy about threat hunting is reading through someone else’s incident response write-up and asking, Would we have caught it?",
+  )).toBeVisible();
+  await expect(aboutSection.locator("em")).toHaveText("Would we have caught it?");
+  await expect(aboutSection.getByText(
+    "Sometimes the detection rule is right there in the write-up. I still have to figure out whether we log the one event it depends on.",
   )).toBeVisible();
   await expect(aboutSection.getByText(
-    "Outside of work, I read a lot about geopolitics, security history, and how software shapes decisions under uncertainty.",
+    "I’d happily spend an afternoon working through that with someone. If we have to start every investigation by tracking down the same advisories and sorting out who quoted whom, that’s the part I’d like to automate.",
+  )).toBeVisible();
+  await expect(aboutSection.getByText(
+    "Outside of work, I read a lot about geopolitics, security history, and how people make decisions with incomplete information.",
   )).toBeVisible();
   await expect(aboutSection).not.toContainText("around one rule");
   await expect(aboutSection).not.toContainText("The projects below apply that approach");
@@ -521,14 +577,20 @@ test("opens external portfolio links with safe new-tab attributes", async ({ pag
   await page.getByRole("link", { name: "Projects" }).click();
 
   for (const linkName of [
-    "Repository for Threat Research Workspace",
-    "Live site for Threat Research Workspace",
+    "Read the sample report for SentrySearch",
+    "Code for SentrySearch",
   ]) {
     const link = page.getByRole("link", { name: linkName });
 
     await expect(link).toHaveAttribute("target", "_blank");
     await expect(link).toHaveAttribute("rel", "noopener noreferrer");
   }
+
+  await expect(page.locator("#working-together")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Working together" })).toHaveCount(0);
+  await expect(page.locator("body")).not.toContainText(
+    "If you’re hiring someone to build tools for your security team",
+  );
 });
 
 test("keeps the mobile header inside narrow viewports", async ({ page }) => {
@@ -660,10 +722,16 @@ test("renders visible focus for keyboard navigation controls", async ({ page }) 
     await expect(themeToggle).toHaveCSS("outline-style", "solid");
     await expect(themeToggle).toHaveCSS("outline-color", expectedOutline);
 
-    const emailLink = page.getByRole("link", { name: "Email me" });
+    const emailLink = page.locator("#intro").getByRole("link", { name: "Email me" });
     await emailLink.focus();
     await expect(emailLink).toBeFocused();
     await expect(emailLink).toHaveCSS("outline-style", "solid");
+
+    const heroEssayLink = page.locator("#intro .hero-inline-link");
+    await heroEssayLink.focus();
+    await expect(heroEssayLink).toBeFocused();
+    await expect(heroEssayLink).toHaveCSS("outline-style", "solid");
+    await expect(heroEssayLink).toHaveCSS("outline-color", expectedOutline);
 
     const aboutGithubLink = page.getByRole("link", { name: "Michael Rico on GitHub" });
     await aboutGithubLink.focus();
@@ -673,23 +741,20 @@ test("renders visible focus for keyboard navigation controls", async ({ page }) 
 
     await page.getByRole("link", { name: "Projects" }).click();
     await page.keyboard.press("Tab");
-    const firstProjectTitleLink = page.getByRole("link", {
-      name: "Threat Research Workspace",
-      exact: true,
-    });
+    const firstProjectTitleLink = page.locator("#projects .project-card-title a").first();
     await firstProjectTitleLink.focus();
     await expect(firstProjectTitleLink).toBeFocused();
     await expect(firstProjectTitleLink).toHaveCSS("outline-style", "solid");
 
     const firstProjectCaseStudyLink = page.getByRole("link", {
-      name: "Case study for Threat Research Workspace",
+      name: "Project overview for SentrySearch",
     });
     await firstProjectCaseStudyLink.focus();
     await expect(firstProjectCaseStudyLink).toBeFocused();
     await expect(firstProjectCaseStudyLink).toHaveCSS("outline-style", "solid");
 
     const firstProjectLink = page.getByRole("link", {
-      name: "Repository for Threat Research Workspace",
+      name: "Code for SentrySearch",
     });
     await firstProjectLink.focus();
     await expect(firstProjectLink).toBeFocused();
@@ -1398,25 +1463,29 @@ test("renders the RSS feed as an understandable subscription page", async ({ pag
   expect(rssBox.height).toBeGreaterThanOrEqual(44);
 });
 
-for (const { slug, heading, repository } of [
+for (const { slug, heading, pageTitle, repository } of [
   {
     slug: "sentrysearch",
     heading: "Threat Research Workspace",
+    pageTitle: "SentrySearch | Threat research tools by Michael Rico",
     repository: "https://github.com/ricomanifesto/SentrySearch",
   },
   {
     slug: "sentrydigest",
     heading: "Scheduled Security Briefings",
+    pageTitle: "SentryDigest | Scheduled security briefings by Michael Rico",
     repository: "https://github.com/ricomanifesto/SentryDigest",
   },
   {
     slug: "sentryinsight",
     heading: "Active Exploitation Reports",
+    pageTitle: "SentryInsight | Active CVE exploitation reports by Michael Rico",
     repository: "https://github.com/ricomanifesto/SentryInsight",
   },
   {
     slug: "grcinsight",
     heading: "Regulatory and Compliance Reports",
+    pageTitle: "GRCInsight | Regulatory and compliance control mapping by Michael Rico",
     repository: "https://github.com/ricomanifesto/GRCInsight",
   },
 ]) {
@@ -1425,7 +1494,10 @@ for (const { slug, heading, repository } of [
     const response = await page.goto(`/projects/${slug}/index.html`);
 
     expect(response?.status()).toBe(200);
+    await expect(page).toHaveTitle(pageTitle);
     await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Michael Rico", exact: true })).toHaveAttribute("href", "/");
+    await expect(page.getByRole("link", { name: "Michael Rico", exact: true })).toHaveAttribute("rel", "author");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
       `https://ricomanifesto.com/projects/${slug}/`,
@@ -1463,6 +1535,9 @@ test("serves the SentrySearch LLM evaluation case study as crawlable HTML", asyn
   const response = await page.goto("/projects/sentrysearch/llm-evaluation/index.html");
 
   expect(response?.status()).toBe(200);
+  await expect(page).toHaveTitle("Why I’d Keep the Version That Failed More Checks | SentrySearch | Michael Rico");
+  await expect(page.getByRole("link", { name: "Michael Rico", exact: true })).toHaveAttribute("href", "/");
+  await expect(page.getByRole("link", { name: "Michael Rico", exact: true })).toHaveAttribute("rel", "author");
   await expect(
     page.getByRole("heading", { level: 1, name: "Why I’d Keep the Version That Failed More Checks" }),
   ).toBeVisible();
@@ -1576,7 +1651,8 @@ test("supports system theme, explicit toggle persistence, contrast, and 320px la
 
   for (const target of [
     { locator: page.locator(".hero-headline"), min: 4.5 },
-    { locator: page.locator(".hero-body"), min: 4.5 },
+    { locator: page.locator(".hero-body").first(), min: 4.5 },
+    { locator: page.locator(".hero-inline-link"), min: 4.5 },
     { locator: page.locator(".hero-links a").first(), min: 4.5 },
     { locator: page.locator("#about .about-body-copy").first(), min: 4.5 },
     { locator: page.locator("#about .about-profile-link"), min: 4.5 },
@@ -1595,7 +1671,8 @@ test("supports system theme, explicit toggle persistence, contrast, and 320px la
 
   for (const target of [
     { locator: page.locator(".hero-headline"), min: 4.5 },
-    { locator: page.locator(".hero-body"), min: 4.5 },
+    { locator: page.locator(".hero-body").first(), min: 4.5 },
+    { locator: page.locator(".hero-inline-link"), min: 4.5 },
     { locator: page.locator(".hero-links a").first(), min: 4.5 },
     { locator: page.locator("#about .about-body-copy").first(), min: 4.5 },
     { locator: page.locator("#about .about-profile-link"), min: 4.5 },

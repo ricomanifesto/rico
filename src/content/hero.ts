@@ -1,11 +1,11 @@
 export interface HeroContent {
   readonly headline: string;
   readonly introduction: string;
-  readonly body: string;
+  readonly essayHref: string;
 }
 
 export const heroContent: HeroContent = {
   headline: "I build security systems that show their work.",
-  introduction: "I'm Michael Rico. I work on threat intelligence, incident readiness, and detection engineering.",
-  body: "My tools keep primary sources, scoring limits, and run history in plain view so you can check how a finding was put together before acting on it.",
+  introduction: "I’m Michael Rico. I work on threat intelligence and detection engineering, and I build open-source tools for both.",
+  essayHref: "/writing/how-one-security-report-can-look-like-five/",
 };

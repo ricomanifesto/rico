@@ -1,26 +1,10 @@
 import { projectActionLinkBehavior, projects } from "../content/portfolio";
-import type { ProjectActionLink as ProjectActionLinkData } from "../content/portfolio";
-
-type ProjectActionLinkKind = "caseStudy" | "repository" | "demo";
-
-type ProjectCardActionLink =
-  | ProjectActionLinkData
-  | {
-    readonly href: string;
-    readonly external: false;
-  };
+import type { InlineCopySegment, ProjectPageLink } from "../content/portfolio";
 
 interface ProjectActionLinkProps {
-  readonly kind: ProjectActionLinkKind;
-  readonly link: ProjectCardActionLink;
+  readonly link: ProjectPageLink;
   readonly projectTitle: string;
 }
-
-const projectActionLabels: Record<ProjectActionLinkKind, string> = {
-  caseStudy: "Case study",
-  repository: "Repository",
-  demo: "Live site",
-};
 
 export default function ProjectsSection() {
   return (
@@ -35,18 +19,6 @@ export default function ProjectsSection() {
           <h2 id="projects-heading" className="section-title projects-section-title">
             Selected work
           </h2>
-          <p className="projects-intro">
-            I use SentrySearch to trace a claim back to its source before I write a detection.{" "}
-            <a
-              href="https://newsletter.ricomanifesto.com/"
-              target={projectActionLinkBehavior.externalTarget}
-              rel={projectActionLinkBehavior.externalRel}
-              className="projects-intro-link"
-            >
-              Security &amp; GRC Notes
-            </a>{" "}
-            brings the day’s findings from my other three tools into one email.
-          </p>
         </div>
 
         <div
@@ -88,47 +60,79 @@ export default function ProjectsSection() {
                 </div>
 
                 <div className="project-card-content">
-                  <p className="project-card-name">{project.page.name}</p>
                   <h3 className="project-card-title">
-                    <a href={caseStudyHref}>{project.title}</a>
+                    <a href={caseStudyHref}>{project.page.name}</a>
                   </h3>
-                  <p className="project-card-description">{project.description}</p>
-                  <p className="project-card-outcome">
-                    <span className="project-card-outcome-label">Operator outcome: </span>
-                    {project.page.caseStudy.outcome}
-                  </p>
+                  {project.card.paragraphs.map((segments, paragraphIndex) => (
+                    <p
+                      key={`${project.page.slug}-p-${paragraphIndex}`}
+                      className="project-card-description"
+                    >
+                      {segments.map((segment, segmentIndex) => (
+                        <ProjectInlineSegment
+                          key={`${project.page.slug}-p-${paragraphIndex}-s-${segmentIndex}`}
+                          segment={segment}
+                        />
+                      ))}
+                    </p>
+                  ))}
 
                   <div className="project-card-links">
-                    <ProjectActionLink
-                      kind="caseStudy"
-                      link={{ href: caseStudyHref, external: false }}
-                      projectTitle={project.title}
-                    />
-                    <ProjectActionLink
-                      kind="repository"
-                      link={project.links.repository}
-                      projectTitle={project.title}
-                    />
-                    {project.links.demo && (
+                    {project.card.links.map((link) => (
                       <ProjectActionLink
-                        kind="demo"
-                        link={project.links.demo}
-                        projectTitle={project.title}
+                        key={link.href}
+                        link={link}
+                        projectTitle={project.page.name}
                       />
-                    )}
+                    ))}
                   </div>
                 </div>
               </article>
             );
           })}
         </div>
+
+        <div className="projects-newsletter">
+          <h3 className="projects-newsletter-title">Security &amp; GRC Notes</h3>
+          <p className="projects-newsletter-copy">
+            I built SentryDigest, SentryInsight, and GRCInsight to spend less time checking
+            websites. At some point it occurred to me that I’d given myself three more websites to
+            check.
+          </p>
+          <p className="projects-newsletter-copy">
+            So I put the day’s findings in <a
+              href="https://newsletter.ricomanifesto.com/"
+              target={projectActionLinkBehavior.externalTarget}
+              rel={projectActionLinkBehavior.externalRel}
+              className="project-inline-link"
+            >one evening email</a>. If nothing new passes the checks that day, there’s no email.
+          </p>
+        </div>
       </div>
     </section>
   );
 }
 
-function ProjectActionLink({ kind, link, projectTitle }: ProjectActionLinkProps) {
-  const label = projectActionLabels[kind];
+function ProjectInlineSegment({ segment }: { readonly segment: InlineCopySegment }) {
+  if (typeof segment === "string") {
+    return <>{segment}</>;
+  }
+
+  return (
+    <a
+      href={segment.href}
+      target={segment.external ? projectActionLinkBehavior.externalTarget : undefined}
+      rel={segment.external ? projectActionLinkBehavior.externalRel : undefined}
+      aria-label={segment.ariaLabel}
+      className="project-inline-link"
+    >
+      {segment.label}
+    </a>
+  );
+}
+
+function ProjectActionLink({ link, projectTitle }: ProjectActionLinkProps) {
+  const { label } = link;
 
   return (
     <a

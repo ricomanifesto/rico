@@ -204,8 +204,8 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
 
     await t.test("emits /llms.txt with canonical projects, feeds, and writing routes", async () => {
       const llms = await readFile(join(output, "llms.txt"), "utf8");
-      assert.ok(llms.startsWith("# Michael Rico | Rico Manifesto\n"));
-      assert.ok(llms.includes("> Michael Rico builds open-source tools and writes about threat intelligence, detection engineering, and incident readiness."));
+      assert.ok(llms.startsWith("# Michael Rico | Threat Intelligence & Detection Engineering\n"));
+      assert.ok(llms.includes("> I’m Michael Rico. I build open-source security tools in Chicago. See how I evaluate AI-generated threat reports before I use them to write detections."));
       assert.ok(llms.includes("## Projects"));
       assert.ok(llms.includes("## Newsletter"));
       assert.ok(llms.includes("[Security & GRC Notes](https://newsletter.ricomanifesto.com/): "));
@@ -217,6 +217,12 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(llms.includes("## Writing"));
       assert.ok(llms.includes("https://ricomanifesto.com/projects/sentrysearch/"));
       assert.ok(llms.includes("https://ricomanifesto.com/projects/sentrysearch.md"));
+      assert.ok(llms.includes("Sample: https://sentrysearch.ricomanifesto.com/sample"));
+      assert.ok(
+        llms.includes(
+          "Test: https://github.com/ricomanifesto/SentrySearch/blob/c70749ffe7c1b8a38f890680187b8f3d9613f1b6/tests/test_llm_evaluation.py#L643-L701",
+        ),
+      );
       assert.ok(llms.includes("https://ricomanifesto.com/projects/sentrysearch/llm-evaluation/"));
       assert.ok(llms.includes("https://ricomanifesto.com/projects/sentrysearch/llm-evaluation.md"));
       for (const expectedEndpoint of EXPECTED_PORTFOLIO_MACHINE_ENDPOINTS) {
@@ -239,21 +245,32 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
     await t.test("emits static Markdown twins for projects and the evaluation case study without stack inventories", async () => {
       const sentrySearchMd = await readFile(join(output, "projects", "sentrysearch.md"), "utf8");
       assert.ok(sentrySearchMd.startsWith("# SentrySearch: Threat Research Workspace\n"));
+      assert.ok(sentrySearchMd.includes("- Author: [Michael Rico](https://ricomanifesto.com/)"));
       assert.ok(sentrySearchMd.includes("Canonical URL: https://ricomanifesto.com/projects/sentrysearch/"));
       assert.ok(sentrySearchMd.includes("Repository: https://github.com/ricomanifesto/SentrySearch"));
       assert.ok(sentrySearchMd.includes("Live demo: https://sentrysearch.ricomanifesto.com/"));
-      assert.ok(sentrySearchMd.includes("exposed technologies"));
+      assert.ok(
+        sentrySearchMd.includes(
+          "I built SentrySearch to help me decide whether I had enough evidence to write a detection. The [sample report](https://sentrysearch.ricomanifesto.com/sample) passed all 28 automated checks. If you asked me whether an analyst had signed off on it, I’d have to tell you there’s no review on record.",
+        ),
+      );
+      assert.ok(!sentrySearchMd.includes("- Sample report:"), "project Markdown must avoid gratuitous third sample link in metadata");
+      const sampleMatches = sentrySearchMd.match(/https:\/\/sentrysearch\.ricomanifesto\.com\/sample/g) ?? [];
+      assert.equal(sampleMatches.length, 2, "SentrySearch project Markdown should include inline sample and evidence sample without 3x repetition");
+      assert.ok(sentrySearchMd.includes("tests/test_llm_evaluation.py#L643-L701"));
       assert.doesNotMatch(sentrySearchMd, /Tech stack:|Programming languages:/i);
       assert.ok(sentrySearchMd.includes("https://ricomanifesto.com/projects/sentrysearch/llm-evaluation/"));
       assert.doesNotMatch(sentrySearchMd, /\u2014|&mdash;|&#8212;|&#x2014;/i);
 
       const sentryDigestMd = await readFile(join(output, "projects", "sentrydigest.md"), "utf8");
       assert.ok(sentryDigestMd.startsWith("# SentryDigest: Scheduled Security Briefings\n"));
+      assert.ok(sentryDigestMd.includes("- Author: [Michael Rico](https://ricomanifesto.com/)"));
       assert.doesNotMatch(sentryDigestMd, /Tech stack:|Programming languages:/i);
       assert.doesNotMatch(sentryDigestMd, /\u2014|&mdash;|&#8212;|&#x2014;/i);
 
       const evaluationMd = await readFile(join(output, "projects", "sentrysearch", "llm-evaluation.md"), "utf8");
       assert.ok(evaluationMd.startsWith("# Why I’d Keep the Version That Failed More Checks\n"));
+      assert.ok(evaluationMd.includes("- Author: [Michael Rico](https://ricomanifesto.com/)"));
       assert.ok(evaluationMd.includes("Canonical URL: https://ricomanifesto.com/projects/sentrysearch/llm-evaluation/"));
       assert.ok(evaluationMd.includes("c70749ffe7c1b8a38f890680187b8f3d9613f1b6"));
       assert.ok(!evaluationMd.includes("Evaluating Threat Research Sections in SentrySearch"));
@@ -309,9 +326,16 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
 
       const sentrySearchHtml = await readFile(join(output, "projects", "sentrysearch", "index.html"), "utf8");
       assert.ok(sentrySearchHtml.includes('<link rel="alternate" type="text/markdown" title="Markdown version" href="/projects/sentrysearch.md">'));
+      assert.ok(sentrySearchHtml.includes("<title>SentrySearch | Threat research tools by Michael Rico</title>"));
+      assert.match(sentrySearchHtml, /By <a[^>]*href="\/"[^>]*rel="author"[^>]*>Michael Rico<\/a>/);
+      assert.match(
+        sentrySearchHtml,
+        /I built SentrySearch to help me decide whether I had enough evidence to write a detection\. The <a[^>]*href="https:\/\/sentrysearch\.ricomanifesto\.com\/sample"[^>]*>sample report<\/a> passed all 28 automated checks\. If you asked me whether an analyst had signed off on it, I’d have to tell you there’s no review on record\./,
+      );
       const evaluationHtml = await readFile(join(output, "projects", "sentrysearch", "llm-evaluation", "index.html"), "utf8");
       assert.ok(evaluationHtml.includes('<link rel="alternate" type="text/markdown" title="Markdown version" href="/projects/sentrysearch/llm-evaluation.md">'));
-      assert.ok(evaluationHtml.includes("<title>Why I’d Keep the Version That Failed More Checks | Michael Rico</title>"));
+      assert.ok(evaluationHtml.includes("<title>Why I’d Keep the Version That Failed More Checks | SentrySearch | Michael Rico</title>"));
+      assert.match(evaluationHtml, /By <a[^>]*href="\/"[^>]*rel="author"[^>]*>Michael Rico<\/a>/);
       assert.ok(evaluationHtml.includes("<h1>Why I’d Keep the Version That Failed More Checks</h1>"));
       assert.ok(evaluationHtml.includes(
         '<meta name="description" content="Why SentrySearch rejects a threat report rewrite that passes more checks when it introduces a blocking failure, and how its binary evaluation checks work.">',
@@ -352,9 +376,13 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       );
       const indexHtml = await readFile(join(output, "index.html"), "utf8");
       assert.ok(!indexHtml.includes('type="text/markdown"'));
+      assert.ok(indexHtml.includes("<title>Michael Rico | Threat Intelligence &amp; Detection Engineering</title>"));
+      assert.ok(indexHtml.includes(
+        '<meta name="description" content="I’m Michael Rico. I build open-source security tools in Chicago. See how I evaluate AI-generated threat reports before I use them to write detections.">',
+      ));
       const aboutSection = indexHtml.match(/<section[^>]*id="about"[\s\S]*?<\/section>/)?.[0] ?? "";
-      assert.match(aboutSection, /I work on threat hunting, detection engineering, and incident response\./);
-      assert.match(aboutSection, /Outside of work, I read a lot about geopolitics, security history, and how software shapes decisions under uncertainty\./);
+      assert.match(aboutSection, /I’m based in Chicago\. One of the things I really enjoy about threat hunting is reading through someone else’s incident response write-up and asking, <em>Would we have caught it\?<\/em>/);
+      assert.match(aboutSection, /Outside of work, I read a lot about geopolitics, security history, and how people make decisions with incomplete information\./);
       assert.match(
         aboutSection,
         /<a(?=[^>]*href="https:\/\/github\.com\/ricomanifesto")(?=[^>]*target="_blank")(?=[^>]*rel="noopener noreferrer")[^>]*>Michael Rico on GitHub<\/a>/,
@@ -362,33 +390,29 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.doesNotMatch(aboutSection, /aria-label="Technologies"|about-technology|<ul\b|around one rule|The projects below apply that approach/i);
       const selectedWorkSection = indexHtml.match(/<section[^>]*id="projects"[\s\S]*?<\/section>/)?.[0] ?? "";
       assert.ok(selectedWorkSection.includes('data-contract="Portfolio.SelectedWork.v1"'));
-      assert.doesNotMatch(selectedWorkSection, /Connected workflow|projects-pipeline|<ol\b|project-card-tech-stack|\bBuilt with\b/i);
-      const projectsIntroMatch = selectedWorkSection.match(/<p[^>]*class="projects-intro"[^>]*>([\s\S]*?)<\/p>/);
-      assert.ok(projectsIntroMatch, "Selected work section renders the compact projects-intro paragraph");
-      const projectsIntroHtml = projectsIntroMatch[1];
-      assert.match(
-        projectsIntroHtml,
-        /<a(?=[^>]*href="https:\/\/newsletter\.ricomanifesto\.com\/")(?=[^>]*target="_blank")(?=[^>]*rel="noopener noreferrer")(?=[^>]*class="projects-intro-link")[^>]*>Security &amp; GRC Notes<\/a>/,
-      );
-      assert.match(projectsIntroHtml, /I use SentrySearch to trace a claim back to its source before I write a detection\./);
-      assert.match(projectsIntroHtml, /brings the day’s findings from my other three tools into one email\./);
-      assert.ok(indexHtml.includes("Security &amp; GRC Notes</a>"));
+      assert.doesNotMatch(selectedWorkSection, /Connected workflow|projects-pipeline|<ol\b|project-card-tech-stack|\bBuilt with\b|Operator outcome:/i);
+      assert.ok(selectedWorkSection.includes("Security &amp; GRC Notes"));
+      assert.ok(selectedWorkSection.includes("one evening email</a>"));
       assert.ok(indexHtml.includes("Subscribe by email"));
       assert.match(indexHtml, /aria-label="Primary"[\s\S]*href="https:\/\/newsletter\.ricomanifesto\.com\/"[^>]*>Newsletter<\/a>/);
-      assert.ok(indexHtml.includes("Operator outcome:"));
-      for (const [slug, projectTitle] of [
-        ["sentrysearch", "Threat Research Workspace"],
-        ["sentrydigest", "Scheduled Security Briefings"],
-        ["sentryinsight", "Active Exploitation Reports"],
-        ["grcinsight", "Regulatory and Compliance Reports"],
+      assert.doesNotMatch(
+        indexHtml,
+        /id="working-together"|>Working together<|If you’re hiring someone to build tools for your security team/,
+        "homepage must omit the removed Working together section, heading, and invitation",
+      );
+      for (const [slug, projectName, caseStudyLabel] of [
+        ["sentrysearch", "SentrySearch", "Project overview"],
+        ["sentrydigest", "SentryDigest", "How it works"],
+        ["sentryinsight", "SentryInsight", "How it works"],
+        ["grcinsight", "GRCInsight", "How it works"],
       ]) {
         assert.match(
           indexHtml,
-          new RegExp(`<h3[^>]*class="project-card-title"[^>]*><a[^>]*href="/projects/${slug}/"[^>]*>${projectTitle}</a></h3>`),
+          new RegExp(`<h3[^>]*class="project-card-title"[^>]*><a[^>]*href="/projects/${slug}/"[^>]*>${projectName}</a></h3>`),
         );
         assert.match(
           indexHtml,
-          new RegExp(`<a(?=[^>]*href="/projects/${slug}/")(?=[^>]*aria-label="Case study for ${projectTitle}")(?=[^>]*class="project-action-link")(?![^>]*target="_blank")[^>]*>Case study</a>`),
+          new RegExp(`<a(?=[^>]*href="/projects/${slug}/")(?=[^>]*aria-label="${caseStudyLabel} for ${projectName}")(?=[^>]*class="project-action-link")(?![^>]*target="_blank")[^>]*>${caseStudyLabel}</a>`),
         );
       }
     });
@@ -397,48 +421,55 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       const projectCases = [
         {
           slug: "sentrysearch",
+          title: "SentrySearch | Threat research tools by Michael Rico",
           heading: "# SentrySearch: Threat Research Workspace",
           outcome:
-            "Analysts move from scattered advisories to one reusable threat profile where weak sections and source gaps are flagged before detections are written.",
+            "Analysts get one saved threat profile with linked sources, detection ideas, and visible pass or fail section checks so weak coverage and missing human review stay in view.",
           trust:
-            "Each report keeps its source links attached and marks failed or unevaluated section checks instead of hiding weak coverage.",
+            "Each report keeps its source links attached, shows which automated checks passed or failed, and leaves human review status explicit rather than implying analyst sign-off.",
         },
         {
           slug: "sentrydigest",
+          title: "SentryDigest | Scheduled security briefings by Michael Rico",
           heading: "# SentryDigest: Scheduled Security Briefings",
           outcome:
-            "Analysts start each shift with one deduplicated briefing instead of manually checking dozens of RSS feeds, with quiet sources flagged upfront.",
+            "Analysts can scan one deduplicated three-hour briefing with UTC timestamps and see which monitored feeds have gone quiet.",
           trust:
-            "Feed health and source links stay visible on every issue, so readers can check what was polled before sharing an item.",
+            "Feed health and source links stay visible on every issue, so readers can check what was polled and inspect retained issues in the archive.",
         },
         {
           slug: "sentryinsight",
+          title: "SentryInsight | Active CVE exploitation reports by Michael Rico",
           heading: "# SentryInsight: Active Exploitation Reports",
           outcome:
-            "Responders set patching order from one verified exploitation brief without stitching together separate CVE entries and vendor advisories.",
+            "Responders can review affected products, CVEs, and linked exploitation reporting in one dated brief instead of stitching together separate advisories.",
           trust:
-            "Deterministic digest and candidate-fingerprint checks skip model calls when upstream exploitation sources have not changed. If a run fails validation, publishing stops and the last verified report stays live alongside dated archives.",
+            "When the sources haven’t changed, SentryInsight checks a content fingerprint and skips the model call. If a new report fails validation, publishing stops and the last published report stays up alongside the dated report archive.",
         },
         {
           slug: "grcinsight",
+          title: "GRCInsight | Regulatory and compliance control mapping by Michael Rico",
           heading: "# GRCInsight: Regulatory and Compliance Reports",
           outcome:
-            "Compliance teams see which existing controls are affected by new regulatory notices, with an explicit source manifest and public run history for every issue.",
+            "Compliance teams can see which framework controls a new regulatory notice may touch, who to bring into the review, and the linked sources behind the brief, alongside the published run journal.",
           trust:
-            "Deterministic digest and evidence-set checks skip generative synthesis when upstream GRC or primary regulatory sources are unchanged or absent. The public run journal records whether each scheduled build was published, kept as-is, or refused.",
+            "If the sources haven’t changed or the required evidence is missing, GRCInsight checks the source digest and skips the model call. The publication history shows which recent runs produced a new report, kept the previous one, or stopped short of publishing.",
         },
       ];
 
-      for (const { slug, heading, outcome, trust } of projectCases) {
+      for (const { slug, title, heading, outcome, trust } of projectCases) {
         const escapedOutcome = outcome.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         const escapedTrust = trust.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         const projectMd = await readFile(join(output, "projects", `${slug}.md`), "utf8");
         assert.ok(projectMd.startsWith(`${heading}\n`));
+        assert.ok(projectMd.includes("- Author: [Michael Rico](https://ricomanifesto.com/)\n"));
         assert.ok(projectMd.includes(`- The outcome: ${outcome}\n`));
         assert.ok(projectMd.includes(`- Why it can be trusted: ${trust}\n`));
         assert.doesNotMatch(projectMd, /Tech stack:|Programming languages:/i);
 
         const projectHtml = await readFile(join(output, "projects", slug, "index.html"), "utf8");
+        assert.ok(projectHtml.includes(`<title>${title}</title>`));
+        assert.match(projectHtml, /By <a[^>]*href="\/"[^>]*rel="author"[^>]*>Michael Rico<\/a>/);
         assert.ok(
           projectHtml.includes(`<link rel="alternate" type="text/markdown" title="Markdown version" href="/projects/${slug}.md">`),
         );

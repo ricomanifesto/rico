@@ -27,6 +27,20 @@ export interface ProjectPageLink {
   readonly external: boolean;
 }
 
+export type InlineCopySegment =
+  | string
+  | {
+    readonly label: string;
+    readonly href: string;
+    readonly external: boolean;
+    readonly ariaLabel?: string;
+  };
+
+export interface ProjectCardContent {
+  readonly paragraphs: readonly (readonly InlineCopySegment[])[];
+  readonly links: readonly ProjectPageLink[];
+}
+
 export interface ProjectCaseStudy {
   readonly audience: string;
   readonly problem: string;
@@ -37,15 +51,19 @@ export interface ProjectCaseStudy {
 export interface ProjectPageDetails {
   readonly slug: string;
   readonly name: string;
+  readonly pageTitle: string;
   readonly metaDescription: string;
+  readonly openingSegments?: readonly InlineCopySegment[];
   readonly caseStudy: ProjectCaseStudy;
   readonly sampleReport?: ProjectPageLink;
   readonly evidence: ProjectPageLink;
+  readonly pinnedTest?: ProjectPageLink;
 }
 
 export interface PortfolioProject {
   readonly title: string;
   readonly description: string;
+  readonly card: ProjectCardContent;
   readonly links: {
     readonly repository: ProjectActionLink;
     readonly demo: ProjectActionLink | null;
@@ -59,19 +77,128 @@ export const projectActionLinkBehavior: ProjectActionLinkBehavior = {
   externalRel: "noopener noreferrer",
 };
 
+const sentrySearchRepo: ProjectActionLink = {
+  href: "https://github.com/ricomanifesto/SentrySearch",
+  external: true,
+};
+const sentrySearchDemo: ProjectActionLink = {
+  href: "https://sentrysearch.ricomanifesto.com/",
+  external: true,
+};
+const sentrySearchSample: ProjectPageLink = {
+  href: "https://sentrysearch.ricomanifesto.com/sample",
+  label: "Read the SentrySearch sample threat report",
+  external: true,
+};
+const sentrySearchEvidence: ProjectPageLink = {
+  href: "/projects/sentrysearch/llm-evaluation/",
+  label: "How I evaluate generated threat reports",
+  external: false,
+};
+const sentrySearchPinnedTest: ProjectPageLink = {
+  href: "https://github.com/ricomanifesto/SentrySearch/blob/c70749ffe7c1b8a38f890680187b8f3d9613f1b6/tests/test_llm_evaluation.py#L643-L701",
+  label: "Inspect the test that rejects a rewrite introducing a blocking failure",
+  external: true,
+};
+
+const sentryDigestRepo: ProjectActionLink = {
+  href: "https://github.com/ricomanifesto/SentryDigest",
+  external: true,
+};
+const sentryDigestDemo: ProjectActionLink = {
+  href: "https://sentrydigest.ricomanifesto.com/",
+  external: true,
+};
+const sentryDigestEvidence: ProjectPageLink = {
+  href: "https://sentrydigest.ricomanifesto.com/archive/",
+  label: "Browse previous issues",
+  external: true,
+};
+
+const sentryInsightRepo: ProjectActionLink = {
+  href: "https://github.com/ricomanifesto/SentryInsight",
+  external: true,
+};
+const sentryInsightDemo: ProjectActionLink = {
+  href: "https://sentryinsight.ricomanifesto.com/",
+  external: true,
+};
+const sentryInsightEvidence: ProjectPageLink = {
+  href: "https://sentryinsight.ricomanifesto.com/reports/",
+  label: "Read past reports",
+  external: true,
+};
+
+const grcInsightRepo: ProjectActionLink = {
+  href: "https://github.com/ricomanifesto/GRCInsight",
+  external: true,
+};
+const grcInsightDemo: ProjectActionLink = {
+  href: "https://grcinsight.ricomanifesto.com/",
+  external: true,
+};
+const grcInsightEvidence: ProjectPageLink = {
+  href: "https://grcinsight.ricomanifesto.com/publication-history/",
+  label: "See what got published and what held it up",
+  external: true,
+};
+
 export const projects: readonly PortfolioProject[] = [
   {
     title: "Threat Research Workspace",
-    description: "SentrySearch researches malware, attack tools, and exposed technologies, then builds reports with linked sources, detection ideas, a saved report library, and binary section checks.",
+    description: "I built SentrySearch to help me decide whether I had enough evidence to write a detection. The sample report passed all 28 automated checks. If you asked me whether an analyst had signed off on it, I’d have to tell you there’s no review on record.",
+    card: {
+      paragraphs: [
+        [
+          "I built ",
+          {
+            label: "SentrySearch",
+            ariaLabel: "SentrySearch live site",
+            href: sentrySearchDemo.href,
+            external: true,
+          },
+          " so I could check a threat report against the original research before writing a detection.",
+        ],
+        [
+          "A model can do a much better job of explaining why a registry key matters and change the key in the process. If I search a thousand machines for the wrong key and get no hits, what have I actually ruled out?",
+        ],
+        [
+          "I can live with a clumsy explanation. I need to be able to find that key in the original research. That’s why ",
+          {
+            label: "one of my tests",
+            ariaLabel: "one of my tests in SentrySearch",
+            href: sentrySearchPinnedTest.href,
+            external: true,
+          },
+          " fails if SentrySearch keeps the version that passed more checks.",
+        ],
+      ],
+      links: [
+        {
+          label: "Read the sample report",
+          href: sentrySearchSample.href,
+          external: sentrySearchSample.external,
+        },
+        {
+          label: sentrySearchEvidence.label,
+          href: sentrySearchEvidence.href,
+          external: sentrySearchEvidence.external,
+        },
+        {
+          label: "Project overview",
+          href: "/projects/sentrysearch/",
+          external: false,
+        },
+        {
+          label: "Code",
+          href: sentrySearchRepo.href,
+          external: sentrySearchRepo.external,
+        },
+      ],
+    },
     links: {
-      repository: {
-        href: "https://github.com/ricomanifesto/SentrySearch",
-        external: true,
-      },
-      demo: {
-        href: "https://sentrysearch.ricomanifesto.com/",
-        external: true,
-      },
+      repository: sentrySearchRepo,
+      demo: sentrySearchDemo,
     },
     image: {
       src: "/images/SentrySearch.jpg",
@@ -88,37 +215,65 @@ export const projects: readonly PortfolioProject[] = [
     page: {
       slug: "sentrysearch",
       name: "SentrySearch",
-      metaDescription: "SentrySearch builds security profiles with linked sources, saved reports, authenticated library search, detection ideas, and binary section checks.",
+      pageTitle: "SentrySearch | Threat research tools by Michael Rico",
+      metaDescription: "SentrySearch builds open-source threat research profiles with linked sources, saved reports, detection ideas, and binary section checks.",
+      openingSegments: [
+        "I built SentrySearch to help me decide whether I had enough evidence to write a detection. The ",
+        {
+          label: "sample report",
+          href: sentrySearchSample.href,
+          external: true,
+        },
+        " passed all 28 automated checks. If you asked me whether an analyst had signed off on it, I’d have to tell you there’s no review on record.",
+      ],
       caseStudy: {
         audience: "Threat analysts and detection engineers who want research they can check and reuse.",
-        problem: "Notes on malware, attack tools, and exposed software end up scattered across tabs and advisories, making them hard to verify later or turn into detections.",
-        outcome: "Analysts move from scattered advisories to one reusable threat profile where weak sections and source gaps are flagged before detections are written.",
-        trust: "Each report keeps its source links attached and marks failed or unevaluated section checks instead of hiding weak coverage.",
+        problem: "Notes on malware, attack tools, and exposed software end up scattered across tabs and advisories, and generated summaries can sound polished while dropping or altering the details a detection depends on.",
+        outcome: "Analysts get one saved threat profile with linked sources, detection ideas, and visible pass or fail section checks so weak coverage and missing human review stay in view.",
+        trust: "Each report keeps its source links attached, shows which automated checks passed or failed, and leaves human review status explicit rather than implying analyst sign-off.",
       },
-      sampleReport: {
-        href: "https://sentrysearch.ricomanifesto.com/sample",
-        label: "Read the SentrySearch sample threat report",
-        external: true,
-      },
-      evidence: {
-        href: "/projects/sentrysearch/llm-evaluation/",
-        label: "Read the LLM evaluation case study",
-        external: false,
-      },
+      sampleReport: sentrySearchSample,
+      evidence: sentrySearchEvidence,
+      pinnedTest: sentrySearchPinnedTest,
     },
   },
   {
     title: "Scheduled Security Briefings",
     description: "SentryDigest pulls from monitored security feeds and publishes a scheduled three-hour briefing with UTC timestamps, feed health checks, and an archive of past issues.",
+    card: {
+      paragraphs: [
+        [
+          "If I haven’t seen anything from a research team in a month, I’d like to know whether they’ve been quiet or I’ve been checking an old feed. ",
+          {
+            label: "SentryDigest",
+            ariaLabel: "SentryDigest live site",
+            href: sentryDigestDemo.href,
+            external: true,
+          },
+          " pulls together security news every three hours and flags feeds that have gone quiet.",
+        ],
+      ],
+      links: [
+        {
+          label: sentryDigestEvidence.label,
+          href: sentryDigestEvidence.href,
+          external: sentryDigestEvidence.external,
+        },
+        {
+          label: "How it works",
+          href: "/projects/sentrydigest/",
+          external: false,
+        },
+        {
+          label: "Code",
+          href: sentryDigestRepo.href,
+          external: sentryDigestRepo.external,
+        },
+      ],
+    },
     links: {
-      repository: {
-        href: "https://github.com/ricomanifesto/SentryDigest",
-        external: true,
-      },
-      demo: {
-        href: "https://sentrydigest.ricomanifesto.com/",
-        external: true,
-      },
+      repository: sentryDigestRepo,
+      demo: sentryDigestDemo,
     },
     image: {
       src: "/images/SentryDigest.jpg",
@@ -135,32 +290,54 @@ export const projects: readonly PortfolioProject[] = [
     page: {
       slug: "sentrydigest",
       name: "SentryDigest",
-      metaDescription: "SentryDigest publishes a scheduled three-hour security briefing with UTC timestamps, feed health checks, and an archive of past issues.",
+      pageTitle: "SentryDigest | Scheduled security briefings by Michael Rico",
+      metaDescription: "SentryDigest publishes a scheduled three-hour security briefing with UTC timestamps, quiet-feed checks, and an archive of previous issues.",
       caseStudy: {
-        audience: "Security analysts who want a quick, repeatable check on what changed across public feeds.",
-        problem: "Useful advisories get buried under duplicate coverage, stale posts, and broken feeds, so morning triage often starts from scratch.",
-        outcome: "Analysts start each shift with one deduplicated briefing instead of manually checking dozens of RSS feeds, with quiet sources flagged upfront.",
-        trust: "Feed health and source links stay visible on every issue, so readers can check what was polled before sharing an item.",
+        audience: "Security analysts who want a quick, repeatable check on what changed across monitored public feeds.",
+        problem: "Useful advisories get buried under duplicate coverage, stale posts, and feeds that silently stop updating.",
+        outcome: "Analysts can scan one deduplicated three-hour briefing with UTC timestamps and see which monitored feeds have gone quiet.",
+        trust: "Feed health and source links stay visible on every issue, so readers can check what was polled and inspect retained issues in the archive.",
       },
-      evidence: {
-        href: "https://sentrydigest.ricomanifesto.com/archive/",
-        label: "Browse retained digest issues",
-        external: true,
-      },
+      evidence: sentryDigestEvidence,
     },
   },
   {
     title: "Active Exploitation Reports",
-    description: "SentryInsight tracks active CVE exploitation in dated reports covering affected products, attack details, and patching priorities. If a new run fails validation, the site keeps the last verified report.",
+    description: "SentryInsight tracks active CVE exploitation in dated reports covering affected products, reported attack details, and linked sources. If a new run fails validation, publishing stops and the last published report stays live.",
+    card: {
+      paragraphs: [
+        [
+          "When I’m trying to figure out which patch to look at first, I want to know who’s actually seen the vulnerability exploited. ",
+          {
+            label: "SentryInsight",
+            ariaLabel: "SentryInsight live site",
+            href: sentryInsightDemo.href,
+            external: true,
+          },
+          " puts the affected products and CVEs alongside the reporting so I can check what’s been confirmed.",
+        ],
+      ],
+      links: [
+        {
+          label: sentryInsightEvidence.label,
+          href: sentryInsightEvidence.href,
+          external: sentryInsightEvidence.external,
+        },
+        {
+          label: "How it works",
+          href: "/projects/sentryinsight/",
+          external: false,
+        },
+        {
+          label: "Code",
+          href: sentryInsightRepo.href,
+          external: sentryInsightRepo.external,
+        },
+      ],
+    },
     links: {
-      repository: {
-        href: "https://github.com/ricomanifesto/SentryInsight",
-        external: true,
-      },
-      demo: {
-        href: "https://sentryinsight.ricomanifesto.com/",
-        external: true,
-      },
+      repository: sentryInsightRepo,
+      demo: sentryInsightDemo,
     },
     image: {
       src: "/images/SentryInsight.jpg",
@@ -177,32 +354,54 @@ export const projects: readonly PortfolioProject[] = [
     page: {
       slug: "sentryinsight",
       name: "SentryInsight",
-      metaDescription: "SentryInsight publishes dated active exploitation reports with CVE sources, archived issues, and automatic retention of the last verified report when a run fails validation.",
+      pageTitle: "SentryInsight | Active CVE exploitation reports by Michael Rico",
+      metaDescription: "SentryInsight publishes dated active CVE exploitation reports with affected products, linked sources, past reports, and fail-closed validation.",
       caseStudy: {
         audience: "Threat analysts and incident responders triaging actively exploited vulnerabilities.",
-        problem: "CVE records, vendor advisories, and in-the-wild exploitation reports usually live in separate places when teams are trying to set patching order.",
-        outcome: "Responders set patching order from one verified exploitation brief without stitching together separate CVE entries and vendor advisories.",
-        trust: "Deterministic digest and candidate-fingerprint checks skip model calls when upstream exploitation sources have not changed. If a run fails validation, publishing stops and the last verified report stays live alongside dated archives.",
+        problem: "CVE records, vendor advisories, and in-the-wild exploitation reports usually live in separate places when teams are deciding which vulnerabilities to investigate first.",
+        outcome: "Responders can review affected products, CVEs, and linked exploitation reporting in one dated brief instead of stitching together separate advisories.",
+        trust: "When the sources haven’t changed, SentryInsight checks a content fingerprint and skips the model call. If a new report fails validation, publishing stops and the last published report stays up alongside the dated report archive.",
       },
-      evidence: {
-        href: "https://sentryinsight.ricomanifesto.com/reports/",
-        label: "Browse dated exploitation reports",
-        external: true,
-      },
+      evidence: sentryInsightEvidence,
     },
   },
   {
     title: "Regulatory and Compliance Reports",
-    description: "GRCInsight maps regulatory and security updates to common control frameworks, attaches the source list, and logs whether each run was published, kept as-is, or rejected.",
+    description: "GRCInsight maps regulatory and security updates to common control frameworks, attaches the source list, and logs whether recent scheduled runs were published, kept as-is, or rejected.",
+    card: {
+      paragraphs: [
+        [
+          "I can read a summary of a new requirement and still have no idea whether it applies to us. ",
+          {
+            label: "GRCInsight",
+            ariaLabel: "GRCInsight live site",
+            href: grcInsightDemo.href,
+            external: true,
+          },
+          " points me to the controls I’d review, who I’d want to talk to, and the source I’d bring to that conversation.",
+        ],
+      ],
+      links: [
+        {
+          label: grcInsightEvidence.label,
+          href: grcInsightEvidence.href,
+          external: grcInsightEvidence.external,
+        },
+        {
+          label: "How it works",
+          href: "/projects/grcinsight/",
+          external: false,
+        },
+        {
+          label: "Code",
+          href: grcInsightRepo.href,
+          external: grcInsightRepo.external,
+        },
+      ],
+    },
     links: {
-      repository: {
-        href: "https://github.com/ricomanifesto/GRCInsight",
-        external: true,
-      },
-      demo: {
-        href: "https://grcinsight.ricomanifesto.com/",
-        external: true,
-      },
+      repository: grcInsightRepo,
+      demo: grcInsightDemo,
     },
     image: {
       src: "/images/GRCInsight.jpg",
@@ -219,18 +418,15 @@ export const projects: readonly PortfolioProject[] = [
     page: {
       slug: "grcinsight",
       name: "GRCInsight",
-      metaDescription: "GRCInsight maps regulatory and security updates to control frameworks, attaches source manifests, and logs whether each run was published, kept, or rejected.",
+      pageTitle: "GRCInsight | Regulatory and compliance control mapping by Michael Rico",
+      metaDescription: "GRCInsight maps regulatory and security updates to control frameworks, attaches source manifests, and logs whether runs were published, kept as-is, or rejected.",
       caseStudy: {
         audience: "Security and compliance teams tracking how regulatory updates affect existing controls.",
         problem: "New regulatory notices and security news rarely spell out which framework controls they touch or whether a report run had enough evidence to publish.",
-        outcome: "Compliance teams see which existing controls are affected by new regulatory notices, with an explicit source manifest and public run history for every issue.",
-        trust: "Deterministic digest and evidence-set checks skip generative synthesis when upstream GRC or primary regulatory sources are unchanged or absent. The public run journal records whether each scheduled build was published, kept as-is, or refused.",
+        outcome: "Compliance teams can see which framework controls a new regulatory notice may touch, who to bring into the review, and the linked sources behind the brief, alongside the published run journal.",
+        trust: "If the sources haven’t changed or the required evidence is missing, GRCInsight checks the source digest and skips the model call. The publication history shows which recent runs produced a new report, kept the previous one, or stopped short of publishing.",
       },
-      evidence: {
-        href: "https://grcinsight.ricomanifesto.com/publication-history/",
-        label: "Inspect the publication outcome journal",
-        external: true,
-      },
+      evidence: grcInsightEvidence,
     },
-  }
+  },
 ];

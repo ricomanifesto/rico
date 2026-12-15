@@ -77,12 +77,13 @@ const structuredData = {
 ---
 
 <SiteLayout
-  title={`${title} | Michael Rico`}
+  title={`${title} | SentrySearch | Michael Rico`}
   description={description}
   canonicalPath={canonicalPath}
   pageType="article"
   imagePath={imagePath}
   imageAlt={imageAlt}
+  articleAuthorUrl={new URL("/", Astro.site).toString()}
   structuredData={structuredData}
 >
   <div class="writing-page-shell project-page-shell">
@@ -94,6 +95,9 @@ const structuredData = {
         <header class="project-detail-header">
           <p class="project-detail-eyebrow">SentrySearch evidence</p>
           <h1>{title}</h1>
+          <p class="project-detail-meta">
+            By <a href="/" rel="author" class="writing-author-link">Michael Rico</a>
+          </p>
           <p class="project-detail-description">{leadParagraph}</p>
         </header>
 
@@ -160,6 +164,15 @@ const structuredData = {
           >
             <ExternalLink size={19} aria-hidden="true" focusable="false" />
             View SentrySearch repository
+          </a>
+          <a
+            href="https://sentrysearch.ricomanifesto.com/sample"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="project-detail-action"
+          >
+            <ExternalLink size={19} aria-hidden="true" focusable="false" />
+            Read the SentrySearch sample threat report
           </a>
         </div>
 

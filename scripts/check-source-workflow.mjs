@@ -212,12 +212,12 @@ if (!projectsSection.includes("/projects/${project.page.slug}/")) {
   failures.push("Project cards do not link to canonical /projects/<slug>/ case-study pages");
 }
 
-if (projectsSection.includes("project.page.evidence")) {
-  failures.push("Project cards still link directly to project evidence pages");
+if (projectsSection.includes("Operator outcome:")) {
+  failures.push("Project cards must not retain retired Operator outcome boilerplate");
 }
 
-if (!projectsSection.includes("projects-intro") || !projectsSection.includes("project.page.caseStudy.outcome")) {
-  failures.push("Project section is missing the selected work intro or operator outcome surface");
+if (!projectsSection.includes("projects-newsletter") || !projectsSection.includes("project.card")) {
+  failures.push("Project section is missing the personal project card content or post-tools newsletter story");
 }
 
 const nestedCaseStudy = join(root, "src/pages/projects/sentrysearch/llm-evaluation.astro");

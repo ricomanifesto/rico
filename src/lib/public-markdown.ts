@@ -2,10 +2,10 @@ import type { PortfolioProject } from "@/content/portfolio";
 
 export const SITE_URL = "https://ricomanifesto.com";
 
-export const SITE_TITLE = "Michael Rico | Rico Manifesto";
+export const SITE_TITLE = "Michael Rico | Threat Intelligence & Detection Engineering";
 
 export const SITE_DESCRIPTION =
-  "Michael Rico builds open-source tools and writes about threat intelligence, detection engineering, and incident readiness.";
+  "I’m Michael Rico. I build open-source security tools in Chicago. See how I evaluate AI-generated threat reports before I use them to write detections.";
 
 export const NEWSLETTER_TITLE = "Security & GRC Notes";
 export const NEWSLETTER_URL = "https://newsletter.ricomanifesto.com/";
@@ -383,6 +383,13 @@ export function renderLlmsTxt(
     const linkDetails = [
       ...(project.links.demo ? [`Live: ${project.links.demo.href}`] : []),
       `Repository: ${project.links.repository.href}`,
+      ...(project.page.sampleReport
+        ? [`Sample: ${toAbsoluteSiteUrl(project.page.sampleReport.href)}`]
+        : []),
+      ...(project.page.pinnedTest
+        ? [`Test: ${toAbsoluteSiteUrl(project.page.pinnedTest.href)}`]
+        : []),
+      `Evidence: ${toAbsoluteSiteUrl(project.page.evidence.href)}`,
     ].join(" | ");
 
     return `- [${project.page.name}: ${project.title}](${canonicalUrl}) ([Markdown](${markdownUrl})): ${project.description} ${linkDetails}`;
@@ -415,6 +422,7 @@ export function renderLlmsTxt(
     `> ${SITE_DESCRIPTION}`,
     "",
     `Canonical site: ${SITE_URL}/`,
+    `Author: Michael Rico (${SITE_URL}/) | GitHub: https://github.com/ricomanifesto | LinkedIn: https://www.linkedin.com/in/ricomanifesto`,
     "",
     "## Projects",
     "",
@@ -435,23 +443,44 @@ export function renderLlmsTxt(
   ].join("\n");
 }
 
+function renderProjectOpeningMarkdown(project: PortfolioProject): string {
+  if (!project.page.openingSegments) {
+    return project.description;
+  }
+
+  return project.page.openingSegments
+    .map((segment) =>
+      typeof segment === "string"
+        ? segment
+        : `[${segment.label}](${formatMarkdownUrl(toAbsoluteSiteUrl(segment.href))})`,
+    )
+    .join("");
+}
+
 export function renderProjectMarkdown(project: PortfolioProject): string {
   const canonicalUrl = toAbsoluteSiteUrl(`/projects/${project.page.slug}/`);
   const evidenceUrl = toAbsoluteSiteUrl(project.page.evidence.href);
   const metadataLines = [
+    `- Author: [Michael Rico](${SITE_URL}/)`,
     `- Canonical URL: ${canonicalUrl}`,
     `- Repository: ${project.links.repository.href}`,
     ...(project.links.demo ? [`- Live demo: ${project.links.demo.href}`] : []),
   ];
 
   const evidenceLines = [
+    ...(project.page.sampleReport
+      ? [`- [${project.page.sampleReport.label}](${formatMarkdownUrl(toAbsoluteSiteUrl(project.page.sampleReport.href))})`]
+      : []),
     `- [${project.page.evidence.label}](${formatMarkdownUrl(evidenceUrl)})`,
+    ...(project.page.slug === "sentrysearch"
+      ? [
+        `- [SentrySearch LLM evaluation case study (Markdown)](${formatMarkdownUrl(toAbsoluteSiteUrl(SENTRYSEARCH_EVALUATION_MARKDOWN_PATH))})`,
+      ]
+      : []),
+    ...(project.page.pinnedTest
+      ? [`- [${project.page.pinnedTest.label}](${formatMarkdownUrl(toAbsoluteSiteUrl(project.page.pinnedTest.href))})`]
+      : []),
   ];
-  if (project.page.slug === "sentrysearch") {
-    evidenceLines.push(
-      `- [SentrySearch LLM evaluation case study (Markdown)](${formatMarkdownUrl(toAbsoluteSiteUrl(SENTRYSEARCH_EVALUATION_MARKDOWN_PATH))})`,
-    );
-  }
 
   return [
     `# ${project.page.name}: ${project.title}`,
@@ -460,7 +489,7 @@ export function renderProjectMarkdown(project: PortfolioProject): string {
     "",
     "## Overview",
     "",
-    project.description,
+    renderProjectOpeningMarkdown(project),
     "",
     "## Case Study",
     "",
@@ -506,9 +535,11 @@ export function renderSentrySearchEvaluationMarkdown(): string {
   return [
     `# ${SENTRYSEARCH_EVALUATION_TITLE}`,
     "",
+    `- Author: [Michael Rico](${SITE_URL}/)`,
     `- Canonical URL: ${canonicalUrl}`,
     `- Project: [SentrySearch](${formatMarkdownUrl(projectCanonicalUrl)}) ([Markdown](${formatMarkdownUrl(projectMarkdownUrl)}))`,
     "- Repository: https://github.com/ricomanifesto/SentrySearch",
+    "- Sample report: https://sentrysearch.ricomanifesto.com/sample",
     `- Evidence revision: ${SENTRYSEARCH_EVIDENCE_REVISION} (${SENTRYSEARCH_EVIDENCE_SHORT_REVISION})`,
     `- Evidence commit: ${SENTRYSEARCH_EVIDENCE_COMMIT_URL}`,
     "",

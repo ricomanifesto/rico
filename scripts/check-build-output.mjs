@@ -101,17 +101,27 @@ const projectPages = [
     slug: "sentrysearch",
     name: "SentrySearch",
     title: "Threat Research Workspace",
-    claim: "SentrySearch researches malware, attack tools, and exposed technologies, then builds reports with linked sources, detection ideas, a saved report library, and binary section checks.",
-    trust: "Each report keeps its source links attached and marks failed or unevaluated section checks instead of hiding weak coverage.",
+    pageTitle: "SentrySearch | Threat research tools by Michael Rico",
+    caseStudyLabel: "Project overview",
+    cardSnippet: "A model can do a much better job of explaining why a registry key matters and change the key in the process.",
+    claim: "I built SentrySearch to help me decide whether I had enough evidence to write a detection. The sample report passed all 28 automated checks. If you asked me whether an analyst had signed off on it, I’d have to tell you there’s no review on record.",
+    htmlOpening: 'I built SentrySearch to help me decide whether I had enough evidence to write a detection. The <a href="https://sentrysearch.ricomanifesto.com/sample" target="_blank" rel="noopener noreferrer" class="project-inline-link">sample report</a> passed all 28 automated checks. If you asked me whether an analyst had signed off on it, I’d have to tell you there’s no review on record.',
+    markdownOpening: "I built SentrySearch to help me decide whether I had enough evidence to write a detection. The [sample report](https://sentrysearch.ricomanifesto.com/sample) passed all 28 automated checks. If you asked me whether an analyst had signed off on it, I’d have to tell you there’s no review on record.",
+    trust: "Each report keeps its source links attached, shows which automated checks passed or failed, and leaves human review status explicit rather than implying analyst sign-off.",
     repository: "https://github.com/ricomanifesto/SentrySearch",
     evidence: "/projects/sentrysearch/llm-evaluation/",
+    sampleReport: "https://sentrysearch.ricomanifesto.com/sample",
+    pinnedTest: "https://github.com/ricomanifesto/SentrySearch/blob/c70749ffe7c1b8a38f890680187b8f3d9613f1b6/tests/test_llm_evaluation.py#L643-L701",
   },
   {
     slug: "sentrydigest",
     name: "SentryDigest",
     title: "Scheduled Security Briefings",
+    pageTitle: "SentryDigest | Scheduled security briefings by Michael Rico",
+    caseStudyLabel: "How it works",
+    cardSnippet: "pulls together security news every three hours and flags feeds that have gone quiet.",
     claim: "SentryDigest pulls from monitored security feeds and publishes a scheduled three-hour briefing with UTC timestamps, feed health checks, and an archive of past issues.",
-    trust: "Feed health and source links stay visible on every issue, so readers can check what was polled before sharing an item.",
+    trust: "Feed health and source links stay visible on every issue, so readers can check what was polled and inspect retained issues in the archive.",
     repository: "https://github.com/ricomanifesto/SentryDigest",
     evidence: "https://sentrydigest.ricomanifesto.com/archive/",
   },
@@ -119,8 +129,11 @@ const projectPages = [
     slug: "sentryinsight",
     name: "SentryInsight",
     title: "Active Exploitation Reports",
-    claim: "SentryInsight tracks active CVE exploitation in dated reports covering affected products, attack details, and patching priorities. If a new run fails validation, the site keeps the last verified report.",
-    trust: "Deterministic digest and candidate-fingerprint checks skip model calls when upstream exploitation sources have not changed. If a run fails validation, publishing stops and the last verified report stays live alongside dated archives.",
+    pageTitle: "SentryInsight | Active CVE exploitation reports by Michael Rico",
+    caseStudyLabel: "How it works",
+    cardSnippet: "puts the affected products and CVEs alongside the reporting so I can check what’s been confirmed.",
+    claim: "SentryInsight tracks active CVE exploitation in dated reports covering affected products, reported attack details, and linked sources. If a new run fails validation, publishing stops and the last published report stays live.",
+    trust: "When the sources haven’t changed, SentryInsight checks a content fingerprint and skips the model call. If a new report fails validation, publishing stops and the last published report stays up alongside the dated report archive.",
     repository: "https://github.com/ricomanifesto/SentryInsight",
     evidence: "https://sentryinsight.ricomanifesto.com/reports/",
   },
@@ -128,8 +141,11 @@ const projectPages = [
     slug: "grcinsight",
     name: "GRCInsight",
     title: "Regulatory and Compliance Reports",
-    claim: "GRCInsight maps regulatory and security updates to common control frameworks, attaches the source list, and logs whether each run was published, kept as-is, or rejected.",
-    trust: "Deterministic digest and evidence-set checks skip generative synthesis when upstream GRC or primary regulatory sources are unchanged or absent. The public run journal records whether each scheduled build was published, kept as-is, or refused.",
+    pageTitle: "GRCInsight | Regulatory and compliance control mapping by Michael Rico",
+    caseStudyLabel: "How it works",
+    cardSnippet: "points me to the controls I’d review, who I’d want to talk to, and the source I’d bring to that conversation.",
+    claim: "GRCInsight maps regulatory and security updates to common control frameworks, attaches the source list, and logs whether recent scheduled runs were published, kept as-is, or rejected.",
+    trust: "If the sources haven’t changed or the required evidence is missing, GRCInsight checks the source digest and skips the model call. The publication history shows which recent runs produced a new report, kept the previous one, or stopped short of publishing.",
     repository: "https://github.com/ricomanifesto/GRCInsight",
     evidence: "https://grcinsight.ricomanifesto.com/publication-history/",
   },
@@ -437,11 +453,11 @@ if (existsSync(indexPath)) {
     },
     {
       label: "description metadata",
-      pattern: /<meta\s+name="description"\s+content="Michael Rico builds open-source tools and writes about threat intelligence, detection engineering, and incident readiness\."\s*\/?>/,
+      pattern: /<meta\s+name="description"\s+content="I’m Michael Rico\. I build open-source security tools in Chicago\. See how I evaluate AI-generated threat reports before I use them to write detections\."\s*\/?>/,
     },
     {
       label: "document title",
-      pattern: /<title>Michael Rico \| Rico Manifesto<\/title>/,
+      pattern: /<title>Michael Rico \| Threat Intelligence &amp; Detection Engineering<\/title>/,
     },
     {
       label: "canonical URL",
@@ -461,7 +477,11 @@ if (existsSync(indexPath)) {
     },
     {
       label: "Open Graph title",
-      pattern: /<meta\s+property="og:title"\s+content="Michael Rico \| Rico Manifesto"\s*\/?>/,
+      pattern: /<meta\s+property="og:title"\s+content="Michael Rico \| Threat Intelligence &amp; Detection Engineering"\s*\/?>/,
+    },
+    {
+      label: "Open Graph description",
+      pattern: /<meta\s+property="og:description"\s+content="I’m Michael Rico\. I build open-source security tools in Chicago\. See how I evaluate AI-generated threat reports before I use them to write detections\."\s*\/?>/,
     },
     {
       label: "Open Graph URL",
@@ -545,27 +565,40 @@ if (existsSync(indexPath)) {
 
   const indexVisibleText = visibleText(index);
 
-  for (const { slug, name, title, claim } of projectPages) {
+  for (const { slug, name, caseStudyLabel, cardSnippet, evidence, sampleReport, pinnedTest } of projectPages) {
     if (index.includes(`aria-label="Inspect ${name} evidence"`)
       || index.includes(`aria-label="Read ${name} case study"`)) {
       failures.push(`Built index still shows retired ${slug} evidence or legacy case-study links`);
     }
     const expectedCaseStudyHref = `/projects/${slug}/`;
     const titleLinkPattern = new RegExp(
-      `<h3[^>]*class="project-card-title"[^>]*>\\s*<a[^>]*href="${escapeRegExp(expectedCaseStudyHref)}"[^>]*>${escapeRegExp(title)}</a>\\s*</h3>`,
+      `<h3[^>]*class="project-card-title"[^>]*>\\s*<a[^>]*href="${escapeRegExp(expectedCaseStudyHref)}"[^>]*>${escapeRegExp(name)}</a>\\s*</h3>`,
     );
     if (!titleLinkPattern.test(index)) {
       failures.push(`Built index is missing ${slug} project card heading link to ${expectedCaseStudyHref}`);
     }
     const actionLinkPattern = new RegExp(
-      `<a(?=[^>]*href="${escapeRegExp(expectedCaseStudyHref)}")(?=[^>]*aria-label="Case study for ${escapeRegExp(title)}")(?=[^>]*class="project-action-link")(?![^>]*target="_blank")[^>]*>Case study</a>`,
+      `<a(?=[^>]*href="${escapeRegExp(expectedCaseStudyHref)}")(?=[^>]*aria-label="${escapeRegExp(caseStudyLabel)} for ${escapeRegExp(name)}")(?=[^>]*class="project-action-link")(?![^>]*target="_blank")[^>]*>${escapeRegExp(caseStudyLabel)}</a>`,
     );
     if (!actionLinkPattern.test(index)) {
       failures.push(`Built index is missing internal ${slug} case-study action link to ${expectedCaseStudyHref}`);
     }
-    if (!index.includes(claim)) {
-      failures.push(`Built index is missing current ${slug} claim`);
+    if (!index.includes(cardSnippet)) {
+      failures.push(`Built index is missing approved ${slug} homepage copy`);
     }
+    if (!index.includes(`href="${evidence}"`)) {
+      failures.push(`Built index is missing ${slug} direct evidence or history link ${evidence}`);
+    }
+    if (sampleReport && !index.includes(`href="${sampleReport}"`)) {
+      failures.push(`Built index is missing ${slug} sample report link ${sampleReport}`);
+    }
+    if (pinnedTest && !index.includes(`href="${pinnedTest}"`)) {
+      failures.push(`Built index is missing ${slug} pinned test link ${pinnedTest}`);
+    }
+  }
+
+  if (index.includes("Operator outcome:")) {
+    failures.push("Built index unexpectedly retains retired Operator outcome label");
   }
 
   if (index.includes("project-card-tech-stack") || /\bBuilt with\b/.test(indexVisibleText)) {
@@ -586,8 +619,10 @@ if (existsSync(indexPath)) {
       failures.push("Built index About section retains retired copy or technology list markup");
     }
     for (const [label, expected] of [
-      ["About intro copy", "I work on threat hunting, detection engineering, and incident response."],
-      ["About outside reading copy", "Outside of work, I read a lot about geopolitics, security history, and how software shapes decisions under uncertainty."],
+      ["About Chicago threat hunting intro", "I’m based in Chicago. One of the things I really enjoy about threat hunting is reading through someone else’s incident response write-up and asking, <em>Would we have caught it?</em>"],
+      ["About logging paragraph", "Sometimes the detection rule is right there in the write-up. I still have to figure out whether we log the one event it depends on."],
+      ["About automation paragraph", "I’d happily spend an afternoon working through that with someone. If we have to start every investigation by tracking down the same advisories and sorting out who quoted whom, that’s the part I’d like to automate."],
+      ["About outside reading copy", "Outside of work, I read a lot about geopolitics, security history, and how people make decisions with incomplete information."],
       ["About GitHub profile link", "Michael Rico on GitHub"],
     ]) {
       if (!aboutSectionHtml.includes(expected)) {
@@ -612,16 +647,26 @@ if (existsSync(indexPath)) {
   }
 
   for (const [label, expected] of [
+    ["hero possible italic 1", "who’s still investigating <em>possible</em> exploitation."],
+    ["hero essay link with possible italic 2", 'href="/writing/how-one-security-report-can-look-like-five/" class="hero-inline-link">I’d like to know what happened to the word <em>possible</em>.</a>'],
     ["footer newsletter link", `href="${newsletterWritingPost.newsletterUrl}"`],
     ["footer newsletter label", ">Newsletter</a>"],
     ["homepage writing subscribe link", "Subscribe by email"],
-    ["selected work intro", 'class="projects-intro"'],
-    ["selected work intro newsletter label", "Security &amp; GRC Notes</a>"],
-    ["operator outcome label", "Operator outcome:"],
+    ["post-tools newsletter heading", '<h3 class="projects-newsletter-title">Security &amp; GRC Notes</h3>'],
+    ["post-tools newsletter link", "one evening email</a>"],
     ["selected work surface contract", 'data-contract="Portfolio.SelectedWork.v1"'],
   ]) {
     if (!index.includes(expected)) {
       failures.push(`Built index is missing ${label}`);
+    }
+  }
+  for (const [label, forbidden] of [
+    ["removed working-together id", 'id="working-together"'],
+    ["removed Working together heading", ">Working together</h2>"],
+    ["removed Working together invitation", "If you’re hiring someone to build tools for your security team"],
+  ]) {
+    if (index.includes(forbidden)) {
+      failures.push(`Built index unexpectedly contains ${label}`);
     }
   }
   if (index.includes('data-contract="Portfolio.SelectedWork.v1"')) {
@@ -920,11 +965,12 @@ const llmsPath = join(dist, "llms.txt");
 const llmsOutput = existsSync(llmsPath) ? readFileSync(llmsPath, "utf8") : "";
 if (existsSync(llmsPath)) {
   const llmsExpectedEntries = [
-    ["site title heading", "# Michael Rico | Rico Manifesto"],
+    ["site title heading", "# Michael Rico | Threat Intelligence & Detection Engineering"],
     [
       "site summary blockquote",
-      "> Michael Rico builds open-source tools and writes about threat intelligence, detection engineering, and incident readiness.",
+      "> I’m Michael Rico. I build open-source security tools in Chicago. See how I evaluate AI-generated threat reports before I use them to write detections.",
     ],
+    ["author identity", "Author: Michael Rico (https://ricomanifesto.com/)"],
     ["Projects section", "## Projects"],
     ["Newsletter section", "## Newsletter"],
     [
@@ -936,6 +982,11 @@ if (existsSync(llmsPath)) {
     ["Writing section", "## Writing"],
     ["SentrySearch evaluation page", sentrySearchCaseStudy.url],
     ["SentrySearch evaluation Markdown twin", `${siteUrl}/projects/sentrysearch/llm-evaluation.md`],
+    ["SentrySearch sample link in project entry", "Sample: https://sentrysearch.ricomanifesto.com/sample"],
+    [
+      "SentrySearch pinned test link in project entry",
+      `Test: https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/tests/test_llm_evaluation.py#L643-L701`,
+    ],
     ["SentryDigest LLM context index", "https://sentrydigest.ricomanifesto.com/llms.txt"],
     ["SentryDigest latest issue Markdown twin", "https://sentrydigest.ricomanifesto.com/index.md"],
     ["SentryDigest structured digest bundle JSON", "https://sentrydigest.ricomanifesto.com/digest-bundle.json"],
@@ -1102,9 +1153,10 @@ const caseStudyPath = join(dist, sentrySearchCaseStudy.path);
 if (existsSync(caseStudyPath)) {
   const caseStudy = readFileSync(caseStudyPath, "utf8");
   const expectations = [
-    ["title", `<title>${sentrySearchCaseStudy.title} | Michael Rico</title>`],
+    ["title", `<title>${sentrySearchCaseStudy.title} | SentrySearch | Michael Rico</title>`],
     ["meta description", `<meta name="description" content="${sentrySearchCaseStudy.description}">`],
     ["heading", `<h1>${sentrySearchCaseStudy.title}</h1>`],
+    ["visible author link", 'By <a href="/" rel="author" class="writing-author-link">Michael Rico</a>'],
     ["canonical URL", `rel="canonical" href="${sentrySearchCaseStudy.url}"`],
     ["Markdown twin alternate link", '<link rel="alternate" type="text/markdown" title="Markdown version" href="/projects/sentrysearch/llm-evaluation.md">'],
     ["opening lead", "There’s a test in SentrySearch where the section on forensic artifacts passes three out of six checks."],
@@ -1153,6 +1205,7 @@ if (existsSync(caseStudyMarkdownPath)) {
   const caseStudyMarkdown = readFileSync(caseStudyMarkdownPath, "utf8");
   const markdownExpectations = [
     ["heading", `# ${sentrySearchCaseStudy.title}`],
+    ["author attribution", "- Author: [Michael Rico](https://ricomanifesto.com/)"],
     ["canonical URL", `Canonical URL: ${sentrySearchCaseStudy.url}`],
     ["opening lead", "There’s a test in SentrySearch where the section on forensic artifacts passes three out of six checks."],
     ["narrative checks heading", "## Which checks did it fail?"],
@@ -1184,7 +1237,7 @@ if (existsSync(caseStudyMarkdownPath)) {
   }
 }
 
-for (const { slug, name, title, claim, trust, repository, evidence } of projectPages) {
+for (const { slug, name, title, pageTitle, claim, htmlOpening, markdownOpening, trust, repository, evidence, sampleReport, pinnedTest } of projectPages) {
   const projectPath = join(dist, "projects", slug, "index.html");
 
   if (!existsSync(projectPath)) {
@@ -1207,9 +1260,10 @@ for (const { slug, name, title, claim, trust, repository, evidence } of projectP
   }
 
   for (const [label, expected] of [
-    ["title", `<title>${title} | Michael Rico</title>`],
+    ["title", `<title>${pageTitle}</title>`],
     ["heading", `<h1>${title}</h1>`],
-    ["current project claim", claim],
+    ["visible author link", 'By <a href="/" rel="author" class="writing-author-link">Michael Rico</a>'],
+    ["current project opening", htmlOpening ?? claim],
     ["canonical URL", `rel="canonical" href="${expectedCanonical}"`],
     ["Open Graph project OG card", `<meta property="og:image" content="${siteUrl}/images/projects/${slug}-og.png">`],
     ["Open Graph image type", '<meta property="og:image:type" content="image/png">'],
@@ -1219,6 +1273,8 @@ for (const { slug, name, title, claim, trust, repository, evidence } of projectP
     ["Markdown twin alternate link", `<link rel="alternate" type="text/markdown" title="Markdown version" href="/projects/${slug}.md">`],
     ["repository link", `href="${repository}"`],
     ["evidence link", `href="${evidence}"`],
+    ...(sampleReport ? [["sample report link", `href="${sampleReport}"`]] : []),
+    ...(pinnedTest ? [["pinned test link", `href="${pinnedTest}"`]] : []),
     ["structured data", 'type="application/ld+json"'],
     ["case study story surface contract", 'data-contract="Portfolio.CaseStudyStory.v1"'],
     ["evidence link surface contract", 'data-contract="Portfolio.EvidenceLink.v1"'],
@@ -1266,11 +1322,14 @@ for (const { slug, name, title, claim, trust, repository, evidence } of projectP
 
     for (const [label, expected] of [
       ["heading", `# ${name}: ${title}`],
+      ["author attribution", "- Author: [Michael Rico](https://ricomanifesto.com/)"],
       ["canonical URL", `Canonical URL: ${expectedCanonical}`],
       ["repository link", `Repository: ${repository}`],
-      ["current project claim", claim],
+      ["current project opening", markdownOpening ?? claim],
       ...(trust ? [["current trust contract", `- Why it can be trusted: ${trust}`]] : []),
       ["evidence link", expectedEvidenceUrl],
+      ...(sampleReport ? [["sample report link", sampleReport]] : []),
+      ...(pinnedTest ? [["pinned test link", pinnedTest]] : []),
     ]) {
       if (!projectMarkdown.includes(expected)) {
         failures.push(`${slug} project Markdown twin is missing ${label}`);

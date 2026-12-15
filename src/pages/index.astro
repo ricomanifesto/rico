@@ -9,6 +9,8 @@ import {
   SENTRYSEARCH_EVALUATION_DESCRIPTION,
   SENTRYSEARCH_EVALUATION_PATH,
   SENTRYSEARCH_EVALUATION_TITLE,
+  SITE_DESCRIPTION,
+  SITE_TITLE,
 } from "@/lib/public-markdown";
 
 const allPublishedPosts = (await getCollection("writing", ({ data }) => !data.draft))
@@ -54,7 +56,7 @@ const structuredData = {
       "@id": "https://ricomanifesto.com/#website",
       url: "https://ricomanifesto.com/",
       name: "Rico Manifesto",
-      description: "Michael Rico's portfolio for threat intelligence, detection engineering, and security tooling.",
+      description: SITE_DESCRIPTION,
       inLanguage: "en-US",
     },
     {
@@ -102,8 +104,8 @@ const structuredData = {
 ---
 
 <SiteLayout
-  title="Michael Rico | Rico Manifesto"
-  description="Michael Rico builds open-source tools and writes about threat intelligence, detection engineering, and incident readiness."
+  title={SITE_TITLE}
+  description={SITE_DESCRIPTION}
   canonicalPath="/"
   structuredData={structuredData}
 >

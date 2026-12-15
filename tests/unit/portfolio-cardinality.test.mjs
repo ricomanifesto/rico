@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import * as lucideReact from "lucide-react";
@@ -186,13 +186,23 @@ test("retires tech stack and programming language inventories across data, templ
   );
   assert.match(
     aboutMarkup,
-    /I work on threat hunting, detection engineering, and incident response\. When two reports describe the same attack, I want to know whether two teams saw it or both reports point back to the same advisory\./,
-    "About must render the updated personal introduction",
+    /I’m based in Chicago\. One of the things I really enjoy about threat hunting is reading through someone else’s incident response write-up and asking, <em>Would we have caught it\?<\/em>/,
+    "About must render the Chicago threat hunting opening with italic question",
   );
   assert.match(
     aboutMarkup,
-    /Outside of work, I read a lot about geopolitics, security history, and how software shapes decisions under uncertainty\./,
-    "About must preserve the outside reading line",
+    /Sometimes the detection rule is right there in the write-up\. I still have to figure out whether we log the one event it depends on\./,
+    "About must render the detection logging paragraph",
+  );
+  assert.match(
+    aboutMarkup,
+    /I’d happily spend an afternoon working through that with someone\. If we have to start every investigation by tracking down the same advisories and sorting out who quoted whom, that’s the part I’d like to automate\./,
+    "About must render the automation collaboration paragraph",
+  );
+  assert.match(
+    aboutMarkup,
+    /Outside of work, I read a lot about geopolitics, security history, and how people make decisions with incomplete information\./,
+    "About must render the outside reading paragraph",
   );
   assert.match(
     aboutMarkup,
@@ -450,4 +460,138 @@ test("requires non-null ProjectImage on PortfolioProject and retires dead bgGrad
     /\.project-card-gradient\b/,
     "src/index.css must not retain the dead .project-card-gradient rule",
   );
+});
+
+test("renders approved homepage hero, Selected work cards, and newsletter story without Working together section", () => {
+  const hero = loadTranspiledModule("src/content/hero.ts");
+  const navigation = loadTranspiledModule("src/content/navigation.ts");
+  const portfolio = loadTranspiledModule("src/content/portfolio.ts");
+
+  const { default: IntroSection } = loadTranspiledModule("src/components/IntroSection.tsx", {
+    react: React,
+    "../content/hero": hero,
+    "../content/navigation": navigation,
+  });
+  const introMarkup = renderToStaticMarkup(React.createElement(IntroSection));
+  assert.match(introMarkup, /<h1[^>]*>I build security systems that show their work\.<\/h1>/);
+  assert.match(
+    introMarkup,
+    /I’m Michael Rico\. I work on threat intelligence and detection engineering, and I build open-source tools for both\./,
+  );
+  assert.match(
+    introMarkup,
+    /Say I read five articles about a vulnerability being exploited\. I follow the links back to the original researcher, who’s still investigating <em>possible<\/em> exploitation\./,
+  );
+  assert.match(
+    introMarkup,
+    /Before I move that patch up the queue, <a[^>]*href="\/writing\/how-one-security-report-can-look-like-five\/"[^>]*>I’d like to know what happened to the word <em>possible<\/em>\.<\/a>/,
+  );
+  assert.match(introMarkup, /<a href="#projects">Selected work<\/a>/);
+  assert.match(introMarkup, /<a href="\/writing\/">Writing<\/a>/);
+  assert.match(introMarkup, /<a href="mailto:michaelrico124@gmail\.com">Email me<\/a>/);
+
+  const { default: ProjectsSection } = loadTranspiledModule("src/components/ProjectsSection.tsx", {
+    react: React,
+    "../content/portfolio": portfolio,
+  });
+  const projectsMarkup = renderToStaticMarkup(React.createElement(ProjectsSection));
+  assert.match(projectsMarkup, /data-contract="Portfolio\.SelectedWork\.v1"/);
+  assert.doesNotMatch(projectsMarkup, /Operator outcome:/i);
+  assert.match(projectsMarkup, /A model can do a much better job of explaining why a registry key matters and change the key in the process\./);
+  assert.match(
+    projectsMarkup,
+    /href="https:\/\/github\.com\/ricomanifesto\/SentrySearch\/blob\/c70749ffe7c1b8a38f890680187b8f3d9613f1b6\/tests\/test_llm_evaluation\.py#L643-L701"/,
+  );
+  assert.match(projectsMarkup, /href="https:\/\/sentrysearch\.ricomanifesto\.com\/sample"/);
+  assert.match(projectsMarkup, /href="\/projects\/sentrysearch\/llm-evaluation\/"/);
+  assert.match(projectsMarkup, /href="\/projects\/sentrysearch\/"/);
+  assert.match(projectsMarkup, /href="https:\/\/sentrydigest\.ricomanifesto\.com\/archive\/"/);
+  assert.match(projectsMarkup, /href="https:\/\/sentryinsight\.ricomanifesto\.com\/reports\/"/);
+  assert.match(projectsMarkup, /href="https:\/\/grcinsight\.ricomanifesto\.com\/publication-history\/"/);
+
+  const lastCardIndex = projectsMarkup.lastIndexOf("</article>");
+  const newsletterIndex = projectsMarkup.indexOf("Security &amp; GRC Notes");
+  assert.ok(lastCardIndex > 0 && newsletterIndex > lastCardIndex, "Security & GRC Notes story must appear after the 4 project cards");
+  assert.match(
+    projectsMarkup,
+    /I built SentryDigest, SentryInsight, and GRCInsight to spend less time checking websites\. At some point it occurred to me that I’d given myself three more websites to check\./,
+  );
+  assert.match(
+    projectsMarkup,
+    /So I put the day’s findings in <a[^>]*href="https:\/\/newsletter\.ricomanifesto\.com\/"[^>]*>one evening email<\/a>\. If nothing new passes the checks that day, there’s no email\./,
+  );
+
+  assert.equal(
+    existsSync(join(root, "src/components/WorkingTogetherSection.tsx")),
+    false,
+    "WorkingTogetherSection component file must remain removed",
+  );
+  const homeSource = readSource("src/Home.tsx");
+  assert.doesNotMatch(
+    homeSource,
+    /WorkingTogetherSection|working-together/,
+    "src/Home.tsx must not import or render WorkingTogetherSection",
+  );
+  const indexStyles = readSource("src/index.css");
+  assert.doesNotMatch(
+    indexStyles,
+    /\.working-together-/,
+    "src/index.css must not retain .working-together-* styles",
+  );
+
+  assert.match(projectsMarkup, /aria-label="SentrySearch live site"/);
+  assert.match(projectsMarkup, /aria-label="SentryDigest live site"/);
+  assert.match(projectsMarkup, /aria-label="SentryInsight live site"/);
+  assert.match(projectsMarkup, /aria-label="GRCInsight live site"/);
+
+  for (const project of portfolio.projects) {
+    assert.ok(
+      typeof project.page.pageTitle === "string"
+        && project.page.pageTitle.includes(project.page.name)
+        && project.page.pageTitle.includes("Michael Rico"),
+      `${project.page.slug} must define page.pageTitle with product name, purpose, and Michael Rico`,
+    );
+
+    const inlineLinks = project.card.paragraphs.flat().filter((segment) => typeof segment !== "string");
+    const liveSiteLink = inlineLinks.find((link) => link.label === project.page.name);
+    assert.ok(liveSiteLink, `${project.page.slug} card must include an inline live product link`);
+    assert.equal(
+      liveSiteLink.href,
+      project.links.demo?.href,
+      `${project.page.slug} inline product link must match canonical links.demo.href`,
+    );
+    assert.equal(
+      liveSiteLink.ariaLabel,
+      `${project.page.name} live site`,
+      `${project.page.slug} inline product link must disambiguate its accessible name starting with its visible label`,
+    );
+
+    const cardHrefs = new Set(project.card.links.map((link) => link.href));
+    assert.ok(cardHrefs.has(`/projects/${project.page.slug}/`), `${project.page.slug} card must link to canonical case study`);
+    assert.ok(cardHrefs.has(project.links.repository.href), `${project.page.slug} card must link to canonical repository`);
+    assert.ok(cardHrefs.has(project.page.evidence.href), `${project.page.slug} card must link to canonical evidence`);
+    if (project.page.sampleReport) {
+      assert.ok(cardHrefs.has(project.page.sampleReport.href), `${project.page.slug} card must link to canonical sample report`);
+    }
+    if (project.page.pinnedTest) {
+      assert.ok(
+        inlineLinks.some((link) => link.href === project.page.pinnedTest.href),
+        `${project.page.slug} card must link to canonical pinned test`,
+      );
+    }
+
+    const combinedCaseText = [
+      project.description,
+      project.page.metaDescription,
+      project.page.caseStudy.audience,
+      project.page.caseStudy.problem,
+      project.page.caseStudy.outcome,
+      project.page.caseStudy.trust,
+    ].join(" ");
+    assert.doesNotMatch(
+      combinedCaseText,
+      /verified exploitation brief|set patching order from one verified|public run history for every issue|public publication journal/i,
+      `${project.page.slug} must avoid overstated claims and stiff phrasing`,
+    );
+  }
 });

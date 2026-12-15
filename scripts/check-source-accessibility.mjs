@@ -75,8 +75,8 @@ for (const required of [
   }
 }
 
-if (!projectPage.includes('aria-label={`Inspect ${project.page.name} evidence`}')) {
-  failures.push("Project evidence links do not have project-specific accessible names");
+if (!projectPage.includes('aria-label={`${project.page.evidence.label} for ${project.page.name}`}')) {
+  failures.push("Project evidence links do not preserve their visible label with project-specific accessible names");
 }
 
 if (!indexCss.includes("@media (prefers-reduced-motion: reduce)")) {

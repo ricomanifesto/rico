@@ -214,7 +214,7 @@
   }
 
   body {
-    min-width: 320px;
+    min-width: 0;
     margin: 0;
     background: var(--portfolio-page-background);
     color: var(--portfolio-page-foreground);
@@ -287,20 +287,42 @@
 
 .hero-introduction {
   max-width: 42rem;
-  margin-top: clamp(1.5rem, 2.5vw, 2rem);
+  margin-top: clamp(1.35rem, 2.2vw, 1.85rem);
   color: var(--portfolio-page-foreground);
   font-size: clamp(1.125rem, 1.8vw, 1.375rem);
-  line-height: 1.58;
+  line-height: 1.56;
   text-wrap: pretty;
 }
 
 .hero-body {
   max-width: 41rem;
-  margin-top: 0.85rem;
+  margin-top: 0.7rem;
   color: var(--portfolio-copy);
   font-size: clamp(1rem, 1.4vw, 1.125rem);
-  line-height: 1.7;
+  line-height: 1.66;
   text-wrap: balance;
+}
+
+.hero-inline-link,
+.project-inline-link {
+  color: var(--portfolio-accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--portfolio-accent-underline);
+  transition: color 160ms ease, text-decoration-color 160ms ease;
+}
+
+.hero-inline-link:hover,
+.project-inline-link:hover {
+  color: var(--portfolio-accent-strong);
+  text-decoration-color: currentColor;
+}
+
+.hero-inline-link:focus-visible,
+.project-inline-link:focus-visible {
+  border-radius: 0.1rem;
+  outline: 2px solid var(--portfolio-focus-ring);
+  outline-offset: 4px;
 }
 
 .hero-links {
@@ -320,6 +342,7 @@
 .project-detail-action,
 .project-detail-back a {
   display: inline-flex;
+  min-width: 44px;
   min-height: 44px;
   align-items: center;
   color: var(--portfolio-accent);
@@ -365,6 +388,10 @@
 .portfolio-section {
   scroll-margin-top: 5.5rem;
   padding: clamp(4.75rem, 9vw, 8.5rem) 1.25rem;
+}
+
+#about.portfolio-section {
+  padding-top: clamp(3rem, 5vw, 5rem);
 }
 
 .about-content,
@@ -467,34 +494,6 @@
   margin-bottom: 0;
 }
 
-.projects-intro {
-  max-width: min(48rem, 47em);
-  margin-top: clamp(0.8rem, 1.6vw, 1.15rem);
-  color: var(--portfolio-copy);
-  font-size: clamp(1rem, 1.45vw, 1.125rem);
-  line-height: 1.68;
-}
-
-.projects-intro-link {
-  color: var(--portfolio-accent);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--portfolio-accent-underline);
-  white-space: nowrap;
-  transition: color 160ms ease, text-decoration-color 160ms ease;
-}
-
-.projects-intro-link:hover {
-  color: var(--portfolio-accent-strong);
-  text-decoration-color: currentColor;
-}
-
-.projects-intro-link:focus-visible {
-  border-radius: 0.1rem;
-  outline: 2px solid var(--portfolio-focus-ring);
-  outline-offset: 4px;
-}
-
 .project-collection {
   border-top: 1px solid var(--portfolio-rule);
 }
@@ -532,13 +531,6 @@
   align-self: center;
 }
 
-.project-card-name {
-  margin-bottom: 0.65rem;
-  color: var(--portfolio-accent);
-  font-size: 0.9375rem;
-  font-weight: 700;
-}
-
 .project-card-title {
   max-width: 21ch;
   color: var(--portfolio-heading);
@@ -549,7 +541,10 @@
 }
 
 .project-card-title a {
-  display: inline-block;
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
   color: inherit;
   text-decoration: none;
   transition: color 160ms ease;
@@ -561,25 +556,11 @@
 
 .project-card-description {
   max-width: 37rem;
-  margin-top: 1rem;
+  margin-top: 0.9rem;
   color: var(--portfolio-copy);
   font-size: 1rem;
   line-height: 1.72;
-}
-
-.project-card-outcome {
-  max-width: 37rem;
-  margin-top: 0.9rem;
-  padding-left: 0.9rem;
-  border-left: 2px solid var(--portfolio-rule);
-  color: var(--portfolio-copy);
-  font-size: 0.95rem;
-  line-height: 1.68;
-}
-
-.project-card-outcome-label {
-  color: var(--portfolio-heading);
-  font-weight: 700;
+  text-wrap: pretty;
 }
 
 .project-card-links {
@@ -590,7 +571,31 @@
 }
 
 .project-action-link {
+  max-width: 100%;
+  padding-block: 0.45rem;
   font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.projects-newsletter {
+  max-width: 43rem;
+  margin-top: clamp(2.5rem, 5vw, 3.75rem);
+}
+
+.projects-newsletter-title {
+  color: var(--portfolio-heading);
+  font-size: clamp(1.5rem, 2.6vw, 2.05rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.projects-newsletter-copy {
+  margin-top: 0.95rem;
+  color: var(--portfolio-copy);
+  font-size: clamp(1rem, 1.45vw, 1.125rem);
+  line-height: 1.72;
+  text-wrap: pretty;
 }
 
 .writing-preview-section {
@@ -1089,6 +1094,13 @@ html[data-theme="dark"] .theme-icon-moon {
   padding-bottom: 2.5rem;
 }
 
+.project-detail-meta {
+  margin-top: 1rem;
+  color: var(--portfolio-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
 .project-evaluation-detail .project-detail-header {
   padding-bottom: 0;
 }
@@ -1181,9 +1193,18 @@ html[data-theme="dark"] .theme-icon-moon {
   line-height: 1.25;
 }
 
-.project-detail-evidence .project-evidence-link {
+.project-evidence-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
   margin-top: 0.65rem;
+}
+
+.project-detail-evidence .project-evidence-link {
+  gap: 0.45rem;
   font-size: 0.9375rem;
+  line-height: 1.4;
 }
 
 .project-detail-back {
@@ -1620,7 +1641,7 @@ html[data-theme="dark"] .theme-icon-moon {
 
 @media (min-width: 900px) {
   .hero-section {
-    padding-top: clamp(7.5rem, 10vw, 9.25rem);
+    padding-top: clamp(6.5rem, 8vw, 8rem);
   }
 
   .header-brand-link {
@@ -1697,28 +1718,34 @@ html[data-theme="dark"] .theme-icon-moon {
 
 @media (max-width: 374px) {
   .hero-section {
-    padding-top: 9.25rem;
+    padding: 9.25rem 1rem clamp(0.75rem, 1.5vw, 1.5rem);
   }
 
   .hero-headline {
-    font-size: 2.625rem;
-    letter-spacing: -0.045em;
-    line-height: 1;
+    font-size: 2.1rem;
+    letter-spacing: -0.04em;
+    line-height: 1.04;
+  }
+
+  .section-title {
+    font-size: 1.8rem;
   }
 
   .hero-introduction {
-    margin-top: 1rem;
-    line-height: 1.42;
+    margin-top: 0.6rem;
+    font-size: 0.95rem;
+    line-height: 1.36;
   }
 
   .hero-body {
-    margin-top: 0.65rem;
-    line-height: 1.5;
+    margin-top: 0.45rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
   }
 
   .hero-links {
     column-gap: 0.875rem;
-    margin-top: 0.5rem;
+    margin-top: 0.35rem;
   }
 
   .header-brand-link span {

@@ -22,7 +22,7 @@ export function getStaticPaths() {
 const { project } = Astro.props;
 const canonicalPath = `/projects/${project.page.slug}/`;
 const canonicalUrl = new URL(canonicalPath, Astro.site).toString();
-const pageTitle = `${project.title} | Michael Rico`;
+const pageTitle = project.page.pageTitle;
 const breadcrumbs = [
   { name: "Home", path: "/" },
   { name: "Projects", path: "/#projects" },
@@ -58,6 +58,7 @@ const structuredData = {
   pageType="article"
   imagePath={project.image.ogImageSrc}
   imageAlt={project.image.ogImageAlt}
+  articleAuthorUrl={new URL("/", Astro.site).toString()}
   structuredData={structuredData}
 >
   <div class="writing-page-shell project-page-shell">
@@ -69,7 +70,27 @@ const structuredData = {
         <header class="project-detail-header">
           <p class="project-detail-eyebrow">{project.page.name} case study</p>
           <h1>{project.title}</h1>
-          <p class="project-detail-description">{project.description}</p>
+          <p class="project-detail-meta">
+            By <a href="/" rel="author" class="writing-author-link">Michael Rico</a>
+          </p>
+          <p class="project-detail-description">
+            {project.page.openingSegments
+              ? project.page.openingSegments.map((segment) => (
+                typeof segment === "string"
+                  ? segment
+                  : (
+                    <a
+                      href={segment.href}
+                      target={segment.external ? "_blank" : undefined}
+                      rel={segment.external ? "noopener noreferrer" : undefined}
+                      class="project-inline-link"
+                    >
+                      {segment.label}
+                    </a>
+                  )
+              ))
+              : project.description}
+          </p>
         </header>
 
         <section
@@ -164,16 +185,30 @@ const structuredData = {
           data-contract="Portfolio.EvidenceLink.v1"
         >
           <h2 id="project-evidence-heading">Inspect the evidence</h2>
-          <a
-            href={project.page.evidence.href}
-            target={project.page.evidence.external ? "_blank" : undefined}
-            rel={project.page.evidence.external ? "noopener noreferrer" : undefined}
-            aria-label={`Inspect ${project.page.name} evidence`}
-            class="project-evidence-link"
-          >
-            {project.page.evidence.label}
-            <ArrowRight size={18} aria-hidden="true" focusable="false" />
-          </a>
+          <div class="project-evidence-links">
+            <a
+              href={project.page.evidence.href}
+              target={project.page.evidence.external ? "_blank" : undefined}
+              rel={project.page.evidence.external ? "noopener noreferrer" : undefined}
+              aria-label={`${project.page.evidence.label} for ${project.page.name}`}
+              class="project-evidence-link"
+            >
+              {project.page.evidence.label}
+              <ArrowRight size={18} aria-hidden="true" focusable="false" />
+            </a>
+            {project.page.pinnedTest && (
+              <a
+                href={project.page.pinnedTest.href}
+                target={project.page.pinnedTest.external ? "_blank" : undefined}
+                rel={project.page.pinnedTest.external ? "noopener noreferrer" : undefined}
+                aria-label={`${project.page.pinnedTest.label} for ${project.page.name}`}
+                class="project-evidence-link"
+              >
+                {project.page.pinnedTest.label}
+                <ExternalLink size={17} aria-hidden="true" focusable="false" />
+              </a>
+            )}
+          </div>
         </section>
 
         <nav aria-label="Project navigation" class="project-detail-back">
