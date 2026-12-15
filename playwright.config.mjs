@@ -11,7 +11,8 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: "npm run build && npm run preview -- --host 127.0.0.1 --port 5173",
+    // Keep Astro in the foreground so Playwright owns the preview process.
+    command: "npm run build && npm run preview -- --host 127.0.0.1 --port 5173 --ignore-lock",
     url: "http://127.0.0.1:5173",
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,

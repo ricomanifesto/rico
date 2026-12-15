@@ -17,10 +17,9 @@
 
 # misc
 .DS_Store
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env
+.env.*
+!.env.example
 .vscode
 .idea
 
@@ -44,7 +43,9 @@ claude.md
 GEMINI.md
 gemini.md
 .claude/
+.agents/
 .codex/
+.jj/
 .copilot/
 .cursor/
 .cursorrules

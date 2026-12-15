@@ -17,9 +17,22 @@ Each project has its own page with a plain-language description, repository, liv
 
 First-party articles live in `src/content/writing/`. Astro turns them into the writing archive, permanent article pages, RSS feed, sitemap entries, and structured metadata.
 
+## Repository Layout
+
+| Directory | What lives here |
+| --- | --- |
+| `src/` | Astro routes and layouts, React components, content, styles, and formatters |
+| `public/` | Files served from the site root, including images, icons, and the RSS stylesheet |
+| `contracts/` | Shared definitions for portfolio elements and the Python verifier that checks for changes |
+| `scripts/` | Icon generation, source checks, and validation of the built site |
+| `tests/` | Node unit tests in `unit/` and Playwright tests in `browser/` |
+| `.github/workflows/` | Workflow validation, site checks, and GitHub Pages deployment |
+
+See the [architecture](ARCHITECTURE.md) for the path from source to published files and the [design decisions](DECISIONS.md) for the tradeoffs. To report a vulnerability, follow the [security policy](SECURITY.md).
+
 ## Run It Locally
 
-Use Node.js 22.12 or newer:
+Use Node.js 22.23.4 or newer.
 
 ```bash
 npm ci
@@ -35,21 +48,33 @@ Astro prints the local URL when the development server starts.
 - TypeScript 6 and Tailwind CSS 3.
 - Playwright for desktop and mobile browser checks.
 
+## Configuration
+
+Local development and builds need no credentials or `.env` file. `astro.config.mjs` sets the site URL to `https://ricomanifesto.com` and uses trailing slashes for pages. These optional environment variables affect the checks.
+
+| Variable | Default | When to set it |
+| --- | --- | --- |
+| `BUILD_OUTPUT_DIR` | `dist/` | Point `npm run smoke` at an existing build elsewhere. Astro still writes to `dist/`. |
+| `RICO_ICON_CACHE_PATH` | `.cache/brand-icons-check-v1.json` | Give `npm run brand:icons:check` a separate cache file. Relative paths start at the repository root. |
+| `CI` | Unset locally | Any nonempty value disables Playwright's reuse of a preview server on `127.0.0.1:5173`. Leave that port free when running in CI. |
+
 ## Validation
+
+Run `npm test` for the unit suite. It covers library helpers, public content, project listings, icon caching, and rendering. For library tests alone, use `npm run test:lib`. Both commands use c8 to require at least 90% coverage for lines, branches, functions, and statements in each TypeScript file under `src/lib/`, including untested files.
 
 ```bash
 npm run check
 ```
 
-The full check runs content marker and rendering unit tests, linting, Astro type checks, source-level accessibility, navigation, and workflow guards, image and icon checks, Playwright Chromium browser tests, a production build, and validation of the generated `dist/` directory.
+The full check runs the unit suite, linting, Astro checks (`astro check`), and the TypeScript compiler (`tsc --noEmit`). It also checks accessibility, navigation, workflows, images, icons, and shared portfolio elements, runs Playwright in Chromium, builds the site, and validates `dist/`.
 
-To run the non-browser release gate used by Vercel builds:
+To reproduce Vercel's build locally, run the release checks. These omit the library coverage suite, the separate TypeScript compiler step, and Playwright.
 
 ```bash
 npm run check:release
 ```
 
-Run a local production preview with:
+Build and preview the production files locally.
 
 ```bash
 npm run build
@@ -60,6 +85,8 @@ npm run preview
 
 Vercel builds run `npm run check:release` via `vercel.json`, enforcing content marker, rendering, lint, type, accessibility, navigation, workflow, asset, build, and `dist/` output smoke checks before promoting production releases.
 
-GitHub Actions runs full `npm run check` (adding Playwright Chromium checks) for same-repository pull requests, pushes to `main`, and manual runs on `main`. Fork pull requests receive the separate workflow syntax check. Only a successful push or manual run on `main` uploads `dist/` and deploys the GitHub Pages rollback.
+For same-repository pull requests targeting `main`, pushes to `main`, and manual runs on `main`, GitHub Actions runs `npm audit --audit-level=high` before `npm run check`. High or critical findings fail the build. Fork pull requests receive the separate workflow syntax check. Only a successful push or manual run on `main` uploads `dist/` and deploys the GitHub Pages rollback.
+
+Dependabot checks weekly for version updates and groups npm packages separately from GitHub Actions. Review each group manually before merging.
 
 The public domain is served by Vercel, with Cloudflare providing authoritative DNS. GitHub Pages remains a separately deployed rollback, and `public/CNAME` preserves its custom-domain configuration.

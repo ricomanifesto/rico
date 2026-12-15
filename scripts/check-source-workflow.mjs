@@ -36,6 +36,11 @@ const mainEvent = "(github.event_name == 'push' || github.event_name == 'workflo
 const trustedBuild = `(github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (${mainEvent})`;
 const buildJob = workflow.split("  build:\n")[1]?.split("\n  deploy:")[0] ?? "";
 const deployJob = workflow.split("  deploy:\n")[1] ?? "";
+for (const [name, job] of [["build", buildJob], ["deploy", deployJob]]) {
+  if (!/^    timeout-minutes: [1-9]\d*$/m.test(job)) {
+    failures.push(`Pages ${name} job needs a positive timeout in minutes`);
+  }
+}
 if (!buildJob.includes(`    if: ${trustedBuild}\n`)) {
   failures.push("Pages build must check only same-repository pull requests or trusted main events");
 }
@@ -55,14 +60,21 @@ if (!artifactStep.includes(`        if: ${mainEvent}\n`)
   failures.push("Pages artifact upload and deployment must require a trusted main event");
 }
 
+const buildSteps = buildJob.split("\n      - ");
+let previousBuildIndex = -1;
 for (const command of [
   "npm ci",
+  "npm audit --audit-level=high",
   "npx playwright install --with-deps chromium",
   "npm run check",
 ]) {
-  if (!workflow.includes(`run: ${command}`)) {
-    failures.push(`Deployment workflow is missing command: ${command}`);
+  const index = buildSteps.findIndex((step) => step.split("\n").includes(`        run: ${command}`));
+  if (index === -1 || index <= previousBuildIndex) {
+    failures.push(`Pages build command is missing or out of order: ${command}`);
+  } else if (/^(?:        )?(?:if|continue-on-error):/m.test(buildSteps[index])) {
+    failures.push(`Pages build command must block on failure and run unconditionally: ${command}`);
   }
+  previousBuildIndex = index;
 }
 
 for (const snippet of [
@@ -89,7 +101,7 @@ if (!minimumNode || !workflow.includes(`node-version: '${minimumNode}'`)) {
   failures.push("Deployment workflow does not use the package minimum Node version");
 }
 
-for (const scriptName of ["markers", "content", "lint", "typecheck", "a11y", "images", "nav", "surfaces", "workflow", "browser", "build", "smoke", "check:release"]) {
+for (const scriptName of ["markers", "content", "test:lib", "lint", "typecheck", "a11y", "images", "nav", "surfaces", "workflow", "browser", "build", "smoke", "check:release"]) {
   if (!packageJson.scripts?.[scriptName]) {
     failures.push(`package.json is missing ${scriptName} script`);
   }
@@ -99,11 +111,14 @@ if (packageJson.scripts?.build !== "astro build") {
   failures.push('package.json build script must remain "astro build"');
 }
 
+const fullSteps = (packageJson.scripts?.check ?? "").split("&&").map((step) => step.trim());
 for (const command of [
   "npm run markers",
   "npm run content",
+  "npm run test:lib",
   "npm run lint",
   "npm run typecheck",
+  "tsc --noEmit",
   "npm run a11y",
   "npm run images",
   "npm run nav",
@@ -113,9 +128,12 @@ for (const command of [
   "npm run build",
   "npm run smoke",
 ]) {
-  if (!packageJson.scripts.check?.includes(command)) {
+  if (!fullSteps.includes(command)) {
     failures.push(`Full check does not include ${command}`);
   }
+}
+if (fullSteps.includes("tsc --noEmit") && fullSteps.indexOf("tsc --noEmit") < fullSteps.indexOf("npm run typecheck")) {
+  failures.push("Run Astro type checking before tsc so generated types are current");
 }
 
 const releaseCommands = [

@@ -13,6 +13,11 @@ module.exports = {
   parser: "@typescript-eslint/parser",
   plugins: ["react-refresh"],
   rules: {
+    "@typescript-eslint/naming-convention": [
+      "error",
+      { selector: "typeLike", format: ["PascalCase"] },
+    ],
+    "max-depth": ["error", 4],
     "react-refresh/only-export-components": "error",
   },
 };
