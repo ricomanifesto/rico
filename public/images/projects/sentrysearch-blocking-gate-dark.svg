@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="536" viewBox="0 0 920 536" fill="none" role="img" aria-labelledby="fig-title fig-desc">
+  <title id="fig-title">Blocking versus advisory evaluation gate for forensic artifacts</title>
+  <desc id="fig-desc">Side-by-side comparison showing why SentrySearch retains an original forensic artifacts section passing 3 of 6 checks with 0 blocking failures instead of a candidate rewrite passing 4 of 6 checks that introduces 1 blocking source-support failure.</desc>
+
+  <!-- Bounded instrument plate frame -->
+  <rect x="1" y="1" width="918" height="534" rx="10" fill="#181e26" stroke="#303741" stroke-width="1.5" />
+
+  <!-- Top figure bar (42px) -->
+  <path d="M11 1 H909 Q919 1 919 11 V43 H1 V11 Q1 1 11 1 Z" fill="#141921" />
+  <line x1="1" y1="43" x2="919" y2="43" stroke="#303741" stroke-width="1.2" />
+  <text x="24" y="26.5" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="0.4" fill="#8f99a6">FIGURE 1 · BLOCKING VS. ADVISORY GATE</text>
+  <rect x="728" y="11" width="168" height="22" rx="11" fill="#181e26" stroke="#303741" stroke-width="1" />
+  <text x="812" y="25.5" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#f1eee7">FORENSIC ARTIFACTS</text>
+
+  <!-- LEFT PANEL: ORIGINAL SECTION -->
+  <rect x="24" y="58" width="420" height="394" rx="8" fill="#141921" stroke="#303741" stroke-width="1.3" />
+  <text x="40" y="83" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" font-weight="700" fill="#f1eee7">Original Section</text>
+  <rect x="330" y="67" width="98" height="24" rx="12" fill="#162638" stroke="#5c97cf" stroke-width="1.1" />
+  <text x="379" y="83" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#c0dbf2">3 / 6 PASSED</text>
+  <text x="40" y="105" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#bac2cc">Registry key verified in research; significance thin.</text>
+  <line x1="40" y1="118" x2="428" y2="118" stroke="#303741" stroke-width="1" />
+
+  <!-- Left: Blocking tier -->
+  <text x="40" y="139" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="0.3" fill="#8f99a6">BLOCKING CHECKS</text>
+  <text x="428" y="139" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#8de0c2">0 FAILURES</text>
+
+  <rect x="40" y="148" width="388" height="32" rx="6" fill="#202733" stroke="#394250" stroke-width="1.1" />
+  <text x="52" y="168.5" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#f1eee7">Required fields &amp; no filler</text>
+  <rect x="366" y="154" width="54" height="20" rx="5" fill="#142a23" stroke="#2b8468" stroke-width="1.1" />
+  <text x="393" y="168" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#8de0c2">PASS</text>
+
+  <rect x="40" y="186" width="388" height="48" rx="6" fill="#142a23" stroke="#2b8468" stroke-width="1.4" />
+  <text x="52" y="205" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#8de0c2">Artifact supported by source</text>
+  <text x="52" y="223" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#c7eee0">Registry key matches linked researcher write-up</text>
+  <rect x="366" y="194" width="54" height="20" rx="5" fill="#181e26" stroke="#2b8468" stroke-width="1.1" />
+  <text x="393" y="208" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#8de0c2">PASS</text>
+
+  <!-- Left: Advisory tier -->
+  <text x="40" y="257" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="0.3" fill="#8f99a6">ADVISORY CHECKS</text>
+  <text x="428" y="257" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#e6cb8e">1 PASSED · 3 FAILED</text>
+
+  <rect x="40" y="266" width="388" height="26" rx="5" fill="#202733" stroke="#394250" stroke-width="1" />
+  <text x="52" y="283" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#bac2cc">Investigative significance</text>
+  <rect x="366" y="269" width="54" height="20" rx="4" fill="#2a2419" stroke="#9e8247" stroke-width="1" />
+  <text x="393" y="283" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#e6cb8e">FAIL</text>
+
+  <rect x="40" y="297" width="388" height="26" rx="5" fill="#202733" stroke="#394250" stroke-width="1" />
+  <text x="52" y="314" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#bac2cc">Analyst context</text>
+  <rect x="366" y="300" width="54" height="20" rx="4" fill="#2a2419" stroke="#9e8247" stroke-width="1" />
+  <text x="393" y="314" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#e6cb8e">FAIL</text>
+
+  <rect x="40" y="328" width="388" height="26" rx="5" fill="#202733" stroke="#394250" stroke-width="1" />
+  <text x="52" y="345" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#bac2cc">Detection guidance</text>
+  <rect x="366" y="331" width="54" height="20" rx="4" fill="#2a2419" stroke="#9e8247" stroke-width="1" />
+  <text x="393" y="345" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#e6cb8e">FAIL</text>
+
+  <rect x="40" y="359" width="388" height="26" rx="5" fill="#202733" stroke="#394250" stroke-width="1" />
+  <text x="52" y="376" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#bac2cc">Format &amp; terminology</text>
+  <rect x="366" y="362" width="54" height="20" rx="4" fill="#142a23" stroke="#2b8468" stroke-width="1" />
+  <text x="393" y="376" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#8de0c2">PASS</text>
+
+  <!-- Left: Outcome bar -->
+  <rect x="40" y="396" width="388" height="44" rx="6" fill="#162638" stroke="#5c97cf" stroke-width="1.6" />
+  <text x="52" y="414" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#c0dbf2">KEPT · ORIGINAL RETAINED</text>
+  <text x="52" y="431" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#bac2cc">0 blocking failures · 3 advisory failures</text>
+  <rect x="354" y="406" width="64" height="24" rx="5" fill="#181e26" stroke="#5c97cf" stroke-width="1.2" />
+  <text x="386" y="422" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#8db7df">KEPT</text>
+
+  <!-- Center transition bridge -->
+  <circle cx="460" cy="255" r="12" fill="#181e26" stroke="#495463" stroke-width="1.3" />
+  <path d="M454.5 255 H465 M461.5 251.5 L465.5 255 L461.5 258.5" stroke="#bac2cc" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- RIGHT PANEL: CANDIDATE REWRITE -->
+  <rect x="476" y="58" width="420" height="394" rx="8" fill="#141921" stroke="#303741" stroke-width="1.3" />
+  <text x="492" y="83" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" font-weight="700" fill="#f1eee7">Candidate Rewrite</text>
+  <rect x="782" y="67" width="98" height="24" rx="12" fill="#2b1b1a" stroke="#c96b52" stroke-width="1.1" />
+  <text x="831" y="83" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#f0afa0">4 / 6 PASSED</text>
+  <text x="492" y="105" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#bac2cc">Better significance prose, but registry path changed.</text>
+  <line x1="492" y1="118" x2="880" y2="118" stroke="#303741" stroke-width="1" />
+
+  <!-- Right: Blocking tier -->
+  <text x="492" y="139" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="0.3" fill="#8f99a6">BLOCKING CHECKS</text>
+  <text x="880" y="139" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#f0afa0">1 FAILURE (0 -&gt; 1)</text>
+
+  <rect x="492" y="148" width="388" height="32" rx="6" fill="#202733" stroke="#394250" stroke-width="1.1" />
+  <text x="504" y="168.5" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#f1eee7">Required fields &amp; no filler</text>
+  <rect x="818" y="154" width="54" height="20" rx="5" fill="#142a23" stroke="#2b8468" stroke-width="1.1" />
+  <text x="845" y="168" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#8de0c2">PASS</text>
+
+  <rect x="492" y="186" width="388" height="48" rx="6" fill="#2b1b1a" stroke="#c96b52" stroke-width="1.7" />
+  <text x="504" y="205" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#f0afa0">Artifact supported by source</text>
+  <text x="504" y="223" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#f5cdc3">FAIL · path absent from original research</text>
+  <rect x="776" y="194" width="96" height="20" rx="5" fill="#181e26" stroke="#c96b52" stroke-width="1.2" />
+  <text x="824" y="208" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#f0afa0">BLOCKING +1</text>
+
+  <!-- Right: Advisory tier -->
+  <text x="492" y="257" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="0.3" fill="#8f99a6">ADVISORY CHECKS</text>
+  <text x="880" y="257" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#8de0c2">3 PASSED · 1 FAILED (3 -&gt; 1)</text>
+
+  <rect x="492" y="266" width="388" height="26" rx="5" fill="#202733" stroke="#394250" stroke-width="1" />
+  <text x="504" y="283" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#bac2cc">Investigative significance</text>
+  <rect x="818" y="269" width="54" height="20" rx="4" fill="#142a23" stroke="#2b8468" stroke-width="1" />
+  <text x="845" y="283" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#8de0c2">PASS</text>
+
+  <rect x="492" y="297" width="388" height="26" rx="5" fill="#202733" stroke="#394250" stroke-width="1" />
+  <text x="504" y="314" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#bac2cc">Analyst context</text>
+  <rect x="818" y="300" width="54" height="20" rx="4" fill="#142a23" stroke="#2b8468" stroke-width="1" />
+  <text x="845" y="314" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#8de0c2">PASS</text>
+
+  <rect x="492" y="328" width="388" height="26" rx="5" fill="#202733" stroke="#394250" stroke-width="1" />
+  <text x="504" y="345" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#bac2cc">Detection guidance</text>
+  <rect x="818" y="331" width="54" height="20" rx="4" fill="#2a2419" stroke="#9e8247" stroke-width="1" />
+  <text x="845" y="345" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#e6cb8e">FAIL</text>
+
+  <rect x="492" y="359" width="388" height="26" rx="5" fill="#202733" stroke="#394250" stroke-width="1" />
+  <text x="504" y="376" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#bac2cc">Format &amp; terminology</text>
+  <rect x="818" y="362" width="54" height="20" rx="4" fill="#142a23" stroke="#2b8468" stroke-width="1" />
+  <text x="845" y="376" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#8de0c2">PASS</text>
+
+  <!-- Right: Outcome bar -->
+  <rect x="492" y="396" width="388" height="44" rx="6" fill="#2b1b1a" stroke="#c96b52" stroke-width="1.6" />
+  <text x="504" y="414" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#f0afa0">REJECTED · BLOCKING REGRESSION</text>
+  <text x="504" y="431" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#f5cdc3">4 &gt; 3 passed, but blocking rose 0 -&gt; 1</text>
+  <rect x="790" y="406" width="80" height="24" rx="5" fill="#181e26" stroke="#c96b52" stroke-width="1.2" />
+  <text x="830" y="422" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#f0afa0">REJECTED</text>
+
+  <!-- Bottom acceptance invariant bar -->
+  <rect x="24" y="468" width="872" height="48" rx="8" fill="#141921" stroke="#303741" stroke-width="1.2" />
+  <rect x="38" y="480" width="96" height="24" rx="5" fill="#162638" stroke="#5c97cf" stroke-width="1.1" />
+  <text x="86" y="496" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#8db7df">GATE RULE</text>
+  <text x="148" y="496" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#f1eee7">Rewrite replaces original only when <tspan font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#8db7df">checks_passed</tspan> increases AND <tspan font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#f0afa0">blocking_failures</tspan> does not increase.</text>
+</svg>

@@ -18,6 +18,13 @@ export const SENTRYSEARCH_EVALUATION_MARKDOWN_PATH = "/projects/sentrysearch/llm
 export const SENTRYSEARCH_EVALUATION_TITLE = "Why I’d Keep the Version That Failed More Checks";
 export const SENTRYSEARCH_EVALUATION_DESCRIPTION =
   "Why SentrySearch rejects a threat report rewrite that passes more checks when it introduces a blocking failure, and how its binary evaluation checks work.";
+export const SENTRYSEARCH_EVALUATION_OG_IMAGE_PATH = "/images/projects/sentrysearch-llm-evaluation-og.png";
+export const SENTRYSEARCH_EVALUATION_OG_IMAGE_ALT =
+  "Editorial card for Why I’d Keep the Version That Failed More Checks contrasting a 3 of 6 original section kept with zero blocking failures against a 4 of 6 rewrite rejected for adding a blocking failure.";
+export const SENTRYSEARCH_EVALUATION_DIAGRAM_STEM = "sentrysearch-blocking-gate";
+export const SENTRYSEARCH_EVALUATION_DIAGRAM_SRC = "/images/projects/sentrysearch-blocking-gate.svg";
+export const SENTRYSEARCH_EVALUATION_DIAGRAM_ALT =
+  "Blocking versus advisory check comparison for forensic artifacts: original 3 of 6 section kept with zero blocking failures versus rewritten 4 of 6 candidate rejected for introducing a blocking failure";
 export const SENTRYSEARCH_EVIDENCE_REVISION = "c70749ffe7c1b8a38f890680187b8f3d9613f1b6";
 export const SENTRYSEARCH_EVIDENCE_SHORT_REVISION = SENTRYSEARCH_EVIDENCE_REVISION.slice(0, 8);
 export const SENTRYSEARCH_EVIDENCE_COMMIT_URL =
@@ -517,10 +524,13 @@ export function renderSentrySearchEvaluationMarkdown(): string {
   const projectMarkdownUrl = toAbsoluteSiteUrl("/projects/sentrysearch.md");
   const openingLines = [SENTRYSEARCH_EVALUATION_LEAD, ...SENTRYSEARCH_EVALUATION_OPENING_PARAGRAPHS]
     .flatMap((paragraph) => [paragraph, ""]);
-  const narrativeLines = SENTRYSEARCH_EVALUATION_NARRATIVE_SECTIONS.flatMap((section) => [
+  const narrativeLines = SENTRYSEARCH_EVALUATION_NARRATIVE_SECTIONS.flatMap((section, index) => [
     `## ${section.heading}`,
     "",
     ...section.paragraphs.flatMap((paragraph) => [paragraph, ""]),
+    ...(index === 0
+      ? [`![${SENTRYSEARCH_EVALUATION_DIAGRAM_ALT}](${SENTRYSEARCH_EVALUATION_DIAGRAM_SRC})`, ""]
+      : []),
   ]);
   const technicalLines = SENTRYSEARCH_EVALUATION_TECHNICAL_SECTIONS.flatMap((section) => [
     `### ${section.heading}`,

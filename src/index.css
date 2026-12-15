@@ -1265,8 +1265,34 @@ html[data-theme="dark"] .theme-icon-moon {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 }
 
+.project-detail-prose .project-evaluation-diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 2rem 0;
+  overflow: hidden;
+  border-radius: 0.625rem;
+  box-shadow: var(--portfolio-shadow);
+}
+
+.project-detail-prose .project-evaluation-diagram img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
+
 .project-detail-prose p code {
   font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+.project-detail-prose p:not(.project-evidence-vintage) code {
+  padding: 0.15rem 0.32rem;
+  border-radius: 0.2rem;
+  background: var(--writing-paper-muted);
+  color: var(--portfolio-heading);
+  font-size: 0.88em;
   overflow-wrap: anywhere;
 }
 
@@ -1279,9 +1305,17 @@ html[data-theme="dark"] .theme-icon-moon {
 }
 
 .project-evidence-list a {
-  display: inline-flex;
-  gap: 0.4rem;
-  align-items: center;
+  display: inline;
+}
+
+.project-evidence-tail {
+  white-space: nowrap;
+}
+
+.project-evidence-list a svg {
+  display: inline-block;
+  margin-left: 0.32rem;
+  vertical-align: -0.15em;
 }
 
 .project-proof-boundary {

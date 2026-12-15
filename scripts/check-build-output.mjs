@@ -1176,13 +1176,23 @@ if (existsSync(caseStudyPath)) {
     ["short evidence revision", `>${sentrySearchEvidenceShortRevision}</code>`],
     ["structured evidence revision", `"version":"${sentrySearchEvidenceRevision}"`],
     ["structured data", 'type="application/ld+json"'],
-    ["Open Graph project OG card", `<meta property="og:image" content="${siteUrl}/images/projects/sentrysearch-og.png">`],
+    ["structured data OG image", `"image":"${siteUrl}/images/projects/sentrysearch-llm-evaluation-og.png"`],
+    ["Open Graph case study OG card", `<meta property="og:image" content="${siteUrl}/images/projects/sentrysearch-llm-evaluation-og.png">`],
     ["Open Graph image type", '<meta property="og:image:type" content="image/png">'],
     ["Open Graph image width", '<meta property="og:image:width" content="1200">'],
     ["Open Graph image height", '<meta property="og:image:height" content="630">'],
-    ["Twitter project OG card", `<meta name="twitter:image" content="${siteUrl}/images/projects/sentrysearch-og.png">`],
+    ["Twitter case study OG card", `<meta name="twitter:image" content="${siteUrl}/images/projects/sentrysearch-llm-evaluation-og.png">`],
     ["accessible repository link", "View SentrySearch repository"],
   ];
+
+  if (caseStudy.includes("<astro-island")) {
+    failures.push("SentrySearch case study must not ship <astro-island> client hydration");
+  }
+
+  const evaluationDiagramPattern = /<picture class="writing-diagram project-evaluation-diagram">\s*<source(?=[^>]*data-theme-media="dark")(?=[^>]*data-viewport-media="\(max-width: 680px\)")(?=[^>]*media="\(max-width: 680px\) and \(prefers-color-scheme: dark\)")(?=[^>]*srcset="\/images\/projects\/sentrysearch-blocking-gate-dark-mobile\.svg")[^>]*>\s*<source(?=[^>]*data-theme-media="dark")(?=[^>]*media="\(prefers-color-scheme: dark\)")(?=[^>]*srcset="\/images\/projects\/sentrysearch-blocking-gate-dark\.svg")[^>]*>\s*<source(?=[^>]*media="\(max-width: 680px\)")(?=[^>]*srcset="\/images\/projects\/sentrysearch-blocking-gate-mobile\.svg")[^>]*>\s*<img(?=[^>]*src="\/images\/projects\/sentrysearch-blocking-gate\.svg")(?=[^>]*alt="Blocking versus advisory check comparison for forensic artifacts: original 3 of 6 section kept with zero blocking failures versus rewritten 4 of 6 candidate rejected for introducing a blocking failure")(?=[^>]*width="920")(?=[^>]*height="536")(?=[^>]*loading="lazy")(?=[^>]*decoding="async")[^>]*>\s*<\/picture>/;
+  if (!evaluationDiagramPattern.test(caseStudy)) {
+    failures.push('SentrySearch case study is missing 4-way <picture class="writing-diagram project-evaluation-diagram"> markup');
+  }
 
   for (const evidenceUrl of sentrySearchCaseStudy.evidenceUrls) {
     expectations.push(["commit-pinned public evidence", `href="${evidenceUrl}"`]);
@@ -1209,6 +1219,7 @@ if (existsSync(caseStudyMarkdownPath)) {
     ["canonical URL", `Canonical URL: ${sentrySearchCaseStudy.url}`],
     ["opening lead", "There’s a test in SentrySearch where the section on forensic artifacts passes three out of six checks."],
     ["narrative checks heading", "## Which checks did it fail?"],
+    ["blocking-gate diagram image", "![Blocking versus advisory check comparison for forensic artifacts: original 3 of 6 section kept with zero blocking failures versus rewritten 4 of 6 candidate rejected for introducing a blocking failure](/images/projects/sentrysearch-blocking-gate.svg)"],
     ["narrative model boundary heading", "## What I’ll let the model decide"],
     ["narrative evaluator quality heading", "## How do I know the evaluator is any good?"],
     ["technical implementation heading", "## How this is implemented in SentrySearch"],
@@ -1228,6 +1239,10 @@ if (existsSync(caseStudyMarkdownPath)) {
   const movingSentrySearchRef = /https:\/\/github\.com\/ricomanifesto\/SentrySearch\/blob\/(?:main|master)\//;
   if (movingSentrySearchRef.test(caseStudyMarkdown)) {
     failures.push("SentrySearch case study Markdown twin uses a moving branch evidence link");
+  }
+
+  if (caseStudyMarkdown.includes("<picture")) {
+    failures.push("SentrySearch case study Markdown twin must not include <picture> markup");
   }
 
   for (const [label, expected] of markdownExpectations) {

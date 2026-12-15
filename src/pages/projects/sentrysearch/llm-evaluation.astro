@@ -4,16 +4,20 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import SkipLink from "@/components/SkipLink";
 import WritingBreadcrumbs from "@/components/WritingBreadcrumbs.astro";
-import { projects } from "@/content/portfolio";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { breadcrumbStructuredData } from "@/lib/breadcrumbs";
 import {
   SENTRYSEARCH_EVALUATION_DESCRIPTION,
+  SENTRYSEARCH_EVALUATION_DIAGRAM_ALT,
+  SENTRYSEARCH_EVALUATION_DIAGRAM_SRC,
+  SENTRYSEARCH_EVALUATION_DIAGRAM_STEM,
   SENTRYSEARCH_EVALUATION_EVIDENCE,
   SENTRYSEARCH_EVALUATION_EVIDENCE_NOTE,
   SENTRYSEARCH_EVALUATION_LEAD,
   SENTRYSEARCH_EVALUATION_LIMITATIONS,
   SENTRYSEARCH_EVALUATION_NARRATIVE_SECTIONS,
+  SENTRYSEARCH_EVALUATION_OG_IMAGE_ALT,
+  SENTRYSEARCH_EVALUATION_OG_IMAGE_PATH,
   SENTRYSEARCH_EVALUATION_OPENING_PARAGRAPHS,
   SENTRYSEARCH_EVALUATION_PATH,
   SENTRYSEARCH_EVALUATION_TECHNICAL_HEADING,
@@ -24,9 +28,8 @@ import {
   SENTRYSEARCH_EVIDENCE_SHORT_REVISION,
 } from "@/lib/public-markdown";
 
-const sentrySearchProject = projects.find((project) => project.page.slug === "sentrysearch");
-const imagePath = sentrySearchProject?.image.ogImageSrc ?? "/images/projects/sentrysearch-og.png";
-const imageAlt = sentrySearchProject?.image.ogImageAlt ?? "SentrySearch project overview";
+const imagePath = SENTRYSEARCH_EVALUATION_OG_IMAGE_PATH;
+const imageAlt = SENTRYSEARCH_EVALUATION_OG_IMAGE_ALT;
 
 const canonicalPath = SENTRYSEARCH_EVALUATION_PATH;
 const title = SENTRYSEARCH_EVALUATION_TITLE;
@@ -57,6 +60,7 @@ const structuredData = {
       url: `https://ricomanifesto.com${canonicalPath}`,
       headline: title,
       description,
+      image: `https://ricomanifesto.com${SENTRYSEARCH_EVALUATION_OG_IMAGE_PATH}`,
       author: {
         "@type": "Person",
         "@id": "https://ricomanifesto.com/#michael-rico",
@@ -106,12 +110,39 @@ const structuredData = {
             <p>{paragraph}</p>
           ))}
 
-          {narrativeSections.map((section) => (
+          {narrativeSections.map((section, sectionIndex) => (
             <>
               <h2>{section.heading}</h2>
               {section.paragraphs.map((paragraph) => (
                 <p>{paragraph}</p>
               ))}
+              {sectionIndex === 0 && (
+                <picture class="writing-diagram project-evaluation-diagram">
+                  <source
+                    data-theme-media="dark"
+                    data-viewport-media="(max-width: 680px)"
+                    media="(max-width: 680px) and (prefers-color-scheme: dark)"
+                    srcset={`/images/projects/${SENTRYSEARCH_EVALUATION_DIAGRAM_STEM}-dark-mobile.svg`}
+                  />
+                  <source
+                    data-theme-media="dark"
+                    media="(prefers-color-scheme: dark)"
+                    srcset={`/images/projects/${SENTRYSEARCH_EVALUATION_DIAGRAM_STEM}-dark.svg`}
+                  />
+                  <source
+                    media="(max-width: 680px)"
+                    srcset={`/images/projects/${SENTRYSEARCH_EVALUATION_DIAGRAM_STEM}-mobile.svg`}
+                  />
+                  <img
+                    src={SENTRYSEARCH_EVALUATION_DIAGRAM_SRC}
+                    width="920"
+                    height="536"
+                    alt={SENTRYSEARCH_EVALUATION_DIAGRAM_ALT}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </picture>
+              )}
             </>
           ))}
 
@@ -139,14 +170,16 @@ const structuredData = {
           </p>
           <p>{evidenceNote}</p>
           <ul class="project-evidence-list">
-            {evidence.map((item) => (
-              <li>
-                <a href={item.href} target="_blank" rel="noopener noreferrer">
-                  {item.label}
-                  <ExternalLink size={16} aria-hidden="true" focusable="false" />
-                </a>
-              </li>
-            ))}
+            {evidence.map((item) => {
+              const lastSpace = item.label.lastIndexOf(" ");
+              const leadingText = lastSpace === -1 ? "" : item.label.slice(0, lastSpace + 1);
+              const lastWord = lastSpace === -1 ? item.label : item.label.slice(lastSpace + 1);
+              return (
+                <li>
+                  <a href={item.href} target="_blank" rel="noopener noreferrer">{leadingText}<span class="project-evidence-tail">{lastWord}<ExternalLink size={16} aria-hidden="true" focusable="false" /></span></a>
+                </li>
+              );
+            })}
           </ul>
 
           <h2>What this proves and what it does not</h2>

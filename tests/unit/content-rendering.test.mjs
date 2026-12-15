@@ -314,6 +314,22 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(evaluationMd.includes("src/core/parallel_section_validator.py#L36-L138"));
       assert.ok(evaluationMd.includes("src/core/eval_calibration.py#L52-L158"));
       assert.ok(evaluationMd.includes("src/core/markdown_generator.py#L60-L224"));
+      assert.ok(evaluationMd.includes(
+        "![Blocking versus advisory check comparison for forensic artifacts: original 3 of 6 section kept with zero blocking failures versus rewritten 4 of 6 candidate rejected for introducing a blocking failure](/images/projects/sentrysearch-blocking-gate.svg)",
+      ));
+      assert.ok(!evaluationMd.includes("<picture"));
+      assertAppearsBefore(
+        evaluationMd,
+        "That’s why SentrySearch keeps the original.",
+        "/images/projects/sentrysearch-blocking-gate.svg",
+        "Blocking-gate diagram must appear after the check-comparison paragraph in Markdown",
+      );
+      assertAppearsBefore(
+        evaluationMd,
+        "/images/projects/sentrysearch-blocking-gate.svg",
+        "## What I’ll let the model decide",
+        "Blocking-gate diagram must appear before the model boundary section in Markdown",
+      );
       assertAppearsBefore(
         evaluationMd,
         "tests/test_llm_evaluation.py#L643-L701",
@@ -340,6 +356,29 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(evaluationHtml.includes(
         '<meta name="description" content="Why SentrySearch rejects a threat report rewrite that passes more checks when it introduces a blocking failure, and how its binary evaluation checks work.">',
       ));
+      assert.ok(evaluationHtml.includes(
+        '<meta property="og:image" content="https://ricomanifesto.com/images/projects/sentrysearch-llm-evaluation-og.png">',
+      ));
+      assert.ok(evaluationHtml.includes(
+        '<meta name="twitter:image" content="https://ricomanifesto.com/images/projects/sentrysearch-llm-evaluation-og.png">',
+      ));
+      assert.ok(!evaluationHtml.includes("<astro-island"));
+      assert.match(
+        evaluationHtml,
+        /<picture class="writing-diagram project-evaluation-diagram">\s*<source(?=[^>]*data-theme-media="dark")(?=[^>]*data-viewport-media="\(max-width: 680px\)")(?=[^>]*media="\(max-width: 680px\) and \(prefers-color-scheme: dark\)")(?=[^>]*srcset="\/images\/projects\/sentrysearch-blocking-gate-dark-mobile\.svg")[^>]*>\s*<source(?=[^>]*data-theme-media="dark")(?=[^>]*media="\(prefers-color-scheme: dark\)")(?=[^>]*srcset="\/images\/projects\/sentrysearch-blocking-gate-dark\.svg")[^>]*>\s*<source(?=[^>]*media="\(max-width: 680px\)")(?=[^>]*srcset="\/images\/projects\/sentrysearch-blocking-gate-mobile\.svg")[^>]*>\s*<img(?=[^>]*src="\/images\/projects\/sentrysearch-blocking-gate\.svg")(?=[^>]*alt="Blocking versus advisory check comparison for forensic artifacts: original 3 of 6 section kept with zero blocking failures versus rewritten 4 of 6 candidate rejected for introducing a blocking failure")(?=[^>]*width="920")(?=[^>]*height="536")(?=[^>]*loading="lazy")(?=[^>]*decoding="async")[^>]*>\s*<\/picture>/,
+      );
+      assertAppearsBefore(
+        evaluationHtml,
+        "That’s why SentrySearch keeps the original.",
+        "/images/projects/sentrysearch-blocking-gate.svg",
+        "Blocking-gate diagram must appear after the check-comparison paragraph in HTML",
+      );
+      assertAppearsBefore(
+        evaluationHtml,
+        "/images/projects/sentrysearch-blocking-gate.svg",
+        "<h2>What I’ll let the model decide</h2>",
+        "Blocking-gate diagram must appear before the model boundary section in HTML",
+      );
       assert.ok(evaluationHtml.includes(
         '<p class="project-detail-description">There’s a test in SentrySearch where the section on forensic artifacts passes three out of six checks.</p>',
       ));

@@ -1587,6 +1587,7 @@ test("serves the SentrySearch LLM evaluation case study as crawlable HTML", asyn
   );
   const articleSchema = structuredData["@graph"].find((entry) => entry["@type"] === "Article");
   expect(articleSchema.headline).toBe("Why I’d Keep the Version That Failed More Checks");
+  expect(articleSchema.image).toBe("https://ricomanifesto.com/images/projects/sentrysearch-llm-evaluation-og.png");
   expect(articleSchema.about.version).toBe(evidenceRevision);
   expect(articleSchema.citation).toHaveLength(8);
   expect(articleSchema.author).toMatchObject({
@@ -1595,11 +1596,259 @@ test("serves the SentrySearch LLM evaluation case study as crawlable HTML", asyn
     name: "Michael Rico",
     url: "https://ricomanifesto.com/",
   });
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    "content",
+    "https://ricomanifesto.com/images/projects/sentrysearch-llm-evaluation-og.png",
+  );
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
+    "content",
+    "https://ricomanifesto.com/images/projects/sentrysearch-llm-evaluation-og.png",
+  );
 
   const mainBox = await page.locator("main").boundingBox();
   expect(mainBox).not.toBeNull();
   expect(mainBox.x).toBeGreaterThanOrEqual(-0.5);
   expect(mainBox.x + mainBox.width).toBeLessThanOrEqual(390.5);
+});
+
+test("renders the SentrySearch LLM evaluation blocking-gate diagram, opening hook, mobile evidence links, and code chips", async ({ page, browser, baseURL }) => {
+  const route = "/projects/sentrysearch/llm-evaluation/";
+  const stem = "sentrysearch-blocking-gate";
+
+  const measureContrast = async (locator) => locator.evaluate((element) => {
+    const parseRgb = (color) => {
+      const match = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([0-9.]+))?\)/);
+      if (!match) {
+        return null;
+      }
+      return {
+        r: Number(match[1]),
+        g: Number(match[2]),
+        b: Number(match[3]),
+        a: match[4] === undefined ? 1 : Number(match[4]),
+      };
+    };
+    const channelLuminance = (value) => {
+      const srgb = value / 255;
+      return srgb <= 0.03928 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+    };
+    const relativeLuminance = ({ r, g, b }) => (
+      0.2126 * channelLuminance(r)
+      + 0.7152 * channelLuminance(g)
+      + 0.0722 * channelLuminance(b)
+    );
+
+    const foreground = parseRgb(getComputedStyle(element).color);
+    let background = null;
+    let current = element;
+    while (current) {
+      const candidate = parseRgb(getComputedStyle(current).backgroundColor);
+      if (candidate && candidate.a > 0) {
+        background = candidate;
+        break;
+      }
+      current = current.parentElement;
+    }
+
+    const fgLum = relativeLuminance(foreground);
+    const bgLum = relativeLuminance(background);
+    return (Math.max(fgLum, bgLum) + 0.05) / (Math.min(fgLum, bgLum) + 0.05);
+  });
+
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ colorScheme: "light" });
+    const response = await page.goto(route);
+    expect(response?.status()).toBe(200);
+    await expect(page.locator("astro-island")).toHaveCount(0);
+
+    const leadBox = await page.locator(".project-detail-description").boundingBox();
+    const hookBox = await page
+      .locator(".project-detail-prose p", { hasText: "If SentrySearch keeps the rewrite, the test fails." })
+      .boundingBox();
+    expect(leadBox).not.toBeNull();
+    expect(hookBox).not.toBeNull();
+    expect(leadBox.y + leadBox.height).toBeLessThanOrEqual(viewport.height);
+    expect(hookBox.y + hookBox.height).toBeLessThanOrEqual(viewport.height);
+
+    const whichChecksBox = await page
+      .getByRole("heading", { level: 2, name: "Which checks did it fail?" })
+      .boundingBox();
+    const diagramBox = await page.locator(".project-evaluation-diagram").boundingBox();
+    const modelDecidesBox = await page
+      .getByRole("heading", { level: 2, name: "What I’ll let the model decide" })
+      .boundingBox();
+    expect(whichChecksBox).not.toBeNull();
+    expect(diagramBox).not.toBeNull();
+    expect(modelDecidesBox).not.toBeNull();
+    expect(whichChecksBox.y + whichChecksBox.height).toBeLessThanOrEqual(diagramBox.y + 1);
+    expect(diagramBox.y + diagramBox.height).toBeLessThanOrEqual(modelDecidesBox.y + 1);
+  }
+
+  for (const { viewport, darkSuffix, lightSuffix, checkDetails } of [
+    {
+      viewport: { width: 1280, height: 900 },
+      darkSuffix: "-dark.svg",
+      lightSuffix: ".svg",
+      checkDetails: true,
+    },
+    {
+      viewport: { width: 390, height: 844 },
+      darkSuffix: "-dark-mobile.svg",
+      lightSuffix: "-mobile.svg",
+      checkDetails: false,
+    },
+    {
+      viewport: { width: 320, height: 740 },
+      darkSuffix: "-dark-mobile.svg",
+      lightSuffix: "-mobile.svg",
+      checkDetails: false,
+    },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ colorScheme: "dark" });
+    const response = await page.goto(route);
+    expect(response?.status()).toBe(200);
+    await page.evaluate(() => {
+      localStorage.removeItem("theme");
+    });
+    await page.reload();
+
+    const diagram = page.locator(".project-detail-prose picture.project-evaluation-diagram");
+    await expect(diagram).toHaveCount(1);
+    const darkMobileSource = diagram.locator('source[data-theme-media="dark"][data-viewport-media="(max-width: 680px)"]');
+    const darkSource = diagram.locator('source[data-theme-media="dark"]:not([data-viewport-media])');
+    const mobileSource = diagram.locator('source:not([data-theme-media])[media="(max-width: 680px)"]');
+    const img = diagram.locator("img");
+
+    await expect(darkMobileSource).toHaveAttribute("srcset", `/images/projects/${stem}-dark-mobile.svg`);
+    await expect(darkSource).toHaveAttribute("srcset", `/images/projects/${stem}-dark.svg`);
+    await expect(mobileSource).toHaveAttribute("srcset", `/images/projects/${stem}-mobile.svg`);
+    await expect(img).toHaveAttribute("src", `/images/projects/${stem}.svg`);
+    await expect(img).toHaveAttribute("loading", "lazy");
+    await expect(img).toHaveAttribute("decoding", "async");
+
+    await expectDecodedSrc(img, new RegExp(`/images/projects/${stem}${darkSuffix.replace(".", "\\.")}$`));
+
+    const codeChip = page.locator(".project-detail-prose p:not(.project-evidence-vintage) code").first();
+    if (checkDetails) {
+      const darkChipBg = await codeChip.evaluate((el) => getComputedStyle(el).backgroundColor);
+      expect(darkChipBg).not.toBe("rgba(0, 0, 0, 0)");
+      expect(darkChipBg).not.toBe("transparent");
+      expect(await measureContrast(codeChip)).toBeGreaterThanOrEqual(4.5);
+    }
+
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+    ).toBe(0);
+
+    await page.locator("#theme-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expectDecodedSrc(img, new RegExp(`/images/projects/${stem}${lightSuffix.replace(".", "\\.")}$`));
+
+    if (checkDetails) {
+      const lightChipBg = await codeChip.evaluate((el) => getComputedStyle(el).backgroundColor);
+      expect(lightChipBg).not.toBe("rgba(0, 0, 0, 0)");
+      expect(lightChipBg).not.toBe("transparent");
+      expect(await measureContrast(codeChip)).toBeGreaterThanOrEqual(4.5);
+    }
+
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+    ).toBe(0);
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto(route);
+  const wrappedEvidenceLink = page.locator(".project-evidence-list a", {
+    hasText: "Blocking and advisory checks for forensic artifacts",
+  });
+  await expect(wrappedEvidenceLink).toHaveText("Blocking and advisory checks for forensic artifacts");
+  const linkGeometry = await wrappedEvidenceLink.evaluate((link) => {
+    const linkRect = link.getBoundingClientRect();
+    const lineRects = Array.from(link.getClientRects()).filter(
+      (rect) => rect.width > 0 && rect.height > 0,
+    );
+    const distinctLineTops = [];
+    for (const rect of lineRects) {
+      if (!distinctLineTops.some((top) => Math.abs(top - rect.top) < 4)) {
+        distinctLineTops.push(rect.top);
+      }
+    }
+    const lastLineTop = Math.max(...lineRects.map((rect) => rect.top));
+    const lastLineRect = lineRects
+      .filter((rect) => Math.abs(rect.top - lastLineTop) < 4)
+      .reduce((acc, rect) => ({
+        top: Math.min(acc.top, rect.top),
+        left: Math.min(acc.left, rect.left),
+        right: Math.max(acc.right, rect.right),
+        bottom: Math.max(acc.bottom, rect.bottom),
+      }));
+    const svg = link.querySelector("svg");
+    const tail = link.querySelector(".project-evidence-tail");
+    const svgRect = svg ? svg.getBoundingClientRect() : null;
+    let lastWordRight = null;
+    if (tail) {
+      const textNode = Array.from(tail.childNodes).find(
+        (node) => node.nodeType === Node.TEXT_NODE && node.textContent && node.textContent.trim().length > 0,
+      );
+      if (textNode) {
+        const range = document.createRange();
+        range.selectNodeContents(textNode);
+        lastWordRight = range.getBoundingClientRect().right;
+      }
+    }
+    return {
+      lineCount: distinctLineTops.length,
+      linkRight: linkRect.right,
+      lastLineRect,
+      svgRect: svgRect ? {
+        top: svgRect.top,
+        left: svgRect.left,
+        right: svgRect.right,
+        bottom: svgRect.bottom,
+      } : null,
+      lastWordRight,
+    };
+  });
+  expect(linkGeometry.lineCount).toBeGreaterThanOrEqual(2);
+  expect(linkGeometry.svgRect).not.toBeNull();
+  expect(Math.abs(linkGeometry.svgRect.top - linkGeometry.lastLineRect.top)).toBeLessThan(10);
+  expect(linkGeometry.lastWordRight).not.toBeNull();
+  expect(linkGeometry.svgRect.left).toBeGreaterThanOrEqual(linkGeometry.lastWordRight - 1);
+  expect(linkGeometry.svgRect.left - linkGeometry.lastWordRight).toBeLessThanOrEqual(12);
+  if (linkGeometry.lastLineRect.right < linkGeometry.linkRight - 20) {
+    expect(linkGeometry.svgRect.right).toBeLessThan(linkGeometry.linkRight - 10);
+  }
+
+  for (const { colorScheme, expectedSuffix } of [
+    { colorScheme: "light", expectedSuffix: "-mobile.svg" },
+    { colorScheme: "dark", expectedSuffix: "-dark-mobile.svg" },
+  ]) {
+    const noJsContext = await browser.newContext({
+      baseURL,
+      colorScheme,
+      javaScriptEnabled: false,
+      viewport: { width: 390, height: 844 },
+    });
+    try {
+      const noJsPage = await noJsContext.newPage();
+      const response = await noJsPage.goto(route);
+      expect(response?.status()).toBe(200);
+      const img = noJsPage.locator(".project-detail-prose picture.project-evaluation-diagram img");
+      await expectDecodedSrc(img, new RegExp(`/images/projects/${stem}${expectedSuffix.replace(".", "\\.")}$`));
+      const noJsOverflow = await noJsPage.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(noJsOverflow).toBe(0);
+    } finally {
+      await noJsContext.close();
+    }
+  }
 });
 
 test("supports system theme, explicit toggle persistence, contrast, and 320px layout across pages", async ({ page }) => {

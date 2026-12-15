@@ -10,12 +10,16 @@ const projectsSectionPath = path.join(componentsRoot, "ProjectsSection.tsx");
 const aboutMePath = path.join(componentsRoot, "AboutMe.tsx");
 const headerPath = path.join(componentsRoot, "Header.tsx");
 const projectDetailPagePath = path.join(root, "src/pages/projects/[slug].astro");
+const sentrySearchEvaluationPagePath = path.join(root, "src/pages/projects/sentrysearch/llm-evaluation.astro");
+const publicMarkdownPath = path.join(root, "src/lib/public-markdown.ts");
 const writingArticlePagePath = path.join(root, "src/pages/writing/[...slug].astro");
 const faviconPath = path.join(root, "public/favicon.svg");
 const portfolioSource = fs.readFileSync(portfolioPath, "utf8");
 const projectsSectionSource = fs.readFileSync(projectsSectionPath, "utf8");
 const aboutMeSource = fs.readFileSync(aboutMePath, "utf8");
 const projectDetailPageSource = fs.readFileSync(projectDetailPagePath, "utf8");
+const sentrySearchEvaluationPageSource = fs.readFileSync(sentrySearchEvaluationPagePath, "utf8");
+const publicMarkdownSource = fs.readFileSync(publicMarkdownPath, "utf8");
 const writingArticlePageSource = fs.readFileSync(writingArticlePagePath, "utf8");
 
 const checks = [
@@ -101,16 +105,36 @@ const projectSocialCardFiles = projectSocialCards.map(
   ({ slug }) => `brand/projects/${slug}.svg`,
 );
 
+const caseStudySocialCards = [
+  {
+    slug: "sentrysearch-llm-evaluation",
+    title: "Why I’d Keep the Version",
+    footerLine: "BLOCKING GATE  ·  BINARY RUBRIC",
+  },
+];
+
+const caseStudySocialCardFiles = caseStudySocialCards.map(
+  ({ slug }) => `brand/projects/${slug}.svg`,
+);
+
 const projectSocialCardFooters = new Map(
-  projectSocialCards.map(({ slug, footerLine }) => [`brand/projects/${slug}.svg`, footerLine]),
+  [...projectSocialCards, ...caseStudySocialCards].map(({ slug, footerLine }) => [
+    `brand/projects/${slug}.svg`,
+    footerLine,
+  ]),
 );
 
 const socialCardTitles = new Map([
   ...writingSocialCards.map(({ slug, title }) => [`brand/writing/${slug}.svg`, title]),
   ...projectSocialCards.map(({ slug, title }) => [`brand/projects/${slug}.svg`, title]),
+  ...caseStudySocialCards.map(({ slug, title }) => [`brand/projects/${slug}.svg`, title]),
 ]);
 
-for (const relativeCardPath of [...writingSocialCardFiles, ...projectSocialCardFiles]) {
+for (const relativeCardPath of [
+  ...writingSocialCardFiles,
+  ...projectSocialCardFiles,
+  ...caseStudySocialCardFiles,
+]) {
   const cardPath = path.join(root, "public", relativeCardPath);
   if (!fs.existsSync(cardPath)) {
     continue;
@@ -166,6 +190,7 @@ const requiredBrandFiles = [
   "brand/social-card.svg",
   ...writingSocialCardFiles,
   ...projectSocialCardFiles,
+  ...caseStudySocialCardFiles,
 ];
 
 const writingOgImages = writingSocialCards.map(({ slug }) => ({
@@ -190,6 +215,17 @@ const projectOgImages = projectSocialCards.map(({ slug }) => ({
   maxMeanBrightness: 55,
 }));
 
+const caseStudyOgImages = caseStudySocialCards.map(({ slug }) => ({
+  src: `images/projects/${slug}-og.png`,
+  width: 1200,
+  height: 630,
+  type: "png",
+  maxBytes: 200 * 1024,
+  maxBitDepth: 8,
+  minMeanBrightness: 12,
+  maxMeanBrightness: 55,
+}));
+
 const requiredBrandImages = [
   { src: "apple-touch-icon.png", width: 180, height: 180 },
   { src: "icons/icon-192.png", width: 192, height: 192 },
@@ -198,10 +234,11 @@ const requiredBrandImages = [
   { src: "images/social-card.png", width: 1200, height: 630 },
   ...writingOgImages.map(({ src, width, height }) => ({ src, width, height })),
   ...projectOgImages.map(({ src, width, height }) => ({ src, width, height })),
+  ...caseStudyOgImages.map(({ src, width, height }) => ({ src, width, height })),
   { src: "images/profile-384.webp", width: 384, height: 833 },
 ];
 
-const requiredWritingDiagrams = [
+const requiredEditorialDiagrams = [
   { src: "images/writing/causal-state-binding.svg", width: 920, height: 536, theme: "light", mobile: false },
   { src: "images/writing/causal-state-binding-dark.svg", width: 920, height: 536, theme: "dark", mobile: false },
   { src: "images/writing/causal-state-binding-mobile.svg", width: 380, height: 764, theme: "light", mobile: true },
@@ -210,6 +247,10 @@ const requiredWritingDiagrams = [
   { src: "images/writing/pipeline-pruning-dark.svg", width: 920, height: 556, theme: "dark", mobile: false },
   { src: "images/writing/pipeline-pruning-mobile.svg", width: 380, height: 724, theme: "light", mobile: true },
   { src: "images/writing/pipeline-pruning-dark-mobile.svg", width: 380, height: 724, theme: "dark", mobile: true },
+  { src: "images/projects/sentrysearch-blocking-gate.svg", width: 920, height: 536, theme: "light", mobile: false },
+  { src: "images/projects/sentrysearch-blocking-gate-dark.svg", width: 920, height: 536, theme: "dark", mobile: false },
+  { src: "images/projects/sentrysearch-blocking-gate-mobile.svg", width: 380, height: 764, theme: "light", mobile: true },
+  { src: "images/projects/sentrysearch-blocking-gate-dark-mobile.svg", width: 380, height: 764, theme: "dark", mobile: true },
 ];
 
 const projectIllustrationAssets = [
@@ -263,6 +304,7 @@ const rasterAssetBudgets = [
   { src: "images/social-card.png", type: "png", maxBytes: 100 * 1024, maxBitDepth: 8 },
   ...writingOgImages.map(({ src, type, maxBytes, maxBitDepth }) => ({ src, type, maxBytes, maxBitDepth })),
   ...projectOgImages.map(({ src, type, maxBytes, maxBitDepth }) => ({ src, type, maxBytes, maxBitDepth })),
+  ...caseStudyOgImages.map(({ src, type, maxBytes, maxBitDepth }) => ({ src, type, maxBytes, maxBitDepth })),
   ...allEditorialIllustrationAssets.map(({ src, maxBytes }) => ({ src, type: "jpg", maxBytes })),
   ...editorialIllustrationWebpVariants.map(({ src, type, maxBytes }) => ({ src, type, maxBytes })),
 ];
@@ -273,10 +315,10 @@ for (const brandFile of requiredBrandFiles) {
   }
 }
 
-for (const diagram of requiredWritingDiagrams) {
+for (const diagram of requiredEditorialDiagrams) {
   const diagramPath = path.join(root, "public", diagram.src);
   if (!fs.existsSync(diagramPath)) {
-    failures.push(`${diagram.src}: required writing diagram SVG exists`);
+    failures.push(`${diagram.src}: required editorial diagram SVG exists`);
     continue;
   }
 
@@ -366,7 +408,7 @@ for (const illustration of allEditorialIllustrationAssets) {
   }
 }
 
-for (const ogImage of [...writingOgImages, ...projectOgImages]) {
+for (const ogImage of [...writingOgImages, ...projectOgImages, ...caseStudyOgImages]) {
   const ogPath = path.join(root, "public", ogImage.src);
   if (!fs.existsSync(ogPath)) {
     continue;
@@ -450,6 +492,17 @@ if (!/<picture>[\s\S]*<source(?=[\s\S]*data-theme-media="dark")(?=[\s\S]*media="
 
 if (!/<picture>[\s\S]*<source(?=[\s\S]*data-theme-media="dark")(?=[\s\S]*media="\(prefers-color-scheme: dark\)")(?=[\s\S]*type="image\/webp")(?=[\s\S]*srcset=\{project\.image\.darkWebpSrcSet\})(?=[\s\S]*sizes=)[\s\S]*\/>[\s\S]*<source(?=[\s\S]*type="image\/webp")(?=[\s\S]*srcset=\{project\.image\.webpSrcSet\})(?=[\s\S]*sizes=)[\s\S]*\/>[\s\S]*<img(?=[\s\S]*src=\{project\.image\.src\})(?=[\s\S]*width=\{project\.image\.width\})(?=[\s\S]*height=\{project\.image\.height\})(?=[\s\S]*alt=\{project\.image\.alt\})(?=[\s\S]*loading="eager")(?=[\s\S]*decoding="async")(?=[\s\S]*fetchpriority="high")[\s\S]*\/>[\s\S]*<\/picture>/.test(projectDetailPageSource)) {
   failures.push("project detail pages wrap images in theme-adaptive <picture> with dark and light WebP <source>, JPEG fallback, and fetchpriority=\"high\"");
+}
+
+if (!/<picture class="writing-diagram project-evaluation-diagram">[\s\S]*<source(?=[\s\S]*data-theme-media="dark")(?=[\s\S]*data-viewport-media="\(max-width: 680px\)")(?=[\s\S]*media="\(max-width: 680px\) and \(prefers-color-scheme: dark\)")(?=[\s\S]*-dark-mobile\.svg)[\s\S]*\/>[\s\S]*<source(?=[\s\S]*data-theme-media="dark")(?=[\s\S]*media="\(prefers-color-scheme: dark\)")(?=[\s\S]*-dark\.svg)[\s\S]*\/>[\s\S]*<source(?=[\s\S]*media="\(max-width: 680px\)")(?=[\s\S]*-mobile\.svg)[\s\S]*\/>[\s\S]*<img(?=[\s\S]*width="920")(?=[\s\S]*height="536")(?=[\s\S]*loading="lazy")(?=[\s\S]*decoding="async")[\s\S]*\/>[\s\S]*<\/picture>/.test(sentrySearchEvaluationPageSource)) {
+  failures.push('src/pages/projects/sentrysearch/llm-evaluation.astro declares the 4-way <picture class="writing-diagram project-evaluation-diagram"> with -dark-mobile.svg, -dark.svg, -mobile.svg, and lazy 920x536 <img> fallback');
+}
+
+const evaluationUsesLiteralOg = sentrySearchEvaluationPageSource.includes("/images/projects/sentrysearch-llm-evaluation-og.png");
+const evaluationUsesConstantOg = /const imagePath = SENTRYSEARCH_EVALUATION_OG_IMAGE_PATH;/.test(sentrySearchEvaluationPageSource)
+  && /SENTRYSEARCH_EVALUATION_OG_IMAGE_PATH\s*=\s*"\/images\/projects\/sentrysearch-llm-evaluation-og\.png"/.test(publicMarkdownSource);
+if (!evaluationUsesLiteralOg && !evaluationUsesConstantOg) {
+  failures.push('src/pages/projects/sentrysearch/llm-evaluation.astro references "/images/projects/sentrysearch-llm-evaluation-og.png"');
 }
 
 
