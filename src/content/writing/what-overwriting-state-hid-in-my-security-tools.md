@@ -26,12 +26,12 @@ I used to assume static sites didn't have state problems, and event sourcing mea
 
 Overwriting a PostgreSQL row in [SentrySearch](https://sentrysearch.ricomanifesto.com/) failed for the same reason. Re-evaluating a report either carried an old human approval onto unreviewed findings or erased prior judgments, while an expired worker lease could overwrite a newer run.
 
-![In-place overwrite versus same-commit event log and read view](/images/writing/causal-state-binding.svg)
+![In-place overwrite versus same-commit event log and read view](../../../public/images/writing/causal-state-binding.svg)
 
 Overwriting state hides which feed snapshot, worker lease, or evaluation attempt an earlier decision bound to. Fixing that didn't require an event bus, because the append-only log and the current read view can commit together. In [SentrySearch](https://github.com/ricomanifesto/SentrySearch/blob/6f2140b3b7a5a88637f79839e501a50b32af2647/src/storage/models.py#L261-L309), one SQL transaction updates `reports` and appends a numbered transition, keeping reads fast while binding each approval to a specific attempt.
 
 On the static sites, an orphan Git branch in [publication](https://github.com/ricomanifesto/SentryDigest/blob/a34f90617aa85b8cb62d38b322f583025dfd29ff/publication/src/store.ts#L8-L81) does the same job without a server, appending release transitions via compare-and-set pushes into `SHA-256` segments. Ahead of each scheduled backup run, a [host preflight check](https://github.com/ricomanifesto/SentryInsight/blob/a2b2bd357f10edeb1cc48f0c555dbe5a7654cdc8/scripts/check_schedule_preflight.mjs#L307-L430) compares the live CDN `_release/descriptor.json` against that branch: settled digests skip container startup at zero tokens, and interrupted builds resume publishing without calling a model again.
 
-![Causal pruning across static security pipelines](/images/writing/pipeline-pruning.svg)
+![Causal pruning across static security pipelines](../../../public/images/writing/pipeline-pruning.svg)
 
 That also drew a clean line around where not to use an event log. Once preflight admits a new feed, plain `SHA-256` candidate fingerprints and manifest files short-circuit unchanged inputs, and [Rico Manifesto](https://ricomanifesto.com/) stays a pure static build. I only keep a causal log where decisions cross retries, deploys, or people.

@@ -14,15 +14,17 @@ const writing = defineCollection({
       path: z.string(),
       alt: z.string(),
     }),
-    heroImage: z.object({
-      src: z.string(),
-      webpSrcSet: z.string(),
-      darkSrc: z.string(),
-      darkWebpSrcSet: z.string(),
-      width: z.number().int().positive(),
-      height: z.number().int().positive(),
-      alt: z.string(),
-    }).optional(),
+    heroImage: z
+      .object({
+        src: z.string(),
+        webpSrcSet: z.string(),
+        darkSrc: z.string(),
+        darkWebpSrcSet: z.string(),
+        width: z.number().int().positive(),
+        height: z.number().int().positive(),
+        alt: z.string(),
+      })
+      .optional(),
     draft: z.boolean().default(false),
   }),
 });

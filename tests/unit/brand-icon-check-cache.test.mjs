@@ -15,11 +15,11 @@ import {
   getExpectedSourcePaths,
   resolveCachePath,
   runBrandIcons,
-} from "../../scripts/generate-brand-icons.mjs";
+} from "../../scripts/GenerateBrandIcons.mjs";
 
 const execFileAsync = promisify(execFile);
 const repoRoot = process.cwd();
-const scriptPath = path.join(repoRoot, "scripts", "generate-brand-icons.mjs");
+const scriptPath = path.join(repoRoot, "scripts", "GenerateBrandIcons.mjs");
 
 async function createTempWorkspace() {
   const dir = await mkdtemp(path.join(tmpdir(), "rico-brand-icons-"));
@@ -102,7 +102,7 @@ async function mutateSingleByte(filePath, byteIndex = 0) {
 
 test("resolves default and overridden cache paths and invalidates fingerprint on input changes", async () => {
   const workspace = await createTempWorkspace();
-  const scriptCopyPath = path.join(workspace, "generate-brand-icons.mjs");
+  const scriptCopyPath = path.join(workspace, "GenerateBrandIcons.mjs");
 
   try {
     assert.equal(

@@ -10,7 +10,7 @@ import {
   assertPublicArtifactPath,
   decodeEntities,
   findExcludedMarkers,
-} from "../../scripts/public-content-markers.mjs";
+} from "../../scripts/PublicContentMarkers.mjs";
 
 const contractPath = fileURLToPath(
   new URL("../../contracts/portfolio-primitives-v1.json", import.meta.url),
@@ -452,5 +452,24 @@ test("fetch-portfolio-primitives.py dual-origin and pinned fallback checks", () 
     assert.match(laggingTampered.stderr, /::error /);
   } finally {
     rmSync(workDir, { recursive: true, force: true });
+  }
+});
+
+test("the output audit reports unsafe paths and content together while leaving binary images alone", async () => {
+  const { auditArtifacts } = await import("../../scripts/AuditArtifacts.mjs");
+  const dist = mkdtempSync(join(tmpdir(), "artifact-check-"));
+  try {
+    const files = ["example.html", "analytics.js", "photo.HEIC", "safe.png"].map(name => join(dist, name));
+    writeFileSync(files[0], "old-post &mdash; [Virtual Event] https://preview.vercel.app");
+    writeFileSync(files[1], "");
+    writeFileSync(files[2], "");
+    writeFileSync(files[3], "old-post");
+    const errors = auditArtifacts(dist, files, ["old-post"]);
+    for (const message of ["analytics.js", "photo.HEIC", "removed writing post", "em-dash", "virtual-event", "vercel.app"]) {
+      assert.ok(errors.some(error => error.includes(message)), message);
+    }
+    assert.ok(errors.every(error => !error.includes("safe.png")));
+  } finally {
+    rmSync(dist, { recursive: true, force: true });
   }
 });

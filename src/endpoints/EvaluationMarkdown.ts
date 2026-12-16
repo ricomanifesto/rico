@@ -1,4 +1,4 @@
-import { renderSentrySearchEvaluationMarkdown } from "@/lib/public-markdown";
+import { renderSentrySearchEvaluationMarkdown } from "@/lib/PublicMarkdown";
 
 export function GET() {
   const body = renderSentrySearchEvaluationMarkdown();

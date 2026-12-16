@@ -66,9 +66,11 @@ Run `npm test` for the unit suite. It covers library helpers, public content, pr
 npm run check
 ```
 
-The full check runs the unit suite, linting, Astro checks (`astro check`), and the TypeScript compiler (`tsc --noEmit`). It also checks accessibility, navigation, workflows, images, icons, and shared portfolio elements, runs Playwright in Chromium, builds the site, and validates `dist/`.
+The full check starts with Prettier on TypeScript modules under `src/`, Knip for unused files, exports and dependencies, and jscpd with a 1% duplicate-line limit across `src/` and `scripts/`. Run `npm run format` to apply formatting. The formatter leaves JSX whitespace unchanged by excluding `.tsx` files.
 
-To reproduce Vercel's build locally, run the release checks. These omit the library coverage suite, the separate TypeScript compiler step, and Playwright.
+It then runs the unit suite, linting, Astro checks (`astro check`), and the TypeScript compiler (`tsc --noEmit`). It also checks accessibility, navigation, workflows, images, icons, and shared portfolio elements, runs Playwright in Chromium, builds the site, and validates `dist/`.
+
+To reproduce Vercel's build locally, run the release checks. These omit the formatting, unused code and duplication checks, the library coverage suite, the separate TypeScript compiler step, and Playwright.
 
 ```bash
 npm run check:release

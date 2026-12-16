@@ -7,18 +7,18 @@ const read = (path) => readFileSync(join(root, path), "utf8");
 const packageJson = JSON.parse(read("package.json"));
 const workflow = read(".github/workflows/deploy.yml");
 const playwright = read("playwright.config.mjs");
-const cleanup = read("scripts/clean-test-artifacts.mjs");
+const cleanup = read("scripts/CleanTestArtifacts.mjs");
 const portfolio = read("src/content/portfolio.ts");
 const projectsSection = read("src/components/ProjectsSection.tsx");
 const projectRoute = read("src/pages/projects/[slug].astro");
-const sitemap = read("src/pages/sitemap.xml.ts");
+const sitemap = read("src/endpoints/Sitemap.ts");
 const failures = [];
 
 // Classification:
 // - This script owns workflow wiring, canonical source ownership, and migration
 //   boundaries.
-// - Image files and budgets belong to check-source-images.
-// - Route/metadata/public-file outcomes belong to check-build-output.
+// - Image files and budgets belong to CheckSourceImages.mjs.
+// - Route/metadata/public-file outcomes belong to CheckBuildOutput.mjs.
 // - Interaction, accessibility, contrast, focus, and layout belong to Playwright.
 const pinnedActions = new Map([
   ["actions/checkout", "3d3c42e5aac5ba805825da76410c181273ba90b1"],
@@ -113,6 +113,9 @@ if (packageJson.scripts?.build !== "astro build") {
 
 const fullSteps = (packageJson.scripts?.check ?? "").split("&&").map((step) => step.trim());
 for (const command of [
+  "npm run format:check",
+  "npm run unused",
+  "npm run duplicates",
   "npm run markers",
   "npm run content",
   "npm run test:lib",
@@ -192,7 +195,7 @@ if (!existsSync(vercelConfigPath)) {
   }
 }
 
-if (!packageJson.scripts.browser.includes("clean-test-artifacts.mjs")
+if (!packageJson.scripts.browser.includes("CleanTestArtifacts.mjs")
   || !packageJson.scripts.browser.includes("playwright test")) {
   failures.push("Browser script does not clean stale artifacts and run Playwright");
 }
@@ -251,10 +254,10 @@ for (const removedBehavior of ["projectCarouselBehavior", "aboutBehavior", "foot
 }
 
 for (const script of [
-  "scripts/check-source-accessibility.mjs",
-  "scripts/check-source-navigation.mjs",
-  "scripts/check-surface-contracts.mjs",
-  "scripts/check-source-workflow.mjs",
+  "scripts/CheckSourceAccessibility.mjs",
+  "scripts/CheckSourceNavigation.mjs",
+  "scripts/CheckSurfaceContracts.mjs",
+  "scripts/CheckSourceWorkflow.mjs",
 ]) {
   const scriptPath = join(root, script);
   const content = readFileSync(scriptPath, "utf8");

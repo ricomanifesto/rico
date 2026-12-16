@@ -1,4 +1,5 @@
 import { defineConfig } from "astro/config";
+import { machineEndpoints } from "./src/endpoints/index.mjs";
 import react from "@astrojs/react";
 import { satteri } from "@astrojs/markdown-satteri";
 import fs from "node:fs";
@@ -137,10 +138,16 @@ export default defineConfig({
     prefetchAll: true,
     defaultStrategy: "hover",
   },
-  integrations: [react()],
+  integrations: [react(), machineEndpoints],
   markdown: {
     processor: satteri({
       mdastPlugins: [{
+        name: "writing-diagram-paths",
+        image(node) {
+          const url = node.url.replace(/^\.\.\/\.\.\/\.\.\/public/, "");
+          if (url !== node.url && writingSvgSrcPattern.test(url)) return { ...node, url };
+        },
+      }, {
         name: "raw-html-as-text",
         html: (node) => ({ type: "text", value: node.value }),
       }],

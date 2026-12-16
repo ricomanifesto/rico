@@ -11,7 +11,7 @@ import {
   SENTRYSEARCH_EVALUATION_TITLE,
   SITE_DESCRIPTION,
   SITE_TITLE,
-} from "@/lib/public-markdown";
+} from "@/lib/PublicMarkdown";
 
 const allPublishedPosts = (await getCollection("writing", ({ data }) => !data.draft))
   .sort((left, right) => right.data.publishedAt.valueOf() - left.data.publishedAt.valueOf());

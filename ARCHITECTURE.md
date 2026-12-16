@@ -12,11 +12,12 @@ For example, the SentryDigest entry produces two files.
 | Route source | Output |
 | --- | --- |
 | `src/pages/projects/[slug].astro` | `dist/projects/sentrydigest/index.html` |
-| `src/pages/projects/[slug].md.ts` | `dist/projects/sentrydigest.md` |
+| `src/endpoints/ProjectMarkdown.ts` | `dist/projects/sentrydigest.md` |
 
 The HTML route builds the page and its structured data.
-The Markdown route passes the same entry to `renderProjectMarkdown` in `src/lib/public-markdown.ts`.
-The SentrySearch evaluation has its own pair of routes under `src/pages/projects/sentrysearch/`.
+The Markdown route passes the same entry to `renderProjectMarkdown` in `src/lib/PublicMarkdown.ts`.
+Astro discovers HTML pages under `src/pages/`. The integration in `src/endpoints/index.mjs` registers the Markdown, RSS, sitemap and text URLs with their handlers. Each handler in `src/endpoints/` is an entry point for Knip.
+The SentrySearch evaluation pairs `src/pages/projects/sentrysearch/llm-evaluation.astro` with `src/endpoints/EvaluationMarkdown.ts`.
 
 ## From an article to the archive
 
@@ -37,7 +38,8 @@ A future publication date alone leaves an article visible.
 The HTML route renders Markdown through Satteri. The configuration in `astro.config.mjs`
 treats raw HTML as text and looks for responsive SVG diagrams under `public/images/writing/`.
 For a diagram named `example.svg`, the build looks for `-dark-mobile`, `-dark`, and `-mobile` variants.
-The Markdown route reads the article body directly, so check both formats when changing diagrams.
+Article sources link to the SVG files with relative paths so the diagrams also render in a repository preview.
+Both the HTML processor and the Markdown formatter convert these paths to `/images/writing/` for publication.
 
 ## What runs in the browser
 

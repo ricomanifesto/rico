@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { getCollection, type CollectionEntry } from "astro:content";
-import { renderWritingMarkdown } from "@/lib/public-markdown";
+import { renderWritingMarkdown } from "@/lib/PublicMarkdown";
 
 interface WritingMarkdownProps {
   readonly post: CollectionEntry<"writing">;

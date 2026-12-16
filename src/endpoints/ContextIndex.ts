@@ -1,6 +1,6 @@
 import { getCollection } from "astro:content";
 import { projects } from "@/content/portfolio";
-import { renderLlmsTxt } from "@/lib/public-markdown";
+import { renderLlmsTxt } from "@/lib/PublicMarkdown";
 
 export async function GET() {
   const posts = await getCollection("writing", ({ data }) => !data.draft);

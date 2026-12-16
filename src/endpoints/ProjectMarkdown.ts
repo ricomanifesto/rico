@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { projects, type PortfolioProject } from "@/content/portfolio";
-import { renderProjectMarkdown } from "@/lib/public-markdown";
+import { renderProjectMarkdown } from "@/lib/PublicMarkdown";
 
 interface ProjectMarkdownProps {
   readonly project: PortfolioProject;

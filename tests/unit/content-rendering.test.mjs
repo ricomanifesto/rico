@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 import { build } from "astro";
 import ts from "typescript";
 
-import { findExcludedMarkers } from "../../scripts/public-content-markers.mjs";
+import { MACHINE_READABLE_ENDPOINTS } from "../../src/lib/PublicMarkdown.ts";
+import { findExcludedMarkers } from "../../scripts/PublicContentMarkers.mjs";
 
 const EXPECTED_PORTFOLIO_MACHINE_ENDPOINTS = [
   "https://sentrydigest.ricomanifesto.com/llms.txt",
@@ -36,31 +37,16 @@ const EXPECTED_PORTFOLIO_MACHINE_ENDPOINTS = [
   "https://ricomanifesto.com/sitemap.xml",
 ];
 
-function loadPublicMarkdownModule() {
-  const sourcePath = join(process.cwd(), "src", "lib", "public-markdown.ts");
-  const source = readFileSync(sourcePath, "utf8");
-  const { outputText } = ts.transpileModule(source, {
-    fileName: "src/lib/public-markdown.ts",
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      target: ts.ScriptTarget.ES2022,
-      esModuleInterop: true,
-    },
+test("the public Markdown formatter has no runtime imports", () => {
+  const path = "src/lib/PublicMarkdown.ts";
+  const { outputText } = ts.transpileModule(readFileSync(path, "utf8"), {
+    fileName: path,
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
   });
-  const module = { exports: {} };
-  const evaluator = new Function("require", "module", "exports", outputText);
-  evaluator(
-    (specifier) => {
-      throw new Error(`Unexpected runtime import "${specifier}" in src/lib/public-markdown.ts`);
-    },
-    module,
-    module.exports,
-  );
-  return module.exports;
-}
+  assert.deepEqual(ts.preProcessFile(outputText).importedFiles, []);
+});
 
 test("exposes complete cross-portfolio machine-context endpoints in MACHINE_READABLE_ENDPOINTS", () => {
-  const { MACHINE_READABLE_ENDPOINTS } = loadPublicMarkdownModule();
   assert.ok(Array.isArray(MACHINE_READABLE_ENDPOINTS), "MACHINE_READABLE_ENDPOINTS must be an array");
 
   const urls = MACHINE_READABLE_ENDPOINTS.map((endpoint) => endpoint.url);
@@ -109,6 +95,16 @@ test("exposes complete cross-portfolio machine-context endpoints in MACHINE_READ
     summary:
       "Versioned JSON contract defining active exploitation signal tiers, public telemetry provenance, and non-fabricated orientation boundaries across portfolio apps.",
   });
+});
+
+test("writing diagrams resolve from the source article", () => {
+  const article = "src/content/writing/what-overwriting-state-hid-in-my-security-tools.md";
+  const images = [...readFileSync(article, "utf8").matchAll(/^!\[.*?\]\(([^)]+)\)$/gm)];
+  assert.equal(images.length, 2);
+  for (const [, path] of images) {
+    const file = resolve(dirname(article), path);
+    assert.ok(existsSync(file), `Missing article diagram at ${path}`);
+  }
 });
 
 test("serializes Writing content through the production Astro pipeline", async (t) => {

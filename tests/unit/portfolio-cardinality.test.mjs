@@ -117,11 +117,11 @@ test("omits unread topics from WritingSummary while keeping article keywords and
     "src/pages/index.astro must preserve keywords in BlogPosting structured data",
   );
 
-  const publicMarkdown = readSource("src/lib/public-markdown.ts");
+  const publicMarkdown = readSource("src/lib/PublicMarkdown.ts");
   assert.match(
     publicMarkdown,
     /\bpost\.topics\b/,
-    "src/lib/public-markdown.ts must preserve post.topics in renderWritingMarkdown",
+    "src/lib/PublicMarkdown.ts must preserve post.topics in renderWritingMarkdown",
   );
 });
 
@@ -234,11 +234,11 @@ test("retires tech stack and programming language inventories across data, templ
     "src/pages/projects/[slug].astro must not render stack lists or programmingLanguage JSON-LD",
   );
 
-  const publicMarkdown = readSource("src/lib/public-markdown.ts");
+  const publicMarkdown = readSource("src/lib/PublicMarkdown.ts");
   assert.doesNotMatch(
     publicMarkdown,
     /Tech stack:|Programming languages:|\btechStack\b|\bprogrammingLanguages\b/,
-    "src/lib/public-markdown.ts must not emit tech stack or programming language lines",
+    "src/lib/PublicMarkdown.ts must not emit tech stack or programming language lines",
   );
 
   const stylesheet = readSource("src/index.css");

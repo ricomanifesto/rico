@@ -18,7 +18,7 @@ const privatePathPrefixes = boundary.private_path_prefixes.map((prefix) => prefi
 const implementationFilePattern = new RegExp(boundary.implementation_file_pattern, "i");
 const privateEvidencePattern = new RegExp(boundary.private_evidence_pattern, "i");
 
-export const excludedMarkers = Object.freeze(
+const excludedMarkers = Object.freeze(
   boundary.excluded_content_markers.map(({ id, label, pattern }) => Object.freeze({
     id,
     label,
@@ -70,7 +70,7 @@ function stripMarkup(text) {
 // and feed payloads whose HTML is entity-encoded once more. Checking the decoded
 // feed form errs toward rejection when an escaped code sample happens to form
 // the marker.
-export function textRepresentations(artifact) {
+function textRepresentations(artifact) {
   const rendered = decodeEntities(stripMarkup(artifact));
   const feedPayload = decodeEntities(stripMarkup(rendered));
   return [artifact, rendered, feedPayload].map((text) => text.replace(/\s+/g, " "));

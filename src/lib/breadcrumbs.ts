@@ -10,9 +10,7 @@ export function breadcrumbStructuredData(items: readonly BreadcrumbItem[]) {
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
-      ...(index < items.length - 1
-        ? { item: `https://ricomanifesto.com${item.path}` }
-        : {}),
+      ...(index < items.length - 1 ? { item: `https://ricomanifesto.com${item.path}` } : {}),
     })),
   };
 }

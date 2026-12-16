@@ -10,7 +10,7 @@ import {
   renderSentrySearchEvaluationMarkdown,
   renderWritingMarkdown,
   toAbsoluteSiteUrl,
-} from "../../src/lib/public-markdown.ts";
+} from "../../src/lib/PublicMarkdown.ts";
 
 test("breadcrumb positions start at one and only ancestors link to absolute URLs", () => {
   const trail = breadcrumbStructuredData([

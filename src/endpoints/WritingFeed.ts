@@ -2,8 +2,9 @@ import rss from "@astrojs/rss";
 import { getCollection } from "astro:content";
 
 export async function GET(context: { site: URL }) {
-  const posts = (await getCollection("writing", ({ data }) => !data.draft))
-    .sort((left, right) => right.data.publishedAt.valueOf() - left.data.publishedAt.valueOf());
+  const posts = (await getCollection("writing", ({ data }) => !data.draft)).sort(
+    (left, right) => right.data.publishedAt.valueOf() - left.data.publishedAt.valueOf(),
+  );
 
   return rss({
     title: "Rico Manifesto Writing",

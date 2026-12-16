@@ -1,20 +1,20 @@
 import type { PortfolioProject } from "@/content/portfolio";
 
-export const SITE_URL = "https://ricomanifesto.com";
+const SITE_URL = "https://ricomanifesto.com";
 
 export const SITE_TITLE = "Michael Rico | Threat Intelligence & Detection Engineering";
 
 export const SITE_DESCRIPTION =
   "I’m Michael Rico. I build open-source security tools in Chicago. See how I evaluate AI-generated threat reports before I use them to write detections.";
 
-export const NEWSLETTER_TITLE = "Security & GRC Notes";
-export const NEWSLETTER_URL = "https://newsletter.ricomanifesto.com/";
-export const NEWSLETTER_PRIVACY_URL = "https://newsletter.ricomanifesto.com/privacy/";
-export const NEWSLETTER_DESCRIPTION =
+const NEWSLETTER_TITLE = "Security & GRC Notes";
+const NEWSLETTER_URL = "https://newsletter.ricomanifesto.com/";
+const NEWSLETTER_PRIVACY_URL = "https://newsletter.ricomanifesto.com/privacy/";
+const NEWSLETTER_DESCRIPTION =
   "Concise evening briefings and out-of-band flash alerts on active CVE exploitation, governance and regulatory shifts, practitioner pulse, and monitored security feeds, with links back to primary sources.";
 
 export const SENTRYSEARCH_EVALUATION_PATH = "/projects/sentrysearch/llm-evaluation/";
-export const SENTRYSEARCH_EVALUATION_MARKDOWN_PATH = "/projects/sentrysearch/llm-evaluation.md";
+const SENTRYSEARCH_EVALUATION_MARKDOWN_PATH = "/projects/sentrysearch/llm-evaluation.md";
 export const SENTRYSEARCH_EVALUATION_TITLE = "Why I’d Keep the Version That Failed More Checks";
 export const SENTRYSEARCH_EVALUATION_DESCRIPTION =
   "Why SentrySearch rejects a threat report rewrite that passes more checks when it introduces a blocking failure, and how its binary evaluation checks work.";
@@ -27,8 +27,7 @@ export const SENTRYSEARCH_EVALUATION_DIAGRAM_ALT =
   "Blocking versus advisory check comparison for forensic artifacts: original 3 of 6 section kept with zero blocking failures versus rewritten 4 of 6 candidate rejected for introducing a blocking failure";
 export const SENTRYSEARCH_EVIDENCE_REVISION = "c70749ffe7c1b8a38f890680187b8f3d9613f1b6";
 export const SENTRYSEARCH_EVIDENCE_SHORT_REVISION = SENTRYSEARCH_EVIDENCE_REVISION.slice(0, 8);
-export const SENTRYSEARCH_EVIDENCE_COMMIT_URL =
-  `https://github.com/ricomanifesto/SentrySearch/commit/${SENTRYSEARCH_EVIDENCE_REVISION}`;
+export const SENTRYSEARCH_EVIDENCE_COMMIT_URL = `https://github.com/ricomanifesto/SentrySearch/commit/${SENTRYSEARCH_EVIDENCE_REVISION}`;
 
 interface SentrySearchNarrativeSection {
   readonly heading: string;
@@ -199,7 +198,7 @@ export const SENTRYSEARCH_EVALUATION_EVIDENCE = [
   },
 ] as const;
 
-export interface MachineEndpointLink {
+interface MachineEndpointLink {
   readonly label: string;
   readonly url: string;
   readonly summary: string;
@@ -209,7 +208,8 @@ export const MACHINE_READABLE_ENDPOINTS: readonly MachineEndpointLink[] = [
   {
     label: "SentryDigest LLM Context Index",
     url: "https://sentrydigest.ricomanifesto.com/llms.txt",
-    summary: "LLM context index listing SentryDigest Markdown, structured bundle, active exploitation signals, 30-day connections, feed, and upstream context endpoints.",
+    summary:
+      "LLM context index listing SentryDigest Markdown, structured bundle, active exploitation signals, 30-day connections, feed, and upstream context endpoints.",
   },
   {
     label: "SentryDigest Latest Issue Markdown Twin",
@@ -219,7 +219,8 @@ export const MACHINE_READABLE_ENDPOINTS: readonly MachineEndpointLink[] = [
   {
     label: "SentryDigest Structured Digest Bundle v1",
     url: "https://sentrydigest.ricomanifesto.com/digest-bundle.json",
-    summary: "Structured JSON bundle combining the latest SentryDigest briefing metadata, sections, and verified items.",
+    summary:
+      "Structured JSON bundle combining the latest SentryDigest briefing metadata, sections, and verified items.",
   },
   {
     label: "SentryDigest RSS Feed",
@@ -244,27 +245,32 @@ export const MACHINE_READABLE_ENDPOINTS: readonly MachineEndpointLink[] = [
   {
     label: "SentryDigest 30-Day Prior Coverage Connections (JSON)",
     url: "https://sentrydigest.ricomanifesto.com/connections-30d.json",
-    summary: "Structured JSON dataset of bounded 30-day backward coverage threads linking current items to prior issues by exact CVE or URL match, citation backlink, or distinctive entity.",
+    summary:
+      "Structured JSON dataset of bounded 30-day backward coverage threads linking current items to prior issues by exact CVE or URL match, citation backlink, or distinctive entity.",
   },
   {
     label: "SentryDigest Reporting Connections Contract v1 (JSON)",
     url: "https://sentrydigest.ricomanifesto.com/contracts/reporting-connections-v1.json",
-    summary: "Versioned JSON contract defining the 30-day reporting connections schema, match classes, and epistemic boundaries across portfolio reporting apps.",
+    summary:
+      "Versioned JSON contract defining the 30-day reporting connections schema, match classes, and epistemic boundaries across portfolio reporting apps.",
   },
   {
     label: "SentryDigest Active Exploitation Signals (JSON)",
     url: "https://sentrydigest.ricomanifesto.com/cve-signals.json",
-    summary: "Structured JSON snapshot of multi-signal CVE exploitation tiers combining frontline MDR reporting velocity, CISA KEV, ENISA EUVD, and FIRST EPSS telemetry.",
+    summary:
+      "Structured JSON snapshot of multi-signal CVE exploitation tiers combining frontline MDR reporting velocity, CISA KEV, ENISA EUVD, and FIRST EPSS telemetry.",
   },
   {
     label: "SentryDigest Exploitation Signals Contract v1 (JSON)",
     url: "https://sentrydigest.ricomanifesto.com/contracts/exploitation-signals-v1.json",
-    summary: "Versioned JSON contract defining active exploitation signal tiers, public telemetry provenance, and non-fabricated orientation boundaries across portfolio apps.",
+    summary:
+      "Versioned JSON contract defining active exploitation signal tiers, public telemetry provenance, and non-fabricated orientation boundaries across portfolio apps.",
   },
   {
     label: "SentryInsight LLM Context Index",
     url: "https://sentryinsight.ricomanifesto.com/llms.txt",
-    summary: "LLM context index listing SentryInsight Markdown reports, active CVE findings, and report archive endpoints.",
+    summary:
+      "LLM context index listing SentryInsight Markdown reports, active CVE findings, and report archive endpoints.",
   },
   {
     label: "SentryInsight Latest Report (Markdown)",
@@ -284,7 +290,8 @@ export const MACHINE_READABLE_ENDPOINTS: readonly MachineEndpointLink[] = [
   {
     label: "GRCInsight LLM Context Index",
     url: "https://grcinsight.ricomanifesto.com/llms.txt",
-    summary: "LLM context index listing GRCInsight Markdown reports, current findings, evidence manifests, and publication logs.",
+    summary:
+      "LLM context index listing GRCInsight Markdown reports, current findings, evidence manifests, and publication logs.",
   },
   {
     label: "GRCInsight Latest Report (Markdown)",
@@ -304,7 +311,8 @@ export const MACHINE_READABLE_ENDPOINTS: readonly MachineEndpointLink[] = [
   {
     label: "GRCInsight Publication Journal (JSON)",
     url: "https://grcinsight.ricomanifesto.com/publication-history.json",
-    summary: "Machine-readable run log recording whether scheduled GRCInsight builds were published, kept as-is, or rejected.",
+    summary:
+      "Machine-readable run log recording whether scheduled GRCInsight builds were published, kept as-is, or rejected.",
   },
   {
     label: "SentrySearch LLM Context Index",
@@ -314,12 +322,14 @@ export const MACHINE_READABLE_ENDPOINTS: readonly MachineEndpointLink[] = [
   {
     label: "SentrySearch Public Sample Profile (Markdown)",
     url: "https://sentrysearch.ricomanifesto.com/sample.md",
-    summary: "Public sample threat research profile rendered in Markdown format with linked sources, detection ideas, and binary section checks.",
+    summary:
+      "Public sample threat research profile rendered in Markdown format with linked sources, detection ideas, and binary section checks.",
   },
   {
     label: "SentrySearch Public Sample Profile",
     url: "https://sentrysearch.ricomanifesto.com/sample",
-    summary: "Public sample threat research profile demonstrating linked sources, detection ideas, and binary section checks.",
+    summary:
+      "Public sample threat research profile demonstrating linked sources, detection ideas, and binary section checks.",
   },
   {
     label: "Rico Manifesto Writing RSS",
@@ -353,14 +363,11 @@ export function toAbsoluteSiteUrl(pathOrUrl: string): string {
   return url.href;
 }
 
-export function formatMarkdownUrl(url: string): string {
-  return url
-    .replace(/ /g, "%20")
-    .replace(/\(/g, "%28")
-    .replace(/\)/g, "%29");
+function formatMarkdownUrl(url: string): string {
+  return url.replace(/ /g, "%20").replace(/\(/g, "%28").replace(/\)/g, "%29");
 }
 
-export function formatIsoDate(date: Date): string {
+function formatIsoDate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
@@ -390,12 +397,8 @@ export function renderLlmsTxt(
     const linkDetails = [
       ...(project.links.demo ? [`Live: ${project.links.demo.href}`] : []),
       `Repository: ${project.links.repository.href}`,
-      ...(project.page.sampleReport
-        ? [`Sample: ${toAbsoluteSiteUrl(project.page.sampleReport.href)}`]
-        : []),
-      ...(project.page.pinnedTest
-        ? [`Test: ${toAbsoluteSiteUrl(project.page.pinnedTest.href)}`]
-        : []),
+      ...(project.page.sampleReport ? [`Sample: ${toAbsoluteSiteUrl(project.page.sampleReport.href)}`] : []),
+      ...(project.page.pinnedTest ? [`Test: ${toAbsoluteSiteUrl(project.page.pinnedTest.href)}`] : []),
       `Evidence: ${toAbsoluteSiteUrl(project.page.evidence.href)}`,
     ].join(" | ");
 
@@ -476,13 +479,15 @@ export function renderProjectMarkdown(project: PortfolioProject): string {
 
   const evidenceLines = [
     ...(project.page.sampleReport
-      ? [`- [${project.page.sampleReport.label}](${formatMarkdownUrl(toAbsoluteSiteUrl(project.page.sampleReport.href))})`]
+      ? [
+          `- [${project.page.sampleReport.label}](${formatMarkdownUrl(toAbsoluteSiteUrl(project.page.sampleReport.href))})`,
+        ]
       : []),
     `- [${project.page.evidence.label}](${formatMarkdownUrl(evidenceUrl)})`,
     ...(project.page.slug === "sentrysearch"
       ? [
-        `- [SentrySearch LLM evaluation case study (Markdown)](${formatMarkdownUrl(toAbsoluteSiteUrl(SENTRYSEARCH_EVALUATION_MARKDOWN_PATH))})`,
-      ]
+          `- [SentrySearch LLM evaluation case study (Markdown)](${formatMarkdownUrl(toAbsoluteSiteUrl(SENTRYSEARCH_EVALUATION_MARKDOWN_PATH))})`,
+        ]
       : []),
     ...(project.page.pinnedTest
       ? [`- [${project.page.pinnedTest.label}](${formatMarkdownUrl(toAbsoluteSiteUrl(project.page.pinnedTest.href))})`]
@@ -513,24 +518,21 @@ export function renderProjectMarkdown(project: PortfolioProject): string {
 }
 
 function renderInlineMarkdown(segments: readonly SentrySearchInlineSegment[]): string {
-  return segments
-    .map((segment) => (typeof segment === "string" ? segment : `\`${segment.code}\``))
-    .join("");
+  return segments.map((segment) => (typeof segment === "string" ? segment : `\`${segment.code}\``)).join("");
 }
 
 export function renderSentrySearchEvaluationMarkdown(): string {
   const canonicalUrl = toAbsoluteSiteUrl(SENTRYSEARCH_EVALUATION_PATH);
   const projectCanonicalUrl = toAbsoluteSiteUrl("/projects/sentrysearch/");
   const projectMarkdownUrl = toAbsoluteSiteUrl("/projects/sentrysearch.md");
-  const openingLines = [SENTRYSEARCH_EVALUATION_LEAD, ...SENTRYSEARCH_EVALUATION_OPENING_PARAGRAPHS]
-    .flatMap((paragraph) => [paragraph, ""]);
+  const openingLines = [SENTRYSEARCH_EVALUATION_LEAD, ...SENTRYSEARCH_EVALUATION_OPENING_PARAGRAPHS].flatMap(
+    (paragraph) => [paragraph, ""],
+  );
   const narrativeLines = SENTRYSEARCH_EVALUATION_NARRATIVE_SECTIONS.flatMap((section, index) => [
     `## ${section.heading}`,
     "",
     ...section.paragraphs.flatMap((paragraph) => [paragraph, ""]),
-    ...(index === 0
-      ? [`![${SENTRYSEARCH_EVALUATION_DIAGRAM_ALT}](${SENTRYSEARCH_EVALUATION_DIAGRAM_SRC})`, ""]
-      : []),
+    ...(index === 0 ? [`![${SENTRYSEARCH_EVALUATION_DIAGRAM_ALT}](${SENTRYSEARCH_EVALUATION_DIAGRAM_SRC})`, ""] : []),
   ]);
   const technicalLines = SENTRYSEARCH_EVALUATION_TECHNICAL_SECTIONS.flatMap((section) => [
     `### ${section.heading}`,
@@ -579,6 +581,7 @@ export function renderWritingMarkdown(post: WritingMarkdownInput): string {
   const canonicalUrl = toAbsoluteSiteUrl(`/writing/${post.id}/`);
   const cleanBody = (post.body ?? "")
     .replace(/^\uFEFF?---\r?\n[A-Za-z0-9_-]+:\s[\s\S]*?\r?\n---(?:\r?\n|$)/, "")
+    .replace(/^(!\[[^\]\n]*\]\()\.\.\/\.\.\/\.\.\/public(\/images\/writing\/[a-z0-9-]+\.svg\))$/gm, "$1$2")
     .trim();
 
   const headerLines = [
@@ -591,9 +594,5 @@ export function renderWritingMarkdown(post: WritingMarkdownInput): string {
     ...(post.topics && post.topics.length > 0 ? [`Topics: ${post.topics.join(", ")}`] : []),
   ];
 
-  return [
-    ...headerLines,
-    ...(cleanBody ? ["", cleanBody] : []),
-    "",
-  ].join("\n");
+  return [...headerLines, ...(cleanBody ? ["", cleanBody] : []), ""].join("\n");
 }

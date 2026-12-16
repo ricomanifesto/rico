@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
-import { assertPublicArtifactPath, findExcludedMarkers } from "./public-content-markers.mjs";
+import { auditArtifacts } from "./AuditArtifacts.mjs";
 
 const root = process.cwd();
 const dist = process.env.BUILD_OUTPUT_DIR || join(root, "dist");
@@ -66,12 +66,6 @@ const architectureWritingPost = {
     "https://github.com/ricomanifesto/SentrySearch/blob/6f2140b3b7a5a88637f79839e501a50b32af2647/src/storage/models.py#L261-L309",
   ],
 };
-const forbiddenPublicHostMarkers = [
-  "pages.dev",
-  "workers.dev",
-  "vercel.app",
-  "newsletter-preview",
-];
 const removedWritingPosts = [
   {
     slug: "the-deploy-wasnt-the-proof",
@@ -163,28 +157,6 @@ const retiredProjectMarkers = [
   "turns security RSS feeds into exploitation-focused threat reports",
   "turns regulatory and security feeds into audit-ready GRC intelligence",
 ];
-const forbiddenPublicContentMarkers = [
-  { label: "SentinelOne", pattern: /SentinelOne/i },
-  { label: "Uber", pattern: /\bUber\b/i },
-  { label: "Dell Secureworks", pattern: /Dell Secureworks/i },
-  { label: "Secureworks", pattern: /Secureworks/i },
-  { label: "/#experience", pattern: /\/#experience/i },
-  { label: "Analyst-Ready", pattern: /Analyst-Ready/i },
-  { label: "Audit-Ready", pattern: /Audit-Ready/i },
-  { label: "analyst-facing", pattern: /analyst-facing/i },
-  { label: "source-backed", pattern: /source-backed/i },
-  { label: "CVE-backed", pattern: /CVE-backed/i },
-  { label: "code-backed", pattern: /code-backed/i },
-  { label: "framework-mapped", pattern: /framework-mapped/i },
-  { label: "Staff Threat Hunter", pattern: /Staff Threat Hunter/i },
-  { label: "jobTitle", pattern: /\bjobTitle\b/i },
-];
-const forbiddenEmDashMarkers = [
-  { label: "U+2014 em-dash", pattern: /\u2014/ },
-  { label: "&mdash;", pattern: /&mdash;/i },
-  { label: "&#8212;", pattern: /&#8212;/ },
-  { label: "&#x2014;", pattern: /&#x2014;/i },
-];
 const sentrySearchCaseStudy = {
   path: join("projects", "sentrysearch", "llm-evaluation", "index.html"),
   url: `${siteUrl}/projects/sentrysearch/llm-evaluation/`,
@@ -216,31 +188,6 @@ function visibleText(html) {
     .trim();
 }
 
-const localPathPatterns = [
-  {
-    label: "repo root path",
-    pattern: new RegExp(escapeRegExp(root)),
-  },
-  {
-    label: "home directory path",
-    pattern: new RegExp(["/", "(?:Users|home|workspace|workspaces)", "/"].join("")),
-  },
-  {
-    label: "CI workspace path",
-    pattern: new RegExp(["/", "work", "/"].join("")),
-  },
-  {
-    label: "private temp path",
-    pattern: new RegExp(["/", "private", "/", "tmp"].join("")),
-  },
-  {
-    label: "shell path assignment",
-    pattern: /\bPATH=/,
-  },
-];
-const textArtifactExtensions = new Set([".css", ".html", ".js", ".json", ".map", ".md", ".svg", ".txt", ".webmanifest", ".xml", ".xsl"]);
-const emDashArtifactExtensions = new Set([".html", ".json", ".md", ".svg", ".txt", ".webmanifest", ".xml", ".xsl"]);
-
 function walkFiles(path) {
   if (!existsSync(path)) {
     return [];
@@ -262,15 +209,6 @@ function requireFile(path, label) {
   if (!statSync(path).isFile()) {
     failures.push(`${label} is not a file: ${path}`);
   }
-}
-
-function getArtifactExtension(path) {
-  const lastDotIndex = path.lastIndexOf(".");
-  return lastDotIndex === -1 ? "" : path.slice(lastDotIndex).toLowerCase();
-}
-
-function isTextArtifact(path) {
-  return textArtifactExtensions.has(getArtifactExtension(path));
 }
 
 requireFile(indexPath, "built index");
@@ -344,74 +282,7 @@ requireFile(
   "SentrySearch LLM evaluation Markdown twin",
 );
 
-const forbiddenArtifacts = [
-  join(dist, ".github"),
-  join(dist, "analytics.js"),
-  join(dist, "vercel.json"),
-  ...walkFiles(dist).filter((filePath) => filePath.toLowerCase().endsWith(".heic")),
-];
-
-for (const artifactPath of forbiddenArtifacts) {
-  if (existsSync(artifactPath)) {
-    failures.push(`Forbidden public artifact: ${artifactPath}`);
-  }
-}
-
-for (const artifactPath of walkFiles(dist)) {
-  const relativePath = relative(dist, artifactPath).split(sep).join("/");
-  try {
-    assertPublicArtifactPath(relativePath);
-  } catch (error) {
-    failures.push(`Public artifact boundary violation for ${relativePath}: ${error.message}`);
-  }
-}
-
-for (const artifactPath of walkFiles(dist).filter(isTextArtifact)) {
-  const artifact = readFileSync(artifactPath, "utf8");
-  const relativePath = artifactPath.replace(`${dist}/`, "");
-
-  for (const { label, pattern } of localPathPatterns) {
-    if (pattern.test(artifact)) {
-      failures.push(`Public artifact ${relativePath} contains ${label}`);
-    }
-  }
-
-  for (const removedMarker of removedWritingMarkers) {
-    if (artifact.includes(removedMarker)) {
-      failures.push(`Public artifact ${relativePath} references removed writing post: ${removedMarker}`);
-    }
-  }
-
-  for (const label of findExcludedMarkers(artifact)) {
-    failures.push(`Public artifact ${relativePath} contains an excluded ${label}`);
-  }
-  for (const beaconMarker of ["/analytics.js", "cloudflareinsights.com", "data-cf-beacon"]) {
-    if (artifact.includes(beaconMarker)) {
-      failures.push(`Public artifact ${relativePath} contains the removed analytics beacon: ${beaconMarker}`);
-    }
-  }
-
-  const lowerArtifact = artifact.toLowerCase();
-  for (const forbiddenHost of forbiddenPublicHostMarkers) {
-    if (lowerArtifact.includes(forbiddenHost)) {
-      failures.push(`Public artifact ${relativePath} contains forbidden host marker: ${forbiddenHost}`);
-    }
-  }
-
-  for (const { label, pattern } of forbiddenPublicContentMarkers) {
-    if (pattern.test(artifact)) {
-      failures.push(`Public artifact ${relativePath} contains retired or forbidden marker: ${label}`);
-    }
-  }
-
-  if (emDashArtifactExtensions.has(getArtifactExtension(artifactPath))) {
-    for (const { label, pattern } of forbiddenEmDashMarkers) {
-      if (pattern.test(artifact)) {
-        failures.push(`Public artifact ${relativePath} contains forbidden em-dash marker: ${label}`);
-      }
-    }
-  }
-}
+failures.push(...auditArtifacts(dist, walkFiles(dist), removedWritingMarkers));
 
 if (existsSync(join(dist, "CNAME"))) {
   const cname = readFileSync(join(dist, "CNAME"), "utf8").trim();

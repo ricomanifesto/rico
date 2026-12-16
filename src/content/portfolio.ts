@@ -1,3 +1,4 @@
+/** @public The image validator checks the exported metadata contract in CheckSourceImages.mjs. */
 export interface ProjectImage {
   readonly src: string;
   readonly webpSrcSet: string;
@@ -11,7 +12,7 @@ export interface ProjectImage {
   readonly decorative: true;
 }
 
-export interface ProjectActionLink {
+interface ProjectActionLink {
   readonly href: string;
   readonly external: true;
 }
@@ -30,25 +31,25 @@ export interface ProjectPageLink {
 export type InlineCopySegment =
   | string
   | {
-    readonly label: string;
-    readonly href: string;
-    readonly external: boolean;
-    readonly ariaLabel?: string;
-  };
+      readonly label: string;
+      readonly href: string;
+      readonly external: boolean;
+      readonly ariaLabel?: string;
+    };
 
-export interface ProjectCardContent {
+interface ProjectCardContent {
   readonly paragraphs: readonly (readonly InlineCopySegment[])[];
   readonly links: readonly ProjectPageLink[];
 }
 
-export interface ProjectCaseStudy {
+interface ProjectCaseStudy {
   readonly audience: string;
   readonly problem: string;
   readonly outcome: string;
   readonly trust: string;
 }
 
-export interface ProjectPageDetails {
+interface ProjectPageDetails {
   readonly slug: string;
   readonly name: string;
   readonly pageTitle: string;
@@ -146,7 +147,8 @@ const grcInsightEvidence: ProjectPageLink = {
 export const projects: readonly PortfolioProject[] = [
   {
     title: "Threat Research Workspace",
-    description: "I built SentrySearch to help me decide whether I had enough evidence to write a detection. The sample report passed all 28 automated checks. If you asked me whether an analyst had signed off on it, I’d have to tell you there’s no review on record.",
+    description:
+      "I built SentrySearch to help me decide whether I had enough evidence to write a detection. The sample report passed all 28 automated checks. If you asked me whether an analyst had signed off on it, I’d have to tell you there’s no review on record.",
     card: {
       paragraphs: [
         [
@@ -206,7 +208,8 @@ export const projects: readonly PortfolioProject[] = [
       darkSrc: "/images/SentrySearch-dark.jpg",
       darkWebpSrcSet: "/images/SentrySearch-dark-640.webp 640w, /images/SentrySearch-dark-1280.webp 1280w",
       ogImageSrc: "/images/projects/sentrysearch-og.png",
-      ogImageAlt: "Editorial card for SentrySearch illustrating three linked source channels feeding a threat profile card and binary pass or fail rubric gate.",
+      ogImageAlt:
+        "Editorial card for SentrySearch illustrating three linked source channels feeding a threat profile card and binary pass or fail rubric gate.",
       width: 2048,
       height: 1280,
       alt: "Architectural stone model of dark-slate fragments feeding along datum-grooved tracks into a stepped cobalt-and-travertine monolith linked by a causal channel to an isolated verification cube with a cobalt inlay, representing SentrySearch's linked-source threat profiles and binary section checks.",
@@ -216,7 +219,8 @@ export const projects: readonly PortfolioProject[] = [
       slug: "sentrysearch",
       name: "SentrySearch",
       pageTitle: "SentrySearch | Threat research tools by Michael Rico",
-      metaDescription: "SentrySearch builds open-source threat research profiles with linked sources, saved reports, detection ideas, and binary section checks.",
+      metaDescription:
+        "SentrySearch builds open-source threat research profiles with linked sources, saved reports, detection ideas, and binary section checks.",
       openingSegments: [
         "I built SentrySearch to help me decide whether I had enough evidence to write a detection. The ",
         {
@@ -228,9 +232,12 @@ export const projects: readonly PortfolioProject[] = [
       ],
       caseStudy: {
         audience: "Threat analysts and detection engineers who want research they can check and reuse.",
-        problem: "Notes on malware, attack tools, and exposed software end up scattered across tabs and advisories, and generated summaries can sound polished while dropping or altering the details a detection depends on.",
-        outcome: "Analysts get one saved threat profile with linked sources, detection ideas, and visible pass or fail section checks so weak coverage and missing human review stay in view.",
-        trust: "Each report keeps its source links attached, shows which automated checks passed or failed, and leaves human review status explicit rather than implying analyst sign-off.",
+        problem:
+          "Notes on malware, attack tools, and exposed software end up scattered across tabs and advisories, and generated summaries can sound polished while dropping or altering the details a detection depends on.",
+        outcome:
+          "Analysts get one saved threat profile with linked sources, detection ideas, and visible pass or fail section checks so weak coverage and missing human review stay in view.",
+        trust:
+          "Each report keeps its source links attached, shows which automated checks passed or failed, and leaves human review status explicit rather than implying analyst sign-off.",
       },
       sampleReport: sentrySearchSample,
       evidence: sentrySearchEvidence,
@@ -239,7 +246,8 @@ export const projects: readonly PortfolioProject[] = [
   },
   {
     title: "Scheduled Security Briefings",
-    description: "SentryDigest pulls from monitored security feeds and publishes a scheduled three-hour briefing with UTC timestamps, feed health checks, and an archive of past issues.",
+    description:
+      "SentryDigest pulls from monitored security feeds and publishes a scheduled three-hour briefing with UTC timestamps, feed health checks, and an archive of past issues.",
     card: {
       paragraphs: [
         [
@@ -281,7 +289,8 @@ export const projects: readonly PortfolioProject[] = [
       darkSrc: "/images/SentryDigest-dark.jpg",
       darkWebpSrcSet: "/images/SentryDigest-dark-640.webp 640w, /images/SentryDigest-dark-1280.webp 1280w",
       ogImageSrc: "/images/projects/sentrydigest-og.png",
-      ogImageAlt: "Editorial card for SentryDigest illustrating monitored RSS feed lanes and a quiet-source flag routed through a three-bay sluice into three deduplicated briefings.",
+      ogImageAlt:
+        "Editorial card for SentryDigest illustrating monitored RSS feed lanes and a quiet-source flag routed through a three-bay sluice into three deduplicated briefings.",
       width: 2048,
       height: 1280,
       alt: "Architectural stone model of scattered raw fragments passing a dark quiet-source check-bar inside a three-bay sluice gate to output three aligned mineral-jade slabs, representing SentryDigest's scheduled three-hour security briefings and feed health checks.",
@@ -291,19 +300,24 @@ export const projects: readonly PortfolioProject[] = [
       slug: "sentrydigest",
       name: "SentryDigest",
       pageTitle: "SentryDigest | Scheduled security briefings by Michael Rico",
-      metaDescription: "SentryDigest publishes a scheduled three-hour security briefing with UTC timestamps, quiet-feed checks, and an archive of previous issues.",
+      metaDescription:
+        "SentryDigest publishes a scheduled three-hour security briefing with UTC timestamps, quiet-feed checks, and an archive of previous issues.",
       caseStudy: {
         audience: "Security analysts who want a quick, repeatable check on what changed across monitored public feeds.",
-        problem: "Useful advisories get buried under duplicate coverage, stale posts, and feeds that silently stop updating.",
-        outcome: "Analysts can scan one deduplicated three-hour briefing with UTC timestamps and see which monitored feeds have gone quiet.",
-        trust: "Feed health and source links stay visible on every issue, so readers can check what was polled and inspect retained issues in the archive.",
+        problem:
+          "Useful advisories get buried under duplicate coverage, stale posts, and feeds that silently stop updating.",
+        outcome:
+          "Analysts can scan one deduplicated three-hour briefing with UTC timestamps and see which monitored feeds have gone quiet.",
+        trust:
+          "Feed health and source links stay visible on every issue, so readers can check what was polled and inspect retained issues in the archive.",
       },
       evidence: sentryDigestEvidence,
     },
   },
   {
     title: "Active Exploitation Reports",
-    description: "SentryInsight tracks active CVE exploitation in dated reports covering affected products, reported attack details, and linked sources. If a new run fails validation, publishing stops and the last published report stays live.",
+    description:
+      "SentryInsight tracks active CVE exploitation in dated reports covering affected products, reported attack details, and linked sources. If a new run fails validation, publishing stops and the last published report stays live.",
     card: {
       paragraphs: [
         [
@@ -345,7 +359,8 @@ export const projects: readonly PortfolioProject[] = [
       darkSrc: "/images/SentryInsight-dark.jpg",
       darkWebpSrcSet: "/images/SentryInsight-dark-640.webp 640w, /images/SentryInsight-dark-1280.webp 1280w",
       ogImageSrc: "/images/projects/sentryinsight-og.png",
-      ogImageAlt: "Editorial card for SentryInsight illustrating a lowered fail-closed validation bar halting an invalid run while keeping the last verified CVE exploitation report live.",
+      ogImageAlt:
+        "Editorial card for SentryInsight illustrating a lowered fail-closed validation bar halting an invalid run while keeping the last verified CVE exploitation report live.",
       width: 2048,
       height: 1280,
       alt: "Architectural stone model of a bolted fail-closed gate bar protecting an intact datum-trimmed travertine plinth while a fractured terracotta block is halted outside, representing SentryInsight keeping the last verified CVE exploitation report when a new run fails validation.",
@@ -355,19 +370,24 @@ export const projects: readonly PortfolioProject[] = [
       slug: "sentryinsight",
       name: "SentryInsight",
       pageTitle: "SentryInsight | Active CVE exploitation reports by Michael Rico",
-      metaDescription: "SentryInsight publishes dated active CVE exploitation reports with affected products, linked sources, past reports, and fail-closed validation.",
+      metaDescription:
+        "SentryInsight publishes dated active CVE exploitation reports with affected products, linked sources, past reports, and fail-closed validation.",
       caseStudy: {
         audience: "Threat analysts and incident responders triaging actively exploited vulnerabilities.",
-        problem: "CVE records, vendor advisories, and in-the-wild exploitation reports usually live in separate places when teams are deciding which vulnerabilities to investigate first.",
-        outcome: "Responders can review affected products, CVEs, and linked exploitation reporting in one dated brief instead of stitching together separate advisories.",
-        trust: "When the sources haven’t changed, SentryInsight checks a content fingerprint and skips the model call. If a new report fails validation, publishing stops and the last published report stays up alongside the dated report archive.",
+        problem:
+          "CVE records, vendor advisories, and in-the-wild exploitation reports usually live in separate places when teams are deciding which vulnerabilities to investigate first.",
+        outcome:
+          "Responders can review affected products, CVEs, and linked exploitation reporting in one dated brief instead of stitching together separate advisories.",
+        trust:
+          "When the sources haven’t changed, SentryInsight checks a content fingerprint and skips the model call. If a new report fails validation, publishing stops and the last published report stays up alongside the dated report archive.",
       },
       evidence: sentryInsightEvidence,
     },
   },
   {
     title: "Regulatory and Compliance Reports",
-    description: "GRCInsight maps regulatory and security updates to common control frameworks, attaches the source list, and logs whether recent scheduled runs were published, kept as-is, or rejected.",
+    description:
+      "GRCInsight maps regulatory and security updates to common control frameworks, attaches the source list, and logs whether recent scheduled runs were published, kept as-is, or rejected.",
     card: {
       paragraphs: [
         [
@@ -409,7 +429,8 @@ export const projects: readonly PortfolioProject[] = [
       darkSrc: "/images/GRCInsight-dark.jpg",
       darkWebpSrcSet: "/images/GRCInsight-dark-640.webp 640w, /images/GRCInsight-dark-1280.webp 1280w",
       ogImageSrc: "/images/projects/grcinsight-og.png",
-      ogImageAlt: "Editorial card for GRCInsight illustrating a regulatory notice routing grid leading into published, kept, and refused outcome lanes.",
+      ogImageAlt:
+        "Editorial card for GRCInsight illustrating a regulatory notice routing grid leading into published, kept, and refused outcome lanes.",
       width: 2048,
       height: 1280,
       alt: "Architectural stone model of flat tablets routed across a control-mapping grid into forest-emerald published, ochre retained, and charcoal-terracotta refused outcome blocks, representing GRCInsight's control-framework mapping and public run outcome journal.",
@@ -419,12 +440,16 @@ export const projects: readonly PortfolioProject[] = [
       slug: "grcinsight",
       name: "GRCInsight",
       pageTitle: "GRCInsight | Regulatory and compliance control mapping by Michael Rico",
-      metaDescription: "GRCInsight maps regulatory and security updates to control frameworks, attaches source manifests, and logs whether runs were published, kept as-is, or rejected.",
+      metaDescription:
+        "GRCInsight maps regulatory and security updates to control frameworks, attaches source manifests, and logs whether runs were published, kept as-is, or rejected.",
       caseStudy: {
         audience: "Security and compliance teams tracking how regulatory updates affect existing controls.",
-        problem: "New regulatory notices and security news rarely spell out which framework controls they touch or whether a report run had enough evidence to publish.",
-        outcome: "Compliance teams can see which framework controls a new regulatory notice may touch, who to bring into the review, and the linked sources behind the brief, alongside the published run journal.",
-        trust: "If the sources haven’t changed or the required evidence is missing, GRCInsight checks the source digest and skips the model call. The publication history shows which recent runs produced a new report, kept the previous one, or stopped short of publishing.",
+        problem:
+          "New regulatory notices and security news rarely spell out which framework controls they touch or whether a report run had enough evidence to publish.",
+        outcome:
+          "Compliance teams can see which framework controls a new regulatory notice may touch, who to bring into the review, and the linked sources behind the brief, alongside the published run journal.",
+        trust:
+          "If the sources haven’t changed or the required evidence is missing, GRCInsight checks the source digest and skips the model call. The publication history shows which recent runs produced a new report, kept the previous one, or stopped short of publishing.",
       },
       evidence: grcInsightEvidence,
     },
