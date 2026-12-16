@@ -26,7 +26,7 @@ The required fields are `title`, `description`, `publishedAt`, and an `image` wi
 The collection defaults `draft` to false. Each route filters out drafts when it reads the collection.
 A future publication date alone leaves an article visible.
 
-`src/content/writingIndex.ts` puts the SentrySearch evaluation first on both Writing lists.
+`src/content/FeaturedWriting.ts` puts the SentrySearch evaluation first on both Writing lists.
 The essay keeps its project URL and uses “Featured” in place of a publication date.
 The remaining entries come from the Markdown collection, newest first.
 
