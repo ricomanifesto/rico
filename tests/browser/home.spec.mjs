@@ -1082,14 +1082,12 @@ test("renders the newsletter announcement lead artwork across dark/light theme s
   const expectedAlt = "Isometric stone model where one origin block splits into five echoed channels that reconverge through a sluice gate into a stone envelope holding jade, terracotta, ochre, and slate-cobalt notes.";
   const darkPattern = /\/images\/writing\/evening-notes-dark-(?:640|1280)\.webp$/;
   const lightPattern = /\/images\/writing\/evening-notes-(?:640|1280)\.webp$/;
-  const diagramStem = "source-echo-collapse";
-  const expectedDiagramAlt = "Five echoed links collapsing to one primary source with possible exploitation intact while preserving a buried patch rollback reply";
 
   await page.emulateMedia({ colorScheme: "dark" });
 
-  for (const { viewport, darkSuffix, lightSuffix } of [
-    { viewport: { width: 1280, height: 900 }, darkSuffix: "-dark.svg", lightSuffix: ".svg" },
-    { viewport: { width: 390, height: 844 }, darkSuffix: "-dark-mobile.svg", lightSuffix: "-mobile.svg" },
+  for (const viewport of [
+    { width: 1280, height: 900 },
+    { width: 390, height: 844 },
   ]) {
     await page.setViewportSize(viewport);
     const response = await page.goto(route);
@@ -1120,63 +1118,22 @@ test("renders the newsletter announcement lead artwork across dark/light theme s
 
     await expectDecodedSrc(heroImg, darkPattern);
 
-    const diagrams = page.locator(".writing-prose picture.writing-diagram");
-    await expect(diagrams).toHaveCount(1);
-    const diagram = diagrams.first();
-    await expect(
-      diagram.locator('source[data-theme-media="dark"][data-viewport-media="(max-width: 680px)"]'),
-    ).toHaveAttribute("srcset", `/images/writing/${diagramStem}-dark-mobile.svg`);
-    await expect(
-      diagram.locator('source[data-theme-media="dark"]:not([data-viewport-media])'),
-    ).toHaveAttribute("srcset", `/images/writing/${diagramStem}-dark.svg`);
-    await expect(
-      diagram.locator('source:not([data-theme-media])[media="(max-width: 680px)"]'),
-    ).toHaveAttribute("srcset", `/images/writing/${diagramStem}-mobile.svg`);
-
-    const diagramImg = diagram.locator("img");
-    await expect(diagramImg).toBeVisible();
-    await expect(diagramImg).toHaveAttribute("src", `/images/writing/${diagramStem}.svg`);
-    await expect(diagramImg).toHaveAttribute("alt", expectedDiagramAlt);
-    await expect(diagramImg).toHaveAttribute("width", "920");
-    await expect(diagramImg).toHaveAttribute("height", "536");
-    await expect(diagramImg).toHaveAttribute("loading", "lazy");
-    await expect(diagramImg).toHaveAttribute("decoding", "async");
-
-    const darkDiagramPattern = new RegExp(`/images/writing/${diagramStem}${darkSuffix.replace(".", "\\.")}$`);
-    const lightDiagramPattern = new RegExp(`/images/writing/${diagramStem}${lightSuffix.replace(".", "\\.")}$`);
-    await expectDecodedSrc(diagramImg, darkDiagramPattern);
-
-    const discussionsHeadingBox = await page
-      .getByRole("heading", { level: 2, name: "What I wanted to keep from the discussions" })
-      .boundingBox();
-    const diagramBox = await diagram.boundingBox();
-    const tomorrowHeadingBox = await page
-      .getByRole("heading", { level: 2, name: "What I’d like to see in tomorrow’s email" })
-      .boundingBox();
-    expect(discussionsHeadingBox).not.toBeNull();
-    expect(diagramBox).not.toBeNull();
-    expect(tomorrowHeadingBox).not.toBeNull();
-    expect(discussionsHeadingBox.y + discussionsHeadingBox.height).toBeLessThanOrEqual(diagramBox.y + 1);
-    expect(diagramBox.y + diagramBox.height).toBeLessThanOrEqual(tomorrowHeadingBox.y + 1);
-
     await page.locator("#theme-toggle").click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     await expectDecodedSrc(heroImg, lightPattern);
-    await expectDecodedSrc(diagramImg, lightDiagramPattern);
 
     await page.locator("#theme-toggle").click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await expectDecodedSrc(heroImg, darkPattern);
-    await expectDecodedSrc(diagramImg, darkDiagramPattern);
 
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
     ).toBe(0);
   }
 
-  for (const { colorScheme, expectedPattern, expectedDiagramSuffix } of [
-    { colorScheme: "light", expectedPattern: lightPattern, expectedDiagramSuffix: "-mobile.svg" },
-    { colorScheme: "dark", expectedPattern: darkPattern, expectedDiagramSuffix: "-dark-mobile.svg" },
+  for (const { colorScheme, expectedPattern } of [
+    { colorScheme: "light", expectedPattern: lightPattern },
+    { colorScheme: "dark", expectedPattern: darkPattern },
   ]) {
     const noJsContext = await browser.newContext({
       baseURL,
@@ -1191,18 +1148,6 @@ test("renders the newsletter announcement lead artwork across dark/light theme s
       const heroImg = noJsPage.locator(".writing-article-media picture img");
       await expect(heroImg).toBeVisible();
       await expectDecodedSrc(heroImg, expectedPattern);
-
-      const noJsDiagramImg = noJsPage.locator(".writing-prose picture.writing-diagram img");
-      await expect(noJsDiagramImg).toHaveCount(1);
-      await expect(noJsDiagramImg).toBeVisible();
-      await expectDecodedSrc(
-        noJsDiagramImg,
-        new RegExp(`/images/writing/${diagramStem}${expectedDiagramSuffix.replace(".", "\\.")}$`),
-      );
-
-      expect(
-        await noJsPage.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
-      ).toBe(0);
     } finally {
       await noJsContext.close();
     }

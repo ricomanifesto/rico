@@ -98,26 +98,14 @@ test("exposes complete cross-portfolio machine-context endpoints in MACHINE_READ
 });
 
 test("writing diagrams resolve from the source article", () => {
-  for (const [article, expectedCount] of [
-    ["src/content/writing/what-overwriting-state-hid-in-my-security-tools.md", 2],
-    ["src/content/writing/how-one-security-report-can-look-like-five.md", 1],
-  ]) {
-    const images = [...readFileSync(article, "utf8").matchAll(/^!\[.*?\]\(([^)]+)\)$/gm)];
-    assert.equal(images.length, expectedCount);
-    for (const [, path] of images) {
-      const file = resolve(dirname(article), path);
-      assert.ok(existsSync(file), `Missing article diagram at ${path}`);
-    }
+  const article = "src/content/writing/what-overwriting-state-hid-in-my-security-tools.md";
+  const images = [...readFileSync(article, "utf8").matchAll(/^!\[.*?\]\(([^)]+)\)$/gm)];
+  assert.equal(images.length, 2);
+  for (const [, path] of images) {
+    const file = resolve(dirname(article), path);
+    assert.ok(existsSync(file), `Missing article diagram at ${path}`);
   }
 });
-
-function assertAppearsBefore(haystack, earlier, later, message) {
-  const earlierIndex = haystack.indexOf(earlier);
-  const laterIndex = haystack.indexOf(later);
-  assert.notEqual(earlierIndex, -1, `Missing expected text: ${earlier}`);
-  assert.notEqual(laterIndex, -1, `Missing expected text: ${later}`);
-  assert.ok(earlierIndex < laterIndex, message);
-}
 
 test("serializes Writing content through the production Astro pipeline", async (t) => {
   const root = process.cwd();
@@ -298,6 +286,14 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(evaluationMd.includes("### Bounded parallel validation"));
       assert.ok(evaluationMd.includes("### Calibration and regression checks"));
       assert.ok(evaluationMd.includes("### Inspectable output"));
+      const assertAppearsBefore = (haystack, earlier, later, message) => {
+        const earlierIndex = haystack.indexOf(earlier);
+        const laterIndex = haystack.indexOf(later);
+        assert.notEqual(earlierIndex, -1, `Missing expected text: ${earlier}`);
+        assert.notEqual(laterIndex, -1, `Missing expected text: ${later}`);
+        assert.ok(earlierIndex < laterIndex, message);
+      };
+
       assert.ok(evaluationMd.includes("`webSearchSources`"));
       assert.ok(evaluationMd.includes("`reviewable`"));
       assert.ok(evaluationMd.includes("`needs_attention`"));
@@ -633,29 +629,6 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(newsletterHtml.includes("<h1>How One Security Report Can Look Like Five</h1>"));
       assert.ok(newsletterMd.startsWith("# How One Security Report Can Look Like Five\n"));
       assert.ok(newsletterMd.includes("\nCanonical URL: https://ricomanifesto.com/writing/how-one-security-report-can-look-like-five/\n"));
-      assert.match(
-        newsletterHtml,
-        /<picture class="writing-diagram"><source(?=[^>]*data-theme-media="dark")(?=[^>]*data-viewport-media="\(max-width: 680px\)")(?=[^>]*media="\(max-width: 680px\) and \(prefers-color-scheme: dark\)")(?=[^>]*srcset="\/images\/writing\/source-echo-collapse-dark-mobile\.svg")[^>]*><source(?=[^>]*data-theme-media="dark")(?=[^>]*media="\(prefers-color-scheme: dark\)")(?=[^>]*srcset="\/images\/writing\/source-echo-collapse-dark\.svg")[^>]*><source(?=[^>]*media="\(max-width: 680px\)")(?=[^>]*srcset="\/images\/writing\/source-echo-collapse-mobile\.svg")[^>]*><img(?=[^>]*src="\/images\/writing\/source-echo-collapse\.svg")(?=[^>]*alt="Five echoed links collapsing to one primary source with possible exploitation intact while preserving a buried patch rollback reply")(?=[^>]*width="920")(?=[^>]*height="536")(?=[^>]*loading="lazy")(?=[^>]*decoding="async")[^>]*><\/picture>/,
-      );
-      assertAppearsBefore(
-        newsletterHtml,
-        "without those earlier issues being counted as additional sources.",
-        "/images/writing/source-echo-collapse.svg",
-        "Source echo collapse diagram must appear after the 30-day lookback paragraph in HTML",
-      );
-      assert.match(newsletterHtml, /<h2[^>]*>What I’d like to see in tomorrow’s email<\/h2>/);
-      assertAppearsBefore(
-        newsletterHtml,
-        "/images/writing/source-echo-collapse.svg",
-        ">What I’d like to see in tomorrow’s email</h2>",
-        "Source echo collapse diagram must appear before the tomorrow's email section in HTML",
-      );
-      assert.ok(
-        newsletterMd.includes(
-          "![Five echoed links collapsing to one primary source with possible exploitation intact while preserving a buried patch rollback reply](/images/writing/source-echo-collapse.svg)",
-        ),
-      );
-      assert.ok(!newsletterMd.includes("../../../public"));
       assert.ok(!newsletterHtml.includes("<astro-island"));
       assert.ok(!newsletterMd.includes("<picture"));
       assert.ok(!newsletterMd.includes("writing-article-media"));

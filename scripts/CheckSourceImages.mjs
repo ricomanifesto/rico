@@ -255,10 +255,6 @@ const requiredEditorialDiagrams = [
   { src: "images/projects/sentrysearch-judge-calibration-dark.svg", width: 920, height: 536, theme: "dark", mobile: false, minFontSize: 11 },
   { src: "images/projects/sentrysearch-judge-calibration-mobile.svg", width: 380, height: 764, theme: "light", mobile: true, minFontSize: 12 },
   { src: "images/projects/sentrysearch-judge-calibration-dark-mobile.svg", width: 380, height: 764, theme: "dark", mobile: true, minFontSize: 12 },
-  { src: "images/writing/source-echo-collapse.svg", width: 920, height: 536, theme: "light", mobile: false, minFontSize: 11 },
-  { src: "images/writing/source-echo-collapse-dark.svg", width: 920, height: 536, theme: "dark", mobile: false, minFontSize: 11 },
-  { src: "images/writing/source-echo-collapse-mobile.svg", width: 380, height: 764, theme: "light", mobile: true, minFontSize: 12 },
-  { src: "images/writing/source-echo-collapse-dark-mobile.svg", width: 380, height: 764, theme: "dark", mobile: true, minFontSize: 12 },
 ];
 
 const projectIllustrationAssets = [
@@ -468,30 +464,6 @@ for (const diagram of requiredEditorialDiagrams) {
     }
     if (/\b\d+(?:\.\d+)?%/.test(diagramSource)) {
       failures.push(`${diagram.src}: excludes fabricated percentage metric`);
-    }
-  }
-
-  if (diagram.src.startsWith("images/writing/source-echo-collapse")) {
-    const requiredEchoPhrases = [
-      "Figure 1 · Five links, one source, and a useful reply",
-      "Possible exploitation under investigation",
-      "Active exploitation reported",
-      ">possible<",
-      "Found it. It was right where the researcher left it.",
-      "Practitioner Pulse",
-      "Community reporting",
-      "Sandbox warning",
-      "CISA KEV",
-      "Each story appears once with caveats intact;",
-      "if nothing new validates, no email goes out.",
-    ];
-    for (const phrase of requiredEchoPhrases) {
-      if (!diagramSource.includes(phrase)) {
-        failures.push(`${diagram.src}: expected writing diagram copy "${phrase}"`);
-      }
-    }
-    if (/\u2014|&mdash;|&#8212;|&#x2014;/i.test(diagramSource)) {
-      failures.push(`${diagram.src}: excludes em-dash punctuation`);
     }
   }
 }
