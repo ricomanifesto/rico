@@ -65,6 +65,8 @@ For tracked CVEs, I’ve also included current information from CISA’s Known E
 
 You can look back through the previous 30 days of coverage to see how a story developed without those earlier issues being counted as additional sources.
 
+![Five echoed links collapsing to one primary source with possible exploitation intact while preserving a buried patch rollback reply](../../../public/images/writing/source-echo-collapse.svg)
+
 ## What I’d like to see in tomorrow’s email
 
 Going back to the researcher investigating possible exploitation, I’d be interested in knowing what they eventually found, even if it turns out their initial suspicion was wrong.

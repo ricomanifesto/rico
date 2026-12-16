@@ -32,6 +32,14 @@ const newsletterWritingPost = {
     height: 1280,
     alt: "Isometric stone model where one origin block splits into five echoed channels that reconverge through a sluice gate into a stone envelope holding jade, terracotta, ochre, and slate-cobalt notes.",
   },
+  diagrams: [
+    {
+      stem: "source-echo-collapse",
+      alt: "Five echoed links collapsing to one primary source with possible exploitation intact while preserving a buried patch rollback reply",
+      width: 920,
+      height: 536,
+    },
+  ],
   newsletterUrl: "https://newsletter.ricomanifesto.com/",
   newsletterPrivacyUrl: "https://newsletter.ricomanifesto.com/privacy/",
 };
@@ -192,6 +200,35 @@ function buildResponsivePicturePattern({ className, dir, stem, alt, width, heigh
   );
 }
 
+function checkWritingDiagramsHtml(article, diagrams, postLabel) {
+  for (const { stem, alt, width, height } of diagrams) {
+    const picturePattern = buildResponsivePicturePattern({
+      className: "writing-diagram",
+      dir: "/images/writing",
+      stem,
+      alt,
+      width,
+      height,
+    });
+    if (!picturePattern.test(article)) {
+      failures.push(`${postLabel} is missing 4-way responsive <picture class="writing-diagram"> for ${stem}`);
+    }
+  }
+}
+
+function checkWritingDiagramsMarkdown(markdown, diagrams, postLabel) {
+  if (markdown.includes("../../../public")) {
+    failures.push(`${postLabel} unexpectedly leaks relative ../../../public diagram paths`);
+  }
+
+  for (const { stem, alt } of diagrams) {
+    const expectedMarkdownImage = `![${alt}](/images/writing/${stem}.svg)`;
+    if (!markdown.includes(expectedMarkdownImage)) {
+      failures.push(`${postLabel} is missing pure Markdown image: ${expectedMarkdownImage}`);
+    }
+  }
+}
+
 function visibleText(html) {
   return html
     .replace(/<!--[\s\S]*?-->/g, "")
@@ -264,12 +301,13 @@ requireFile(
   join(dist, architectureWritingPost.imagePath.replace(/^\//, "")),
   "architecture field note social image",
 );
-for (const { stem } of architectureWritingPost.diagrams) {
-  requireFile(join(dist, "images", "writing", `${stem}.svg`), `${stem} desktop diagram SVG`);
-  requireFile(
-    join(dist, "images", "writing", `${stem}-mobile.svg`),
-    `${stem} mobile diagram SVG`,
-  );
+for (const { stem } of [...newsletterWritingPost.diagrams, ...architectureWritingPost.diagrams]) {
+  for (const suffix of [".svg", "-dark.svg", "-mobile.svg", "-dark-mobile.svg"]) {
+    requireFile(
+      join(dist, "images", "writing", `${stem}${suffix}`),
+      `${stem}${suffix} writing diagram SVG`,
+    );
+  }
 }
 
 for (const removedArtifactPath of removedWritingPosts.flatMap((post) => [
@@ -707,6 +745,8 @@ if (existsSync(newsletterWritingPostPath)) {
   if (!newsletterMediaMatch || !newsletterHeroPattern.test(newsletterMediaMatch[0])) {
     failures.push('Newsletter announcement article is missing class="writing-article-media" with dark and light evening-notes WebP sources and eager JPEG fallback');
   }
+
+  checkWritingDiagramsHtml(article, newsletterWritingPost.diagrams, "Newsletter announcement article");
 }
 
 const newsletterWritingMarkdownPath = join(dist, newsletterWritingPost.markdownPath);
@@ -746,6 +786,8 @@ if (existsSync(newsletterWritingMarkdownPath)) {
       failures.push(`Newsletter announcement Markdown twin unexpectedly contains ${label}`);
     }
   }
+
+  checkWritingDiagramsMarkdown(markdown, newsletterWritingPost.diagrams, "Newsletter announcement Markdown twin");
 }
 
 const architectureWritingPostPath = join(dist, architectureWritingPost.path);
@@ -787,19 +829,7 @@ if (existsSync(architectureWritingPostPath)) {
     failures.push("Architecture field note article unexpectedly contains <astro-island");
   }
 
-  for (const { stem, alt, width, height } of architectureWritingPost.diagrams) {
-    const picturePattern = buildResponsivePicturePattern({
-      className: "writing-diagram",
-      dir: "/images/writing",
-      stem,
-      alt,
-      width,
-      height,
-    });
-    if (!picturePattern.test(article)) {
-      failures.push(`Architecture field note article is missing 4-way responsive <picture class="writing-diagram"> for ${stem}`);
-    }
-  }
+  checkWritingDiagramsHtml(article, architectureWritingPost.diagrams, "Architecture field note article");
 }
 
 const architectureWritingMarkdownPath = join(dist, architectureWritingPost.markdownPath);
@@ -810,12 +840,7 @@ if (existsSync(architectureWritingMarkdownPath)) {
     failures.push("Architecture field note Markdown twin unexpectedly contains raw <picture HTML");
   }
 
-  for (const { stem, alt } of architectureWritingPost.diagrams) {
-    const expectedMarkdownImage = `![${alt}](/images/writing/${stem}.svg)`;
-    if (!markdown.includes(expectedMarkdownImage)) {
-      failures.push(`Architecture field note Markdown twin is missing pure Markdown image: ${expectedMarkdownImage}`);
-    }
-  }
+  checkWritingDiagramsMarkdown(markdown, architectureWritingPost.diagrams, "Architecture field note Markdown twin");
 
   for (const url of architectureWritingPost.commitPinnedLinks) {
     if (!markdown.includes(url)) {

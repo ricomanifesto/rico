@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="764" viewBox="0 0 380 764" fill="none" role="img" aria-labelledby="m1-title m1-desc">
+  <title id="m1-title">Figure 1 · Five links, one source, and a useful reply</title>
+  <desc id="m1-desc">Stacked mobile editorial diagram showing how echoed headlines escalate from possible exploitation under investigation to active exploitation reported while collapsing back to one primary researcher post, while a buried rollback reply from practitioner threads is surfaced in Practitioner Pulse with community reporting labels, sandbox warnings for unvetted proof-of-concept repositories, tracked CVE catalog references from CISA KEV, ENISA EUVD, and FIRST EPSS, and linked 30-day coverage history that adds zero extra sources.</desc>
+
+  <!-- Bounded instrument plate frame -->
+  <rect x="1" y="1" width="378" height="762" rx="10" fill="#faf8f3" stroke="#d1c9bc" stroke-width="1.5" />
+
+  <!-- Top figure bar (42px) -->
+  <path d="M11 1 H369 Q379 1 379 11 V43 H1 V11 Q1 1 11 1 Z" fill="#f3efe5" />
+  <line x1="1" y1="43" x2="379" y2="43" stroke="#d1c9bc" stroke-width="1.2" />
+  <text x="14" y="26.5" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="-0.15" fill="#3c495b">Figure 1 · Five links, one source, and a useful reply</text>
+
+  <!-- PANEL 1: 1. FIVE FEEDS & DISCUSSIONS -->
+  <rect x="12" y="52" width="356" height="316" rx="8" fill="#f3efe5" stroke="#d1c9bc" stroke-width="1.3" />
+  <text x="20" y="75" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1a2637">1. Five Feeds &amp; Discussions</text>
+  <rect x="282" y="59" width="78" height="22" rx="11" fill="#e8eff7" stroke="#075caa" stroke-width="1.1" />
+  <text x="321" y="74.5" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="-0.3" fill="#075caa">5 -&gt; 1</text>
+  <line x1="20" y1="87" x2="360" y2="87" stroke="#d1c9bc" stroke-width="1" />
+
+  <!-- Upper Zone: Escalating echoed headlines collapsing to 1 primary post -->
+  <rect x="20" y="94" width="340" height="156" rx="7" fill="#efeae0" stroke="#d5cdbf" stroke-width="1.1" />
+
+  <rect x="26" y="100" width="254" height="24" rx="5" fill="#f7f4ec" stroke="#c5c0b4" stroke-width="1" />
+  <text x="33" y="116" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" letter-spacing="-0.25" fill="#546072">“Possible exploitation under investigation”</text>
+
+  <rect x="26" y="128" width="254" height="24" rx="5" fill="#f7f4ec" stroke="#c5c0b4" stroke-width="1" />
+  <text x="33" y="144" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#3c495b">“Likely exploitation warnings”</text>
+
+  <rect x="26" y="156" width="254" height="24" rx="5" fill="#f8f3ec" stroke="#cbbba8" stroke-width="1" />
+  <text x="33" y="172" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="500" fill="#4f3e34">“Ongoing exploitation reports”</text>
+
+  <rect x="26" y="184" width="254" height="24" rx="5" fill="#f8efe7" stroke="#c78a6b" stroke-width="1.2" stroke-dasharray="3 2" />
+  <text x="33" y="200" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#7c3624">“Active exploitation reported”</text>
+
+  <!-- Right-side echo collapse bracket into flat T-bar stop -->
+  <rect x="292" y="102" width="62" height="44" rx="5" fill="#f7f4ec" stroke="#b9b2a4" stroke-width="1.1" stroke-dasharray="3 2" />
+  <text x="323" y="120" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#3c495b">Echoes</text>
+  <text x="323" y="137" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#546072">0 extra</text>
+
+  <path d="M280 112 H286 M280 140 H286 M280 168 H286 M280 196 H286 M286 112 V196" stroke="#7d8c9e" stroke-width="1.3" stroke-linecap="round" />
+  <path d="M286 180 H317 Q323 180 323 174 V158" stroke="#3c5a78" stroke-width="1.8" />
+  <line x1="311" y1="158" x2="335" y2="158" stroke="#3c5a78" stroke-width="2.4" stroke-linecap="round" />
+
+  <!-- Origin strip -->
+  <rect x="26" y="216" width="328" height="26" rx="5" fill="#faf8f3" stroke="#075caa" stroke-width="1.2" />
+  <text x="190" y="233" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1a2637">Origin: Investigating possible exploitation</text>
+
+  <!-- Lower Row Left: Prior 30d with flat T-bar stop -->
+  <rect x="20" y="256" width="84" height="102" rx="7" fill="#efeae0" stroke="#d5cdbf" stroke-width="1.1" />
+  <rect x="25" y="264" width="74" height="44" rx="5" fill="#f7f4ec" stroke="#b9b2a4" stroke-width="1.1" stroke-dasharray="3 2" />
+  <text x="62" y="282" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#3c495b">Prior 30d</text>
+  <text x="62" y="299" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#546072">0 extra</text>
+  <path d="M62 346 V321" stroke="#3c5a78" stroke-width="1.8" />
+  <line x1="50" y1="321" x2="74" y2="321" stroke="#3c5a78" stroke-width="2.4" stroke-linecap="round" />
+
+  <!-- Lower Row Right: Buried rollback reply under two muted discussion cards -->
+  <rect x="110" y="256" width="250" height="102" rx="7" fill="#efeae0" stroke="#d5cdbf" stroke-width="1.1" />
+  <text x="120" y="272" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#546072">Practitioner threads</text>
+
+  <!-- Buried rollback card drawn FIRST -->
+  <rect x="132" y="308" width="222" height="44" rx="7" fill="#f7e3dc" />
+  <rect x="136" y="311" width="214" height="38" rx="5" fill="#fbeae4" stroke="#b55239" stroke-width="1.6" />
+  <text x="342" y="325" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#b55239">#47</text>
+  <text x="146" y="339" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#8f3923">Reply: “Rolled back on v4.2”</text>
+
+  <!-- Two muted discussion cards overlapping upper-left corner -->
+  <rect x="122" y="284" width="186" height="32" rx="5" fill="#e8e2d6" stroke="#c5bdb0" stroke-width="1" />
+  <rect x="118" y="279" width="186" height="32" rx="5" fill="#faf8f3" stroke="#bfb6a6" stroke-width="1.1" />
+  <text x="128" y="299" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#546072">Headline reposts &amp; replies</text>
+
+  <!-- Vertical transition arrow -->
+  <path d="M190 370 V381 M186 377.5 L190 381.5 L194 377.5" stroke="#b55239" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- PANEL 2: 2. ONE STORY IN EVENING EMAIL -->
+  <rect x="12" y="384" width="356" height="304" rx="8" fill="#f3efe5" stroke="#d1c9bc" stroke-width="1.3" />
+  <text x="20" y="407" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1a2637">2. One Story in Evening Email</text>
+  <rect x="284" y="391" width="76" height="22" rx="11" fill="#e8eff7" stroke="#075caa" stroke-width="1.1" />
+  <text x="322" y="406.5" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="-0.4" fill="#075caa">1 STORY</text>
+  <line x1="20" y1="418" x2="360" y2="418" stroke="#d1c9bc" stroke-width="1" />
+
+  <!-- Primary Source Card with anchored underline on "possible" -->
+  <rect x="20" y="425" width="340" height="58" rx="7" fill="#faf8f3" stroke="#9cb7d4" stroke-width="1.3" />
+  <text x="30" y="443" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="-0.3" fill="#075caa">1 PRIMARY SOURCE</text>
+  <rect x="246" y="430" width="104" height="19" rx="4" fill="#e8eff7" stroke="#9cb7d4" stroke-width="1" />
+  <text x="298" y="444" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="-0.55" fill="#075caa">OPEN QUESTION</text>
+
+  <text x="154" y="467" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#1a2637">“Investigating</text>
+  <text x="190" y="467" text-anchor="middle" font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', Palatino, serif" font-style="italic" font-size="14" font-weight="700" fill="#8f3923">possible</text>
+  <text x="225" y="467" text-anchor="start" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#1a2637">exploitation”</text>
+  <path d="M164 472.5 Q190 474.5 216 472" stroke="#b55239" stroke-width="1.8" stroke-linecap="round" fill="none" />
+
+  <!-- Editorial margin annotation with fine curved leader pointing to "possible" -->
+  <path d="M52 503 C36 501, 38 490, 108 490 C166 490, 189 489, 190 476" stroke="#b55239" stroke-width="1.25" stroke-linecap="round" fill="none" />
+  <path d="M186.5 480 L190 475.5 L193.5 480" stroke="#b55239" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+  <text x="56" y="507" font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', Palatino, serif" font-style="italic" font-size="12" fill="#8f3923">Found it. It was right where the researcher left it.</text>
+
+  <!-- Spotlighted Practitioner Pulse Card with warm terracotta halo -->
+  <rect x="16" y="517" width="348" height="112" rx="9" fill="#f7e3dc" />
+  <rect x="20" y="520" width="340" height="106" rx="7" fill="#fbeae4" stroke="#b55239" stroke-width="1.7" />
+  <text x="30" y="540" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#8f3923">Practitioner Pulse</text>
+  <rect x="208" y="526" width="142" height="20" rx="4" fill="#faf8f3" stroke="#b55239" stroke-width="1" />
+  <text x="279" y="540" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="-0.2" fill="#8f3923">Community reporting</text>
+
+  <rect x="28" y="550" width="324" height="24" rx="5" fill="#faf8f3" stroke="#c98b79" stroke-width="1.1" />
+  <text x="38" y="566.5" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#8f3923">Patch rollback caveat (v4.2) preserved</text>
+
+  <circle cx="35" cy="588" r="2.5" fill="#b55239" />
+  <text x="44" y="592" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#5e2a1b">Sigma / Nuclei rules &amp; mitigation limits</text>
+
+  <circle cx="35" cy="610" r="2.5" fill="#b55239" />
+  <text x="44" y="614" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#5e2a1b">Unvetted PoC</text>
+  <rect x="234" y="600" width="116" height="20" rx="4" fill="#faf8f3" stroke="#b55239" stroke-width="1" />
+  <text x="292" y="614" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="-0.2" fill="#8f3923">Sandbox warning</text>
+
+  <!-- Recessed CVE & 30-day footer strip -->
+  <rect x="20" y="634" width="340" height="46" rx="6" fill="#f7f4ec" stroke="#bfb6a6" stroke-width="1.1" />
+  <text x="190" y="650" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#3c495b">CISA KEV · ENISA EUVD · FIRST EPSS</text>
+  <line x1="20" y1="657" x2="360" y2="657" stroke="#d5cdbf" stroke-width="1" />
+  <line x1="36" y1="675" x2="36" y2="663" stroke="#3c5a78" stroke-width="1.8" />
+  <line x1="30" y1="663" x2="42" y2="663" stroke="#3c5a78" stroke-width="2.2" stroke-linecap="round" />
+  <text x="50" y="673" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#546072">30-day history linked · 0 extra sources</text>
+
+  <!-- Bottom publication invariant bar -->
+  <rect x="12" y="698" width="356" height="54" rx="8" fill="#f3efe5" stroke="#d1c9bc" stroke-width="1.2" />
+  <text x="190" y="719" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#1a2637">Each story appears once with caveats intact;</text>
+  <text x="190" y="738" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#075caa">if nothing new validates, no email goes out.</text>
+</svg>
