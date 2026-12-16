@@ -25,6 +25,10 @@ export const SENTRYSEARCH_EVALUATION_DIAGRAM_STEM = "sentrysearch-blocking-gate"
 export const SENTRYSEARCH_EVALUATION_DIAGRAM_SRC = "/images/projects/sentrysearch-blocking-gate.svg";
 export const SENTRYSEARCH_EVALUATION_DIAGRAM_ALT =
   "Blocking versus advisory check comparison for forensic artifacts: original 3 of 6 section kept with zero blocking failures versus rewritten 4 of 6 candidate rejected for introducing a blocking failure";
+export const SENTRYSEARCH_EVALUATION_CALIBRATION_DIAGRAM_STEM = "sentrysearch-judge-calibration";
+export const SENTRYSEARCH_EVALUATION_CALIBRATION_DIAGRAM_SRC = "/images/projects/sentrysearch-judge-calibration.svg";
+export const SENTRYSEARCH_EVALUATION_CALIBRATION_DIAGRAM_ALT =
+  "Evaluator and analyst calibration comparison: separate automated gate and analyst review streams exclude unreviewed reports and isolate false-pass reports cleared by the gate and flagged by an analyst";
 export const SENTRYSEARCH_EVIDENCE_REVISION = "c70749ffe7c1b8a38f890680187b8f3d9613f1b6";
 export const SENTRYSEARCH_EVIDENCE_SHORT_REVISION = SENTRYSEARCH_EVIDENCE_REVISION.slice(0, 8);
 export const SENTRYSEARCH_EVIDENCE_COMMIT_URL = `https://github.com/ricomanifesto/SentrySearch/commit/${SENTRYSEARCH_EVIDENCE_REVISION}`;
@@ -528,12 +532,25 @@ export function renderSentrySearchEvaluationMarkdown(): string {
   const openingLines = [SENTRYSEARCH_EVALUATION_LEAD, ...SENTRYSEARCH_EVALUATION_OPENING_PARAGRAPHS].flatMap(
     (paragraph) => [paragraph, ""],
   );
-  const narrativeLines = SENTRYSEARCH_EVALUATION_NARRATIVE_SECTIONS.flatMap((section, index) => [
-    `## ${section.heading}`,
-    "",
-    ...section.paragraphs.flatMap((paragraph) => [paragraph, ""]),
-    ...(index === 0 ? [`![${SENTRYSEARCH_EVALUATION_DIAGRAM_ALT}](${SENTRYSEARCH_EVALUATION_DIAGRAM_SRC})`, ""] : []),
+  const evaluationDiagrams = new Map<number, { readonly alt: string; readonly src: string }>([
+    [0, { alt: SENTRYSEARCH_EVALUATION_DIAGRAM_ALT, src: SENTRYSEARCH_EVALUATION_DIAGRAM_SRC }],
+    [
+      2,
+      {
+        alt: SENTRYSEARCH_EVALUATION_CALIBRATION_DIAGRAM_ALT,
+        src: SENTRYSEARCH_EVALUATION_CALIBRATION_DIAGRAM_SRC,
+      },
+    ],
   ]);
+  const narrativeLines = SENTRYSEARCH_EVALUATION_NARRATIVE_SECTIONS.flatMap((section, index) => {
+    const diagram = evaluationDiagrams.get(index);
+    return [
+      `## ${section.heading}`,
+      "",
+      ...section.paragraphs.flatMap((paragraph) => [paragraph, ""]),
+      ...(diagram ? [`![${diagram.alt}](${diagram.src})`, ""] : []),
+    ];
+  });
   const technicalLines = SENTRYSEARCH_EVALUATION_TECHNICAL_SECTIONS.flatMap((section) => [
     `### ${section.heading}`,
     "",

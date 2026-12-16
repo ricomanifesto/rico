@@ -1611,9 +1611,20 @@ test("serves the SentrySearch LLM evaluation case study as crawlable HTML", asyn
   expect(mainBox.x + mainBox.width).toBeLessThanOrEqual(390.5);
 });
 
-test("renders the SentrySearch LLM evaluation blocking-gate diagram, opening hook, mobile evidence links, and code chips", async ({ page, browser, baseURL }) => {
+test("renders the SentrySearch LLM evaluation diagrams, opening hook, mobile evidence links, and code chips", async ({ page, browser, baseURL }) => {
   const route = "/projects/sentrysearch/llm-evaluation/";
-  const stem = "sentrysearch-blocking-gate";
+  const diagramSpecs = [
+    {
+      stem: "sentrysearch-blocking-gate",
+      afterHeading: "Which checks did it fail?",
+      beforeHeading: "What I’ll let the model decide",
+    },
+    {
+      stem: "sentrysearch-judge-calibration",
+      afterHeading: "How do I know the evaluator is any good?",
+      beforeHeading: "How this is implemented in SentrySearch",
+    },
+  ];
 
   const measureContrast = async (locator) => locator.evaluate((element) => {
     const parseRgb = (color) => {
@@ -1674,18 +1685,21 @@ test("renders the SentrySearch LLM evaluation blocking-gate diagram, opening hoo
     expect(leadBox.y + leadBox.height).toBeLessThanOrEqual(viewport.height);
     expect(hookBox.y + hookBox.height).toBeLessThanOrEqual(viewport.height);
 
-    const whichChecksBox = await page
-      .getByRole("heading", { level: 2, name: "Which checks did it fail?" })
-      .boundingBox();
-    const diagramBox = await page.locator(".project-evaluation-diagram").boundingBox();
-    const modelDecidesBox = await page
-      .getByRole("heading", { level: 2, name: "What I’ll let the model decide" })
-      .boundingBox();
-    expect(whichChecksBox).not.toBeNull();
-    expect(diagramBox).not.toBeNull();
-    expect(modelDecidesBox).not.toBeNull();
-    expect(whichChecksBox.y + whichChecksBox.height).toBeLessThanOrEqual(diagramBox.y + 1);
-    expect(diagramBox.y + diagramBox.height).toBeLessThanOrEqual(modelDecidesBox.y + 1);
+    await expect(page.locator(".project-evaluation-diagram")).toHaveCount(2);
+    for (const [idx, spec] of diagramSpecs.entries()) {
+      const afterHeadingBox = await page
+        .getByRole("heading", { level: 2, name: spec.afterHeading })
+        .boundingBox();
+      const diagramBox = await page.locator(".project-evaluation-diagram").nth(idx).boundingBox();
+      const beforeHeadingBox = await page
+        .getByRole("heading", { level: 2, name: spec.beforeHeading })
+        .boundingBox();
+      expect(afterHeadingBox).not.toBeNull();
+      expect(diagramBox).not.toBeNull();
+      expect(beforeHeadingBox).not.toBeNull();
+      expect(afterHeadingBox.y + afterHeadingBox.height).toBeLessThanOrEqual(diagramBox.y + 1);
+      expect(diagramBox.y + diagramBox.height).toBeLessThanOrEqual(beforeHeadingBox.y + 1);
+    }
   }
 
   for (const { viewport, darkSuffix, lightSuffix, checkDetails } of [
@@ -1717,21 +1731,24 @@ test("renders the SentrySearch LLM evaluation blocking-gate diagram, opening hoo
     });
     await page.reload();
 
-    const diagram = page.locator(".project-detail-prose picture.project-evaluation-diagram");
-    await expect(diagram).toHaveCount(1);
-    const darkMobileSource = diagram.locator('source[data-theme-media="dark"][data-viewport-media="(max-width: 680px)"]');
-    const darkSource = diagram.locator('source[data-theme-media="dark"]:not([data-viewport-media])');
-    const mobileSource = diagram.locator('source:not([data-theme-media])[media="(max-width: 680px)"]');
-    const img = diagram.locator("img");
+    const diagrams = page.locator(".project-detail-prose picture.project-evaluation-diagram");
+    await expect(diagrams).toHaveCount(2);
+    for (const [idx, { stem }] of diagramSpecs.entries()) {
+      const diagram = diagrams.nth(idx);
+      const darkMobileSource = diagram.locator('source[data-theme-media="dark"][data-viewport-media="(max-width: 680px)"]');
+      const darkSource = diagram.locator('source[data-theme-media="dark"]:not([data-viewport-media])');
+      const mobileSource = diagram.locator('source:not([data-theme-media])[media="(max-width: 680px)"]');
+      const img = diagram.locator("img");
 
-    await expect(darkMobileSource).toHaveAttribute("srcset", `/images/projects/${stem}-dark-mobile.svg`);
-    await expect(darkSource).toHaveAttribute("srcset", `/images/projects/${stem}-dark.svg`);
-    await expect(mobileSource).toHaveAttribute("srcset", `/images/projects/${stem}-mobile.svg`);
-    await expect(img).toHaveAttribute("src", `/images/projects/${stem}.svg`);
-    await expect(img).toHaveAttribute("loading", "lazy");
-    await expect(img).toHaveAttribute("decoding", "async");
+      await expect(darkMobileSource).toHaveAttribute("srcset", `/images/projects/${stem}-dark-mobile.svg`);
+      await expect(darkSource).toHaveAttribute("srcset", `/images/projects/${stem}-dark.svg`);
+      await expect(mobileSource).toHaveAttribute("srcset", `/images/projects/${stem}-mobile.svg`);
+      await expect(img).toHaveAttribute("src", `/images/projects/${stem}.svg`);
+      await expect(img).toHaveAttribute("loading", "lazy");
+      await expect(img).toHaveAttribute("decoding", "async");
 
-    await expectDecodedSrc(img, new RegExp(`/images/projects/${stem}${darkSuffix.replace(".", "\\.")}$`));
+      await expectDecodedSrc(img, new RegExp(`/images/projects/${stem}${darkSuffix.replace(".", "\\.")}$`));
+    }
 
     const codeChip = page.locator(".project-detail-prose p:not(.project-evidence-vintage) code").first();
     if (checkDetails) {
@@ -1747,7 +1764,12 @@ test("renders the SentrySearch LLM evaluation blocking-gate diagram, opening hoo
 
     await page.locator("#theme-toggle").click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    await expectDecodedSrc(img, new RegExp(`/images/projects/${stem}${lightSuffix.replace(".", "\\.")}$`));
+    for (const [idx, { stem }] of diagramSpecs.entries()) {
+      await expectDecodedSrc(
+        diagrams.nth(idx).locator("img"),
+        new RegExp(`/images/projects/${stem}${lightSuffix.replace(".", "\\.")}$`),
+      );
+    }
 
     if (checkDetails) {
       const lightChipBg = await codeChip.evaluate((el) => getComputedStyle(el).backgroundColor);
@@ -1839,8 +1861,14 @@ test("renders the SentrySearch LLM evaluation blocking-gate diagram, opening hoo
       const noJsPage = await noJsContext.newPage();
       const response = await noJsPage.goto(route);
       expect(response?.status()).toBe(200);
-      const img = noJsPage.locator(".project-detail-prose picture.project-evaluation-diagram img");
-      await expectDecodedSrc(img, new RegExp(`/images/projects/${stem}${expectedSuffix.replace(".", "\\.")}$`));
+      const imgs = noJsPage.locator(".project-detail-prose picture.project-evaluation-diagram img");
+      await expect(imgs).toHaveCount(2);
+      for (const [idx, spec] of diagramSpecs.entries()) {
+        await expectDecodedSrc(
+          imgs.nth(idx),
+          new RegExp(`/images/projects/${spec.stem}${expectedSuffix.replace(".", "\\.")}$`),
+        );
+      }
       const noJsOverflow = await noJsPage.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );

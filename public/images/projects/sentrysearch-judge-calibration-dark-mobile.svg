@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="764" viewBox="0 0 380 764" fill="none" role="img" aria-labelledby="m2-title m2-desc">
+  <title id="m2-title">Evaluator-analyst calibration routing and 2x2 matrix</title>
+  <desc id="m2-desc">Stacked mobile diagram of SentrySearch evaluator-analyst calibration showing automated gate status (reviewable or needs_attention) and analyst review dispositions (accepted, needs_revision, rejected, or unreviewed) routed into a 2x2 matrix of true_pass, false_pass, false_flag, and true_flag, excluding unreviewed reports and flagging false_pass for first inspection.</desc>
+
+  <!-- Bounded instrument plate frame -->
+  <rect x="1" y="1" width="378" height="762" rx="10" fill="#181e26" stroke="#303741" stroke-width="1.5" />
+
+  <!-- Top figure bar (42px) -->
+  <path d="M11 1 H369 Q379 1 379 11 V43 H1 V11 Q1 1 11 1 Z" fill="#141921" />
+  <line x1="1" y1="43" x2="379" y2="43" stroke="#303741" stroke-width="1.2" />
+  <text x="12" y="26.5" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#8f99a6">FIGURE 2 · CALIBRATION</text>
+  <rect x="274" y="11" width="94" height="22" rx="11" fill="#181e26" stroke="#303741" stroke-width="1" />
+  <text x="321" y="26" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#f1eee7">2×2 MATRIX</text>
+
+  <!-- PANEL 1: 1. DUAL-STREAM ROUTING -->
+  <rect x="12" y="52" width="356" height="318" rx="8" fill="#1b222c" stroke="#323b48" stroke-width="1.3" />
+  <text x="20" y="75" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#f1eee7">1. Dual-Stream Routing</text>
+  <rect x="274" y="59" width="86" height="22" rx="11" fill="#162638" stroke="#5c97cf" stroke-width="1.1" />
+  <text x="317" y="74.5" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="-0.3" fill="#c0dbf2">SEPARATE</text>
+  <line x1="20" y1="88" x2="360" y2="88" stroke="#323b48" stroke-width="1" />
+
+  <!-- Top target outcome strip -->
+  <rect x="20" y="94" width="136" height="38" rx="6" fill="#162320" stroke="#355d50" stroke-width="1.2" />
+  <text x="88" y="110" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#98c4b4">Agreement</text>
+  <text x="88" y="126" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#84b5a3">Matched verdict</text>
+
+  <!-- Right focal target with terracotta halo -->
+  <rect x="164" y="91" width="200" height="44" rx="9" fill="#3a201d" />
+  <rect x="168" y="94" width="192" height="38" rx="6" fill="#2b1b1a" stroke="#c96b52" stroke-width="1.6" />
+  <text x="264" y="110" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#f0afa0">false_pass</text>
+  <text x="264" y="126" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#f5cdc3">Inspect First</text>
+
+  <!-- Upward output paths from confluence junction with crisp vertical arrowheads -->
+  <path d="M150 163 V152 Q150 147 144 147 H94 Q88 147 88 141 V135" stroke="#6aa58f" stroke-width="1.4" />
+  <path d="M84.5 139 L88 134.5 L91.5 139" stroke="#6aa58f" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+
+  <path d="M150 163 V152 Q150 147 156 147 H258 Q264 147 264 141 V135" stroke="#c96b52" stroke-width="1.9" />
+  <path d="M260 139.5 L264 134.5 L268 139.5" stroke="#c96b52" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Soft contoured grouping shrouds -->
+  <rect x="20" y="191" width="130" height="129" rx="8" fill="#161c25" stroke="#2b3441" stroke-width="1.1" />
+  <rect x="155" y="191" width="205" height="129" rx="8" fill="#161c25" stroke="#2b3441" stroke-width="1.1" />
+
+  <!-- Incoming orthogonal routing into tagged confluence junction -->
+  <path d="M85 198 V174 Q85 168 91 168 H96" stroke="#6c92b8" stroke-width="1.8" />
+  <path d="M222 208 V174 Q222 168 218 168 H216" stroke="#6c92b8" stroke-width="1.8" />
+
+  <!-- Tagged confluence junction: [GATE] • [REVIEW] -->
+  <path d="M96 161 Q96 157 100 157 H134 L142 168 L134 179 H100 Q96 179 96 175 Z" fill="#162638" stroke="#5c97cf" stroke-width="1.3" />
+  <text x="117" y="172" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="-0.3" fill="#c0dbf2">GATE</text>
+
+  <circle cx="150" cy="168" r="4" fill="#f1eee7" stroke="#181e26" stroke-width="1.4" />
+
+  <path d="M166 157 H212 Q216 157 216 161 V175 Q216 179 212 179 H166 L158 168 Z" fill="#1e2734" stroke="#6c92b8" stroke-width="1.3" />
+  <text x="190" y="172" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="-0.35" fill="#f1eee7">REVIEW</text>
+
+  <!-- Left Shroud interior: Automated Gate -->
+  <rect x="24" y="198" width="122" height="51" rx="6" fill="#1e2632" stroke="#425166" stroke-width="1.2" />
+  <text x="85" y="214" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#f1eee7">Gate Status</text>
+  <text x="85" y="229" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="-0.35" fill="#8db7df">reviewable</text>
+  <text x="85" y="244" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="600" letter-spacing="-0.55" fill="#95a0ae">needs_attention</text>
+
+  <line x1="85" y1="261" x2="85" y2="249" stroke="#6c92b8" stroke-width="1.6" />
+
+  <!-- 3-deep stacked rounded card deck (DET + LLM) -->
+  <rect x="29" y="265" width="114" height="46" rx="6" fill="#121820" stroke="#2a3340" stroke-width="1" />
+  <rect x="27" y="263" width="114" height="46" rx="6" fill="#18202b" stroke="#313c4b" stroke-width="1" />
+  <rect x="25" y="261" width="114" height="46" rx="6" fill="#1e2632" stroke="#425166" stroke-width="1.2" />
+  <text x="82" y="280" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="-0.3" fill="#f1eee7">DET + LLM</text>
+  <text x="82" y="298" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#95a0ae">4 cross-checks</text>
+
+  <!-- Right Shroud interior: Analyst Review -->
+  <!-- Branch B (Reviewed stacked deck) -->
+  <rect x="164" y="212" width="106" height="90" rx="6" fill="#121820" stroke="#2a3340" stroke-width="1" />
+  <rect x="162" y="210" width="106" height="90" rx="6" fill="#18202b" stroke="#313c4b" stroke-width="1" />
+  <rect x="160" y="208" width="106" height="90" rx="6" fill="#1e2632" stroke="#425166" stroke-width="1.2" />
+  <text x="213" y="228" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#f1eee7">Reviewed</text>
+  <text x="213" y="248" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="-0.3" fill="#98c4b4">accepted</text>
+  <text x="213" y="268" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="-0.55" fill="#f0afa0">needs_revision</text>
+  <text x="213" y="287" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="-0.3" fill="#f0afa0">/ rejected</text>
+
+  <!-- Branch A (Inhibited unreviewed + flat T-bar stop) -->
+  <rect x="275" y="208" width="80" height="54" rx="6" fill="#141a22" stroke="#3a4554" stroke-width="1.1" stroke-dasharray="3 2" />
+  <text x="315" y="230" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="-0.65" fill="#bac2cc">unreviewed</text>
+  <text x="315" y="250" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#95a0ae">Excluded</text>
+
+  <!-- Flat T-bar inhibitory stop -->
+  <path d="M315 328 V274" stroke="#6c92b8" stroke-width="1.9" />
+  <line x1="303" y1="274" x2="327" y2="274" stroke="#6c92b8" stroke-width="2.4" stroke-linecap="round" />
+
+  <!-- Grounded risers from bottom strip -->
+  <line x1="85" y1="328" x2="85" y2="311" stroke="#536378" stroke-width="1.5" />
+  <line x1="213" y1="328" x2="213" y2="302" stroke="#6c92b8" stroke-width="1.8" />
+
+  <!-- Grounded bottom record strip -->
+  <rect x="20" y="328" width="340" height="32" rx="6" fill="#161c25" stroke="#36404f" stroke-width="1.2" />
+  <path d="M152 328 H354 Q360 328 360 334 V354 Q360 360 354 360 H152 Z" fill="#162638" stroke="#47739e" stroke-width="1.1" />
+  <line x1="152" y1="328" x2="152" y2="360" stroke="#47739e" stroke-width="1.2" />
+  <text x="86" y="348" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#bac2cc">Automated Checks</text>
+  <text x="256" y="348" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#c0dbf2">Analyst Review</text>
+
+  <!-- Transition arrow -->
+  <path d="M190 372 V382 M186 378.5 L190 382.5 L194 378.5" stroke="#c96b52" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- PANEL 2: 2. 2×2 CALIBRATION MATRIX -->
+  <rect x="12" y="386" width="356" height="300" rx="8" fill="#1b222c" stroke="#323b48" stroke-width="1.3" />
+  <text x="20" y="409" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#f1eee7">2. 2×2 Calibration Matrix</text>
+  <rect x="278" y="393" width="82" height="22" rx="11" fill="#162638" stroke="#5c97cf" stroke-width="1.1" />
+  <text x="319" y="408.5" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="-0.45" fill="#c0dbf2">4 BUCKETS</text>
+  <line x1="20" y1="420" x2="360" y2="420" stroke="#323b48" stroke-width="1" />
+
+  <!-- Column headers -->
+  <rect x="20" y="427" width="140" height="22" rx="5" fill="#161c25" stroke="#355d50" stroke-width="1" />
+  <text x="90" y="442.5" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#98c4b4">accepted</text>
+  <rect x="168" y="427" width="192" height="22" rx="5" fill="#161c25" stroke="#7d483b" stroke-width="1" />
+  <text x="264" y="442.5" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="-0.55" fill="#f0afa0">needs_revision / rejected</text>
+
+  <!-- Row 1: reviewable -->
+  <text x="20" y="465" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#8f99a6">GATE: <tspan font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#8db7df">reviewable</tspan></text>
+
+  <!-- Cell (1,1): true_pass -->
+  <rect x="20" y="472" width="140" height="72" rx="6" fill="#162320" stroke="#355d50" stroke-width="1.2" />
+  <text x="29" y="493" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="-0.2" fill="#98c4b4">true_pass</text>
+  <rect x="102" y="479" width="51" height="20" rx="4" fill="#181e26" stroke="#355d50" stroke-width="1" />
+  <text x="127.5" y="493.5" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="-0.4" fill="#98c4b4">AGREE</text>
+  <text x="29" y="514" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#c7e4d9">Cleared &amp; accepted</text>
+  <text x="29" y="533" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#95a0ae">Agreement</text>
+
+  <!-- Cell (1,2): false_pass (elevated focal terracotta with halo) -->
+  <rect x="164" y="468" width="200" height="80" rx="9" fill="#3a201d" />
+  <rect x="168" y="472" width="192" height="72" rx="6" fill="#2b1b1a" stroke="#c96b52" stroke-width="1.7" />
+  <text x="178" y="493" font-family="Menlo, Consolas, monospace" font-size="12.5" font-weight="700" fill="#f0afa0">false_pass</text>
+  <rect x="284" y="479" width="68" height="20" rx="4" fill="#181e26" stroke="#c96b52" stroke-width="1.1" />
+  <text x="318" y="493.5" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="-0.4" fill="#f5cdc3">INSPECT</text>
+  <text x="178" y="514" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#f5cdc3">Cleared, then flagged</text>
+  <text x="178" y="533" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#f0afa0">Inspect these first</text>
+
+  <!-- Row 2: needs_attention -->
+  <text x="20" y="564" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#8f99a6">GATE: <tspan font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#c5ced9">needs_attention</tspan></text>
+
+  <!-- Cell (2,1): false_flag -->
+  <rect x="20" y="571" width="140" height="68" rx="6" fill="#161c25" stroke="#2b3441" stroke-width="1.1" stroke-dasharray="3 2" />
+  <text x="30" y="592" font-family="Menlo, Consolas, monospace" font-size="12.5" font-weight="700" fill="#95a0ae">false_flag</text>
+  <text x="30" y="611" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#95a0ae">Flagged, then</text>
+  <text x="30" y="628" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#95a0ae">accepted</text>
+
+  <!-- Cell (2,2): true_flag -->
+  <rect x="168" y="571" width="192" height="68" rx="6" fill="#162320" stroke="#355d50" stroke-width="1.2" />
+  <text x="178" y="592" font-family="Menlo, Consolas, monospace" font-size="12.5" font-weight="700" fill="#98c4b4">true_flag</text>
+  <rect x="298" y="578" width="54" height="20" rx="4" fill="#181e26" stroke="#355d50" stroke-width="1" />
+  <text x="325" y="592.5" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="-0.35" fill="#98c4b4">AGREE</text>
+  <text x="178" y="612" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#c7e4d9">Flagged &amp; revised</text>
+  <text x="178" y="629" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#95a0ae">Counts in agreement</text>
+
+  <!-- Bottom dashed exclusion strip with mini T-bar -->
+  <rect x="20" y="647" width="340" height="30" rx="5" fill="#141a22" stroke="#3a4554" stroke-width="1.1" stroke-dasharray="3 2" />
+  <line x1="36" y1="668" x2="36" y2="656" stroke="#6c92b8" stroke-width="1.8" />
+  <line x1="30" y1="656" x2="42" y2="656" stroke="#6c92b8" stroke-width="2.2" stroke-linecap="round" />
+  <text x="50" y="666.5" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="600" letter-spacing="-0.3" fill="#bac2cc">unreviewed · excluded from rates</text>
+
+  <!-- Bottom calibration invariant bar -->
+  <rect x="12" y="698" width="356" height="54" rx="8" fill="#141921" stroke="#303741" stroke-width="1.2" />
+  <text x="190" y="719" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#f1eee7">Exclude unreviewed reports from rates;</text>
+  <text x="190" y="738" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#f0afa0">inspect false_pass findings first.</text>
+</svg>

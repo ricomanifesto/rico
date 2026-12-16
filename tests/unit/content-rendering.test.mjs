@@ -280,7 +280,8 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(evaluationMd.includes("## Which checks did it fail?"));
       assert.ok(evaluationMd.includes("## What I’ll let the model decide"));
       assert.ok(evaluationMd.includes("## How do I know the evaluator is any good?"));
-      assert.ok(evaluationMd.includes("I’d want to know what we missed.\n\n## How this is implemented in SentrySearch"));
+      assert.ok(evaluationMd.includes("I’d want to know what we missed."));
+      assert.ok(evaluationMd.includes("## How this is implemented in SentrySearch"));
       assert.ok(evaluationMd.includes("### The evaluation contract"));
       assert.ok(evaluationMd.includes("### Bounded parallel validation"));
       assert.ok(evaluationMd.includes("### Calibration and regression checks"));
@@ -310,9 +311,31 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(evaluationMd.includes("src/core/parallel_section_validator.py#L36-L138"));
       assert.ok(evaluationMd.includes("src/core/eval_calibration.py#L52-L158"));
       assert.ok(evaluationMd.includes("src/core/markdown_generator.py#L60-L224"));
-      assert.ok(evaluationMd.includes(
-        "![Blocking versus advisory check comparison for forensic artifacts: original 3 of 6 section kept with zero blocking failures versus rewritten 4 of 6 candidate rejected for introducing a blocking failure](/images/projects/sentrysearch-blocking-gate.svg)",
-      ));
+      const evaluationDiagrams = [
+        {
+          stem: "sentrysearch-blocking-gate",
+          alt: "Blocking versus advisory check comparison for forensic artifacts: original 3 of 6 section kept with zero blocking failures versus rewritten 4 of 6 candidate rejected for introducing a blocking failure",
+        },
+        {
+          stem: "sentrysearch-judge-calibration",
+          alt: "Evaluator and analyst calibration comparison: separate automated gate and analyst review streams exclude unreviewed reports and isolate false-pass reports cleared by the gate and flagged by an analyst",
+        },
+      ];
+      const buildEvaluationDiagramPattern = (stem, alt) => {
+        const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const escapedStem = escape(stem);
+        return new RegExp(
+          `<picture class="writing-diagram project-evaluation-diagram">\\s*`
+          + `<source(?=[^>]*data-theme-media="dark")(?=[^>]*data-viewport-media="\\(max-width: 680px\\)")(?=[^>]*media="\\(max-width: 680px\\) and \\(prefers-color-scheme: dark\\)")(?=[^>]*srcset="/images/projects/${escapedStem}-dark-mobile\\.svg")[^>]*>\\s*`
+          + `<source(?=[^>]*data-theme-media="dark")(?=[^>]*media="\\(prefers-color-scheme: dark\\)")(?=[^>]*srcset="/images/projects/${escapedStem}-dark\\.svg")[^>]*>\\s*`
+          + `<source(?=[^>]*media="\\(max-width: 680px\\)")(?=[^>]*srcset="/images/projects/${escapedStem}-mobile\\.svg")[^>]*>\\s*`
+          + `<img(?=[^>]*src="/images/projects/${escapedStem}\\.svg")(?=[^>]*alt="${escape(alt)}")(?=[^>]*width="920")(?=[^>]*height="536")(?=[^>]*loading="lazy")(?=[^>]*decoding="async")[^>]*>\\s*`
+          + `</picture>`,
+        );
+      };
+      for (const { stem, alt } of evaluationDiagrams) {
+        assert.ok(evaluationMd.includes(`![${alt}](/images/projects/${stem}.svg)`));
+      }
       assert.ok(!evaluationMd.includes("<picture"));
       assertAppearsBefore(
         evaluationMd,
@@ -325,6 +348,18 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
         "/images/projects/sentrysearch-blocking-gate.svg",
         "## What I’ll let the model decide",
         "Blocking-gate diagram must appear before the model boundary section in Markdown",
+      );
+      assertAppearsBefore(
+        evaluationMd,
+        "I’d want to know what we missed.",
+        "/images/projects/sentrysearch-judge-calibration.svg",
+        "Calibration diagram must appear after the evaluator quality section in Markdown",
+      );
+      assertAppearsBefore(
+        evaluationMd,
+        "/images/projects/sentrysearch-judge-calibration.svg",
+        "## How this is implemented in SentrySearch",
+        "Calibration diagram must appear before the technical implementation section in Markdown",
       );
       assertAppearsBefore(
         evaluationMd,
@@ -359,10 +394,9 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
         '<meta name="twitter:image" content="https://ricomanifesto.com/images/projects/sentrysearch-llm-evaluation-og.png">',
       ));
       assert.ok(!evaluationHtml.includes("<astro-island"));
-      assert.match(
-        evaluationHtml,
-        /<picture class="writing-diagram project-evaluation-diagram">\s*<source(?=[^>]*data-theme-media="dark")(?=[^>]*data-viewport-media="\(max-width: 680px\)")(?=[^>]*media="\(max-width: 680px\) and \(prefers-color-scheme: dark\)")(?=[^>]*srcset="\/images\/projects\/sentrysearch-blocking-gate-dark-mobile\.svg")[^>]*>\s*<source(?=[^>]*data-theme-media="dark")(?=[^>]*media="\(prefers-color-scheme: dark\)")(?=[^>]*srcset="\/images\/projects\/sentrysearch-blocking-gate-dark\.svg")[^>]*>\s*<source(?=[^>]*media="\(max-width: 680px\)")(?=[^>]*srcset="\/images\/projects\/sentrysearch-blocking-gate-mobile\.svg")[^>]*>\s*<img(?=[^>]*src="\/images\/projects\/sentrysearch-blocking-gate\.svg")(?=[^>]*alt="Blocking versus advisory check comparison for forensic artifacts: original 3 of 6 section kept with zero blocking failures versus rewritten 4 of 6 candidate rejected for introducing a blocking failure")(?=[^>]*width="920")(?=[^>]*height="536")(?=[^>]*loading="lazy")(?=[^>]*decoding="async")[^>]*>\s*<\/picture>/,
-      );
+      for (const { stem, alt } of evaluationDiagrams) {
+        assert.match(evaluationHtml, buildEvaluationDiagramPattern(stem, alt));
+      }
       assertAppearsBefore(
         evaluationHtml,
         "That’s why SentrySearch keeps the original.",
@@ -374,6 +408,18 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
         "/images/projects/sentrysearch-blocking-gate.svg",
         "<h2>What I’ll let the model decide</h2>",
         "Blocking-gate diagram must appear before the model boundary section in HTML",
+      );
+      assertAppearsBefore(
+        evaluationHtml,
+        "I’d want to know what we missed.",
+        "/images/projects/sentrysearch-judge-calibration.svg",
+        "Calibration diagram must appear after the evaluator quality section in HTML",
+      );
+      assertAppearsBefore(
+        evaluationHtml,
+        "/images/projects/sentrysearch-judge-calibration.svg",
+        "<h2>How this is implemented in SentrySearch</h2>",
+        "Calibration diagram must appear before the technical implementation section in HTML",
       );
       assert.ok(evaluationHtml.includes(
         '<p class="project-detail-description">There’s a test in SentrySearch where the section on forensic artifacts passes three out of six checks.</p>',

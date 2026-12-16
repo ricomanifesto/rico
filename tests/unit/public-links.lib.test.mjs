@@ -88,5 +88,8 @@ test("project exports keep repository evidence without a demo and link both side
   assert.doesNotMatch(markdown, /Live demo:|llm-evaluation\.md/);
   assert.doesNotMatch(renderLlmsTxt([example], []), /Live:|Sample:|Test:/);
   assert.ok(renderProjectMarkdown(search).includes("/projects/sentrysearch/llm-evaluation.md)"));
-  assert.ok(renderSentrySearchEvaluationMarkdown().includes("/projects/sentrysearch.md)"));
+  const evaluationMarkdown = renderSentrySearchEvaluationMarkdown();
+  assert.ok(evaluationMarkdown.includes("/projects/sentrysearch.md)"));
+  assert.ok(evaluationMarkdown.includes("/images/projects/sentrysearch-blocking-gate.svg)"));
+  assert.ok(evaluationMarkdown.includes("/images/projects/sentrysearch-judge-calibration.svg)"));
 });

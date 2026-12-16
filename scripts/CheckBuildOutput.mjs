@@ -180,6 +180,18 @@ function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+function buildResponsivePicturePattern({ className, dir, stem, alt, width, height }) {
+  const escapedStem = escapeRegExp(stem);
+  return new RegExp(
+    `<picture class="${escapeRegExp(className)}">\\s*`
+    + `<source(?=[^>]*data-theme-media="dark")(?=[^>]*data-viewport-media="\\(max-width: 680px\\)")(?=[^>]*media="\\(max-width: 680px\\) and \\(prefers-color-scheme: dark\\)")(?=[^>]*srcset="${escapeRegExp(dir)}/${escapedStem}-dark-mobile\\.svg")[^>]*>\\s*`
+    + `<source(?=[^>]*data-theme-media="dark")(?=[^>]*media="\\(prefers-color-scheme: dark\\)")(?=[^>]*srcset="${escapeRegExp(dir)}/${escapedStem}-dark\\.svg")[^>]*>\\s*`
+    + `<source(?=[^>]*media="\\(max-width: 680px\\)")(?=[^>]*srcset="${escapeRegExp(dir)}/${escapedStem}-mobile\\.svg")[^>]*>\\s*`
+    + `<img(?=[^>]*src="${escapeRegExp(dir)}/${escapedStem}\\.svg")(?=[^>]*alt="${escapeRegExp(alt)}")(?=[^>]*width="${width}")(?=[^>]*height="${height}")(?=[^>]*loading="lazy")(?=[^>]*decoding="async")[^>]*>\\s*`
+    + `</picture>`,
+  );
+}
+
 function visibleText(html) {
   return html
     .replace(/<!--[\s\S]*?-->/g, "")
@@ -776,15 +788,14 @@ if (existsSync(architectureWritingPostPath)) {
   }
 
   for (const { stem, alt, width, height } of architectureWritingPost.diagrams) {
-    const escapedStem = escapeRegExp(stem);
-    const picturePattern = new RegExp(
-      `<picture class="writing-diagram">\\s*`
-      + `<source(?=[^>]*data-theme-media="dark")(?=[^>]*data-viewport-media="\\(max-width: 680px\\)")(?=[^>]*media="\\(max-width: 680px\\) and \\(prefers-color-scheme: dark\\)")(?=[^>]*srcset="/images/writing/${escapedStem}-dark-mobile\\.svg")[^>]*>\\s*`
-      + `<source(?=[^>]*data-theme-media="dark")(?=[^>]*media="\\(prefers-color-scheme: dark\\)")(?=[^>]*srcset="/images/writing/${escapedStem}-dark\\.svg")[^>]*>\\s*`
-      + `<source(?=[^>]*media="\\(max-width: 680px\\)")(?=[^>]*srcset="/images/writing/${escapedStem}-mobile\\.svg")[^>]*>\\s*`
-      + `<img(?=[^>]*src="/images/writing/${escapedStem}\\.svg")(?=[^>]*alt="${escapeRegExp(alt)}")(?=[^>]*width="${width}")(?=[^>]*height="${height}")(?=[^>]*loading="lazy")(?=[^>]*decoding="async")[^>]*>\\s*`
-      + `</picture>`,
-    );
+    const picturePattern = buildResponsivePicturePattern({
+      className: "writing-diagram",
+      dir: "/images/writing",
+      stem,
+      alt,
+      width,
+      height,
+    });
     if (!picturePattern.test(article)) {
       failures.push(`Architecture field note article is missing 4-way responsive <picture class="writing-diagram"> for ${stem}`);
     }
@@ -1060,9 +1071,27 @@ if (existsSync(caseStudyPath)) {
     failures.push("SentrySearch case study must not ship <astro-island> client hydration");
   }
 
-  const evaluationDiagramPattern = /<picture class="writing-diagram project-evaluation-diagram">\s*<source(?=[^>]*data-theme-media="dark")(?=[^>]*data-viewport-media="\(max-width: 680px\)")(?=[^>]*media="\(max-width: 680px\) and \(prefers-color-scheme: dark\)")(?=[^>]*srcset="\/images\/projects\/sentrysearch-blocking-gate-dark-mobile\.svg")[^>]*>\s*<source(?=[^>]*data-theme-media="dark")(?=[^>]*media="\(prefers-color-scheme: dark\)")(?=[^>]*srcset="\/images\/projects\/sentrysearch-blocking-gate-dark\.svg")[^>]*>\s*<source(?=[^>]*media="\(max-width: 680px\)")(?=[^>]*srcset="\/images\/projects\/sentrysearch-blocking-gate-mobile\.svg")[^>]*>\s*<img(?=[^>]*src="\/images\/projects\/sentrysearch-blocking-gate\.svg")(?=[^>]*alt="Blocking versus advisory check comparison for forensic artifacts: original 3 of 6 section kept with zero blocking failures versus rewritten 4 of 6 candidate rejected for introducing a blocking failure")(?=[^>]*width="920")(?=[^>]*height="536")(?=[^>]*loading="lazy")(?=[^>]*decoding="async")[^>]*>\s*<\/picture>/;
-  if (!evaluationDiagramPattern.test(caseStudy)) {
-    failures.push('SentrySearch case study is missing 4-way <picture class="writing-diagram project-evaluation-diagram"> markup');
+  for (const { stem, alt } of [
+    {
+      stem: "sentrysearch-blocking-gate",
+      alt: "Blocking versus advisory check comparison for forensic artifacts: original 3 of 6 section kept with zero blocking failures versus rewritten 4 of 6 candidate rejected for introducing a blocking failure",
+    },
+    {
+      stem: "sentrysearch-judge-calibration",
+      alt: "Evaluator and analyst calibration comparison: separate automated gate and analyst review streams exclude unreviewed reports and isolate false-pass reports cleared by the gate and flagged by an analyst",
+    },
+  ]) {
+    const evaluationDiagramPattern = buildResponsivePicturePattern({
+      className: "writing-diagram project-evaluation-diagram",
+      dir: "/images/projects",
+      stem,
+      alt,
+      width: 920,
+      height: 536,
+    });
+    if (!evaluationDiagramPattern.test(caseStudy)) {
+      failures.push(`SentrySearch case study is missing 4-way <picture class="writing-diagram project-evaluation-diagram"> markup for ${stem}`);
+    }
   }
 
   for (const evidenceUrl of sentrySearchCaseStudy.evidenceUrls) {
@@ -1093,6 +1122,7 @@ if (existsSync(caseStudyMarkdownPath)) {
     ["blocking-gate diagram image", "![Blocking versus advisory check comparison for forensic artifacts: original 3 of 6 section kept with zero blocking failures versus rewritten 4 of 6 candidate rejected for introducing a blocking failure](/images/projects/sentrysearch-blocking-gate.svg)"],
     ["narrative model boundary heading", "## What I’ll let the model decide"],
     ["narrative evaluator quality heading", "## How do I know the evaluator is any good?"],
+    ["calibration diagram image", "![Evaluator and analyst calibration comparison: separate automated gate and analyst review streams exclude unreviewed reports and isolate false-pass reports cleared by the gate and flagged by an analyst](/images/projects/sentrysearch-judge-calibration.svg)"],
     ["technical implementation heading", "## How this is implemented in SentrySearch"],
     ["evaluation contract subheading", "### The evaluation contract"],
     ["bounded parallel subheading", "### Bounded parallel validation"],

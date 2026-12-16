@@ -251,6 +251,10 @@ const requiredEditorialDiagrams = [
   { src: "images/projects/sentrysearch-blocking-gate-dark.svg", width: 920, height: 536, theme: "dark", mobile: false, minFontSize: 11 },
   { src: "images/projects/sentrysearch-blocking-gate-mobile.svg", width: 380, height: 764, theme: "light", mobile: true, minFontSize: 12 },
   { src: "images/projects/sentrysearch-blocking-gate-dark-mobile.svg", width: 380, height: 764, theme: "dark", mobile: true, minFontSize: 12 },
+  { src: "images/projects/sentrysearch-judge-calibration.svg", width: 920, height: 536, theme: "light", mobile: false, minFontSize: 11 },
+  { src: "images/projects/sentrysearch-judge-calibration-dark.svg", width: 920, height: 536, theme: "dark", mobile: false, minFontSize: 11 },
+  { src: "images/projects/sentrysearch-judge-calibration-mobile.svg", width: 380, height: 764, theme: "light", mobile: true, minFontSize: 12 },
+  { src: "images/projects/sentrysearch-judge-calibration-dark-mobile.svg", width: 380, height: 764, theme: "dark", mobile: true, minFontSize: 12 },
 ];
 
 const projectIllustrationAssets = [
@@ -408,6 +412,44 @@ for (const diagram of requiredEditorialDiagrams) {
           failures.push(`${diagram.src}: expected desktop transition cue "${transitionCue}"`);
         }
       }
+    }
+  }
+
+  if (diagram.src.startsWith("images/projects/sentrysearch-judge-calibration")) {
+    const canonicalCalibrationTokens = [
+      "reviewable",
+      "needs_attention",
+      "accepted",
+      "unreviewed",
+      "true_pass",
+      "false_pass",
+      "false_flag",
+      "true_flag",
+      "needs_revision",
+      "rejected",
+    ];
+    for (const token of canonicalCalibrationTokens) {
+      if (!diagramSource.includes(token)) {
+        failures.push(`${diagram.src}: expected canonical calibration token "${token}"`);
+      }
+    }
+    for (const portTag of [">GATE<", ">REVIEW<"]) {
+      if (!diagramSource.includes(portTag)) {
+        failures.push(`${diagram.src}: expected directional port tag "${portTag.slice(1, -1)}"`);
+      }
+    }
+    if (!diagram.mobile) {
+      for (const desktopToken of ["build_judge_calibration", "false_pass_rate", "agreement_rate"]) {
+        if (!diagramSource.includes(desktopToken)) {
+          failures.push(`${diagram.src}: expected desktop calibration token "${desktopToken}"`);
+        }
+      }
+    }
+    if (/\u2014|&mdash;|&#8212;|&#x2014;/i.test(diagramSource)) {
+      failures.push(`${diagram.src}: excludes forbidden em-dash punctuation`);
+    }
+    if (/\b\d+(?:\.\d+)?%/.test(diagramSource)) {
+      failures.push(`${diagram.src}: excludes fabricated percentage metric`);
     }
   }
 }
