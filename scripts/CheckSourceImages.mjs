@@ -439,9 +439,23 @@ for (const diagram of requiredEditorialDiagrams) {
       }
     }
     if (!diagram.mobile) {
-      for (const desktopToken of ["build_judge_calibration", "false_pass_rate", "agreement_rate"]) {
+      for (const desktopToken of [
+        "build_judge_calibration",
+        "false_pass_rate",
+        "agreement_rate",
+        "uncalibrated_evaluated_count",
+        "false_pass_rate =",
+        "false_pass / calibrated_count",
+        "agreement_rate =",
+      ]) {
         if (!diagramSource.includes(desktopToken)) {
           failures.push(`${diagram.src}: expected desktop calibration token "${desktopToken}"`);
+        }
+      }
+    } else {
+      for (const mobileToken of ["false_pass_rate", "agreement_rate"]) {
+        if (!diagramSource.includes(mobileToken)) {
+          failures.push(`${diagram.src}: expected mobile calibration token "${mobileToken}"`);
         }
       }
     }
