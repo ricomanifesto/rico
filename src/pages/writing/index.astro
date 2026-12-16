@@ -1,16 +1,14 @@
 ---
-import { getCollection } from "astro:content";
 import { ArrowRight, Mail, Rss } from "lucide-react";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import SkipLink from "@/components/SkipLink";
 import WritingBreadcrumbs from "@/components/WritingBreadcrumbs.astro";
+import { getWritingIndex } from "@/content/writingIndex";
 import SiteLayout from "@/layouts/SiteLayout.astro";
-import { formatPublishedDate, getReadingMinutes } from "@/lib/writing";
 import { breadcrumbStructuredData } from "@/lib/breadcrumbs";
 
-const posts = (await getCollection("writing", ({ data }) => !data.draft))
-  .sort((left, right) => right.data.publishedAt.valueOf() - left.data.publishedAt.valueOf());
+const posts = await getWritingIndex();
 const breadcrumbs = [
   { name: "Home", path: "/" },
   { name: "Writing", path: "/writing/" },
@@ -28,10 +26,10 @@ const structuredData = {
       author: { "@id": "https://ricomanifesto.com/#michael-rico" },
       mainEntity: {
         "@type": "ItemList",
-        itemListElement: posts.map((post, index) => ({
+        itemListElement: posts.map(({ summary }, index) => ({
           "@type": "ListItem",
           position: index + 1,
-          url: `https://ricomanifesto.com/writing/${post.id}/`,
+          url: `https://ricomanifesto.com${summary.href}`,
         })),
       },
     },
@@ -75,29 +73,28 @@ const structuredData = {
         data-contract="Writing.ArticleIndex.v1"
       >
         <h2 id="writing-archive-heading" class="sr-only">Writing archive</h2>
-        {posts.map((post) => {
-          const publishedAt = post.data.publishedAt.toISOString().slice(0, 10);
-          const readingMinutes = getReadingMinutes(post.body ?? "");
-
-          return (
-            <article class="writing-archive-item">
-              <div class="writing-archive-meta">
-                <time datetime={publishedAt}>{formatPublishedDate(post.data.publishedAt)}</time>
-                <span aria-hidden="true">·</span>
-                <span>{readingMinutes} min read</span>
-              </div>
-              <h2><a href={`/writing/${post.id}/`}>{post.data.title}</a></h2>
-              <p>{post.data.description}</p>
-              <ul class="writing-topic-list" aria-label="Topics">
-                {post.data.topics.map((topic) => <li>{topic}</li>)}
-              </ul>
-              <a href={`/writing/${post.id}/`} class="writing-read-link" aria-label={`Read ${post.data.title}`}>
-                Read the article
-                <ArrowRight aria-hidden="true" focusable="false" size={17} />
-              </a>
-            </article>
-          );
-        })}
+        {posts.map(({ summary, topics }) => (
+          <article class="writing-archive-item">
+            <div class="writing-archive-meta">
+              {summary.publishedAt ? (
+                <time datetime={summary.publishedAt}>{summary.publishedLabel}</time>
+              ) : (
+                <span>{summary.publishedLabel}</span>
+              )}
+              <span aria-hidden="true">·</span>
+              <span>{summary.readingMinutes} min read</span>
+            </div>
+            <h2><a href={summary.href}>{summary.title}</a></h2>
+            <p>{summary.description}</p>
+            <ul class="writing-topic-list" aria-label="Topics">
+              {topics.map((topic) => <li>{topic}</li>)}
+            </ul>
+            <a href={summary.href} class="writing-read-link" aria-label={`Read ${summary.title}`}>
+              Read the article
+              <ArrowRight aria-hidden="true" focusable="false" size={17} />
+            </a>
+          </article>
+        ))}
       </section>
     </main>
     <Footer />

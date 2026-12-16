@@ -773,6 +773,47 @@ test("moves focus to main content when the skip link is activated", async ({ pag
   await expect(page.locator("main#main-content")).toBeFocused();
 });
 
+for (const width of [390, 1280]) {
+  test(`features the SentrySearch essay first in both Writing lists at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const title = "Why I’d Keep the Version That Failed More Checks";
+    const path = "/projects/sentrysearch/llm-evaluation/";
+    const url = `https://ricomanifesto.com${path}`;
+    for (const [route, region] of [["/", "Writing"], ["/writing/", "Writing archive"]]) {
+      await page.goto(route);
+      const articles = page.getByRole("region", { name: region, exact: true }).getByRole("article");
+      const first = articles.first();
+      await expect(first.getByRole("heading")).toHaveText(title);
+      await expect(first.getByRole("link", { name: title, exact: true })).toHaveAttribute("href", path);
+      await expect(first.getByRole("link", { name: `Read ${title}` })).toHaveAttribute("href", path);
+      await expect(first).toContainText(/Featured\s*·\s*[1-9]\d* min read/);
+      await expect(first.locator("time")).toHaveCount(0);
+      await expect(first.locator("p")).toContainText("If SentrySearch keeps the rewrite, the test fails.");
+      await expect(articles.getByRole("heading", { name: title })).toHaveCount(1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+
+      const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())["@graph"];
+      if (route === "/") {
+        await expect(articles).toHaveCount(3);
+        expect(graph.filter((item) => item.url === url)).toEqual([
+          expect.objectContaining({ "@type": "Article", "@id": `${url}#article` }),
+        ]);
+      } else {
+        await expect(first.getByRole("listitem")).toHaveText([
+          "AI Evaluation", "Detection Engineering", "Security Engineering",
+        ]);
+        const collection = graph.find((item) => item["@type"] === "CollectionPage");
+        const links = await articles.getByRole("heading").locator("a").evaluateAll(
+          (nodes) => nodes.map((node) => node.getAttribute("href")),
+        );
+        expect(collection.mainEntity.itemListElement).toEqual(links.map((href, index) => ({
+          "@type": "ListItem", position: index + 1, url: `https://ricomanifesto.com${href}`,
+        })));
+      }
+    }
+  });
+}
+
 test("links the homepage to the first-party article", async ({ page }) => {
   await page.goto("/");
 

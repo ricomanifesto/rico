@@ -26,10 +26,14 @@ The required fields are `title`, `description`, `publishedAt`, and an `image` wi
 The collection defaults `draft` to false. Each route filters out drafts when it reads the collection.
 A future publication date alone leaves an article visible.
 
+`src/content/writingIndex.ts` puts the SentrySearch evaluation first on both Writing lists.
+The essay keeps its project URL and uses “Featured” in place of a publication date.
+The remaining entries come from the Markdown collection, newest first.
+
 | Consumer | What it uses |
 | --- | --- |
-| Home page | The three newest published entries by `publishedAt` |
-| `/writing/` | The full archive of published entries |
+| Home page | The featured essay and the two newest published entries by `publishedAt` |
+| `/writing/` | The featured essay and all published entries |
 | `/writing/<id>/` and `/writing/<id>.md` | The entry ID, metadata, and article body |
 | `/rss.xml` | Summaries, publication dates, topics, and article links |
 | `/sitemap.xml` | Canonical page URLs and the latest article dates from `updatedAt` or `publishedAt` |

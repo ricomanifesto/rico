@@ -15,7 +15,7 @@ The home page introduces Michael's work and links to four public projects:
 
 Each project has its own page with a plain-language description, repository, live demo, and evidence link. The shared project data lives in `src/content/portfolio.ts`.
 
-First-party articles live in `src/content/writing/`. Astro turns them into the writing archive, permanent article pages, RSS feed, sitemap entries, and structured metadata.
+Astro builds article pages, the RSS feed, sitemap entries, and structured metadata from the Markdown articles in `src/content/writing/`. The homepage and Writing archive also feature the [SentrySearch evaluation](https://ricomanifesto.com/projects/sentrysearch/llm-evaluation/) at its original project URL.
 
 ## Repository Layout
 

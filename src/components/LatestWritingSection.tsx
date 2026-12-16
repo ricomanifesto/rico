@@ -38,7 +38,11 @@ export default function LatestWritingSection({
           {posts.map((post) => (
             <article key={post.href} className="writing-preview-card">
               <div className="writing-preview-meta">
-                <time dateTime={post.publishedAt}>{post.publishedLabel}</time>
+                {post.publishedAt ? (
+                  <time dateTime={post.publishedAt}>{post.publishedLabel}</time>
+                ) : (
+                  <span>{post.publishedLabel}</span>
+                )}
                 <span aria-hidden="true">·</span>
                 <span>{post.readingMinutes} min read</span>
               </div>

@@ -2,7 +2,7 @@ export interface WritingSummary {
   readonly title: string;
   readonly description: string;
   readonly href: string;
-  readonly publishedAt: string;
+  readonly publishedAt: string | null;
   readonly publishedLabel: string;
   readonly readingMinutes: number;
 }
