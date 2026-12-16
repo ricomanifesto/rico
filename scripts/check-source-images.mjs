@@ -247,10 +247,10 @@ const requiredEditorialDiagrams = [
   { src: "images/writing/pipeline-pruning-dark.svg", width: 920, height: 556, theme: "dark", mobile: false },
   { src: "images/writing/pipeline-pruning-mobile.svg", width: 380, height: 724, theme: "light", mobile: true },
   { src: "images/writing/pipeline-pruning-dark-mobile.svg", width: 380, height: 724, theme: "dark", mobile: true },
-  { src: "images/projects/sentrysearch-blocking-gate.svg", width: 920, height: 536, theme: "light", mobile: false },
-  { src: "images/projects/sentrysearch-blocking-gate-dark.svg", width: 920, height: 536, theme: "dark", mobile: false },
-  { src: "images/projects/sentrysearch-blocking-gate-mobile.svg", width: 380, height: 764, theme: "light", mobile: true },
-  { src: "images/projects/sentrysearch-blocking-gate-dark-mobile.svg", width: 380, height: 764, theme: "dark", mobile: true },
+  { src: "images/projects/sentrysearch-blocking-gate.svg", width: 920, height: 536, theme: "light", mobile: false, minFontSize: 11 },
+  { src: "images/projects/sentrysearch-blocking-gate-dark.svg", width: 920, height: 536, theme: "dark", mobile: false, minFontSize: 11 },
+  { src: "images/projects/sentrysearch-blocking-gate-mobile.svg", width: 380, height: 764, theme: "light", mobile: true, minFontSize: 12 },
+  { src: "images/projects/sentrysearch-blocking-gate-dark-mobile.svg", width: 380, height: 764, theme: "dark", mobile: true, minFontSize: 12 },
 ];
 
 const projectIllustrationAssets = [
@@ -341,18 +341,72 @@ for (const diagram of requiredEditorialDiagrams) {
     }
   }
 
-  if (diagram.mobile) {
+  const requiredMinFontSize = diagram.minFontSize ?? (diagram.mobile ? 12 : null);
+  if (requiredMinFontSize !== null) {
+    const labelKind = diagram.mobile ? "mobile" : "desktop";
     const textTags = diagramSource.match(/<text\b[^>]*>/gi) ?? [];
     if (textTags.length === 0) {
-      failures.push(`${diagram.src}: expected mobile diagram to declare <text> labels`);
+      failures.push(`${diagram.src}: expected ${labelKind} diagram to declare <text> labels`);
     }
     for (const textTag of textTags) {
       const fontSizeMatch = textTag.match(/\bfont-size="([0-9.]+)"/i);
       const fontSize = fontSizeMatch ? Number(fontSizeMatch[1]) : Number.NaN;
-      if (!Number.isFinite(fontSize) || fontSize < 12) {
+      if (!Number.isFinite(fontSize) || fontSize < requiredMinFontSize) {
         failures.push(
-          `${diagram.src}: expected every mobile <text> tag to declare font-size >= 12, received ${fontSizeMatch?.[1] ?? "missing"}`,
+          `${diagram.src}: expected every ${labelKind} <text> tag to declare font-size >= ${requiredMinFontSize}, received ${fontSizeMatch?.[1] ?? "missing"}`,
         );
+      }
+    }
+    const tspanTags = diagramSource.match(/<tspan\b[^>]*>/gi) ?? [];
+    for (const tspanTag of tspanTags) {
+      const fontSizeMatch = tspanTag.match(/\bfont-size="([0-9.]+)"/i);
+      if (!fontSizeMatch) {
+        continue;
+      }
+      const fontSize = Number(fontSizeMatch[1]);
+      if (!Number.isFinite(fontSize) || fontSize < requiredMinFontSize) {
+        failures.push(
+          `${diagram.src}: expected every ${labelKind} <tspan> declaring font-size to use >= ${requiredMinFontSize}, received ${fontSizeMatch[1]}`,
+        );
+      }
+    }
+  }
+
+  if (diagram.src.startsWith("images/projects/sentrysearch-blocking-gate")) {
+    const canonicalLabels = [
+      "Concrete forensic artifacts",
+      "Admissible artifact sourcing",
+      "Investigative meaning explained",
+      "Required fields populated",
+      "No placeholder filler",
+      "Multi-surface artifact coverage",
+    ];
+    for (const label of canonicalLabels) {
+      if (!diagramSource.includes(label)) {
+        failures.push(`${diagram.src}: expected canonical forensicArtifacts criterion label "${label}"`);
+      }
+    }
+    for (const provenanceTag of [">DET<", ">LLM<"]) {
+      if (!diagramSource.includes(provenanceTag)) {
+        failures.push(`${diagram.src}: expected provenance micro-tag "${provenanceTag.slice(1, -1)}"`);
+      }
+    }
+    const retiredLabels = [
+      "Analyst context",
+      "Detection guidance",
+      "Format &amp; terminology",
+      "Required fields &amp; no filler",
+    ];
+    for (const retiredLabel of retiredLabels) {
+      if (diagramSource.includes(retiredLabel)) {
+        failures.push(`${diagram.src}: excludes retired placeholder label "${retiredLabel}"`);
+      }
+    }
+    if (!diagram.mobile) {
+      for (const transitionCue of ["PASS -&gt; FAIL", "FAIL -&gt; PASS"]) {
+        if (!diagramSource.includes(transitionCue)) {
+          failures.push(`${diagram.src}: expected desktop transition cue "${transitionCue}"`);
+        }
       }
     }
   }
