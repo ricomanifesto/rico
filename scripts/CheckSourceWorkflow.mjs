@@ -24,6 +24,7 @@ const failures = [];
 const pinnedActions = new Map([
   ["actions/checkout", "3d3c42e5aac5ba805825da76410c181273ba90b1"],
   ["actions/setup-node", "249970729cb0ef3589644e2896645e5dc5ba9c38"],
+  ["astral-sh/setup-uv", "68559e99cc807c1eb7e9238fd43a15bba460eec2"],
   ["actions/upload-pages-artifact", "fc324d3547104276b827a68afc52ff2a11cc49c9"],
   ["actions/deploy-pages", "368f82528645a54fb793d4d04e342629a3f51346"],
 ]);
@@ -53,11 +54,14 @@ if (!isDeepStrictEqual(workflow.permissions, readOnly)
 const pinned = (action) => `${action}@${pinnedActions.get(action)}`;
 const buildActions = buildSteps.filter((step) => step.uses);
 if (!isDeepStrictEqual(buildActions.map((step) => step.uses), [
-  pinned("actions/checkout"), pinned("actions/setup-node"), pinned("actions/upload-pages-artifact"),
+  pinned("actions/checkout"), pinned("actions/setup-node"), pinned("astral-sh/setup-uv"), pinned("actions/upload-pages-artifact"),
 ]) || deploy.steps.length !== 1 || deploy.steps[0].uses !== pinned("actions/deploy-pages")) {
   failures.push("Pages actions must run once in their designated jobs at reviewed revisions");
 }
-const [checkout, setup, upload] = buildActions;
+const [checkout, setup, setupUv, upload] = buildActions;
+if (!isDeepStrictEqual(setupUv?.with, { version: "0.12.0", "enable-cache": false })) {
+  failures.push("Pages must install the reviewed uv version");
+}
 if (checkout?.with?.["persist-credentials"] !== false) {
   failures.push("Checkout must not persist workflow credentials");
 }
@@ -96,9 +100,14 @@ for (const artifact of ["verifier", "contract"]) {
 for (const command of [
   "npm ci",
   "npm audit --audit-level=high",
+  "uv sync --locked",
+  "make check-python",
   "npx playwright install --with-deps chromium",
   "npm run check",
 ]) {
+  if (command === "uv sync --locked") {
+    requireBuildStep("Set up uv", (step) => step.uses === pinned("astral-sh/setup-uv"));
+  }
   requireBuildStep(command, (step) => step.run === command);
 }
 const minimumNode = packageJson.engines?.node?.replace(/^>=/, "");
@@ -114,6 +123,17 @@ for (const scriptName of ["markers", "content", "test:lib", "lint", "typecheck",
 
 if (packageJson.scripts?.build !== "astro build") {
   failures.push('package.json build script must remain "astro build"');
+}
+
+const makefile = read("Makefile");
+if (!makefile.includes("check-all: check-python\n\tnpm run check")) {
+  failures.push("Local checks must include both Python and website checks");
+}
+const pythonChecks = makefile.split("check-python:\n")[1]?.split("\n\n")[0] ?? "";
+for (const command of ["ruff format --check scripts", "ruff check scripts", "mypy", "vulture"]) {
+  if (!pythonChecks.split("\n").includes(`\tuv run --locked ${command}`)) {
+    failures.push(`Python checks must run the locked ${command}`);
+  }
 }
 
 const fullSteps = (packageJson.scripts?.check ?? "").split("&&").map((step) => step.trim());
@@ -158,6 +178,9 @@ const releaseCommands = [
   "npm run smoke",
 ];
 const releaseCheck = packageJson.scripts?.["check:release"] ?? "";
+if (/\b(?:uv|check-python)\b/.test(releaseCheck)) {
+  failures.push("Release builds must run without Python development tools");
+}
 const releaseSteps = releaseCheck.split("&&").map((step) => step.trim()).filter(Boolean);
 let previousReleaseIndex = -1;
 for (const command of releaseCommands) {

@@ -32,7 +32,13 @@ See the [architecture](ARCHITECTURE.md) for the path from source to published fi
 
 ## Run It Locally
 
-Use Node.js 22.23.4 or newer.
+Use Node.js 22.23.4 or newer. For the full development setup, install Make and uv 0.12.0, then run the following from the repository root.
+
+```bash
+make setup
+```
+
+This runs `npm ci` and `uv sync --locked`. The Python development tools use Python 3.11 in `.venv`, which uv manages. To preview the site with Node alone, use the following commands instead.
 
 ```bash
 npm ci
@@ -63,14 +69,16 @@ Local development and builds need no credentials or `.env` file. `astro.config.m
 Run `npm test` for the unit suite. It covers library helpers, public content, project listings, icon caching, and rendering. For library tests alone, use `npm run test:lib`. Both commands use c8 to require at least 90% coverage for lines, branches, functions, and statements in each TypeScript file under `src/lib/`, including untested files.
 
 ```bash
-npm run check
+make check-all
 ```
 
-The full check starts with Prettier on TypeScript modules under `src/`, Knip for unused files, exports and dependencies, and jscpd with a 1% duplicate-line limit across `src/` and `scripts/`. Run `npm run format` to apply formatting. The formatter leaves JSX whitespace unchanged by excluding `.tsx` files.
+This runs `make check-python` followed by `npm run check`. The Python check runs Ruff for Python formatting, naming, imports and complexity. Strict mypy checks the deployment scripts and Vulture looks for dead code. Use `uv run --locked ruff format scripts` to apply Python formatting. The shared verifier in `contracts/` must match its published digest, so the format and lint commands target the scripts maintained here.
+
+The JavaScript and TypeScript checks include Prettier on TypeScript modules under `src/`, Knip for unused files, exports and dependencies, and jscpd with a 1% duplicate-line limit across `src/` and `scripts/`. Run `npm run format` to apply formatting. The formatter leaves JSX whitespace unchanged by excluding `.tsx` files.
 
 It then runs the unit suite, linting, Astro checks (`astro check`), and the TypeScript compiler (`tsc --noEmit`). It also checks accessibility, navigation, workflows, images, icons, and shared portfolio elements, runs Playwright in Chromium, builds the site, and validates `dist/`.
 
-To reproduce Vercel's build locally, run the release checks. These omit the formatting, unused code and duplication checks, the library coverage suite, the separate TypeScript compiler step, and Playwright.
+To reproduce Vercel's build locally, run the release checks. The fetch tests still use `python3` and its standard library. Release checks omit Python development tools, the formatting, unused code and duplication checks, the library coverage suite, the separate TypeScript compiler step, and Playwright.
 
 ```bash
 npm run check:release
@@ -87,7 +95,7 @@ npm run preview
 
 Vercel builds run `npm run check:release` via `vercel.json`, enforcing content marker, rendering, lint, type, accessibility, navigation, workflow, asset, build, and `dist/` output smoke checks before promoting production releases.
 
-For same-repository pull requests targeting `main`, pushes to `main`, and manual runs on `main`, GitHub Actions runs `npm audit --audit-level=high` before `npm run check`. High or critical findings fail the build. Fork pull requests receive the separate workflow syntax check. Only a successful push or manual run on `main` uploads `dist/` and deploys the GitHub Pages rollback.
+For same-repository pull requests targeting `main`, pushes to `main`, and manual runs on `main`, GitHub Actions runs `npm audit --audit-level=high`, `make check-python` and `npm run check`. High or critical findings fail the build. Fork pull requests receive the separate workflow syntax check. Only a successful push or manual run on `main` uploads `dist/` and deploys the GitHub Pages rollback.
 
 Dependabot checks weekly for version updates and groups npm packages separately from GitHub Actions. Review each group manually before merging.
 

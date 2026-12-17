@@ -6,10 +6,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from pathlib import Path
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VERIFIER = REPO_ROOT / "scripts" / "verify-portfolio-primitives.py"
@@ -69,71 +69,35 @@ def run_verifier_fetch(
     return subprocess.run(command, capture_output=True, text=True, check=False)
 
 
-def fetch_with_fallback(
-    *,
-    artifact: str,
+def check_secondary(
+    secondary_result: subprocess.CompletedProcess[str],
     canonical_output: Path,
-    verifier: Path = DEFAULT_VERIFIER,
-    canonical_url: str | None = None,
-    secondary_url: str | None = None,
-    pinned_artifact: Path | None = None,
-    rounds: int = 3,
-    backoff_seconds: float = 5.0,
-    attempts: int = 4,
-    timeout_seconds: float = 15.0,
-) -> int:
-    for round_index in range(rounds):
-        result = run_verifier_fetch(
-            verifier=verifier,
-            artifact=artifact,
-            canonical_output=canonical_output,
-            canonical_url=canonical_url,
-            attempts=attempts,
-            timeout_seconds=timeout_seconds,
-        )
-        if result.returncode == 0:
-            if result.stdout:
-                sys.stdout.write(result.stdout)
+    expected_digest: str,
+) -> int | None:
+    """Return a terminal exit code, or None if the local pin is still needed."""
+    if secondary_result.returncode == 0:
+        try:
+            secondary_digest = sha256_hex(canonical_output.read_bytes())
+        except OSError:
+            secondary_digest = None
+        if secondary_digest == expected_digest:
+            if secondary_result.stdout:
+                sys.stdout.write(secondary_result.stdout)
             return 0
-        if result.returncode != UNAVAILABLE_EXIT_CODE:
-            if result.stderr:
-                sys.stderr.write(result.stderr)
-            return result.returncode
-        if round_index + 1 < rounds and backoff_seconds > 0:
-            time.sleep(backoff_seconds)
+        canonical_output.unlink(missing_ok=True)
+    elif secondary_result.returncode != UNAVAILABLE_EXIT_CODE:
+        if secondary_result.stderr:
+            sys.stderr.write(secondary_result.stderr)
+        return secondary_result.returncode
+    return None
 
-    default_pinned_path, expected_digest = PINNED_ARTIFACTS[artifact]
 
-    resolved_secondary_url = (
-        secondary_url
-        if secondary_url is not None
-        else (SECONDARY_URLS.get(artifact) if canonical_url is None else None)
-    )
-    if resolved_secondary_url:
-        secondary_result = run_verifier_fetch(
-            verifier=verifier,
-            artifact=artifact,
-            canonical_output=canonical_output,
-            canonical_url=resolved_secondary_url,
-            attempts=attempts,
-            timeout_seconds=timeout_seconds,
-        )
-        if secondary_result.returncode == 0:
-            try:
-                secondary_digest = sha256_hex(canonical_output.read_bytes())
-            except OSError:
-                secondary_digest = None
-            if secondary_digest == expected_digest:
-                if secondary_result.stdout:
-                    sys.stdout.write(secondary_result.stdout)
-                return 0
-            canonical_output.unlink(missing_ok=True)
-        elif secondary_result.returncode != UNAVAILABLE_EXIT_CODE:
-            if secondary_result.stderr:
-                sys.stderr.write(secondary_result.stderr)
-            return secondary_result.returncode
-
-    pinned_path = pinned_artifact if pinned_artifact is not None else default_pinned_path
+def recover_pinned(
+    artifact: str,
+    pinned_path: Path,
+    expected_digest: str,
+    canonical_output: Path,
+) -> int:
     label = ARTIFACT_LABELS[artifact]
 
     try:
@@ -184,10 +148,65 @@ def fetch_with_fallback(
     return 0
 
 
-def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
-        description="Fetch canonical portfolio primitive artifacts with dual-origin and pinned fallback."
+def fetch_with_fallback(
+    *,
+    artifact: str,
+    canonical_output: Path,
+    verifier: Path = DEFAULT_VERIFIER,
+    canonical_url: str | None = None,
+    secondary_url: str | None = None,
+    pinned_artifact: Path | None = None,
+    rounds: int = 3,
+    backoff_seconds: float = 5.0,
+    attempts: int = 4,
+    timeout_seconds: float = 15.0,
+) -> int:
+    for round_index in range(rounds):
+        result = run_verifier_fetch(
+            verifier=verifier,
+            artifact=artifact,
+            canonical_output=canonical_output,
+            canonical_url=canonical_url,
+            attempts=attempts,
+            timeout_seconds=timeout_seconds,
+        )
+        if result.returncode == 0:
+            if result.stdout:
+                sys.stdout.write(result.stdout)
+            return 0
+        if result.returncode != UNAVAILABLE_EXIT_CODE:
+            if result.stderr:
+                sys.stderr.write(result.stderr)
+            return result.returncode
+        if round_index + 1 < rounds and backoff_seconds > 0:
+            time.sleep(backoff_seconds)
+
+    default_pinned_path, expected_digest = PINNED_ARTIFACTS[artifact]
+
+    resolved_secondary_url = (
+        secondary_url
+        if secondary_url is not None
+        else (SECONDARY_URLS.get(artifact) if canonical_url is None else None)
     )
+    if resolved_secondary_url:
+        secondary_result = run_verifier_fetch(
+            verifier=verifier,
+            artifact=artifact,
+            canonical_output=canonical_output,
+            canonical_url=resolved_secondary_url,
+            attempts=attempts,
+            timeout_seconds=timeout_seconds,
+        )
+        status = check_secondary(secondary_result, canonical_output, expected_digest)
+        if status is not None:
+            return status
+
+    pinned_path = pinned_artifact if pinned_artifact is not None else default_pinned_path
+    return recover_pinned(artifact, pinned_path, expected_digest, canonical_output)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--artifact", choices=tuple(PINNED_ARTIFACTS), required=True)
     parser.add_argument("--canonical-output", type=Path, required=True)
     parser.add_argument("--verifier", type=Path, default=DEFAULT_VERIFIER)

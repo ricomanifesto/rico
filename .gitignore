@@ -1,5 +1,10 @@
 # dependencies
 /node_modules
+/.venv/
+__pycache__/
+*.pyc
+/.mypy_cache/
+/.ruff_cache/
 /.pnp
 .pnp.js
 
