@@ -12,7 +12,7 @@ import sys
 import time
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_VERIFIER = REPO_ROOT / "contracts" / "portfolio-primitives-verifier-v1.py"
+DEFAULT_VERIFIER = REPO_ROOT / "scripts" / "verify-portfolio-primitives.py"
 UNAVAILABLE_EXIT_CODE = 2
 DRIFT_EXIT_CODE = 3
 
@@ -52,6 +52,7 @@ def run_verifier_fetch(
 ) -> subprocess.CompletedProcess[str]:
     command = [
         sys.executable,
+        "-B",
         str(verifier),
         "fetch",
         "--artifact",

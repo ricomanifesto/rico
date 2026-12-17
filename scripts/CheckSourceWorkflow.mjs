@@ -1,11 +1,12 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
+import { parse } from "yaml";
 
 const root = process.cwd();
 const read = (path) => readFileSync(join(root, path), "utf8");
 const packageJson = JSON.parse(read("package.json"));
-const workflow = read(".github/workflows/deploy.yml");
+const workflow = parse(read(".github/workflows/deploy.yml"));
 const playwright = read("playwright.config.mjs");
 const cleanup = read("scripts/CleanTestArtifacts.mjs");
 const portfolio = read("src/content/portfolio.ts");
@@ -26,78 +27,82 @@ const pinnedActions = new Map([
   ["actions/upload-pages-artifact", "fc324d3547104276b827a68afc52ff2a11cc49c9"],
   ["actions/deploy-pages", "368f82528645a54fb793d4d04e342629a3f51346"],
 ]);
-for (const [action, revision] of pinnedActions) {
-  if (!workflow.includes(`uses: ${action}@${revision}`)) {
-    failures.push(`Deployment workflow must pin ${action} to its reviewed revision`);
-  }
-}
-
 const mainEvent = "(github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'";
 const trustedBuild = `(github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (${mainEvent})`;
-const buildJob = workflow.split("  build:\n")[1]?.split("\n  deploy:")[0] ?? "";
-const deployJob = workflow.split("  deploy:\n")[1] ?? "";
-for (const [name, job] of [["build", buildJob], ["deploy", deployJob]]) {
-  if (!/^    timeout-minutes: [1-9]\d*$/m.test(job)) {
+const { build, deploy } = workflow.jobs;
+const buildSteps = build.steps;
+const readOnly = { contents: "read" };
+
+if (!isDeepStrictEqual(Object.keys(workflow.jobs).sort(), ["build", "deploy"])) {
+  failures.push("Only the build and deploy jobs may participate in Pages publication");
+}
+for (const [name, job] of [["build", build], ["deploy", deploy]]) {
+  if (!Number.isInteger(job["timeout-minutes"]) || job["timeout-minutes"] <= 0) {
     failures.push(`Pages ${name} job needs a positive timeout in minutes`);
   }
 }
-if (!buildJob.includes(`    if: ${trustedBuild}\n`)) {
+if (build.if !== trustedBuild) {
   failures.push("Pages build must check only same-repository pull requests or trusted main events");
 }
-const workflowPermissions = workflow.split("\npermissions:\n")[1]?.split("\n\n")[0];
-if (workflowPermissions !== "  contents: read"
-  || !buildJob.includes("    permissions:\n      contents: read\n")
-  || /(?:pages|id-token): write/.test(buildJob)
-  || !deployJob.includes("    permissions:\n      contents: read\n      pages: write\n      id-token: write\n")) {
+if (!isDeepStrictEqual(workflow.permissions, readOnly)
+  || !isDeepStrictEqual(build.permissions, readOnly)
+  || !isDeepStrictEqual(deploy.permissions, { ...readOnly, pages: "write", "id-token": "write" })) {
   failures.push("Only the deployment job may receive Pages and identity write permissions");
 }
-if (!buildJob.includes("          persist-credentials: false\n")) {
+
+const pinned = (action) => `${action}@${pinnedActions.get(action)}`;
+const buildActions = buildSteps.filter((step) => step.uses);
+if (!isDeepStrictEqual(buildActions.map((step) => step.uses), [
+  pinned("actions/checkout"), pinned("actions/setup-node"), pinned("actions/upload-pages-artifact"),
+]) || deploy.steps.length !== 1 || deploy.steps[0].uses !== pinned("actions/deploy-pages")) {
+  failures.push("Pages actions must run once in their designated jobs at reviewed revisions");
+}
+const [checkout, setup, upload] = buildActions;
+if (checkout?.with?.["persist-credentials"] !== false) {
   failures.push("Checkout must not persist workflow credentials");
 }
-const artifactStep = buildJob.split("      - name: Upload artifact\n")[1] ?? "";
-if (!artifactStep.includes(`        if: ${mainEvent}\n`)
-  || !deployJob.includes(`    if: ${mainEvent}\n`)) {
-  failures.push("Pages artifact upload and deployment must require a trusted main event");
+if (upload?.if !== mainEvent || deploy.if !== mainEvent || deploy.needs !== "build"
+  || deploy.strategy || build.strategy || deploy.environment?.name !== "github-pages") {
+  failures.push("Pages artifact upload and deployment must require a trusted main event and successful build");
+}
+if (upload !== buildSteps.at(-1) || !isDeepStrictEqual(upload?.with, { path: "./dist" })) {
+  failures.push("Pages must upload only ./dist after all checks");
 }
 
-const buildSteps = buildJob.split("\n      - ");
 let previousBuildIndex = -1;
+function requireBuildStep(label, matches) {
+  const index = buildSteps.findIndex(matches);
+  if (index <= previousBuildIndex) {
+    failures.push(`Pages build command is missing or out of order: ${label}`);
+    return;
+  }
+  const step = buildSteps[index];
+  if ("if" in step || "continue-on-error" in step) {
+    failures.push(`Pages build command must block on failure and run unconditionally: ${label}`);
+  }
+  previousBuildIndex = index;
+}
+
+for (const artifact of ["verifier", "contract"]) {
+  const file = artifact === "verifier" ? "portfolio-primitives-verifier-v1.py" : "portfolio-primitives-v1.json";
+  const output = `"$RUNNER_TEMP/${file}"`;
+  const args = `--artifact ${artifact} --canonical-output ${output}`;
+  const fetch = `if ! python3 -B scripts/verify-portfolio-primitives.py fetch ${args}; then python3 scripts/fetch-portfolio-primitives.py ${args} fi`;
+  const compare = `python3 contracts/portfolio-primitives-verifier-v1.py compare --artifact ${artifact} --local-artifact contracts/${file} --canonical-artifact ${output}`;
+  const command = (step) => step.run?.replaceAll("\\\n", " ").trim().replace(/\s+/g, " ");
+  requireBuildStep(`Fetch canonical portfolio primitives ${artifact}`, (step) => command(step) === fetch);
+  requireBuildStep(`Check portfolio primitives ${artifact} drift`, (step) => command(step) === compare);
+}
 for (const command of [
   "npm ci",
   "npm audit --audit-level=high",
   "npx playwright install --with-deps chromium",
   "npm run check",
 ]) {
-  const index = buildSteps.findIndex((step) => step.split("\n").includes(`        run: ${command}`));
-  if (index === -1 || index <= previousBuildIndex) {
-    failures.push(`Pages build command is missing or out of order: ${command}`);
-  } else if (/^(?:        )?(?:if|continue-on-error):/m.test(buildSteps[index])) {
-    failures.push(`Pages build command must block on failure and run unconditionally: ${command}`);
-  }
-  previousBuildIndex = index;
+  requireBuildStep(command, (step) => step.run === command);
 }
-
-for (const snippet of [
-  "Fetch canonical portfolio primitives verifier",
-  "Check portfolio primitives verifier drift",
-  "Fetch canonical portfolio primitives contract",
-  "Check portfolio primitives contract drift",
-  "python3 contracts/portfolio-primitives-verifier-v1.py fetch",
-  "python3 contracts/portfolio-primitives-verifier-v1.py compare",
-]) {
-  if (!buildJob.includes(snippet)) {
-    failures.push(`Deployment workflow build job is missing primitives check: ${snippet}`);
-  }
-}
-
-const contractDriftIndex = buildJob.indexOf("Check portfolio primitives contract drift");
-const runCheckIndex = buildJob.indexOf("run: npm run check");
-if (contractDriftIndex === -1 || runCheckIndex === -1 || contractDriftIndex > runCheckIndex) {
-  failures.push("Check portfolio primitives contract drift must run before run: npm run check");
-}
-
 const minimumNode = packageJson.engines?.node?.replace(/^>=/, "");
-if (!minimumNode || !workflow.includes(`node-version: '${minimumNode}'`)) {
+if (!minimumNode || setup?.with?.["node-version"] !== minimumNode) {
   failures.push("Deployment workflow does not use the package minimum Node version");
 }
 

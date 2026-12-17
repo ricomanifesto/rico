@@ -1158,6 +1158,20 @@ test("renders the architecture field note with adaptive dark/light surface, lead
   const route = "/writing/what-overwriting-state-hid-in-my-security-tools/";
   const expectedStems = ["causal-state-binding", "pipeline-pruning"];
 
+  async function expectDiagramFits(img) {
+    const { image, picture, viewport } = await img.evaluate((element) => ({
+      image: element.getBoundingClientRect().toJSON(),
+      picture: element.closest("picture").getBoundingClientRect().toJSON(),
+      viewport: document.documentElement.clientWidth,
+    }));
+    expect(image.width).toBeGreaterThan(0);
+    expect(image.height).toBeGreaterThan(0);
+    expect(image.left).toBeGreaterThanOrEqual(Math.max(0, picture.left) - 1);
+    expect(image.right).toBeLessThanOrEqual(Math.min(viewport, picture.right) + 1);
+    expect(image.top).toBeGreaterThanOrEqual(picture.top - 1);
+    expect(image.bottom).toBeLessThanOrEqual(picture.bottom + 1);
+  }
+
   const measureContrast = async (locator) => locator.evaluate((element) => {
     const parseRgb = (color) => {
       const match = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([0-9.]+))?\)/);
@@ -1273,6 +1287,7 @@ test("renders the architecture field note with adaptive dark/light surface, lead
       await expect(img).toHaveAttribute("decoding", "async");
 
       await expectDecodedSrc(img, new RegExp(`/images/writing/${stem}${darkSuffix.replace(".", "\\.")}$`));
+      await expectDiagramFits(img);
     }
 
     expect(
@@ -1299,6 +1314,7 @@ test("renders the architecture field note with adaptive dark/light surface, lead
       const stem = expectedStems[index];
       const img = diagrams.nth(index).locator("img");
       await expectDecodedSrc(img, new RegExp(`/images/writing/${stem}${lightSuffix.replace(".", "\\.")}$`));
+      await expectDiagramFits(img);
     }
 
     expect(
@@ -1330,6 +1346,7 @@ test("renders the architecture field note with adaptive dark/light surface, lead
         const stem = expectedStems[index];
         const img = noJsPage.locator(".writing-prose picture.writing-diagram img").nth(index);
         await expectDecodedSrc(img, new RegExp(`/images/writing/${stem}${expectedSuffix.replace(".", "\\.")}$`));
+        await expectDiagramFits(img);
       }
 
       const noJsOverflow = await noJsPage.evaluate(

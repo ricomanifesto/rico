@@ -365,6 +365,33 @@ test("corrupt cache JSON gracefully falls back to full verification and repairs 
   }
 });
 
+test("one or all failed illustration renders leave every output and the verified cache untouched", async (t) => {
+  const root = await createTempWorkspace();
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const cachePath = path.join(root, "verified.json");
+  const snapshot = () => computeVerificationFingerprint({ root, scriptPath, sharpVersions: sharp.versions });
+  const before = snapshot();
+  for (const failAll of [false, true]) {
+    let illustrations = 0;
+    const sharpFn = Object.assign((input) => {
+      if (typeof input !== "string") return sharp(input);
+      const index = ++illustrations;
+      return {
+        resize() { return this; },
+        webp() { return this; },
+        async toBuffer() {
+          if (failAll || index === 3) throw new Error("illustration render failed");
+          return Buffer.from("replacement illustration");
+        },
+      };
+    }, { versions: sharp.versions });
+    await assert.rejects(runBrandIcons({ root, cachePath, sharpFn }), /illustration render failed/);
+    assert.ok(illustrations > 3);
+    assert.equal(snapshot(), before);
+    await assert.rejects(readFile(cachePath), { code: "ENOENT" });
+  }
+});
+
 test("non-check generation mode regenerates outputs and primes the verified cache", async () => {
   const workspace = await createTempWorkspace();
   const cachePath = path.join(workspace, ".cache", "brand-icons-check-v1.json");

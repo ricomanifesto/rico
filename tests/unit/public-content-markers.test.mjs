@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { execFile, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { promisify } from "node:util";
 
 import {
   assertPublicArtifactPath,
@@ -262,196 +265,114 @@ test("portfolio-primitives-verifier-v1.py fetch and compare offline checks", () 
   }
 });
 
-test("fetch-portfolio-primitives.py dual-origin and pinned fallback checks", () => {
+test("deployment fetch accepts complete responses and rejects incomplete HTTP bodies before comparison", async (t) => {
+  const workDir = mkdtempSync(join(tmpdir(), "rico-http-"));
+  t.after(() => rmSync(workDir, { recursive: true, force: true }));
+  const contractBytes = readFileSync(contractPath);
+  const server = createServer((request, response) => {
+    response.setHeader("Connection", "close");
+    if (request.url === "/short-chunked") {
+      response.socket.end("HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n4\r\nabc");
+      return;
+    }
+    if (request.url === "/chunked") {
+      response.setHeader("Transfer-Encoding", "chunked");
+      response.write(contractBytes.subarray(0, 4096));
+      response.end(contractBytes.subarray(4096));
+      return;
+    }
+    const bytes = request.url === "/oversized" ? Buffer.alloc(1_000_001) : contractBytes;
+    if (request.url === "/partial") response.statusCode = 206;
+    response.setHeader("Content-Length", bytes.length + Number(request.url === "/short-matching"));
+    response.end(request.url === "/short" ? bytes.subarray(0, 4096) : bytes);
+  });
+  await new Promise((resolve, reject) => server.once("error", reject).listen(0, "127.0.0.1", resolve));
+  t.after(() => server.close());
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const adapter = join(import.meta.dirname, "../../scripts/verify-portfolio-primitives.py");
+  const python = promisify(execFile);
+  for (const mode of ["whole", "chunked", "short", "short-matching", "short-chunked", "partial", "oversized"]) {
+    const output = join(workDir, mode);
+    const fetch = python("python3", [
+      "-B", adapter, "fetch", "--artifact", "contract", "--canonical-url", `${base}/${mode}`,
+      "--canonical-output", output, "--attempts", "1", "--timeout-seconds", "3",
+    ], { env: { ...process.env, no_proxy: "127.0.0.1" }, timeout: 10000 });
+    if (mode === "whole" || mode === "chunked") {
+      await fetch;
+      assert.deepEqual(readFileSync(output), contractBytes);
+      await python("python3", [verifierPath, "compare", "--artifact", "contract",
+        "--local-artifact", contractPath, "--canonical-artifact", output]);
+    } else {
+      await assert.rejects(fetch, { code: 2, stderr: /unavailable/ }, mode);
+      assert.equal(existsSync(output), false, mode);
+    }
+  }
+
+  const recovered = join(workDir, "recovered");
+  const result = await python("python3", [
+    fetchScriptPath, "--artifact", "contract", "--canonical-url", `${base}/short-matching`,
+    "--secondary-url", `${base}/short`, "--canonical-output", recovered, "--rounds", "1",
+    "--attempts", "1", "--timeout-seconds", "3",
+  ], { env: { ...process.env, no_proxy: "127.0.0.1" }, timeout: 10000 });
+  assert.equal(JSON.parse(result.stdout).fallback, "pinned_local_artifact");
+  assert.deepEqual(readFileSync(recovered), contractBytes);
+});
+
+test("fetch-portfolio-primitives.py dual-origin and pinned fallback checks", (t) => {
   const workDir = mkdtempSync(join(tmpdir(), "rico-primitives-fetch-"));
-  try {
-    const missingPrimaryUrl = pathToFileURL(join(workDir, "missing-primary.json")).href;
-    const missingSecondaryUrl = pathToFileURL(join(workDir, "missing-secondary.json")).href;
-    const contractFileUrl = pathToFileURL(contractPath).href;
+  t.after(() => rmSync(workDir, { recursive: true, force: true }));
+  const missingPrimary = join(workDir, "missing-primary.json");
+  const missingSecondary = join(workDir, "missing-secondary.json");
+  const missingPin = join(workDir, "missing-pin.json");
+  const changed = join(workDir, "changed-contract.json");
+  const original = readFileSync(contractPath);
+  writeFileSync(changed, Buffer.concat([original, Buffer.from("\n")]));
 
-    const primaryOutput = join(workDir, "primary-contract.json");
-    const primaryOk = spawnSync(
-      "python3",
-      [
-        fetchScriptPath,
-        "--artifact",
-        "contract",
-        "--canonical-url",
-        contractFileUrl,
-        "--canonical-output",
-        primaryOutput,
-        "--rounds",
-        "1",
-        "--backoff-seconds",
-        "0",
-        "--attempts",
-        "1",
-      ],
-      { encoding: "utf8" },
-    );
-    assert.equal(primaryOk.status, 0, primaryOk.stderr);
-    assert.equal(
-      readFileSync(primaryOutput).equals(readFileSync(contractPath)),
-      true,
-      "primary file:// fetch should match canonical contract bytes",
-    );
+  function fetch(name, { primary = missingPrimary, secondary = missingSecondary, pin } = {}) {
+    const output = join(workDir, name);
+    const result = spawnSync("python3", [
+      fetchScriptPath, "--artifact", "contract", "--canonical-url", pathToFileURL(primary).href,
+      "--secondary-url", pathToFileURL(secondary).href, "--canonical-output", output,
+      "--rounds", "1", "--backoff-seconds", "0", "--attempts", "1",
+      ...(pin ? ["--pinned-artifact", pin] : []),
+    ], { encoding: "utf8" });
+    return { ...result, output };
+  }
 
-    const secondaryOutput = join(workDir, "secondary-contract.json");
-    const secondaryOk = spawnSync(
-      "python3",
-      [
-        fetchScriptPath,
-        "--artifact",
-        "contract",
-        "--canonical-url",
-        missingPrimaryUrl,
-        "--secondary-url",
-        contractFileUrl,
-        "--canonical-output",
-        secondaryOutput,
-        "--rounds",
-        "1",
-        "--backoff-seconds",
-        "0",
-        "--attempts",
-        "1",
-      ],
-      { encoding: "utf8" },
-    );
-    assert.equal(secondaryOk.status, 0, secondaryOk.stderr);
-    assert.equal(
-      readFileSync(secondaryOutput).equals(readFileSync(contractPath)),
-      true,
-      "secondary file:// fetch should match canonical contract bytes",
-    );
+  for (const [name, options, expected] of [
+    ["primary", { primary: contractPath }, original],
+    ["secondary", { secondary: contractPath, pin: missingPin }, original],
+    ["new-primary", { primary: changed, secondary: contractPath }, readFileSync(changed)],
+  ]) {
+    const live = fetch(name, options);
+    assert.equal(live.status, 0, live.stderr);
+    assert.equal(live.stderr, "");
+    assert.match(live.stdout, /^Canonical portfolio primitives contract fetched: SHA-256 /);
+    assert.deepEqual(readFileSync(live.output), expected);
+    const comparison = spawnSync("python3", [
+      verifierPath, "compare", "--artifact", "contract", "--local-artifact", contractPath,
+      "--canonical-artifact", live.output,
+    ], { encoding: "utf8" });
+    assert.equal(comparison.status, name === "new-primary" ? 3 : 0, comparison.stderr);
+  }
 
-    const laggingSecondary = join(workDir, "lagging-secondary.json");
-    writeFileSync(laggingSecondary, `${readFileSync(contractPath, "utf8")}\n`);
-    const laggingOutput = join(workDir, "lagging-output.json");
-    const laggingFallback = spawnSync(
-      "python3",
-      [
-        fetchScriptPath,
-        "--artifact",
-        "contract",
-        "--canonical-url",
-        missingPrimaryUrl,
-        "--secondary-url",
-        pathToFileURL(laggingSecondary).href,
-        "--canonical-output",
-        laggingOutput,
-        "--rounds",
-        "1",
-        "--backoff-seconds",
-        "0",
-        "--attempts",
-        "1",
-      ],
-      { encoding: "utf8" },
-    );
-    assert.equal(laggingFallback.status, 0, laggingFallback.stderr);
-    assert.equal(
-      readFileSync(laggingOutput).equals(readFileSync(contractPath)),
-      true,
-      "lagging secondary digest should fall through to verified pinned local bytes",
-    );
-    assert.match(laggingFallback.stderr, /::warning /);
-    const laggingAdvisory = JSON.parse(laggingFallback.stdout.trim());
-    assert.equal(laggingAdvisory.code, "canonical_primitives_fetch_fallback");
-    assert.equal(laggingAdvisory.artifact, "contract");
+  const sha256 = createHash("sha256").update(original).digest("hex");
+  for (const [name, secondary] of [["outage", missingSecondary], ["lagging", changed]]) {
+    const fallback = fetch(name, { secondary });
+    assert.equal(fallback.status, 0, fallback.stderr);
+    assert.deepEqual(readFileSync(fallback.output), original);
+    assert.equal(fallback.stderr.trim(),
+      "::warning title=Canonical portfolio primitives contract fallback::" +
+      `Live canonical portfolio primitives contract fetch was unavailable; using SHA-256-verified pinned artifact (${sha256}).`);
+    assert.deepEqual(JSON.parse(fallback.stdout), {
+      code: "canonical_primitives_fetch_fallback", artifact: "contract", sha256, fallback: "pinned_local_artifact",
+    });
 
-    const fallbackOutput = join(workDir, "fallback-contract.json");
-    const fallbackOk = spawnSync(
-      "python3",
-      [
-        fetchScriptPath,
-        "--artifact",
-        "contract",
-        "--canonical-url",
-        missingPrimaryUrl,
-        "--secondary-url",
-        missingSecondaryUrl,
-        "--canonical-output",
-        fallbackOutput,
-        "--rounds",
-        "1",
-        "--backoff-seconds",
-        "0",
-        "--attempts",
-        "1",
-      ],
-      { encoding: "utf8" },
-    );
-    assert.equal(fallbackOk.status, 0, fallbackOk.stderr);
-    assert.equal(
-      readFileSync(fallbackOutput).equals(readFileSync(contractPath)),
-      true,
-      "pinned fallback should write intact local contract bytes",
-    );
-    assert.match(fallbackOk.stderr, /::warning /);
-    const advisory = JSON.parse(fallbackOk.stdout.trim());
-    assert.equal(advisory.code, "canonical_primitives_fetch_fallback");
-    assert.equal(advisory.artifact, "contract");
-
-    const tamperedPinned = join(workDir, "tampered-contract.json");
-    writeFileSync(tamperedPinned, `${readFileSync(contractPath, "utf8")}\n`);
-    const tamperedOutput = join(workDir, "tampered-output.json");
-    const fallbackTampered = spawnSync(
-      "python3",
-      [
-        fetchScriptPath,
-        "--artifact",
-        "contract",
-        "--canonical-url",
-        missingPrimaryUrl,
-        "--secondary-url",
-        missingSecondaryUrl,
-        "--pinned-artifact",
-        tamperedPinned,
-        "--canonical-output",
-        tamperedOutput,
-        "--rounds",
-        "1",
-        "--backoff-seconds",
-        "0",
-        "--attempts",
-        "1",
-      ],
-      { encoding: "utf8" },
-    );
-    assert.equal(fallbackTampered.status, 3);
-    assert.equal(existsSync(tamperedOutput), false);
-    assert.match(fallbackTampered.stderr, /::error /);
-
-    const laggingTamperedOutput = join(workDir, "lagging-tampered-output.json");
-    const laggingTampered = spawnSync(
-      "python3",
-      [
-        fetchScriptPath,
-        "--artifact",
-        "contract",
-        "--canonical-url",
-        missingPrimaryUrl,
-        "--secondary-url",
-        pathToFileURL(laggingSecondary).href,
-        "--pinned-artifact",
-        tamperedPinned,
-        "--canonical-output",
-        laggingTamperedOutput,
-        "--rounds",
-        "1",
-        "--backoff-seconds",
-        "0",
-        "--attempts",
-        "1",
-      ],
-      { encoding: "utf8" },
-    );
-    assert.equal(laggingTampered.status, 3);
-    assert.equal(existsSync(laggingTamperedOutput), false);
-    assert.match(laggingTampered.stderr, /::error /);
-  } finally {
-    rmSync(workDir, { recursive: true, force: true });
+    const denied = fetch(`${name}-tampered`, { secondary, pin: changed });
+    assert.equal(denied.status, 3);
+    assert.equal(existsSync(denied.output), false);
+    assert.match(denied.stderr, /::error .*drift/);
+    assert.equal(denied.stdout, "");
   }
 });
 
