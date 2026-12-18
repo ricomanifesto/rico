@@ -1,0 +1,984 @@
+---
+import EvaluationFigureFrame from "@/components/EvaluationFigureFrame.astro";
+import { PIPELINE_PRUNING_FIGURE_SPEC } from "@/lib/EvaluationFigureModel";
+
+const SANS = "-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif";
+const MONO = "Menlo, Consolas, monospace";
+
+const NODE_LABELS = Object.fromEntries(
+  PIPELINE_PRUNING_FIGURE_SPEC.nodes.map((node) => [node.id, node.label]),
+) as Readonly<Record<string, string>>;
+
+interface MarkerDef {
+  readonly id: string;
+  readonly stroke: string;
+  readonly strokeWidth: number;
+  readonly refX: number;
+  readonly size: number;
+  readonly path: string;
+}
+
+interface InputBoxDef {
+  readonly target: string;
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+  readonly fill: string;
+  readonly stroke: string;
+  readonly cx: number;
+  readonly titleY: number;
+  readonly title: string;
+  readonly subY: number;
+  readonly subSize: number;
+  readonly sub: string;
+  readonly portY?: number;
+}
+
+interface ViewportDef {
+  readonly kind: "desktop" | "mobile";
+  readonly svgClass: string;
+  readonly width: number;
+  readonly height: number;
+  readonly viewBox: string;
+  readonly titleId: string;
+  readonly descId: string;
+  readonly desc: string;
+  readonly markers: readonly MarkerDef[];
+  readonly header: {
+    readonly x: number;
+    readonly titleY: number;
+    readonly titleSize: number;
+    readonly subSize: number;
+    readonly subLines: readonly { readonly y: number; readonly text: string }[];
+  };
+  readonly inputs: readonly InputBoxDef[];
+  readonly inputWires: readonly { readonly d: string; readonly strokeWidth: number; readonly marker: string }[];
+  readonly preflight: {
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+    readonly strokeWidth: number;
+    readonly cx: number;
+    readonly titleY: number;
+    readonly subY: number;
+    readonly subSize: number;
+    readonly subText: string;
+  };
+}
+
+const ARROW_STD = "M1 1.5L6.5 4L1 6.5";
+
+function buildMarkers(prefix: string, includePointer: boolean): readonly MarkerDef[] {
+  const base: MarkerDef[] = [
+    { id: `${prefix}-ink`, stroke: "var(--ef-spine-ink)", strokeWidth: 1.5, refX: 6.5, size: 6, path: ARROW_STD },
+    { id: `${prefix}-prune`, stroke: "var(--ef-pass-border)", strokeWidth: 1.5, refX: 6.5, size: 6, path: ARROW_STD },
+    { id: `${prefix}-warn`, stroke: "var(--ef-fail-border)", strokeWidth: 1.5, refX: 6.5, size: 6, path: ARROW_STD },
+    { id: `${prefix}-accent`, stroke: "var(--ef-cobalt-border)", strokeWidth: 1.6, refX: 6.5, size: 6, path: ARROW_STD },
+  ];
+  if (includePointer) {
+    base.push({
+      id: `${prefix}-ptr`,
+      stroke: "var(--ef-muted)",
+      strokeWidth: 1.3,
+      refX: 6,
+      size: 5.5,
+      path: "M1.5 1.5L6 4L1.5 6.5",
+    });
+  }
+  return base;
+}
+
+const DESKTOP_RAILS = [
+  { target: "rail-inputs", y: 122, labelY: 126.5, label: "Inputs", weight: 600, fill: "var(--ef-muted)" },
+  { target: "rail-gate1", y: 216, labelY: 220.5, label: "Gate 1", weight: 600, fill: "var(--ef-muted)" },
+  { target: "rail-gate2", y: 332, labelY: 336.5, label: "Gate 2", weight: 600, fill: "var(--ef-muted)" },
+  { target: "rail-result", y: 432, labelY: 436.5, label: "Result", weight: 700, fill: "var(--ef-ink)" },
+] as const;
+
+const VIEWPORTS: readonly ViewportDef[] = [
+  {
+    kind: "desktop",
+    svgClass: "eval-fig-svg-desktop",
+    width: 920,
+    height: 514,
+    viewBox: "0 0 920 514",
+    titleId: "cpp-desktop-title",
+    descId: "cpp-desktop-desc",
+    desc: "Directed four-stage attribution graph showing how live CDN release descriptors and the segmented Git CAS publication-state branch route scheduled runs into zero-token pruning when settled, build-only recovery when interrupted, or plain SHA-256 fingerprint checks before paid synthesis.",
+    markers: buildMarkers("cpp-d", true),
+    header: {
+      x: 84,
+      titleY: 34,
+      titleSize: 18.5,
+      subSize: 13.5,
+      subLines: [
+        { y: 56, text: "Live release descriptors and the Git CAS log route each scheduled backup run across" },
+        { y: 74, text: "three paths, pruning settled work and isolating crashes before containers or models boot." },
+      ],
+    },
+    inputs: [
+      {
+        target: "input-cdn-descriptor",
+        x: 132,
+        y: 101,
+        width: 304,
+        height: 42,
+        fill: "var(--ef-slot-bg)",
+        stroke: "var(--ef-slot-border)",
+        cx: 284,
+        titleY: 119,
+        title: "Live CDN Release Descriptor",
+        subY: 135,
+        subSize: 11,
+        sub: "_release/descriptor.json (HTTPS)",
+        portY: 143,
+      },
+      {
+        target: "input-git-cas",
+        x: 524,
+        y: 101,
+        width: 304,
+        height: 42,
+        fill: "var(--ef-event-bg)",
+        stroke: "var(--ef-event-border)",
+        cx: 676,
+        titleY: 119,
+        title: "Git CAS Log (Orphan Branch)",
+        subY: 135,
+        subSize: 11,
+        sub: "state.json + SHA-256 segments",
+        portY: 143,
+      },
+    ],
+    inputWires: [
+      { d: "M284 148 C284 178, 428 166, 454 190", strokeWidth: 1.8, marker: "url(#cpp-d-ink)" },
+      { d: "M676 148 C676 178, 532 166, 506 190", strokeWidth: 1.8, marker: "url(#cpp-d-ink)" },
+    ],
+    preflight: {
+      x: 308,
+      y: 195,
+      width: 344,
+      height: 42,
+      strokeWidth: 1.6,
+      cx: 480,
+      titleY: 213,
+      subY: 229,
+      subSize: 11.5,
+      subText: "Host job · ahead of container & model keys",
+    },
+  },
+  {
+    kind: "mobile",
+    svgClass: "eval-fig-svg-mobile",
+    width: 380,
+    height: 682,
+    viewBox: "0 0 380 682",
+    titleId: "cpp-mobile-title",
+    descId: "cpp-mobile-desc",
+    desc: "Stacked mobile diagram showing how live CDN release descriptors and the Git CAS publication-state log route scheduled runs across settled pruning, crash recovery, and fingerprint-gated synthesis.",
+    markers: buildMarkers("cpp-m", false),
+    header: {
+      x: 14,
+      titleY: 27,
+      titleSize: 16,
+      subSize: 12.5,
+      subLines: [{ y: 46, text: "Live CDN descriptor + Git CAS log route each run:" }],
+    },
+    inputs: [
+      {
+        target: "input-cdn-descriptor",
+        x: 14,
+        y: 58,
+        width: 170,
+        height: 46,
+        fill: "var(--ef-slot-bg)",
+        stroke: "var(--ef-slot-border)",
+        cx: 99,
+        titleY: 77,
+        title: "Live CDN Descriptor",
+        subY: 95,
+        subSize: 12,
+        sub: "descriptor.json",
+      },
+      {
+        target: "input-git-cas",
+        x: 196,
+        y: 58,
+        width: 170,
+        height: 46,
+        fill: "var(--ef-event-bg)",
+        stroke: "var(--ef-event-border)",
+        cx: 281,
+        titleY: 77,
+        title: "Git CAS Event Log",
+        subY: 95,
+        subSize: 12,
+        sub: "state.json + segs",
+      },
+    ],
+    inputWires: [
+      { d: "M99 104 C99 122, 162 114, 174 130", strokeWidth: 1.6, marker: "url(#cpp-m-ink)" },
+      { d: "M281 104 C281 122, 218 114, 206 130", strokeWidth: 1.6, marker: "url(#cpp-m-ink)" },
+    ],
+    preflight: {
+      x: 18,
+      y: 134,
+      width: 344,
+      height: 46,
+      strokeWidth: 1.5,
+      cx: 190,
+      titleY: 153,
+      subY: 171,
+      subSize: 12,
+      subText: "Host preflight · before container or model keys",
+    },
+  },
+];
+---
+
+<EvaluationFigureFrame spec={PIPELINE_PRUNING_FIGURE_SPEC} alt="Causal pruning across static security pipelines">
+  {
+    VIEWPORTS.map((view) => (
+      <svg
+        class={view.svgClass}
+        width={view.width}
+        height={view.height}
+        viewBox={view.viewBox}
+        fill="none"
+        role="group"
+        aria-labelledby={`${view.titleId} ${view.descId}`}
+      >
+        <title id={view.titleId}>Causal pruning across static security pipelines</title>
+        <desc id={view.descId}>{view.desc}</desc>
+        <defs>
+          {view.markers.map((marker) => (
+            <marker
+              id={marker.id}
+              viewBox="0 0 8 8"
+              refX={marker.refX}
+              refY="4"
+              markerWidth={marker.size}
+              markerHeight={marker.size}
+              orient="auto"
+            >
+              <path
+                d={marker.path}
+                fill="none"
+                stroke={marker.stroke}
+                stroke-width={marker.strokeWidth}
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </marker>
+          ))}
+        </defs>
+
+        <g data-fig-target="pruning-header" font-family={SANS}>
+          <text x={view.header.x} y={view.header.titleY} fill="var(--ef-ink)" font-size={view.header.titleSize} font-weight="700">
+            Causal Pruning Across Static Pipelines
+          </text>
+          {view.header.subLines.map((line) => (
+            <text x={view.header.x} y={line.y} fill="var(--ef-copy)" font-size={view.header.subSize}>
+              {line.text}
+            </text>
+          ))}
+        </g>
+
+        {view.kind === "desktop" ? (
+          DESKTOP_RAILS.map((rail) => (
+            <g data-fig-target={rail.target}>
+              <line
+                x1="74"
+                y1={rail.y}
+                x2="884"
+                y2={rail.y}
+                stroke="var(--ef-guide-stroke)"
+                stroke-width="1"
+                stroke-dasharray="3.5 4"
+              />
+              <text
+                x="64"
+                y={rail.labelY}
+                text-anchor="end"
+                font-family={SANS}
+                font-size="12.5"
+                font-weight={rail.weight}
+                fill={rail.fill}
+              >
+                {rail.label}
+              </text>
+            </g>
+          ))
+        ) : (
+          <line
+            data-fig-target="rail-inputs"
+            x1="14"
+            y1="81"
+            x2="366"
+            y2="81"
+            stroke="var(--ef-guide-stroke)"
+            stroke-width="1"
+            stroke-dasharray="3.5 4"
+          />
+        )}
+
+        {view.inputs.map((input) => (
+          <g data-fig-target={input.target}>
+            <rect
+              x={input.x}
+              y={input.y}
+              width={input.width}
+              height={input.height}
+              rx="6"
+              fill={input.fill}
+              stroke={input.stroke}
+              stroke-width="1.3"
+            />
+            <text x={input.cx} y={input.titleY} text-anchor="middle" font-family={SANS} font-size="12.5" font-weight="700" fill="var(--ef-ink)">
+              {input.title}
+            </text>
+            <text x={input.cx} y={input.subY} text-anchor="middle" font-family={MONO} font-size={input.subSize} fill="var(--ef-copy)">
+              {input.sub}
+            </text>
+            {input.portY !== undefined && <circle cx={input.cx} cy={input.portY} r="5" fill="var(--ef-spine-ink)" />}
+          </g>
+        ))}
+
+        {view.inputWires.map((wire) => (
+          <path
+            data-fig-target="wire-inputs-to-preflight"
+            data-fig-wire="true"
+            d={wire.d}
+            stroke="var(--ef-spine-ink)"
+            stroke-width={wire.strokeWidth}
+            fill="none"
+            marker-end={wire.marker}
+          />
+        ))}
+
+        <g
+          data-fig-target="node-host-preflight"
+          data-inspect-node="host_preflight"
+          role="button"
+          tabindex="0"
+          aria-pressed="false"
+          aria-label={NODE_LABELS.host_preflight}
+        >
+          <rect
+            x={view.preflight.x}
+            y={view.preflight.y}
+            width={view.preflight.width}
+            height={view.preflight.height}
+            rx="7"
+            fill="var(--ef-plate-bg)"
+            stroke="var(--ef-spine-ink)"
+            stroke-width={view.preflight.strokeWidth}
+          />
+          <text
+            x={view.preflight.cx}
+            y={view.preflight.titleY}
+            text-anchor="middle"
+            font-family={MONO}
+            font-size="12.5"
+            font-weight="700"
+            fill="var(--ef-ink)"
+          >
+            check_schedule_preflight.mjs
+          </text>
+          <text
+            x={view.preflight.cx}
+            y={view.preflight.subY}
+            text-anchor="middle"
+            font-family={SANS}
+            font-size={view.preflight.subSize}
+            fill="var(--ef-copy)"
+          >
+            {view.preflight.subText}
+          </text>
+          {view.kind === "desktop" && (
+            <>
+              <circle cx="372" cy="237" r="5" fill="var(--ef-pass-border)" />
+              <circle cx="480" cy="237" r="5" fill="var(--ef-fail-border)" />
+              <circle cx="588" cy="237" r="5.5" fill="var(--ef-cobalt-border)" />
+            </>
+          )}
+        </g>
+
+        {view.kind === "desktop" ? (
+          <>
+            <path
+              data-fig-target="wire-branch-prune"
+              data-fig-wire="true"
+              d="M372 242 C372 276, 192 264, 192 305"
+              stroke="var(--ef-pass-border)"
+              stroke-width="1.9"
+              fill="none"
+              marker-end="url(#cpp-d-prune)"
+            />
+            <path
+              data-fig-target="wire-branch-recover"
+              data-fig-wire="true"
+              d="M480 242 L480 305"
+              stroke="var(--ef-fail-border)"
+              stroke-width="1.8"
+              fill="none"
+              marker-end="url(#cpp-d-warn)"
+            />
+            <path
+              data-fig-target="wire-branch-novel"
+              data-fig-wire="true"
+              d="M588 242 C588 276, 768 264, 768 305"
+              stroke="var(--ef-cobalt-border)"
+              stroke-width="2.2"
+              fill="none"
+              marker-end="url(#cpp-d-accent)"
+            />
+
+            <g
+              data-inspect-node="settled_prune"
+              role="button"
+              tabindex="0"
+              aria-pressed="false"
+              aria-label={NODE_LABELS.settled_prune}
+            >
+              <rect x="78" y="256" width="262" height="203" rx="8" fill="transparent" pointer-events="all" />
+              <g data-fig-target="badge-cond-prune">
+                <rect
+                  x="180"
+                  y="262"
+                  width="154"
+                  height="20"
+                  rx="10"
+                  fill="var(--ef-pass-bg)"
+                  stroke="var(--ef-pass-border)"
+                  stroke-width="1.1"
+                />
+                <text x="257" y="276" text-anchor="middle" font-family={MONO} font-size="10.5" font-weight="700" fill="var(--ef-pass-ink)">
+                  digest == completed
+                </text>
+              </g>
+
+              <g data-fig-target="node-pruned-synthesis">
+                <rect
+                  x="84"
+                  y="311"
+                  width="216"
+                  height="42"
+                  rx="6"
+                  fill="var(--ef-slot-bg)"
+                  stroke="var(--ef-slot-border)"
+                  stroke-width="1.3"
+                  stroke-dasharray="4 3"
+                />
+                <text x="192" y="329" text-anchor="middle" font-family={SANS} font-size="12" fill="var(--ef-copy)">
+                  Container + LLM synthesis
+                </text>
+                <text x="192" y="345" text-anchor="middle" font-family={MONO} font-size="10.5" font-weight="700" fill="var(--ef-pass-ink)">
+                  PRUNED · 0 TOKENS
+                </text>
+              </g>
+
+              <path
+                data-fig-target="wire-branch-prune"
+                data-fig-wire="true"
+                d="M192 353 L192 405"
+                stroke="var(--ef-pass-border)"
+                stroke-width="1.7"
+                stroke-dasharray="3.5 3"
+                marker-end="url(#cpp-d-prune)"
+              />
+
+              <g data-fig-target="node-outcome-skip">
+                <rect
+                  x="84"
+                  y="411"
+                  width="216"
+                  height="42"
+                  rx="6"
+                  fill="var(--ef-pass-bg)"
+                  stroke="var(--ef-pass-border)"
+                  stroke-width="1.7"
+                />
+                <text x="192" y="429" text-anchor="middle" font-family={MONO} font-size="12" font-weight="700" fill="var(--ef-pass-ink)">
+                  Skip cycle · 0 tokens
+                </text>
+                <text x="192" y="445" text-anchor="middle" font-family={SANS} font-size="11" fill="var(--ef-copy)">
+                  Preflight receipt recorded
+                </text>
+              </g>
+            </g>
+
+            <g
+              data-inspect-node="crash_recovery"
+              role="button"
+              tabindex="0"
+              aria-pressed="false"
+              aria-label={NODE_LABELS.crash_recovery}
+            >
+              <rect x="366" y="256" width="228" height="203" rx="8" fill="transparent" pointer-events="all" />
+              <g data-fig-target="badge-cond-recover">
+                <rect
+                  x="398"
+                  y="262"
+                  width="164"
+                  height="20"
+                  rx="10"
+                  fill="var(--ef-fail-bg)"
+                  stroke="var(--ef-fail-border)"
+                  stroke-width="1.1"
+                />
+                <text x="480" y="276" text-anchor="middle" font-family={MONO} font-size="10.5" font-weight="700" fill="var(--ef-fail-ink)">
+                  invoked (unfinished)
+                </text>
+              </g>
+
+              <g data-fig-target="node-resume-pub">
+                <rect
+                  x="372"
+                  y="311"
+                  width="216"
+                  height="42"
+                  rx="6"
+                  fill="var(--ef-fail-bg)"
+                  stroke="var(--ef-fail-border)"
+                  stroke-width="1.4"
+                />
+                <text x="480" y="329" text-anchor="middle" font-family={MONO} font-size="12" font-weight="700" fill="var(--ef-fail-ink)">
+                  resume-publication
+                </text>
+                <text x="480" y="345" text-anchor="middle" font-family={SANS} font-size="11" fill="var(--ef-copy)">
+                  Reuses committed build · 0 LLM
+                </text>
+              </g>
+
+              <path
+                data-fig-target="wire-branch-recover"
+                data-fig-wire="true"
+                d="M480 353 L480 405"
+                stroke="var(--ef-fail-border)"
+                stroke-width="1.8"
+                marker-end="url(#cpp-d-warn)"
+              />
+
+              <g data-fig-target="node-outcome-seal">
+                <rect
+                  x="372"
+                  y="411"
+                  width="216"
+                  height="42"
+                  rx="6"
+                  fill="var(--ef-plate-bg)"
+                  stroke="var(--ef-fail-border)"
+                  stroke-width="1.7"
+                />
+                <text x="480" y="429" text-anchor="middle" font-family={MONO} font-size="12" font-weight="700" fill="var(--ef-fail-ink)">
+                  Seal live · 0 new tokens
+                </text>
+                <text x="480" y="445" text-anchor="middle" font-family={SANS} font-size="11" fill="var(--ef-copy)">
+                  Verifies CDN + appends completed
+                </text>
+              </g>
+            </g>
+
+            <g
+              data-inspect-node="novel_feed_hash"
+              role="button"
+              tabindex="0"
+              aria-pressed="false"
+              aria-label={NODE_LABELS.novel_feed_hash}
+            >
+              <rect x="630" y="256" width="252" height="203" rx="8" fill="transparent" pointer-events="all" />
+              <g data-fig-target="badge-cond-novel">
+                <rect
+                  x="636"
+                  y="262"
+                  width="134"
+                  height="20"
+                  rx="10"
+                  fill="var(--ef-cobalt-bg)"
+                  stroke="var(--ef-cobalt-border)"
+                  stroke-width="1.1"
+                />
+                <text x="703" y="276" text-anchor="middle" font-family={MONO} font-size="10.5" font-weight="700" fill="var(--ef-cobalt-accent)">
+                  new release_key
+                </text>
+              </g>
+
+              <g data-fig-target="node-manifest-hash">
+                <rect
+                  x="660"
+                  y="311"
+                  width="216"
+                  height="42"
+                  rx="6"
+                  fill="var(--ef-event-bg)"
+                  stroke="var(--ef-event-border)"
+                  stroke-width="1.4"
+                />
+                <text x="768" y="329" text-anchor="middle" font-family={MONO} font-size="11.5" font-weight="700" fill="var(--ef-ink)">
+                  pretriage / manifest hash
+                </text>
+                <text x="768" y="345" text-anchor="middle" font-family={SANS} font-size="11" fill="var(--ef-copy)">
+                  Plain file · skips if unchanged
+                </text>
+              </g>
+
+              <path
+                data-fig-target="wire-hash-changed"
+                data-fig-wire="true"
+                d="M768 353 L768 405"
+                stroke="var(--ef-cobalt-border)"
+                stroke-width="2.2"
+                marker-end="url(#cpp-d-accent)"
+              />
+
+              <g data-fig-target="wire-hash-changed">
+                <rect
+                  x="731"
+                  y="371"
+                  width="74"
+                  height="18"
+                  rx="9"
+                  fill="var(--ef-cobalt-bg)"
+                  stroke="var(--ef-cobalt-border)"
+                  stroke-width="1"
+                />
+                <text x="768" y="384" text-anchor="middle" font-family={MONO} font-size="10" font-weight="700" fill="var(--ef-cobalt-accent)">
+                  changed
+                </text>
+              </g>
+
+              <g data-fig-target="node-outcome-synthesize">
+                <rect
+                  x="660"
+                  y="411"
+                  width="216"
+                  height="42"
+                  rx="6"
+                  fill="var(--ef-plate-bg)"
+                  stroke="var(--ef-cobalt-border)"
+                  stroke-width="1.9"
+                />
+                <text x="768" y="429" text-anchor="middle" font-family={MONO} font-size="12" font-weight="700" fill="var(--ef-cobalt-accent)">
+                  Synthesize + CAS commit
+                </text>
+                <text x="768" y="445" text-anchor="middle" font-family={SANS} font-size="11" fill="var(--ef-copy)">
+                  Seals next Git segment
+                </text>
+              </g>
+            </g>
+
+            <g data-fig-target="callout-event-boundary">
+              <path d="M192 463 L192 472 L480 472 L480 463" stroke="var(--ef-muted)" stroke-width="1.2" fill="none" />
+              <line x1="336" y1="472" x2="336" y2="480" stroke="var(--ef-muted)" stroke-width="1.2" />
+              <text x="336" y="497" text-anchor="middle" font-family={SANS} font-size="12.5" font-weight="600" fill="var(--ef-ink)">
+                Event-sourced boundary: admission &amp; crash recovery
+              </text>
+            </g>
+
+            <g data-fig-target="callout-hash-boundary">
+              <path d="M768 480 L768 459" stroke="var(--ef-muted)" stroke-width="1.2" marker-end="url(#cpp-d-ptr)" />
+              <text x="768" y="497" text-anchor="middle" font-family={SANS} font-size="12.5" font-weight="600" fill="var(--ef-cobalt-accent)">
+                Plain SHA-256 gates synthesis
+              </text>
+            </g>
+          </>
+        ) : (
+          <>
+            <g data-fig-target="rail-gate1">
+              <line x1="24" y1="202" x2="24" y2="514" stroke="var(--ef-event-border)" stroke-width="1.8" />
+              <path d="M56 180 C36 180, 24 188, 24 204" stroke="var(--ef-event-border)" stroke-width="1.8" fill="none" />
+            </g>
+
+            <circle data-fig-target="wire-branch-prune" cx="24" cy="236" r="5" fill="var(--ef-pass-border)" />
+            <path
+              data-fig-target="wire-branch-prune"
+              data-fig-wire="true"
+              d="M29 236 L40 236"
+              stroke="var(--ef-pass-border)"
+              stroke-width="1.8"
+              marker-end="url(#cpp-m-prune)"
+            />
+
+            <g
+              data-inspect-node="settled_prune"
+              role="button"
+              tabindex="0"
+              aria-pressed="false"
+              aria-label={NODE_LABELS.settled_prune}
+            >
+              <rect
+                data-fig-target="rail-gate2 rail-result badge-cond-prune node-pruned-synthesis node-outcome-skip"
+                x="44"
+                y="196"
+                width="322"
+                height="120"
+                rx="7"
+                fill="var(--ef-pass-bg)"
+                fill-opacity="0.72"
+                stroke="var(--ef-pass-border)"
+                stroke-width="1.3"
+              />
+              <text
+                data-fig-target="badge-cond-prune"
+                x="56"
+                y="217"
+                font-family={MONO}
+                font-size="12"
+                font-weight="700"
+                fill="var(--ef-pass-ink)"
+              >
+                1. digest == completed
+              </text>
+
+              <g data-fig-target="node-pruned-synthesis">
+                <rect
+                  x="56"
+                  y="228"
+                  width="150"
+                  height="76"
+                  rx="5"
+                  fill="var(--ef-slot-bg)"
+                  stroke="var(--ef-slot-border)"
+                  stroke-width="1.2"
+                  stroke-dasharray="4 3"
+                />
+                <text x="131" y="250" text-anchor="middle" font-family={SANS} font-size="12" fill="var(--ef-copy)">
+                  Container + LLM
+                </text>
+                <text x="131" y="270" text-anchor="middle" font-family={MONO} font-size="12" font-weight="700" fill="var(--ef-pass-ink)">
+                  PRUNED
+                </text>
+                <text x="131" y="288" text-anchor="middle" font-family={MONO} font-size="12" font-weight="700" fill="var(--ef-pass-ink)">
+                  0 TOKENS
+                </text>
+              </g>
+
+              <path
+                data-fig-target="wire-branch-prune"
+                data-fig-wire="true"
+                d="M206 266 L221 266"
+                stroke="var(--ef-pass-border)"
+                stroke-width="1.6"
+                stroke-dasharray="3 3"
+                marker-end="url(#cpp-m-prune)"
+              />
+
+              <g data-fig-target="node-outcome-skip">
+                <rect
+                  x="225"
+                  y="228"
+                  width="129"
+                  height="76"
+                  rx="5"
+                  fill="var(--ef-pass-bg)"
+                  stroke="var(--ef-pass-border)"
+                  stroke-width="1.6"
+                />
+                <text x="289.5" y="258" text-anchor="middle" font-family={MONO} font-size="12" font-weight="700" fill="var(--ef-pass-ink)">
+                  Skip cycle
+                </text>
+                <text x="289.5" y="280" text-anchor="middle" font-family={SANS} font-size="12" fill="var(--ef-copy)">
+                  0 model tokens
+                </text>
+              </g>
+            </g>
+
+            <circle data-fig-target="wire-branch-recover" cx="24" cy="372" r="5" fill="var(--ef-fail-border)" />
+            <path
+              data-fig-target="wire-branch-recover"
+              data-fig-wire="true"
+              d="M29 372 L40 372"
+              stroke="var(--ef-fail-border)"
+              stroke-width="1.8"
+              marker-end="url(#cpp-m-warn)"
+            />
+
+            <g
+              data-inspect-node="crash_recovery"
+              role="button"
+              tabindex="0"
+              aria-pressed="false"
+              aria-label={NODE_LABELS.crash_recovery}
+            >
+              <rect
+                data-fig-target="rail-gate2 rail-result badge-cond-recover node-resume-pub node-outcome-seal"
+                x="44"
+                y="330"
+                width="322"
+                height="120"
+                rx="7"
+                fill="var(--ef-fail-bg)"
+                fill-opacity="0.75"
+                stroke="var(--ef-fail-border)"
+                stroke-width="1.3"
+              />
+              <text
+                data-fig-target="badge-cond-recover"
+                x="56"
+                y="351"
+                font-family={MONO}
+                font-size="12"
+                font-weight="700"
+                fill="var(--ef-fail-ink)"
+              >
+                2. invoked (unfinished)
+              </text>
+
+              <g data-fig-target="node-resume-pub">
+                <rect
+                  x="56"
+                  y="362"
+                  width="150"
+                  height="76"
+                  rx="5"
+                  fill="var(--ef-fail-bg)"
+                  stroke="var(--ef-fail-border)"
+                  stroke-width="1.3"
+                />
+                <text x="131" y="392" text-anchor="middle" font-family={MONO} font-size="12" font-weight="700" fill="var(--ef-fail-ink)">
+                  resume-publication
+                </text>
+                <text x="131" y="414" text-anchor="middle" font-family={SANS} font-size="12" fill="var(--ef-copy)">
+                  Reuses prior build
+                </text>
+              </g>
+
+              <path
+                data-fig-target="wire-branch-recover"
+                data-fig-wire="true"
+                d="M206 400 L221 400"
+                stroke="var(--ef-fail-border)"
+                stroke-width="1.7"
+                marker-end="url(#cpp-m-warn)"
+              />
+
+              <g data-fig-target="node-outcome-seal">
+                <rect
+                  x="225"
+                  y="362"
+                  width="129"
+                  height="76"
+                  rx="5"
+                  fill="var(--ef-plate-bg)"
+                  stroke="var(--ef-fail-border)"
+                  stroke-width="1.6"
+                />
+                <text x="289.5" y="392" text-anchor="middle" font-family={MONO} font-size="12" font-weight="700" fill="var(--ef-fail-ink)">
+                  Seal live CDN
+                </text>
+                <text x="289.5" y="414" text-anchor="middle" font-family={SANS} font-size="12" fill="var(--ef-copy)">
+                  0 new tokens
+                </text>
+              </g>
+            </g>
+
+            <circle data-fig-target="wire-branch-novel" cx="24" cy="514" r="5.5" fill="var(--ef-cobalt-border)" />
+            <path
+              data-fig-target="wire-branch-novel"
+              data-fig-wire="true"
+              d="M29 514 L40 514"
+              stroke="var(--ef-cobalt-border)"
+              stroke-width="2"
+              marker-end="url(#cpp-m-accent)"
+            />
+
+            <g
+              data-inspect-node="novel_feed_hash"
+              role="button"
+              tabindex="0"
+              aria-pressed="false"
+              aria-label={NODE_LABELS.novel_feed_hash}
+            >
+              <rect
+                data-fig-target="rail-gate2 rail-result badge-cond-novel node-manifest-hash node-outcome-synthesize"
+                x="44"
+                y="464"
+                width="322"
+                height="176"
+                rx="7"
+                fill="var(--ef-cobalt-bg)"
+                fill-opacity="0.78"
+                stroke="var(--ef-cobalt-border)"
+                stroke-width="1.4"
+              />
+              <text
+                data-fig-target="badge-cond-novel"
+                x="56"
+                y="485"
+                font-family={MONO}
+                font-size="12"
+                font-weight="700"
+                fill="var(--ef-cobalt-accent)"
+              >
+                3. new release_key (novel feed)
+              </text>
+
+              <g data-fig-target="node-manifest-hash">
+                <rect
+                  x="56"
+                  y="498"
+                  width="298"
+                  height="48"
+                  rx="5"
+                  fill="var(--ef-event-bg)"
+                  stroke="var(--ef-event-border)"
+                  stroke-width="1.3"
+                />
+                <text x="205" y="518" text-anchor="middle" font-family={MONO} font-size="12" font-weight="700" fill="var(--ef-ink)">
+                  pretriage / manifest hash
+                </text>
+                <text x="205" y="536" text-anchor="middle" font-family={SANS} font-size="12" fill="var(--ef-copy)">
+                  Plain SHA-256 · skips if unchanged
+                </text>
+              </g>
+
+              <path
+                data-fig-target="wire-hash-changed"
+                data-fig-wire="true"
+                d="M205 546 L205 572"
+                stroke="var(--ef-cobalt-border)"
+                stroke-width="2"
+                marker-end="url(#cpp-m-accent)"
+              />
+
+              <g data-fig-target="node-outcome-synthesize">
+                <rect
+                  x="56"
+                  y="578"
+                  width="298"
+                  height="48"
+                  rx="5"
+                  fill="var(--ef-plate-bg)"
+                  stroke="var(--ef-cobalt-border)"
+                  stroke-width="1.8"
+                />
+                <text x="205" y="598" text-anchor="middle" font-family={MONO} font-size="12" font-weight="700" fill="var(--ef-cobalt-accent)">
+                  Synthesize + CAS commit
+                </text>
+                <text x="205" y="616" text-anchor="middle" font-family={SANS} font-size="12" fill="var(--ef-copy)">
+                  Appends next segment to Git log
+                </text>
+              </g>
+            </g>
+
+            <text
+              data-fig-target="callout-event-boundary callout-hash-boundary"
+              x="190"
+              y="664"
+              text-anchor="middle"
+              font-family={SANS}
+              font-size="12.5"
+              font-weight="600"
+              fill="var(--ef-ink)"
+            >
+              Event log: admission · plain SHA-256: dedup
+            </text>
+          </>
+        )}
+      </svg>
+    ))
+  }
+</EvaluationFigureFrame>

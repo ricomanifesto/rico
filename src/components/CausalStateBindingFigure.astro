@@ -1,0 +1,1396 @@
+---
+import EvaluationFigureFrame from "@/components/EvaluationFigureFrame.astro";
+import { CAUSAL_STATE_BINDING_FIGURE_SPEC } from "@/lib/EvaluationFigureModel";
+
+const SANS_STACK = "-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif";
+const MONO_STACK = "Menlo, Consolas, monospace";
+
+interface BoxGeom {
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+}
+
+interface ArrowMarkerSpec {
+  readonly suffix: string;
+  readonly stroke: string;
+  readonly strokeWidth: number;
+  readonly refX: number;
+  readonly size: number;
+  readonly path: string;
+}
+
+interface HeaderSpec {
+  readonly target: string;
+  readonly x: number;
+  readonly y: number;
+  readonly titleSize: number;
+  readonly title: string;
+  readonly subSize: number;
+  readonly lines: readonly { readonly y: number; readonly text: string }[];
+}
+
+interface RailSpec {
+  readonly target: string;
+  readonly x1: number;
+  readonly x2: number;
+  readonly y: number;
+  readonly labelX: number;
+  readonly labelY: number;
+  readonly leftLabel: string;
+  readonly fontSize: number;
+  readonly emphasized?: boolean;
+  readonly rightLabel?: { readonly x: number; readonly text: string };
+}
+
+interface OverwriteStepSpec {
+  readonly target: string;
+  readonly actorBox: BoxGeom;
+  readonly actorLabel: string;
+  readonly actorTextX: number;
+  readonly actorTextY: number;
+  readonly actorFontSize: number;
+  readonly actorFill: string;
+  readonly actorStroke: string;
+  readonly actorInk: string;
+  readonly dotCx: number;
+  readonly dotCy: number;
+  readonly dotR: number;
+  readonly dotStroke: string;
+  readonly dotStrokeWidth: number;
+  readonly arrowD: string;
+  readonly arrowStroke: string;
+  readonly arrowWidth: number;
+  readonly arrowMarker: "arrow-muted" | "arrow-warn";
+  readonly slotBox: BoxGeom;
+  readonly slotLabel: string;
+  readonly slotTextX: number;
+  readonly slotTextY: number;
+}
+
+interface SealedEventSpec {
+  readonly connD: string;
+  readonly viewBox: BoxGeom;
+  readonly viewDot?: { readonly cx: number; readonly cy: number };
+  readonly viewLabel: string;
+  readonly viewTextX: number;
+  readonly viewTextY: number;
+  readonly viewFontSize: number;
+  readonly eventBox: BoxGeom;
+  readonly eventLabel: string;
+  readonly eventTextX: number;
+  readonly eventTextY: number;
+  readonly eventFontSize: number;
+  readonly dotCx: number;
+  readonly dotCy: number;
+  readonly dotR: number;
+}
+
+interface DesktopRightCallout {
+  readonly target: string;
+  readonly x: number;
+  readonly pointerD: string;
+  readonly title: string;
+  readonly titleFill: string;
+  readonly sub: string;
+}
+
+interface VariantLayout {
+  readonly className: "eval-fig-svg-desktop" | "eval-fig-svg-mobile";
+  readonly width: number;
+  readonly height: number;
+  readonly titleId: string;
+  readonly descId: string;
+  readonly desc: string;
+  readonly markerPrefix: "csb-d-" | "csb-m-";
+  readonly markers: readonly ArrowMarkerSpec[];
+  readonly headers: readonly HeaderSpec[];
+  readonly rails: readonly RailSpec[];
+  readonly leftConnectors: readonly { readonly target: string; readonly d: string; readonly width: number }[];
+  readonly leftEarlySteps: readonly OverwriteStepSpec[];
+  readonly severed: {
+    readonly curveD: string;
+    readonly curveWidth: number;
+    readonly badgeCx: number;
+    readonly badgeCy: number;
+    readonly badgeR: number;
+    readonly crossD: string;
+    readonly eval2Box: BoxGeom;
+    readonly eval2TextX: number;
+    readonly eval2TextY: number;
+    readonly eval2FontSize: number;
+    readonly dotCx: number;
+    readonly dotCy: number;
+    readonly dotR: number;
+    readonly arrowD: string;
+    readonly arrowWidth: number;
+    readonly slotBox: BoxGeom;
+    readonly slotTextX: number;
+    readonly slotTextY: number;
+  };
+  readonly leftServedWire: { readonly d: string; readonly width: number };
+  readonly leftServed: {
+    readonly box: BoxGeom;
+    readonly textX: number;
+    readonly textY: number;
+    readonly fontSize: number;
+  };
+  readonly leftCallout: {
+    readonly pointerD?: string;
+    readonly x: number;
+    readonly titleY: number;
+    readonly titleSize: number;
+    readonly subY?: number;
+    readonly subText?: string;
+  };
+  readonly dividerY?: number;
+  readonly commitBox: BoxGeom;
+  readonly commitPill: {
+    readonly box: BoxGeom;
+    readonly textX: number;
+    readonly textY: number;
+    readonly fontFamily: string;
+    readonly fontSize: number;
+    readonly letterSpacing: string;
+  };
+  readonly spineX: number;
+  readonly spine1Y: readonly [number, number];
+  readonly spine2Y: readonly [number, number];
+  readonly proj2D: string;
+  readonly proj3D: string;
+  readonly proj3Width: number;
+  readonly rightStep1: SealedEventSpec;
+  readonly bindsArc: {
+    readonly d: string;
+    readonly width: number;
+    readonly labelX: number;
+    readonly labelY: number;
+    readonly labelAnchor?: "end";
+    readonly labelSize: number;
+  };
+  readonly rightStep2: SealedEventSpec;
+  readonly rightStep3: {
+    readonly box: BoxGeom;
+    readonly textX: number;
+    readonly textY: number;
+    readonly fontSize: number;
+    readonly dotCx: number;
+    readonly dotCy: number;
+    readonly dotR: number;
+  };
+  readonly rightServed: {
+    readonly box: BoxGeom;
+    readonly textX: number;
+    readonly textY: number;
+    readonly fontSize: number;
+  };
+  readonly desktopRightCallouts?: readonly DesktopRightCallout[];
+  readonly mobileBottomSummary?: { readonly x: number; readonly y: number; readonly text: string };
+}
+
+const ALL_MARKERS: readonly ArrowMarkerSpec[] = [
+  {
+    suffix: "arrow-muted",
+    stroke: "var(--ef-muted)",
+    strokeWidth: 1.4,
+    refX: 6.5,
+    size: 6,
+    path: "M1 1.5L6.5 4L1 6.5",
+  },
+  {
+    suffix: "arrow-warn",
+    stroke: "var(--ef-fail-border)",
+    strokeWidth: 1.5,
+    refX: 6.5,
+    size: 6,
+    path: "M1 1.5L6.5 4L1 6.5",
+  },
+  {
+    suffix: "arrow-accent",
+    stroke: "var(--ef-cobalt-border)",
+    strokeWidth: 1.6,
+    refX: 6.5,
+    size: 6,
+    path: "M1 1.5L6.5 4L1 6.5",
+  },
+  {
+    suffix: "arrow-ptr",
+    stroke: "var(--ef-muted)",
+    strokeWidth: 1.3,
+    refX: 6,
+    size: 5.5,
+    path: "M1.5 1.5L6 4L1.5 6.5",
+  },
+];
+
+const INSPECT_NODE_LABELS = new Map<string, string>(
+  CAUSAL_STATE_BINDING_FIGURE_SPEC.nodes.map((node) => [node.id, node.label]),
+);
+
+function inspectLabel(nodeId: string): string {
+  const label = INSPECT_NODE_LABELS.get(nodeId);
+  if (label === undefined) {
+    throw new Error(`Missing inspect node label for ${nodeId}`);
+  }
+  return label;
+}
+
+const VARIANTS: readonly VariantLayout[] = [
+  {
+    className: "eval-fig-svg-desktop",
+    width: 920,
+    height: 494,
+    titleId: "csb-desktop-title",
+    descId: "csb-desktop-desc",
+    desc: "Paired four-step causal diagram comparing how an in-place overwrite leaves an earlier human approval attached to an unreviewed evaluation attempt, while committing a numbered event and read view together preserves causal binding.",
+    markerPrefix: "csb-d-",
+    markers: ALL_MARKERS,
+    headers: [
+      {
+        target: "col-header-overwrite",
+        x: 78,
+        y: 36,
+        titleSize: 18.5,
+        title: "In-Place Overwrite",
+        subSize: 13.5,
+        lines: [
+          { y: 58, text: "Rewrites one mutable slot, severing which attempt" },
+          { y: 76, text: "or worker lease an earlier decision bound to." },
+        ],
+      },
+      {
+        target: "col-header-atomic",
+        x: 494,
+        y: 36,
+        titleSize: 18.5,
+        title: "Same-Commit Log + View",
+        subSize: 13.5,
+        lines: [
+          { y: 58, text: "Commits the numbered event and read view together," },
+          { y: 76, text: "keeping causal binding intact without a message bus." },
+        ],
+      },
+    ],
+    rails: [
+      {
+        target: "step-axis-1",
+        x1: 68,
+        x2: 846,
+        y: 124,
+        labelX: 60,
+        labelY: 128.5,
+        leftLabel: "Step 1",
+        fontSize: 12.5,
+        rightLabel: { x: 854, text: "Run #1" },
+      },
+      {
+        target: "step-axis-2",
+        x1: 68,
+        x2: 846,
+        y: 198,
+        labelX: 60,
+        labelY: 202.5,
+        leftLabel: "Step 2",
+        fontSize: 12.5,
+        rightLabel: { x: 854, text: "Sign-off" },
+      },
+      {
+        target: "step-axis-3",
+        x1: 68,
+        x2: 846,
+        y: 290,
+        labelX: 60,
+        labelY: 294.5,
+        leftLabel: "Step 3",
+        fontSize: 12.5,
+        rightLabel: { x: 854, text: "Re-run" },
+      },
+      {
+        target: "step-axis-served",
+        x1: 68,
+        x2: 846,
+        y: 374,
+        labelX: 60,
+        labelY: 378.5,
+        leftLabel: "Served",
+        fontSize: 12.5,
+        emphasized: true,
+        rightLabel: { x: 854, text: "View" },
+      },
+    ],
+    leftConnectors: [
+      { target: "wire-left-1-to-2", d: "M330 141 L330 181", width: 1.5 },
+      { target: "wire-left-2-to-3", d: "M330 215 L330 273", width: 1.5 },
+    ],
+    leftEarlySteps: [
+      {
+        target: "left-step1",
+        actorBox: { x: 78, y: 107, w: 96, h: 34 },
+        actorLabel: "Eval #1",
+        actorTextX: 124,
+        actorTextY: 128.5,
+        actorFontSize: 13,
+        actorFill: "var(--ef-slot-bg)",
+        actorStroke: "var(--ef-slot-border)",
+        actorInk: "var(--ef-copy)",
+        dotCx: 174,
+        dotCy: 124,
+        dotR: 5.5,
+        dotStroke: "var(--ef-muted)",
+        dotStrokeWidth: 1.7,
+        arrowD: "M180 124 L220 124",
+        arrowStroke: "var(--ef-slot-border)",
+        arrowWidth: 1.5,
+        arrowMarker: "arrow-muted",
+        slotBox: { x: 226, y: 107, w: 208, h: 34 },
+        slotLabel: "attempt: 1 | pending",
+        slotTextX: 330,
+        slotTextY: 128,
+      },
+      {
+        target: "left-step2",
+        actorBox: { x: 78, y: 181, w: 96, h: 34 },
+        actorLabel: "Approve #1",
+        actorTextX: 124,
+        actorTextY: 202.5,
+        actorFontSize: 12.5,
+        actorFill: "var(--ef-fail-bg)",
+        actorStroke: "var(--ef-fail-border)",
+        actorInk: "var(--ef-fail-ink)",
+        dotCx: 174,
+        dotCy: 198,
+        dotR: 5.5,
+        dotStroke: "var(--ef-fail-border)",
+        dotStrokeWidth: 1.7,
+        arrowD: "M180 198 L220 198",
+        arrowStroke: "var(--ef-fail-border)",
+        arrowWidth: 1.6,
+        arrowMarker: "arrow-warn",
+        slotBox: { x: 226, y: 181, w: 208, h: 34 },
+        slotLabel: "attempt: 1 | accepted",
+        slotTextX: 330,
+        slotTextY: 202,
+      },
+    ],
+    severed: {
+      curveD: "M388 215 C402 236, 402 250, 388 271",
+      curveWidth: 1.7,
+      badgeCx: 398,
+      badgeCy: 243,
+      badgeR: 8.5,
+      crossD: "M394.8 239.8 L401.2 246.2 M401.2 239.8 L394.8 246.2",
+      eval2Box: { x: 78, y: 273, w: 96, h: 34 },
+      eval2TextX: 124,
+      eval2TextY: 294.5,
+      eval2FontSize: 13,
+      dotCx: 174,
+      dotCy: 290,
+      dotR: 6,
+      arrowD: "M180 290 L220 290",
+      arrowWidth: 1.8,
+      slotBox: { x: 226, y: 273, w: 208, h: 34 },
+      slotTextX: 328,
+      slotTextY: 294,
+    },
+    leftServedWire: { d: "M330 307 L330 351", width: 2 },
+    leftServed: {
+      box: { x: 220, y: 356, w: 220, h: 36 },
+      textX: 330,
+      textY: 378.5,
+      fontSize: 12.5,
+    },
+    leftCallout: {
+      pointerD: "M330 430 L330 398",
+      x: 330,
+      titleY: 448,
+      titleSize: 13,
+      subY: 467,
+      subText: "(or clearing it erases #1 history)",
+    },
+    commitBox: { x: 490, y: 240, w: 352, h: 164 },
+    commitPill: {
+      box: { x: 656, y: 248, w: 178, h: 18 },
+      textX: 830,
+      textY: 261,
+      fontFamily: MONO_STACK,
+      fontSize: 10.5,
+      letterSpacing: "0.4",
+    },
+    spineX: 622,
+    spine1Y: [124, 198],
+    spine2Y: [198, 290],
+    proj2D: "M626 202 C648 236, 642 346, 658 366",
+    proj3D: "M629 290 C652 290, 640 374, 658 374",
+    proj3Width: 2.5,
+    rightStep1: {
+      connD: "M628 124 L660 124",
+      viewBox: { x: 662, y: 110, w: 172, h: 28 },
+      viewDot: { cx: 674, cy: 124 },
+      viewLabel: "view @ seq 1 (sealed)",
+      viewTextX: 754,
+      viewTextY: 128,
+      viewFontSize: 11,
+      eventBox: { x: 500, y: 107, w: 122, h: 34 },
+      eventLabel: "seq 1 · eval #1",
+      eventTextX: 559,
+      eventTextY: 128,
+      eventFontSize: 11.5,
+      dotCx: 622,
+      dotCy: 124,
+      dotR: 6,
+    },
+    bindsArc: {
+      d: "M498 198 C476 180, 476 142, 498 124",
+      width: 1.5,
+      labelX: 476,
+      labelY: 165,
+      labelAnchor: "end",
+      labelSize: 10.5,
+    },
+    rightStep2: {
+      connD: "M628 198 L660 198",
+      viewBox: { x: 662, y: 184, w: 172, h: 28 },
+      viewDot: { cx: 674, cy: 198 },
+      viewLabel: "view @ seq 2 (sealed)",
+      viewTextX: 754,
+      viewTextY: 202,
+      viewFontSize: 11,
+      eventBox: { x: 500, y: 181, w: 122, h: 34 },
+      eventLabel: "seq 2 · ok (#1)",
+      eventTextX: 559,
+      eventTextY: 202,
+      eventFontSize: 11.5,
+      dotCx: 622,
+      dotCy: 198,
+      dotR: 6,
+    },
+    rightStep3: {
+      box: { x: 500, y: 273, w: 122, h: 34 },
+      textX: 559,
+      textY: 294,
+      fontSize: 11.5,
+      dotCx: 622,
+      dotCy: 290,
+      dotR: 6.8,
+    },
+    rightServed: {
+      box: { x: 664, y: 356, w: 166, h: 36 },
+      textX: 747,
+      textY: 378.5,
+      fontSize: 11.5,
+    },
+    desktopRightCallouts: [
+      {
+        target: "callout-right-log",
+        x: 561,
+        pointerD: "M561 430 L561 409",
+        title: "Append-only log",
+        titleFill: "var(--ef-ink)",
+        sub: "Git segments / SQL events",
+      },
+      {
+        target: "callout-right-view",
+        x: 747,
+        pointerD: "M747 430 L747 409",
+        title: "Synced read view",
+        titleFill: "var(--ef-cobalt-accent)",
+        sub: "0-token preflight & SQL",
+      },
+    ],
+  },
+  {
+    className: "eval-fig-svg-mobile",
+    width: 380,
+    height: 722,
+    titleId: "csb-mobile-title",
+    descId: "csb-mobile-desc",
+    desc: "Stacked mobile causal diagram comparing an in-place row overwrite against committing a numbered event and read view together.",
+    markerPrefix: "csb-m-",
+    markers: ALL_MARKERS.slice(0, 3),
+    headers: [
+      {
+        target: "col-header-overwrite",
+        x: 14,
+        y: 26,
+        titleSize: 16.5,
+        title: "1. In-Place Overwrite",
+        subSize: 12.5,
+        lines: [{ y: 46, text: "Rewriting one slot severs which attempt was approved." }],
+      },
+      {
+        target: "col-header-atomic",
+        x: 14,
+        y: 368,
+        titleSize: 16.5,
+        title: "2. Same-Commit Log + View",
+        subSize: 12.5,
+        lines: [{ y: 388, text: "Log event and read view commit together in Git or SQL." }],
+      },
+    ],
+    rails: [
+      { target: "step-axis-1", x1: 58, x2: 366, y: 84, labelX: 52, labelY: 88, leftLabel: "Step 1", fontSize: 12 },
+      { target: "step-axis-2", x1: 58, x2: 366, y: 144, labelX: 52, labelY: 148, leftLabel: "Step 2", fontSize: 12 },
+      { target: "step-axis-3", x1: 58, x2: 366, y: 216, labelX: 52, labelY: 220, leftLabel: "Step 3", fontSize: 12 },
+      {
+        target: "step-axis-served",
+        x1: 58,
+        x2: 366,
+        y: 282,
+        labelX: 52,
+        labelY: 286,
+        leftLabel: "Served",
+        fontSize: 12,
+        emphasized: true,
+      },
+      { target: "step-axis-1", x1: 58, x2: 366, y: 430, labelX: 52, labelY: 434, leftLabel: "Step 1", fontSize: 12 },
+      { target: "step-axis-2", x1: 58, x2: 366, y: 504, labelX: 52, labelY: 508, leftLabel: "Step 2", fontSize: 12 },
+      { target: "step-axis-3", x1: 58, x2: 366, y: 594, labelX: 52, labelY: 598, leftLabel: "Step 3", fontSize: 12 },
+      {
+        target: "step-axis-served",
+        x1: 58,
+        x2: 366,
+        y: 658,
+        labelX: 52,
+        labelY: 662,
+        leftLabel: "Served",
+        fontSize: 12,
+        emphasized: true,
+      },
+    ],
+    leftConnectors: [
+      { target: "wire-left-1-to-2", d: "M270 100 L270 128", width: 1.4 },
+      { target: "wire-left-2-to-3", d: "M270 160 L270 200", width: 1.4 },
+    ],
+    leftEarlySteps: [
+      {
+        target: "left-step1",
+        actorBox: { x: 60, y: 68, w: 88, h: 32 },
+        actorLabel: "Eval #1",
+        actorTextX: 102,
+        actorTextY: 88,
+        actorFontSize: 12,
+        actorFill: "var(--ef-slot-bg)",
+        actorStroke: "var(--ef-slot-border)",
+        actorInk: "var(--ef-copy)",
+        dotCx: 148,
+        dotCy: 84,
+        dotR: 4.8,
+        dotStroke: "var(--ef-muted)",
+        dotStrokeWidth: 1.6,
+        arrowD: "M153 84 L169 84",
+        arrowStroke: "var(--ef-slot-border)",
+        arrowWidth: 1.5,
+        arrowMarker: "arrow-muted",
+        slotBox: { x: 174, y: 68, w: 192, h: 32 },
+        slotLabel: "attempt: 1 | pending",
+        slotTextX: 270,
+        slotTextY: 88,
+      },
+      {
+        target: "left-step2",
+        actorBox: { x: 60, y: 128, w: 88, h: 32 },
+        actorLabel: "Approve #1",
+        actorTextX: 102,
+        actorTextY: 148,
+        actorFontSize: 12,
+        actorFill: "var(--ef-fail-bg)",
+        actorStroke: "var(--ef-fail-border)",
+        actorInk: "var(--ef-fail-ink)",
+        dotCx: 148,
+        dotCy: 144,
+        dotR: 4.8,
+        dotStroke: "var(--ef-fail-border)",
+        dotStrokeWidth: 1.6,
+        arrowD: "M153 144 L169 144",
+        arrowStroke: "var(--ef-fail-border)",
+        arrowWidth: 1.6,
+        arrowMarker: "arrow-warn",
+        slotBox: { x: 174, y: 128, w: 192, h: 32 },
+        slotLabel: "attempt: 1 | accepted",
+        slotTextX: 270,
+        slotTextY: 148,
+      },
+    ],
+    severed: {
+      curveD: "M328 160 C341 175, 341 184, 328 198",
+      curveWidth: 1.6,
+      badgeCx: 337,
+      badgeCy: 179,
+      badgeR: 8,
+      crossD: "M334 176 L340 182 M340 176 L334 182",
+      eval2Box: { x: 60, y: 200, w: 88, h: 32 },
+      eval2TextX: 102,
+      eval2TextY: 220,
+      eval2FontSize: 12,
+      dotCx: 148,
+      dotCy: 216,
+      dotR: 5.2,
+      arrowD: "M153 216 L169 216",
+      arrowWidth: 1.7,
+      slotBox: { x: 174, y: 200, w: 192, h: 32 },
+      slotTextX: 268,
+      slotTextY: 220,
+    },
+    leftServedWire: { d: "M270 232 L270 260", width: 1.9 },
+    leftServed: {
+      box: { x: 172, y: 265, w: 194, h: 34 },
+      textX: 269,
+      textY: 286,
+      fontSize: 12,
+    },
+    leftCallout: {
+      x: 190,
+      titleY: 322,
+      titleSize: 12.5,
+    },
+    dividerY: 342,
+    commitBox: { x: 62, y: 542, w: 308, h: 142 },
+    commitPill: {
+      box: { x: 208, y: 549, w: 156, h: 18 },
+      textX: 362,
+      textY: 562.5,
+      fontFamily: SANS_STACK,
+      fontSize: 12,
+      letterSpacing: "-0.25",
+    },
+    spineX: 194,
+    spine1Y: [430, 504],
+    spine2Y: [504, 594],
+    proj2D: "M198 509 C203 540, 201 628, 208 650",
+    proj3D: "M200 594 C214 594, 198 658, 208 658",
+    proj3Width: 2.3,
+    rightStep1: {
+      connD: "M198 430 L212 430",
+      viewBox: { x: 214, y: 414, w: 152, h: 32 },
+      viewLabel: "view @ 1 (sealed)",
+      viewTextX: 290,
+      viewTextY: 434,
+      viewFontSize: 12,
+      eventBox: { x: 68, y: 414, w: 126, h: 32 },
+      eventLabel: "seq 1 · eval #1",
+      eventTextX: 128,
+      eventTextY: 434,
+      eventFontSize: 12,
+      dotCx: 194,
+      dotCy: 430,
+      dotR: 5.5,
+    },
+    bindsArc: {
+      d: "M66 504 C50 488, 50 446, 66 430",
+      width: 1.6,
+      labelX: 72,
+      labelY: 471,
+      labelSize: 12,
+    },
+    rightStep2: {
+      connD: "M198 504 L212 504",
+      viewBox: { x: 214, y: 488, w: 152, h: 32 },
+      viewLabel: "view @ 2 (sealed)",
+      viewTextX: 290,
+      viewTextY: 508,
+      viewFontSize: 12,
+      eventBox: { x: 68, y: 488, w: 126, h: 32 },
+      eventLabel: "seq 2 · ok (#1)",
+      eventTextX: 128,
+      eventTextY: 508,
+      eventFontSize: 12,
+      dotCx: 194,
+      dotCy: 504,
+      dotR: 5.5,
+    },
+    rightStep3: {
+      box: { x: 68, y: 578, w: 126, h: 32 },
+      textX: 128,
+      textY: 598,
+      fontSize: 12,
+      dotCx: 194,
+      dotCy: 594,
+      dotR: 6.5,
+    },
+    rightServed: {
+      box: { x: 210, y: 641, w: 154, h: 34 },
+      textX: 287,
+      textY: 662,
+      fontSize: 12,
+    },
+    mobileBottomSummary: {
+      x: 190,
+      y: 705,
+      text: "Full causal spine preserved without a message bus",
+    },
+  },
+];
+---
+
+<EvaluationFigureFrame
+  spec={CAUSAL_STATE_BINDING_FIGURE_SPEC}
+  alt="In-place overwrite versus same-commit event log and read view"
+>
+  {
+    VARIANTS.map((v) => (
+      <svg
+        class={v.className}
+        xmlns="http://www.w3.org/2000/svg"
+        width={v.width}
+        height={v.height}
+        viewBox={`0 0 ${v.width} ${v.height}`}
+        fill="none"
+        role="group"
+        aria-labelledby={`${v.titleId} ${v.descId}`}
+      >
+        <title id={v.titleId}>In-place overwrite versus same-commit event log and read view</title>
+        <desc id={v.descId}>{v.desc}</desc>
+        <defs>
+          {v.markers.map((marker) => (
+            <marker
+              id={`${v.markerPrefix}${marker.suffix}`}
+              viewBox="0 0 8 8"
+              refX={marker.refX}
+              refY="4"
+              markerWidth={marker.size}
+              markerHeight={marker.size}
+              orient="auto"
+            >
+              <path
+                d={marker.path}
+                fill="none"
+                stroke={marker.stroke}
+                stroke-width={marker.strokeWidth}
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </marker>
+          ))}
+        </defs>
+
+        {v.headers.map((header) => (
+          <g data-fig-target={header.target} font-family={SANS_STACK}>
+            <text x={header.x} y={header.y} fill="var(--ef-ink)" font-size={header.titleSize} font-weight="700">
+              {header.title}
+            </text>
+            {header.lines.map((line) => (
+              <text x={header.x} y={line.y} fill="var(--ef-copy)" font-size={header.subSize}>
+                {line.text}
+              </text>
+            ))}
+          </g>
+        ))}
+
+        {v.rails.map((rail) => (
+          <g data-fig-target={rail.target}>
+            <line
+              x1={rail.x1}
+              y1={rail.y}
+              x2={rail.x2}
+              y2={rail.y}
+              stroke="var(--ef-guide-stroke)"
+              stroke-width="1"
+              stroke-dasharray="3.5 4"
+            />
+            <text
+              x={rail.labelX}
+              y={rail.labelY}
+              text-anchor="end"
+              font-family={SANS_STACK}
+              font-size={rail.fontSize}
+              font-weight={rail.emphasized ? "700" : "600"}
+              fill={rail.emphasized ? "var(--ef-ink)" : "var(--ef-muted)"}
+            >
+              {rail.leftLabel}
+            </text>
+            {rail.rightLabel && (
+              <text
+                x={rail.rightLabel.x}
+                y={rail.labelY}
+                text-anchor="start"
+                font-family={SANS_STACK}
+                font-size={rail.fontSize}
+                font-weight={rail.emphasized ? "600" : "400"}
+                fill={rail.emphasized ? "var(--ef-ink)" : "var(--ef-muted)"}
+              >
+                {rail.rightLabel.text}
+              </text>
+            )}
+          </g>
+        ))}
+
+        {v.leftConnectors.map((wire) => (
+          <path
+            data-fig-target={wire.target}
+            data-fig-wire="true"
+            d={wire.d}
+            stroke="var(--ef-slot-border)"
+            stroke-width={wire.width}
+            stroke-dasharray="3 3"
+          />
+        ))}
+
+        {v.leftEarlySteps.map((step) => (
+          <g data-fig-target={step.target}>
+            <rect
+              x={step.actorBox.x}
+              y={step.actorBox.y}
+              width={step.actorBox.w}
+              height={step.actorBox.h}
+              rx="6"
+              fill={step.actorFill}
+              stroke={step.actorStroke}
+              stroke-width="1.3"
+            />
+            <text
+              x={step.actorTextX}
+              y={step.actorTextY}
+              text-anchor="middle"
+              font-family={SANS_STACK}
+              font-size={step.actorFontSize}
+              font-weight="600"
+              fill={step.actorInk}
+            >
+              {step.actorLabel}
+            </text>
+            <circle
+              cx={step.dotCx}
+              cy={step.dotCy}
+              r={step.dotR}
+              fill={step.actorFill}
+              stroke={step.dotStroke}
+              stroke-width={step.dotStrokeWidth}
+            />
+            <path
+              d={step.arrowD}
+              stroke={step.arrowStroke}
+              stroke-width={step.arrowWidth}
+              marker-end={`url(#${v.markerPrefix}${step.arrowMarker})`}
+            />
+            <rect
+              x={step.slotBox.x}
+              y={step.slotBox.y}
+              width={step.slotBox.w}
+              height={step.slotBox.h}
+              rx="6"
+              fill="var(--ef-slot-bg)"
+              stroke="var(--ef-slot-border)"
+              stroke-width="1.3"
+            />
+            <text
+              x={step.slotTextX}
+              y={step.slotTextY}
+              text-anchor="middle"
+              font-family={MONO_STACK}
+              font-size="12"
+              fill="var(--ef-copy)"
+            >
+              {step.slotLabel}
+            </text>
+          </g>
+        ))}
+
+        <g
+          data-inspect-node="severed_overwrite"
+          role="button"
+          tabindex="0"
+          aria-pressed="false"
+          aria-label={inspectLabel("severed_overwrite")}
+        >
+          <rect
+            x={v.severed.eval2Box.x - 6}
+            y={v.severed.eval2Box.y - 30}
+            width={v.severed.slotBox.x + v.severed.slotBox.w - v.severed.eval2Box.x + 12}
+            height={v.severed.eval2Box.h + 36}
+            rx="8"
+            fill="transparent"
+            pointer-events="all"
+          />
+          <path
+            data-fig-target="wire-severed-binding"
+            data-fig-wire="true"
+            d={v.severed.curveD}
+            stroke="var(--ef-fail-border)"
+            stroke-width={v.severed.curveWidth}
+            stroke-dasharray="4 3"
+            marker-end={`url(#${v.markerPrefix}arrow-warn)`}
+          />
+          <g data-fig-target="wire-severed-binding">
+            <circle
+              cx={v.severed.badgeCx}
+              cy={v.severed.badgeCy}
+              r={v.severed.badgeR}
+              fill="var(--ef-fail-bg)"
+              stroke="var(--ef-fail-border)"
+              stroke-width="1.3"
+            />
+            <path
+              d={v.severed.crossD}
+              stroke="var(--ef-fail-border)"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+          </g>
+          <g data-fig-target="left-step3">
+            <rect
+              x={v.severed.eval2Box.x}
+              y={v.severed.eval2Box.y}
+              width={v.severed.eval2Box.w}
+              height={v.severed.eval2Box.h}
+              rx="6"
+              fill="var(--ef-event-bg)"
+              stroke="var(--ef-event-border)"
+              stroke-width="1.4"
+            />
+            <text
+              x={v.severed.eval2TextX}
+              y={v.severed.eval2TextY}
+              text-anchor="middle"
+              font-family={SANS_STACK}
+              font-size={v.severed.eval2FontSize}
+              font-weight="700"
+              fill="var(--ef-ink)"
+            >
+              Eval #2
+            </text>
+            <circle cx={v.severed.dotCx} cy={v.severed.dotCy} r={v.severed.dotR} fill="var(--ef-ink)" />
+            <path
+              d={v.severed.arrowD}
+              stroke="var(--ef-ink)"
+              stroke-width={v.severed.arrowWidth}
+              marker-end={`url(#${v.markerPrefix}arrow-muted)`}
+            />
+            <rect
+              x={v.severed.slotBox.x}
+              y={v.severed.slotBox.y}
+              width={v.severed.slotBox.w}
+              height={v.severed.slotBox.h}
+              rx="6"
+              fill="var(--ef-slot-bg)"
+              stroke="var(--ef-event-border)"
+              stroke-width="1.4"
+            />
+            <text
+              x={v.severed.slotTextX}
+              y={v.severed.slotTextY}
+              text-anchor="middle"
+              font-family={MONO_STACK}
+              font-size="12"
+            >
+              <tspan fill="var(--ef-ink)" font-weight="600">attempt:=2</tspan>
+              <tspan dx="7" fill="var(--ef-fail-ink)" font-weight="700">| accepted</tspan>
+            </text>
+          </g>
+        </g>
+
+        <path
+          data-fig-target="wire-left-served"
+          data-fig-wire="true"
+          d={v.leftServedWire.d}
+          stroke="var(--ef-fail-border)"
+          stroke-width={v.leftServedWire.width}
+          marker-end={`url(#${v.markerPrefix}arrow-warn)`}
+        />
+
+        <g
+          data-inspect-node="stale_served_view"
+          data-fig-target="left-served"
+          role="button"
+          tabindex="0"
+          aria-pressed="false"
+          aria-label={inspectLabel("stale_served_view")}
+        >
+          <rect
+            x={v.leftServed.box.x}
+            y={v.leftServed.box.y}
+            width={v.leftServed.box.w}
+            height={v.leftServed.box.h}
+            rx="6"
+            fill="var(--ef-fail-bg)"
+            stroke="var(--ef-fail-border)"
+            stroke-width="1.8"
+          />
+          <text
+            x={v.leftServed.textX}
+            y={v.leftServed.textY}
+            text-anchor="middle"
+            font-family={MONO_STACK}
+            font-size={v.leftServed.fontSize}
+            font-weight="700"
+            fill="var(--ef-fail-ink)"
+          >
+            attempt: 2 | accepted !
+          </text>
+        </g>
+
+        <g data-fig-target="callout-left-bleed">
+          {v.leftCallout.pointerD && (
+            <path
+              d={v.leftCallout.pointerD}
+              stroke="var(--ef-muted)"
+              stroke-width="1.2"
+              marker-end={`url(#${v.markerPrefix}arrow-ptr)`}
+            />
+          )}
+          <text
+            x={v.leftCallout.x}
+            y={v.leftCallout.titleY}
+            text-anchor="middle"
+            font-family={SANS_STACK}
+            font-size={v.leftCallout.titleSize}
+            font-weight="600"
+            fill="var(--ef-fail-ink)"
+          >
+            Stale approval bleeds onto unreviewed #2
+          </text>
+          {v.leftCallout.subText && v.leftCallout.subY !== undefined && (
+            <text
+              x={v.leftCallout.x}
+              y={v.leftCallout.subY}
+              text-anchor="middle"
+              font-family={SANS_STACK}
+              font-size="12.5"
+              fill="var(--ef-muted)"
+            >
+              {v.leftCallout.subText}
+            </text>
+          )}
+        </g>
+
+        {v.dividerY !== undefined && (
+          <line x1="14" y1={v.dividerY} x2="366" y2={v.dividerY} stroke="var(--ef-plate-border)" stroke-width="1" />
+        )}
+
+        <rect
+          data-fig-target="atomic-commit-box"
+          x={v.commitBox.x}
+          y={v.commitBox.y}
+          width={v.commitBox.w}
+          height={v.commitBox.h}
+          rx="8"
+          fill="var(--ef-cobalt-bg)"
+          fill-opacity="0.78"
+          stroke="var(--ef-cobalt-border)"
+          stroke-width="1.4"
+          stroke-dasharray="5 3.5"
+        />
+
+        <line
+          data-fig-target="wire-spine-1-to-2"
+          data-fig-wire="true"
+          x1={v.spineX}
+          y1={v.spine1Y[0]}
+          x2={v.spineX}
+          y2={v.spine1Y[1]}
+          stroke="var(--ef-spine-ink)"
+          stroke-width="2.2"
+        />
+        <line
+          data-fig-target="wire-spine-2-to-3"
+          data-fig-wire="true"
+          x1={v.spineX}
+          y1={v.spine2Y[0]}
+          x2={v.spineX}
+          y2={v.spine2Y[1]}
+          stroke="var(--ef-cobalt-border)"
+          stroke-width="2.4"
+        />
+        <path
+          data-fig-target="wire-proj-seq2"
+          data-fig-wire="true"
+          d={v.proj2D}
+          stroke="var(--ef-event-border)"
+          stroke-width="1.3"
+          stroke-dasharray="3 3"
+          fill="none"
+        />
+        <path
+          data-fig-target="wire-proj-seq3"
+          data-fig-wire="true"
+          d={v.proj3D}
+          stroke="var(--ef-cobalt-border)"
+          stroke-width={v.proj3Width}
+          fill="none"
+          marker-end={`url(#${v.markerPrefix}arrow-accent)`}
+        />
+
+        <g data-fig-target="right-step1">
+          <path d={v.rightStep1.connD} stroke="var(--ef-slot-border)" stroke-width="1.3" />
+          <rect
+            x={v.rightStep1.viewBox.x}
+            y={v.rightStep1.viewBox.y}
+            width={v.rightStep1.viewBox.w}
+            height={v.rightStep1.viewBox.h}
+            rx="5"
+            fill="var(--ef-slot-bg)"
+            stroke="var(--ef-slot-border)"
+            stroke-width="1"
+          />
+          {v.rightStep1.viewDot && (
+            <circle
+              cx={v.rightStep1.viewDot.cx}
+              cy={v.rightStep1.viewDot.cy}
+              r="3.8"
+              fill="var(--ef-plate-bg)"
+              stroke="var(--ef-muted)"
+              stroke-width="1.3"
+            />
+          )}
+          <text
+            x={v.rightStep1.viewTextX}
+            y={v.rightStep1.viewTextY}
+            text-anchor="middle"
+            font-family={MONO_STACK}
+            font-size={v.rightStep1.viewFontSize}
+            fill="var(--ef-copy)"
+          >
+            {v.rightStep1.viewLabel}
+          </text>
+          <rect
+            x={v.rightStep1.eventBox.x}
+            y={v.rightStep1.eventBox.y}
+            width={v.rightStep1.eventBox.w}
+            height={v.rightStep1.eventBox.h}
+            rx="6"
+            fill="var(--ef-event-bg)"
+            stroke="var(--ef-event-border)"
+            stroke-width="1.3"
+          />
+          <text
+            x={v.rightStep1.eventTextX}
+            y={v.rightStep1.eventTextY}
+            text-anchor="middle"
+            font-family={MONO_STACK}
+            font-size={v.rightStep1.eventFontSize}
+            font-weight="600"
+            fill="var(--ef-ink)"
+          >
+            {v.rightStep1.eventLabel}
+          </text>
+          <circle cx={v.rightStep1.dotCx} cy={v.rightStep1.dotCy} r={v.rightStep1.dotR} fill="var(--ef-spine-ink)" />
+        </g>
+
+        <g
+          data-inspect-node="backward_binding"
+          role="button"
+          tabindex="0"
+          aria-pressed="false"
+          aria-label={inspectLabel("backward_binding")}
+        >
+          <path
+            data-fig-target="wire-binds-1"
+            data-fig-wire="true"
+            d={v.bindsArc.d}
+            stroke="var(--ef-spine-ink)"
+            stroke-width={v.bindsArc.width}
+            fill="none"
+            marker-end={`url(#${v.markerPrefix}arrow-muted)`}
+          />
+          <text
+            data-fig-target="wire-binds-1"
+            x={v.bindsArc.labelX}
+            y={v.bindsArc.labelY}
+            text-anchor={v.bindsArc.labelAnchor}
+            font-family={MONO_STACK}
+            font-size={v.bindsArc.labelSize}
+            font-weight="600"
+            fill="var(--ef-muted)"
+          >
+            binds #1
+          </text>
+          <g data-fig-target="right-step2">
+            <path d={v.rightStep2.connD} stroke="var(--ef-slot-border)" stroke-width="1.3" />
+            <rect
+              x={v.rightStep2.viewBox.x}
+              y={v.rightStep2.viewBox.y}
+              width={v.rightStep2.viewBox.w}
+              height={v.rightStep2.viewBox.h}
+              rx="5"
+              fill="var(--ef-slot-bg)"
+              stroke="var(--ef-slot-border)"
+              stroke-width="1"
+            />
+            {v.rightStep2.viewDot && (
+              <circle
+                cx={v.rightStep2.viewDot.cx}
+                cy={v.rightStep2.viewDot.cy}
+                r="3.8"
+                fill="var(--ef-plate-bg)"
+                stroke="var(--ef-muted)"
+                stroke-width="1.3"
+              />
+            )}
+            <text
+              x={v.rightStep2.viewTextX}
+              y={v.rightStep2.viewTextY}
+              text-anchor="middle"
+              font-family={MONO_STACK}
+              font-size={v.rightStep2.viewFontSize}
+              fill="var(--ef-copy)"
+            >
+              {v.rightStep2.viewLabel}
+            </text>
+            <rect
+              x={v.rightStep2.eventBox.x}
+              y={v.rightStep2.eventBox.y}
+              width={v.rightStep2.eventBox.w}
+              height={v.rightStep2.eventBox.h}
+              rx="6"
+              fill="var(--ef-event-bg)"
+              stroke="var(--ef-event-border)"
+              stroke-width="1.3"
+            />
+            <text
+              x={v.rightStep2.eventTextX}
+              y={v.rightStep2.eventTextY}
+              text-anchor="middle"
+              font-family={MONO_STACK}
+              font-size={v.rightStep2.eventFontSize}
+              font-weight="600"
+              fill="var(--ef-ink)"
+            >
+              {v.rightStep2.eventLabel}
+            </text>
+            <circle cx={v.rightStep2.dotCx} cy={v.rightStep2.dotCy} r={v.rightStep2.dotR} fill="var(--ef-spine-ink)" />
+          </g>
+        </g>
+
+        <g
+          data-inspect-node="atomic_commit"
+          role="button"
+          tabindex="0"
+          aria-pressed="false"
+          aria-label={inspectLabel("atomic_commit")}
+        >
+          <rect
+            x={v.rightStep3.box.x - 6}
+            y={v.commitPill.box.y - 6}
+            width={v.commitPill.box.x + v.commitPill.box.w - v.rightStep3.box.x + 12}
+            height={v.rightStep3.box.y + v.rightStep3.box.h - v.commitPill.box.y + 12}
+            rx="8"
+            fill="transparent"
+            pointer-events="all"
+          />
+          <g data-fig-target="atomic-commit-box">
+            <rect
+              x={v.commitPill.box.x}
+              y={v.commitPill.box.y}
+              width={v.commitPill.box.w}
+              height={v.commitPill.box.h}
+              rx="4"
+              fill="var(--ef-cobalt-bg)"
+            />
+            <text
+              x={v.commitPill.textX}
+              y={v.commitPill.textY}
+              text-anchor="end"
+              font-family={v.commitPill.fontFamily}
+              font-size={v.commitPill.fontSize}
+              font-weight="700"
+              letter-spacing={v.commitPill.letterSpacing}
+              fill="var(--ef-cobalt-accent)"
+            >
+              1 GIT CAS OR SQL COMMIT
+            </text>
+          </g>
+          <g data-fig-target="right-step3">
+            <rect
+              x={v.rightStep3.box.x}
+              y={v.rightStep3.box.y}
+              width={v.rightStep3.box.w}
+              height={v.rightStep3.box.h}
+              rx="6"
+              fill="var(--ef-plate-bg)"
+              stroke="var(--ef-cobalt-border)"
+              stroke-width="1.8"
+            />
+            <text
+              x={v.rightStep3.textX}
+              y={v.rightStep3.textY}
+              text-anchor="middle"
+              font-family={MONO_STACK}
+              font-size={v.rightStep3.fontSize}
+              font-weight="700"
+              fill="var(--ef-cobalt-accent)"
+            >
+              seq 3 · eval #2
+            </text>
+            <circle
+              cx={v.rightStep3.dotCx}
+              cy={v.rightStep3.dotCy}
+              r={v.rightStep3.dotR}
+              fill="var(--ef-cobalt-border)"
+            />
+          </g>
+        </g>
+
+        <g
+          data-inspect-node="synced_read_view"
+          data-fig-target="right-served"
+          role="button"
+          tabindex="0"
+          aria-pressed="false"
+          aria-label={inspectLabel("synced_read_view")}
+        >
+          <rect
+            x={v.rightServed.box.x}
+            y={v.rightServed.box.y}
+            width={v.rightServed.box.w}
+            height={v.rightServed.box.h}
+            rx="6"
+            fill="var(--ef-plate-bg)"
+            stroke="var(--ef-cobalt-border)"
+            stroke-width="1.9"
+          />
+          <text
+            x={v.rightServed.textX}
+            y={v.rightServed.textY}
+            text-anchor="middle"
+            font-family={MONO_STACK}
+            font-size={v.rightServed.fontSize}
+            font-weight="700"
+            fill="var(--ef-ink)"
+          >
+            #2: review | #1: ok
+          </text>
+        </g>
+
+        {v.desktopRightCallouts?.map((callout) => (
+          <g data-fig-target={callout.target}>
+            <path
+              d={callout.pointerD}
+              stroke="var(--ef-muted)"
+              stroke-width="1.2"
+              marker-end={`url(#${v.markerPrefix}arrow-ptr)`}
+            />
+            <text
+              x={callout.x}
+              y="448"
+              text-anchor="middle"
+              font-family={SANS_STACK}
+              font-size="13"
+              font-weight="600"
+              fill={callout.titleFill}
+            >
+              {callout.title}
+            </text>
+            <text x={callout.x} y="467" text-anchor="middle" font-family={SANS_STACK} font-size="12.5" fill="var(--ef-muted)">
+              {callout.sub}
+            </text>
+          </g>
+        ))}
+
+        {v.mobileBottomSummary && (
+          <text
+            data-fig-target="callout-right-log callout-right-view"
+            x={v.mobileBottomSummary.x}
+            y={v.mobileBottomSummary.y}
+            text-anchor="middle"
+            font-family={SANS_STACK}
+            font-size="12.5"
+            font-weight="600"
+            fill="var(--ef-cobalt-accent)"
+          >
+            {v.mobileBottomSummary.text}
+          </text>
+        )}
+      </svg>
+    ))
+  }
+</EvaluationFigureFrame>

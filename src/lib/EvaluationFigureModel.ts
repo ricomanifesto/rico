@@ -1,4 +1,4 @@
-export type EvaluationFigureId = "blocking-gate" | "judge-calibration";
+export type EvaluationFigureId = "blocking-gate" | "judge-calibration" | "causal-state-binding" | "pipeline-pruning";
 
 type EvaluationViewMode =
   | { readonly kind: "overview" }
@@ -42,6 +42,9 @@ export interface EvaluationFigureSpec {
   readonly overviewCodeToken: string;
   readonly steps: readonly EvaluationStepSpec[];
   readonly nodes: readonly EvaluationNodeSpec[];
+}
+
+export interface EvaluationRuleFigureSpec extends EvaluationFigureSpec {
   readonly ruleLabel: string;
   readonly desktopRuleHtml: string;
   readonly mobileRuleLines: readonly [string, string];
@@ -108,7 +111,66 @@ const CALIBRATION_FALSE_PASS_TARGETS = [
   "calibration-rule-bar",
 ] as const;
 
-export const BLOCKING_GATE_FIGURE_SPEC: EvaluationFigureSpec = {
+const CAUSAL_COL_HEADERS = ["col-header-overwrite", "col-header-atomic"] as const;
+
+const CAUSAL_LEFT_SEVERED = ["left-step2", "wire-left-2-to-3", "wire-severed-binding", "left-step3"] as const;
+
+const CAUSAL_LEFT_SERVED_TAIL = [
+  "wire-severed-binding",
+  "left-step3",
+  "wire-left-served",
+  "left-served",
+  "callout-left-bleed",
+] as const;
+
+const CAUSAL_RIGHT_BINDING = ["right-step1", "wire-spine-1-to-2", "wire-binds-1", "right-step2"] as const;
+
+const CAUSAL_RIGHT_SERVED_TAIL = [
+  "atomic-commit-box",
+  "right-step3",
+  "wire-proj-seq2",
+  "wire-proj-seq3",
+  "right-served",
+] as const;
+
+const PRUNING_PREFLIGHT_INPUTS = [
+  "input-cdn-descriptor",
+  "input-git-cas",
+  "wire-inputs-to-preflight",
+  "node-host-preflight",
+] as const;
+
+const PRUNING_BRANCH_RAILS = [
+  "pruning-header",
+  "rail-gate1",
+  "rail-gate2",
+  "rail-result",
+  "node-host-preflight",
+] as const;
+
+const PRUNING_SETTLED_TAIL = [
+  "wire-branch-prune",
+  "badge-cond-prune",
+  "node-pruned-synthesis",
+  "node-outcome-skip",
+] as const;
+
+const PRUNING_RECOVER_TAIL = [
+  "wire-branch-recover",
+  "badge-cond-recover",
+  "node-resume-pub",
+  "node-outcome-seal",
+] as const;
+
+const PRUNING_NOVEL_TAIL = [
+  "wire-branch-novel",
+  "badge-cond-novel",
+  "node-manifest-hash",
+  "wire-hash-changed",
+  "node-outcome-synthesize",
+] as const;
+
+export const BLOCKING_GATE_FIGURE_SPEC: EvaluationRuleFigureSpec = {
   id: "blocking-gate",
   figureNumber: 1,
   desktopHeading: "FIGURE 1 · BLOCKING VS. ADVISORY GATE",
@@ -250,7 +312,7 @@ export const BLOCKING_GATE_FIGURE_SPEC: EvaluationFigureSpec = {
   ],
 };
 
-export const JUDGE_CALIBRATION_FIGURE_SPEC: EvaluationFigureSpec = {
+export const JUDGE_CALIBRATION_FIGURE_SPEC: EvaluationRuleFigureSpec = {
   id: "judge-calibration",
   figureNumber: 2,
   desktopHeading: "FIGURE 2 · EVALUATOR-ANALYST CALIBRATION",
@@ -403,10 +465,282 @@ export const JUDGE_CALIBRATION_FIGURE_SPEC: EvaluationFigureSpec = {
   ],
 };
 
+export const CAUSAL_STATE_BINDING_FIGURE_SPEC: EvaluationFigureSpec = {
+  id: "causal-state-binding",
+  figureNumber: 1,
+  desktopHeading: "FIGURE 1 · CAUSAL STATE BINDING",
+  mobileHeading: "FIGURE 1 · CAUSAL STATE BINDING",
+  domainChip: "GIT CAS & SQL",
+  mobileChip: "1 COMMIT",
+  overviewBadge: "ALL 4 STAGES · CAUSAL STATE COMPARISON",
+  overviewCodeToken: "mutable row overwrite vs. atomic event + read view",
+  overviewSummary:
+    "Select a stage or click any highlighted mechanism to trace why in-place overwrites bleed prior human approvals onto unreviewed runs while a same-commit log and read view keep causal binding intact.",
+  steps: [
+    {
+      number: 1,
+      key: "initial-run",
+      shortLabel: "1. Initial run",
+      badge: "STAGE 1 OF 4 · INITIAL EVALUATION",
+      codeToken: "attempt: 1 | pending  vs.  seq 1 · eval #1 -> view @ seq 1",
+      summary:
+        "Run #1 finishes awaiting sign-off. A single mutable row and an append-only log with its sealed projection look equivalent before retries or re-evaluation occur.",
+      activeTargets: [...CAUSAL_COL_HEADERS, "step-axis-1", "left-step1", "right-step1"],
+    },
+    {
+      number: 2,
+      key: "human-signoff",
+      shortLabel: "2. Human sign-off",
+      badge: "STAGE 2 OF 4 · HUMAN APPROVAL BINDING",
+      codeToken: "attempt: 1 | accepted  vs.  seq 2 · ok (#1) [binds #1]",
+      summary:
+        "An analyst approves Run #1. In-place mutation overwrites the row status directly, whereas sequence event 2 explicitly binds approval to attempt #1 without mutating sequence 1.",
+      activeTargets: [
+        ...CAUSAL_COL_HEADERS,
+        "step-axis-1",
+        "step-axis-2",
+        "left-step1",
+        "wire-left-1-to-2",
+        "left-step2",
+        ...CAUSAL_RIGHT_BINDING,
+      ],
+    },
+    {
+      number: 3,
+      key: "reevaluation-commit",
+      shortLabel: "3. Re-evaluation",
+      badge: "STAGE 3 OF 4 · SEVERED OVERWRITE VS. ATOMIC COMMIT",
+      codeToken: "attempt:=2 | accepted (severed)  vs.  1 GIT CAS OR SQL COMMIT",
+      summary:
+        "Eval #2 runs. Rewriting attempt:=2 in place severs which attempt was approved (or erases #1 if cleared), while one SQL transaction or Git CAS push appends seq 3 alongside the updated view.",
+      activeTargets: [
+        ...CAUSAL_COL_HEADERS,
+        "step-axis-2",
+        "step-axis-3",
+        ...CAUSAL_LEFT_SEVERED,
+        "right-step2",
+        "wire-spine-2-to-3",
+        "atomic-commit-box",
+        "right-step3",
+        "wire-proj-seq3",
+      ],
+    },
+    {
+      number: 4,
+      key: "served-read-view",
+      shortLabel: "4. Served view",
+      badge: "STAGE 4 OF 4 · SERVED READ STATE",
+      codeToken: "attempt: 2 | accepted !  vs.  #2: review | #1: ok",
+      summary:
+        "Readers querying the mutable slot see stale approval bleeding onto unreviewed attempt #2. The synced read view serves fast single-query reads with #2 marked for review and #1 preserved.",
+      activeTargets: [
+        ...CAUSAL_COL_HEADERS,
+        "step-axis-3",
+        "step-axis-served",
+        ...CAUSAL_LEFT_SERVED_TAIL,
+        ...CAUSAL_RIGHT_SERVED_TAIL,
+        "callout-right-log",
+        "callout-right-view",
+      ],
+    },
+  ],
+  nodes: [
+    {
+      id: "severed_overwrite",
+      label: "Inspect in-place overwrite and severed approval binding",
+      badge: "FAILURE MODE · SEVERED APPROVAL BINDING",
+      codeToken: "UPDATE reports SET attempt = 2 -- leaves accepted attached",
+      summary:
+        "Overwriting one row in place forces a lossy choice: keeping the status carries old human sign-off onto unreviewed findings, while resetting it erases prior judgments and lets expired leases clobber newer runs.",
+      activeTargets: ["col-header-overwrite", "step-axis-2", "step-axis-3", ...CAUSAL_LEFT_SEVERED],
+    },
+    {
+      id: "stale_served_view",
+      label: "Inspect corrupted mutable served state",
+      badge: "SERVED DEFECT · STALE SIGN-OFF BLEED",
+      codeToken: "attempt: 2 | accepted ! (unreviewed attempt served as approved)",
+      summary:
+        "Downstream consumers reading the mutable row cannot tell that accepted bound to attempt #1 rather than attempt #2.",
+      activeTargets: ["col-header-overwrite", "step-axis-3", "step-axis-served", ...CAUSAL_LEFT_SERVED_TAIL],
+    },
+    {
+      id: "backward_binding",
+      label: "Inspect seq 2 causal binding to attempt 1",
+      badge: "CAUSAL SPINE · EXPLICIT ATTEMPT BINDING",
+      codeToken: "seq 2 · ok (#1) -> binds #1 (view @ seq 2 sealed)",
+      summary:
+        "Appending sequence 2 records human sign-off against attempt #1 specifically, leaving sequence 1 and its historical projection sealed.",
+      activeTargets: ["col-header-atomic", "step-axis-1", "step-axis-2", ...CAUSAL_RIGHT_BINDING, "callout-right-log"],
+    },
+    {
+      id: "atomic_commit",
+      label: "Inspect same-commit event log and read view transaction",
+      badge: "ATOMIC BOUNDARY · 1 GIT CAS OR SQL COMMIT",
+      codeToken: "SentrySearch SQL tx (reports + transition) | SentryDigest Git CAS",
+      summary:
+        "No message broker or replay worker is required: one PostgreSQL transaction or compare-and-set Git push commits sequence 3 and the current read view together.",
+      activeTargets: [
+        "col-header-atomic",
+        "step-axis-3",
+        "step-axis-served",
+        "wire-spine-2-to-3",
+        ...CAUSAL_RIGHT_SERVED_TAIL,
+        "callout-right-log",
+      ],
+    },
+    {
+      id: "synced_read_view",
+      label: "Inspect synced read view projection",
+      badge: "SERVED PROJECTION · FAST CAUSAL READ VIEW",
+      codeToken: "#2: review | #1: ok (0-token preflight & single-row SQL reads)",
+      summary:
+        "The materialized read view keeps reads fast while preserving both facts simultaneously: attempt #2 awaits review while attempt #1 retains its verified sign-off.",
+      activeTargets: [
+        "col-header-atomic",
+        "step-axis-2",
+        "step-axis-3",
+        "step-axis-served",
+        "right-step2",
+        ...CAUSAL_RIGHT_SERVED_TAIL,
+        "callout-right-view",
+      ],
+    },
+  ],
+};
+
+export const PIPELINE_PRUNING_FIGURE_SPEC: EvaluationFigureSpec = {
+  id: "pipeline-pruning",
+  figureNumber: 2,
+  desktopHeading: "FIGURE 2 · CAUSAL PIPELINE PRUNING",
+  mobileHeading: "FIGURE 2 · CAUSAL PIPELINE PRUNING",
+  domainChip: "0-TOKEN PREFLIGHT",
+  mobileChip: "0-TOKEN PREFLIGHT",
+  overviewBadge: "ALL 3 ROUTES · PREFLIGHT & HASH GATES",
+  overviewCodeToken: "descriptor.json + Git CAS log -> check_schedule_preflight.mjs",
+  overviewSummary:
+    "Select a stage or click any gate or branch to trace how static security pipelines prune settled digests at zero tokens, recover interrupted runs without re-calling models, and gate novel feeds with plain SHA-256 hashes.",
+  steps: [
+    {
+      number: 1,
+      key: "upstream-preflight",
+      shortLabel: "1. Preflight",
+      badge: "STAGE 1 OF 5 · UPSTREAM STATE & HOST PREFLIGHT",
+      codeToken: "_release/descriptor.json + Git CAS state.json -> check_schedule_preflight.mjs",
+      summary:
+        "Before booting containers or exposing model API keys, a lightweight host job compares the live CDN release descriptor against the orphan Git CAS publication-state branch.",
+      activeTargets: ["pruning-header", "rail-inputs", "rail-gate1", ...PRUNING_PREFLIGHT_INPUTS],
+    },
+    {
+      number: 2,
+      key: "settled-prune",
+      shortLabel: "2. 0-token skip",
+      badge: "STAGE 2 OF 5 · SETTLED DIGEST PRUNING",
+      codeToken: "digest == completed -> PRUNED · 0 TOKENS -> Skip cycle",
+      summary:
+        "When the live CDN and Git CAS log confirm the current window is already completed, preflight records a receipt and skips container startup and model calls at zero tokens.",
+      activeTargets: [...PRUNING_BRANCH_RAILS, ...PRUNING_SETTLED_TAIL],
+    },
+    {
+      number: 3,
+      key: "crash-recovery",
+      shortLabel: "3. Recovery",
+      badge: "STAGE 3 OF 5 · INTERRUPTED BUILD RECOVERY",
+      codeToken: "invoked (unfinished) -> resume-publication -> Seal live (0 new tokens)",
+      summary:
+        "If an earlier runner died after model invocation, preflight routes into resume-publication: reusing the committed build artifact, verifying live CDN serving, and sealing completed without re-calling a model.",
+      activeTargets: [...PRUNING_BRANCH_RAILS, ...PRUNING_RECOVER_TAIL],
+    },
+    {
+      number: 4,
+      key: "novel-feed-hash",
+      shortLabel: "4. SHA-256",
+      badge: "STAGE 4 OF 5 · NOVEL FEED & PLAIN HASH DEDUP",
+      codeToken: "new release_key -> pretriage / manifest SHA-256 -> Synthesize + CAS commit",
+      summary:
+        "Only an unsealed release key passes admission. Plain SHA-256 candidate and manifest hashes then short-circuit unchanged feed payloads before paid synthesis runs and appends the next Git CAS segment.",
+      activeTargets: [...PRUNING_BRANCH_RAILS, ...PRUNING_NOVEL_TAIL],
+    },
+    {
+      number: 5,
+      key: "event-log-boundary",
+      shortLabel: "5. Boundary",
+      badge: "STAGE 5 OF 5 · WHERE EVENT SOURCING STOPS",
+      codeToken: "Event log: admission & crash recovery  |  Plain SHA-256: synthesis dedup",
+      summary:
+        "The causal log governs only cross-run admission and crash recovery (paths 1 and 2). Inside an admitted run, plain content hashes gate synthesis and pure static sites need no event log at all.",
+      activeTargets: [
+        "pruning-header",
+        "rail-gate2",
+        "rail-result",
+        "node-pruned-synthesis",
+        "node-outcome-skip",
+        "node-resume-pub",
+        "node-outcome-seal",
+        "node-manifest-hash",
+        "wire-hash-changed",
+        "node-outcome-synthesize",
+        "callout-event-boundary",
+        "callout-hash-boundary",
+      ],
+    },
+  ],
+  nodes: [
+    {
+      id: "host_preflight",
+      label: "Inspect check_schedule_preflight.mjs host gate",
+      badge: "GATE 1 · HOST PREFLIGHT ADMISSION",
+      codeToken: "scripts/check_schedule_preflight.mjs (CDN descriptor vs. Git CAS)",
+      summary:
+        "Runs on the host ahead of container setup and model credentials, classifying each scheduled backup cycle into settled skip, crash recovery, or new release admission.",
+      activeTargets: [
+        "rail-inputs",
+        "rail-gate1",
+        ...PRUNING_PREFLIGHT_INPUTS,
+        "badge-cond-prune",
+        "badge-cond-recover",
+        "badge-cond-novel",
+      ],
+    },
+    {
+      id: "settled_prune",
+      label: "Inspect settled digest zero-token pruning path",
+      badge: "PATH 1 · ZERO-TOKEN SETTLED PRUNE",
+      codeToken: "digest == completed -> Skip cycle · 0 tokens",
+      summary:
+        "Matches live CDN _release/descriptor.json against the completed Git CAS transition so backup schedules cost zero model tokens when primary publication already settled.",
+      activeTargets: [...PRUNING_PREFLIGHT_INPUTS, ...PRUNING_SETTLED_TAIL, "callout-event-boundary"],
+    },
+    {
+      id: "crash_recovery",
+      label: "Inspect interrupted run resume-publication path",
+      badge: "PATH 2 · ZERO-TOKEN CRASH RECOVERY",
+      codeToken: "invoked (unfinished) -> resume-publication -> Seal live",
+      summary:
+        "Isolates mid-deploy or mid-runner interruptions from paid synthesis by finishing CDN verification and sealing the release segment from the committed build.",
+      activeTargets: [...PRUNING_PREFLIGHT_INPUTS, ...PRUNING_RECOVER_TAIL, "callout-event-boundary"],
+    },
+    {
+      id: "novel_feed_hash",
+      label: "Inspect novel feed SHA-256 fingerprint gate and CAS synthesis",
+      badge: "PATH 3 · PLAIN SHA-256 FINGERPRINT GATE",
+      codeToken: "new release_key -> pretriage / manifest SHA-256 -> Synthesize + CAS",
+      summary:
+        "Admitted feeds still pass a plain SHA-256 content-hash check before paid model synthesis runs and seals the next compare-and-set segment on the orphan branch.",
+      activeTargets: [...PRUNING_PREFLIGHT_INPUTS, ...PRUNING_NOVEL_TAIL, "callout-hash-boundary"],
+    },
+  ],
+};
+
 export const EVALUATION_FIGURE_SPECS: Readonly<Record<EvaluationFigureId, EvaluationFigureSpec>> = {
   "blocking-gate": BLOCKING_GATE_FIGURE_SPEC,
   "judge-calibration": JUDGE_CALIBRATION_FIGURE_SPEC,
+  "causal-state-binding": CAUSAL_STATE_BINDING_FIGURE_SPEC,
+  "pipeline-pruning": PIPELINE_PRUNING_FIGURE_SPEC,
 };
+
+export function isEvaluationFigureId(value: string | undefined): value is EvaluationFigureId {
+  return value !== undefined && Object.hasOwn(EVALUATION_FIGURE_SPECS, value);
+}
 
 export function createInitialStepperState(): EvaluationStepperState {
   return {

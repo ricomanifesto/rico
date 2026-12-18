@@ -180,16 +180,41 @@ function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function buildResponsivePicturePattern({ className, dir, stem, alt, width, height }) {
-  const escapedStem = escapeRegExp(stem);
-  return new RegExp(
-    `<picture class="${escapeRegExp(className)}">\\s*`
-    + `<source(?=[^>]*data-theme-media="dark")(?=[^>]*data-viewport-media="\\(max-width: 680px\\)")(?=[^>]*media="\\(max-width: 680px\\) and \\(prefers-color-scheme: dark\\)")(?=[^>]*srcset="${escapeRegExp(dir)}/${escapedStem}-dark-mobile\\.svg")[^>]*>\\s*`
-    + `<source(?=[^>]*data-theme-media="dark")(?=[^>]*media="\\(prefers-color-scheme: dark\\)")(?=[^>]*srcset="${escapeRegExp(dir)}/${escapedStem}-dark\\.svg")[^>]*>\\s*`
-    + `<source(?=[^>]*media="\\(max-width: 680px\\)")(?=[^>]*srcset="${escapeRegExp(dir)}/${escapedStem}-mobile\\.svg")[^>]*>\\s*`
-    + `<img(?=[^>]*src="${escapeRegExp(dir)}/${escapedStem}\\.svg")(?=[^>]*alt="${escapeRegExp(alt)}")(?=[^>]*width="${width}")(?=[^>]*height="${height}")(?=[^>]*loading="lazy")(?=[^>]*decoding="async")[^>]*>\\s*`
-    + `</picture>`,
-  );
+function checkInteractiveFigures(html, label, figures, inspectNodes) {
+  for (const { id, alt } of figures) {
+    const interactiveFigurePattern = new RegExp(
+      `<figure(?=[^>]*class="writing-diagram project-evaluation-diagram eval-figure")`
+      + `(?=[^>]*data-eval-figure="${escapeRegExp(id)}")`
+      + `(?=[^>]*data-mode="overview")`
+      + `(?=[^>]*data-playing="false")`
+      + `(?=[^>]*aria-label="${escapeRegExp(alt)}")[^>]*>`,
+    );
+    if (!interactiveFigurePattern.test(html)) {
+      failures.push(`${label} is missing interactive <figure> markup for ${id}`);
+    }
+  }
+
+  for (const [partLabel, pattern] of [
+    ["desktop inline SVG layer", /<svg(?=[^>]*class="eval-fig-svg-desktop")[^>]*>/],
+    ["mobile inline SVG layer", /<svg(?=[^>]*class="eval-fig-svg-mobile")[^>]*>/],
+    ["toggle-play button control", /<button(?=[^>]*type="button")(?=[^>]*data-eval-action="toggle-play")[^>]*>/],
+    ["select-overview button control", /<button(?=[^>]*type="button")(?=[^>]*data-eval-action="select-overview")[^>]*>/],
+    ["select-step button control", /<button(?=[^>]*type="button")(?=[^>]*data-eval-action="select-step")[^>]*>/],
+    ["live readout badge hook", /data-eval-badge(?:\s|=|>)/],
+    ["live readout code hook", /data-eval-code(?:\s|=|>)/],
+    ["live readout summary hook", /data-eval-summary(?:\s|=|>)/],
+    ["polite live region announcer", /<span(?=[^>]*aria-live="polite")(?=[^>]*data-eval-announcer)[^>]*>/],
+  ]) {
+    if (!pattern.test(html)) {
+      failures.push(`${label} is missing ${partLabel}`);
+    }
+  }
+
+  for (const nodeId of inspectNodes) {
+    if (!html.includes(`data-inspect-node="${nodeId}"`)) {
+      failures.push(`${label} is missing ${nodeId} inspect target`);
+    }
+  }
 }
 
 function visibleText(html) {
@@ -688,6 +713,7 @@ if (existsSync(newsletterWritingPostPath)) {
   for (const [label, forbidden] of [
     ["obsolete scheduled time", "8 p.m."],
     ["obsolete CTA label", "Subscribe to Security &amp; GRC Notes by email"],
+    ["interactive evaluation figure markup", "data-eval-figure"],
   ]) {
     if (article.includes(forbidden)) {
       failures.push(`Newsletter announcement article unexpectedly contains ${label}`);
@@ -787,18 +813,23 @@ if (existsSync(architectureWritingPostPath)) {
     failures.push("Architecture field note article unexpectedly contains <astro-island");
   }
 
-  for (const { stem, alt, width, height } of architectureWritingPost.diagrams) {
-    const picturePattern = buildResponsivePicturePattern({
-      className: "writing-diagram",
-      dir: "/images/writing",
-      stem,
-      alt,
-      width,
-      height,
-    });
-    if (!picturePattern.test(article)) {
-      failures.push(`Architecture field note article is missing 4-way responsive <picture class="writing-diagram"> for ${stem}`);
-    }
+  checkInteractiveFigures(
+    article,
+    "Architecture field note article",
+    architectureWritingPost.diagrams.map(({ stem, alt }) => ({ id: stem, alt })),
+    ["severed_overwrite", "atomic_commit", "host_preflight", "settled_prune"],
+  );
+
+  if (/<p>\s*<figure\b/i.test(article)) {
+    failures.push("Architecture field note article wraps an interactive <figure> inside a <p> tag");
+  }
+
+  if (/<p>\s*<\/p>/i.test(article)) {
+    failures.push("Architecture field note article contains an empty <p></p> tag");
+  }
+
+  if (article.includes('<picture class="writing-diagram"')) {
+    failures.push('Architecture field note article still contains static <picture class="writing-diagram"> markup');
   }
 }
 
@@ -806,8 +837,8 @@ const architectureWritingMarkdownPath = join(dist, architectureWritingPost.markd
 if (existsSync(architectureWritingMarkdownPath)) {
   const markdown = readFileSync(architectureWritingMarkdownPath, "utf8");
 
-  if (markdown.includes("<picture")) {
-    failures.push("Architecture field note Markdown twin unexpectedly contains raw <picture HTML");
+  if (markdown.includes("<picture") || markdown.includes("<figure")) {
+    failures.push("Architecture field note Markdown twin unexpectedly contains raw <picture or <figure HTML");
   }
 
   for (const { stem, alt } of architectureWritingPost.diagrams) {
@@ -1071,49 +1102,23 @@ if (existsSync(caseStudyPath)) {
     failures.push("SentrySearch case study must not ship <astro-island> client hydration");
   }
 
-  const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  for (const { id, alt } of [
-    {
-      id: "blocking-gate",
-      alt: "Blocking versus advisory check comparison for forensic artifacts: original 3 of 6 section kept with zero blocking failures versus rewritten 4 of 6 candidate rejected for introducing a blocking failure",
-    },
-    {
-      id: "judge-calibration",
-      alt: "Evaluator and analyst calibration comparison: separate automated gate and analyst review streams exclude unreviewed reports and isolate false-pass reports cleared by the gate and flagged by an analyst",
-    },
-  ]) {
-    const interactiveFigurePattern = new RegExp(
-      `<figure(?=[^>]*class="writing-diagram project-evaluation-diagram eval-figure")`
-      + `(?=[^>]*data-eval-figure="${escapeRegex(id)}")`
-      + `(?=[^>]*data-mode="overview")`
-      + `(?=[^>]*data-playing="false")`
-      + `(?=[^>]*aria-label="${escapeRegex(alt)}")[^>]*>`,
-    );
-    if (!interactiveFigurePattern.test(caseStudy)) {
-      failures.push(`SentrySearch case study is missing interactive <figure> markup for ${id}`);
-    }
-  }
-
-  for (const [label, pattern] of [
-    ["desktop inline SVG layer", /<svg(?=[^>]*class="eval-fig-svg-desktop")[^>]*>/],
-    ["mobile inline SVG layer", /<svg(?=[^>]*class="eval-fig-svg-mobile")[^>]*>/],
-    ["toggle-play button control", /<button(?=[^>]*type="button")(?=[^>]*data-eval-action="toggle-play")[^>]*>/],
-    ["select-overview button control", /<button(?=[^>]*type="button")(?=[^>]*data-eval-action="select-overview")[^>]*>/],
-    ["select-step button control", /<button(?=[^>]*type="button")(?=[^>]*data-eval-action="select-step")[^>]*>/],
-    ["live readout badge hook", /data-eval-badge(?:\s|=|>)/],
-    ["live readout code hook", /data-eval-code(?:\s|=|>)/],
-    ["live readout summary hook", /data-eval-summary(?:\s|=|>)/],
-    ["polite live region announcer", /<span(?=[^>]*aria-live="polite")(?=[^>]*data-eval-announcer)[^>]*>/],
-  ]) {
-    if (!pattern.test(caseStudy)) {
-      failures.push(`SentrySearch case study is missing ${label}`);
-    }
-  }
+  checkInteractiveFigures(
+    caseStudy,
+    "SentrySearch case study",
+    [
+      {
+        id: "blocking-gate",
+        alt: "Blocking versus advisory check comparison for forensic artifacts: original 3 of 6 section kept with zero blocking failures versus rewritten 4 of 6 candidate rejected for introducing a blocking failure",
+      },
+      {
+        id: "judge-calibration",
+        alt: "Evaluator and analyst calibration comparison: separate automated gate and analyst review streams exclude unreviewed reports and isolate false-pass reports cleared by the gate and flagged by an analyst",
+      },
+    ],
+    ["concrete-artifacts", "false_pass", "unreviewed"],
+  );
 
   for (const [label, expected] of [
-    ["concrete-artifacts inspect target", 'data-inspect-node="concrete-artifacts"'],
-    ["false_pass inspect target", 'data-inspect-node="false_pass"'],
-    ["unreviewed inspect target", 'data-inspect-node="unreviewed"'],
     ["Concrete forensic artifacts label", "Concrete forensic artifacts"],
     ["build_judge_calibration label", "build_judge_calibration"],
     ["false_pass_rate label", "false_pass_rate"],

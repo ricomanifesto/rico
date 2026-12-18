@@ -1154,23 +1154,12 @@ test("renders the newsletter announcement lead artwork across dark/light theme s
   }
 });
 
-test("renders the architecture field note with adaptive dark/light surface, lead media, 4-way causal diagrams, and zero-JS support", async ({ page, browser, baseURL }) => {
+test("renders the architecture field note with adaptive dark/light surface, lead media, interactive causal figures, and zero-JS support", async ({ page, browser, baseURL }) => {
   const route = "/writing/what-overwriting-state-hid-in-my-security-tools/";
-  const expectedStems = ["causal-state-binding", "pipeline-pruning"];
-
-  async function expectDiagramFits(img) {
-    const { image, picture, viewport } = await img.evaluate((element) => ({
-      image: element.getBoundingClientRect().toJSON(),
-      picture: element.closest("picture").getBoundingClientRect().toJSON(),
-      viewport: document.documentElement.clientWidth,
-    }));
-    expect(image.width).toBeGreaterThan(0);
-    expect(image.height).toBeGreaterThan(0);
-    expect(image.left).toBeGreaterThanOrEqual(Math.max(0, picture.left) - 1);
-    expect(image.right).toBeLessThanOrEqual(Math.min(viewport, picture.right) + 1);
-    expect(image.top).toBeGreaterThanOrEqual(picture.top - 1);
-    expect(image.bottom).toBeLessThanOrEqual(picture.bottom + 1);
-  }
+  const expectedFigures = [
+    { id: "causal-state-binding", expectedSteps: 4 },
+    { id: "pipeline-pruning", expectedSteps: 5 },
+  ];
 
   const measureContrast = async (locator) => locator.evaluate((element) => {
     const parseRgb = (color) => {
@@ -1212,28 +1201,30 @@ test("renders the architecture field note with adaptive dark/light surface, lead
     return (Math.max(fgLum, bgLum) + 0.05) / (Math.min(fgLum, bgLum) + 0.05);
   });
 
-  for (const { viewport, darkSuffix, lightSuffix, checkContrast } of [
-    {
-      viewport: { width: 1280, height: 900 },
-      darkSuffix: "-dark.svg",
-      lightSuffix: ".svg",
-      checkContrast: true,
-    },
-    {
-      viewport: { width: 390, height: 844 },
-      darkSuffix: "-dark-mobile.svg",
-      lightSuffix: "-mobile.svg",
-      checkContrast: false,
-    },
-    {
-      viewport: { width: 320, height: 740 },
-      darkSuffix: "-dark-mobile.svg",
-      lightSuffix: "-mobile.svg",
-      checkContrast: false,
-    },
+  const assertButtonsMeetTouchTarget = async (figures) => {
+    for (let idx = 0; idx < expectedFigures.length; idx += 1) {
+      const buttons = figures.nth(idx).locator(".eval-figure-btn");
+      const count = await buttons.count();
+      expect(count).toBeGreaterThanOrEqual(6);
+      for (let btnIdx = 0; btnIdx < count; btnIdx += 1) {
+        const btn = buttons.nth(btnIdx);
+        if (await btn.isVisible()) {
+          const box = await btn.boundingBox();
+          expect(box).not.toBeNull();
+          expect(box.width).toBeGreaterThanOrEqual(43.5);
+          expect(box.height).toBeGreaterThanOrEqual(43.5);
+        }
+      }
+    }
+  };
+
+  for (const { viewport, isMobile, checkContrast } of [
+    { viewport: { width: 1280, height: 900 }, isMobile: false, checkContrast: true },
+    { viewport: { width: 390, height: 844 }, isMobile: true, checkContrast: false },
+    { viewport: { width: 320, height: 740 }, isMobile: true, checkContrast: false },
   ]) {
     await page.setViewportSize(viewport);
-    await page.emulateMedia({ colorScheme: "dark" });
+    await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
     const response = await page.goto(route);
 
     expect(response?.status()).toBe(200);
@@ -1241,6 +1232,7 @@ test("renders the architecture field note with adaptive dark/light surface, lead
       localStorage.removeItem("theme");
     });
     await page.reload();
+    await page.evaluate(() => document.fonts.ready);
 
     await expect(page.locator("astro-island")).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Skip to main content" })).toBeAttached();
@@ -1268,27 +1260,64 @@ test("renders the architecture field note with adaptive dark/light surface, lead
     const heroImg = page.locator(".writing-article-media picture img");
     await expectDecodedSrc(heroImg, /\/images\/writing\/causal-state-ledger-dark-(?:640|1280)\.webp$/);
 
-    const diagrams = page.locator(".writing-prose picture.writing-diagram");
-    await expect(diagrams).toHaveCount(2);
+    const figures = page.locator(".writing-prose figure.eval-figure[data-eval-figure]");
+    await expect(figures).toHaveCount(2);
 
-    for (let index = 0; index < expectedStems.length; index += 1) {
-      const stem = expectedStems[index];
-      const diagram = diagrams.nth(index);
-      const darkMobileSource = diagram.locator('source[data-theme-media="dark"][data-viewport-media="(max-width: 680px)"]');
-      const darkSource = diagram.locator('source[data-theme-media="dark"]:not([data-viewport-media])');
-      const mobileSource = diagram.locator('source:not([data-theme-media])[media="(max-width: 680px)"]');
-      const img = diagram.locator("img");
+    for (let index = 0; index < expectedFigures.length; index += 1) {
+      const { id, expectedSteps } = expectedFigures[index];
+      const figure = figures.nth(index);
+      await expect(figure).toBeVisible();
+      await expect(figure).toHaveAttribute("data-eval-figure", id);
+      await expect(figure).toHaveAttribute("data-js-ready", "true");
 
-      await expect(darkMobileSource).toHaveAttribute("srcset", `/images/writing/${stem}-dark-mobile.svg`);
-      await expect(darkSource).toHaveAttribute("srcset", `/images/writing/${stem}-dark.svg`);
-      await expect(mobileSource).toHaveAttribute("srcset", `/images/writing/${stem}-mobile.svg`);
-      await expect(img).toHaveAttribute("src", `/images/writing/${stem}.svg`);
-      await expect(img).toHaveAttribute("loading", "lazy");
-      await expect(img).toHaveAttribute("decoding", "async");
+      const figBox = await figure.boundingBox();
+      expect(figBox).not.toBeNull();
+      expect(figBox.width).toBeGreaterThan(0);
+      expect(figBox.height).toBeGreaterThan(0);
+      expect(figBox.x).toBeGreaterThanOrEqual(-1);
+      expect(figBox.x + figBox.width).toBeLessThanOrEqual(viewport.width + 1);
 
-      await expectDecodedSrc(img, new RegExp(`/images/writing/${stem}${darkSuffix.replace(".", "\\.")}$`));
-      await expectDiagramFits(img);
+      if (isMobile) {
+        await expect(figure.locator(".eval-fig-svg-mobile")).toBeVisible();
+        await expect(figure.locator(".eval-fig-svg-desktop")).toBeHidden();
+        await expect(figure.locator(".eval-figure-chip-mobile")).toBeVisible();
+        await expect(figure.locator(".eval-figure-chip-desktop")).toBeHidden();
+      } else {
+        await expect(figure.locator(".eval-fig-svg-desktop")).toBeVisible();
+        await expect(figure.locator(".eval-fig-svg-mobile")).toBeHidden();
+        await expect(figure.locator(".eval-figure-chip-desktop")).toBeVisible();
+        await expect(figure.locator(".eval-figure-chip-mobile")).toBeHidden();
+
+        const playBox = await figure.locator('[data-eval-action="toggle-play"]').boundingBox();
+        const lastStepBox = await figure.locator('[data-eval-action="select-step"]').last().boundingBox();
+        expect(playBox).not.toBeNull();
+        expect(lastStepBox).not.toBeNull();
+        expect(Math.abs(playBox.y - lastStepBox.y)).toBeLessThanOrEqual(2);
+      }
+
+      await figure.locator(".eval-figure-controls").evaluate((el) => el.scrollIntoView({ block: "center" }));
+      const overviewBtn = figure.locator('[data-eval-action="select-overview"]');
+      await overviewBtn.click();
+      await expect(figure).toHaveAttribute("data-mode", "overview");
+      const overviewBox = await figure.boundingBox();
+      expect(overviewBox).not.toBeNull();
+      const overviewHeight = overviewBox.height;
+
+      const stepButtons = figure.locator('[data-eval-action="select-step"]');
+      await expect(stepButtons).toHaveCount(expectedSteps);
+      for (let stepIdx = 0; stepIdx < expectedSteps; stepIdx += 1) {
+        await stepButtons.nth(stepIdx).click();
+        await expect(figure).toHaveAttribute("data-active-step", String(stepIdx + 1));
+        const stepBox = await figure.boundingBox();
+        expect(stepBox).not.toBeNull();
+        expect(Math.abs(stepBox.height - overviewHeight)).toBeLessThanOrEqual(1);
+      }
+
+      await overviewBtn.click();
+      await expect(figure).toHaveAttribute("data-mode", "overview");
     }
+
+    await assertButtonsMeetTouchTarget(figures);
 
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
@@ -1309,22 +1338,101 @@ test("renders the architecture field note with adaptive dark/light surface, lead
     }
 
     await expectDecodedSrc(heroImg, /\/images\/writing\/causal-state-ledger-(?:640|1280)\.webp$/);
-
-    for (let index = 0; index < expectedStems.length; index += 1) {
-      const stem = expectedStems[index];
-      const img = diagrams.nth(index).locator("img");
-      await expectDecodedSrc(img, new RegExp(`/images/writing/${stem}${lightSuffix.replace(".", "\\.")}$`));
-      await expectDiagramFits(img);
-    }
+    await assertButtonsMeetTouchTarget(figures);
 
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
     ).toBe(0);
   }
 
-  for (const { colorScheme, expectedBg, expectedSuffix } of [
-    { colorScheme: "light", expectedBg: "rgb(250, 248, 243)", expectedSuffix: "-mobile.svg" },
-    { colorScheme: "dark", expectedBg: "rgb(24, 30, 38)", expectedSuffix: "-dark-mobile.svg" },
+  // Interactive walkthrough, reduced-motion guard, node inspection, keyboard navigation, and theme persistence
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await page.goto(route);
+  await page.evaluate(() => {
+    localStorage.removeItem("theme");
+  });
+  await page.reload();
+
+  const reducedFig1 = page.locator('figure.eval-figure[data-eval-figure="causal-state-binding"]');
+  await expect(reducedFig1).toHaveAttribute("data-js-ready", "true");
+  await reducedFig1.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect(reducedFig1).toHaveAttribute("data-playing", "false");
+  await expect(reducedFig1).toHaveAttribute("data-mode", "overview");
+
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "no-preference" });
+  await page.goto(route);
+  const fig1 = page.locator('figure.eval-figure[data-eval-figure="causal-state-binding"]');
+  const fig2 = page.locator('figure.eval-figure[data-eval-figure="pipeline-pruning"]');
+  await expect(fig1).toHaveAttribute("data-js-ready", "true");
+  await expect(fig2).toHaveAttribute("data-js-ready", "true");
+
+  await fig1.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await expect(fig1).toHaveAttribute("data-playing", "true");
+  await expect(fig1).toHaveAttribute("data-active-step", "1");
+  await expect(fig1.locator('[data-eval-action="toggle-play"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(fig1.locator("[data-eval-play-label]")).toHaveText("Pause");
+
+  await fig1.locator('[data-eval-action="select-step"][data-step-index="2"]').click();
+  await expect(fig1).toHaveAttribute("data-playing", "false");
+  await expect(fig1).toHaveAttribute("data-mode", "focused");
+  await expect(fig1).toHaveAttribute("data-active-step", "3");
+  await expect(fig1.locator('.eval-fig-svg-desktop [data-fig-target="wire-severed-binding"]').first()).toHaveAttribute(
+    "data-target-state",
+    "active",
+  );
+  await expect(fig1.locator('.eval-fig-svg-desktop [data-fig-target="atomic-commit-box"]').first()).toHaveAttribute(
+    "data-target-state",
+    "active",
+  );
+  await expect(fig1.locator('.eval-fig-svg-desktop [data-fig-target="left-step1"]').first()).toHaveAttribute(
+    "data-target-state",
+    "dim",
+  );
+
+  expect(await fig1.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(24, 30, 38)");
+  await page.locator("#theme-toggle").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(fig1).toHaveAttribute("data-active-step", "3");
+  await expect(fig1).toHaveAttribute("data-mode", "focused");
+  expect(await fig1.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(250, 248, 243)");
+
+  await page.locator("#theme-toggle").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(fig1).toHaveAttribute("data-active-step", "3");
+  await expect(fig1).toHaveAttribute("data-mode", "focused");
+  expect(await fig1.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(24, 30, 38)");
+
+  await fig2.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  const settledPruneTarget = fig2.locator('.eval-fig-svg-desktop [data-inspect-node="settled_prune"]');
+  await settledPruneTarget.click();
+  await expect(fig2).toHaveAttribute("data-active-node", "settled_prune");
+  await expect(fig2).toHaveAttribute("data-mode", "focused");
+  await expect(fig2.locator('.eval-fig-svg-desktop [data-fig-target="node-outcome-skip"]').first()).toHaveAttribute(
+    "data-target-state",
+    "active",
+  );
+  await expect(fig2.locator('.eval-fig-svg-desktop [data-fig-target="node-outcome-synthesize"]').first()).toHaveAttribute(
+    "data-target-state",
+    "dim",
+  );
+
+  await settledPruneTarget.click();
+  await expect(fig2).toHaveAttribute("data-mode", "overview");
+
+  await fig2.locator('[data-eval-action="select-overview"]').focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(fig2).toHaveAttribute("data-active-step", "1");
+
+  const hostPreflightTarget = fig2.locator('.eval-fig-svg-desktop [data-inspect-node="host_preflight"]').first();
+  await hostPreflightTarget.focus();
+  await page.keyboard.press("Enter");
+  await expect(fig2).toHaveAttribute("data-active-node", "host_preflight");
+
+  for (const { colorScheme, expectedBg } of [
+    { colorScheme: "light", expectedBg: "rgb(250, 248, 243)" },
+    { colorScheme: "dark", expectedBg: "rgb(24, 30, 38)" },
   ]) {
     const noJsContext = await browser.newContext({
       baseURL,
@@ -1340,13 +1448,22 @@ test("renders the architecture field note with adaptive dark/light surface, lead
         noJsPage.getByRole("heading", { level: 1, name: "What Overwriting State Hid in My Security Tools" }),
       ).toBeVisible();
       await expect(noJsPage.locator(".writing-article")).toHaveCSS("background-color", expectedBg);
-      await expect(noJsPage.locator(".writing-prose picture.writing-diagram")).toHaveCount(2);
+      const noJsFigures = noJsPage.locator(".writing-prose figure.eval-figure[data-eval-figure]");
+      await expect(noJsFigures).toHaveCount(2);
 
-      for (let index = 0; index < expectedStems.length; index += 1) {
-        const stem = expectedStems[index];
-        const img = noJsPage.locator(".writing-prose picture.writing-diagram img").nth(index);
-        await expectDecodedSrc(img, new RegExp(`/images/writing/${stem}${expectedSuffix.replace(".", "\\.")}$`));
-        await expectDiagramFits(img);
+      for (let index = 0; index < expectedFigures.length; index += 1) {
+        const figure = noJsFigures.nth(index);
+        await expect(figure).toHaveAttribute("data-eval-figure", expectedFigures[index].id);
+        expect(await figure.getAttribute("data-js-ready")).toBeNull();
+        await expect(figure.locator(".eval-figure-controls")).toBeHidden();
+        await expect(figure.locator(".eval-figure-readout")).toBeHidden();
+        await expect(figure.locator(".eval-fig-svg-desktop")).toBeHidden();
+        const mobileSvg = figure.locator(".eval-fig-svg-mobile");
+        await expect(mobileSvg).toBeVisible();
+        const svgBox = await mobileSvg.boundingBox();
+        expect(svgBox).not.toBeNull();
+        expect(svgBox.width).toBeGreaterThan(0);
+        expect(svgBox.height).toBeGreaterThan(0);
       }
 
       const noJsOverflow = await noJsPage.evaluate(

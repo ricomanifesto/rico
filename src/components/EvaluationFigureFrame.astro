@@ -102,22 +102,18 @@ const { spec, alt } = Astro.props;
   import {
     EVALUATION_FIGURE_SPECS,
     createInitialStepperState,
+    isEvaluationFigureId,
     reduceStepperAction,
     resolveActivePresentation,
-    type EvaluationFigureId,
     type EvaluationStepperAction,
     type EvaluationStepperState,
   } from "@/lib/EvaluationFigureModel";
 
   const STEP_INTERVAL_MS = 3400;
 
-  function isFigureId(value: string | undefined): value is EvaluationFigureId {
-    return value === "blocking-gate" || value === "judge-calibration";
-  }
-
   function initEvaluationFigure(figure: HTMLElement): void {
     const figureId = figure.dataset.evalFigure;
-    if (!isFigureId(figureId) || figure.dataset.jsReady === "true") {
+    if (!isEvaluationFigureId(figureId) || figure.dataset.jsReady === "true") {
       return;
     }
 

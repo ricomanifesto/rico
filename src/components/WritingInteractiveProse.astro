@@ -1,0 +1,64 @@
+---
+import CausalStateBindingFigure from "@/components/CausalStateBindingFigure.astro";
+import PipelinePruningFigure from "@/components/PipelinePruningFigure.astro";
+
+interface Props {
+  readonly postId: string;
+}
+
+const INTERACTIVE_WRITING_POST_ID = "what-overwriting-state-hid-in-my-security-tools";
+
+function buildDiagramParagraphPattern(stem: string): RegExp {
+  return new RegExp(
+    `<p>\\s*<picture\\b[^>]*\\bclass="[^"]*\\bwriting-diagram\\b[^"]*"[^>]*>`
+      + `(?:(?!</picture>)[\\s\\S])*?\\bsrc="/images/writing/${stem}\\.svg"`
+      + `(?:(?!</picture>)[\\s\\S])*?</picture>\\s*</p>`,
+  );
+}
+
+const FIRST_DIAGRAM_PATTERN = buildDiagramParagraphPattern("causal-state-binding");
+const SECOND_DIAGRAM_PATTERN = buildDiagramParagraphPattern("pipeline-pruning");
+
+const { postId } = Astro.props;
+const isInteractivePost = postId === INTERACTIVE_WRITING_POST_ID;
+
+let beforeFirst = "";
+let betweenFigures = "";
+let afterSecond = "";
+
+if (isInteractivePost) {
+  const renderedHtml = await Astro.slots.render("default");
+  const firstMatch = FIRST_DIAGRAM_PATTERN.exec(renderedHtml);
+  if (!firstMatch || firstMatch.index === undefined) {
+    throw new Error(
+      `WritingInteractiveProse: expected causal-state-binding diagram <picture> block in "${postId}"`,
+    );
+  }
+
+  const remainingHtml = renderedHtml.slice(firstMatch.index + firstMatch[0].length);
+  const secondMatch = SECOND_DIAGRAM_PATTERN.exec(remainingHtml);
+  if (!secondMatch || secondMatch.index === undefined) {
+    throw new Error(
+      `WritingInteractiveProse: expected pipeline-pruning diagram <picture> block after causal-state-binding in "${postId}"`,
+    );
+  }
+
+  beforeFirst = renderedHtml.slice(0, firstMatch.index);
+  betweenFigures = remainingHtml.slice(0, secondMatch.index);
+  afterSecond = remainingHtml.slice(secondMatch.index + secondMatch[0].length);
+}
+---
+
+{
+  isInteractivePost ? (
+    <>
+      <Fragment set:html={beforeFirst} />
+      <CausalStateBindingFigure />
+      <Fragment set:html={betweenFigures} />
+      <PipelinePruningFigure />
+      <Fragment set:html={afterSecond} />
+    </>
+  ) : (
+    <slot />
+  )
+}

@@ -604,15 +604,52 @@ if (!/<picture>[\s\S]*<source(?=[\s\S]*data-theme-media="dark")(?=[\s\S]*media="
   failures.push("project detail pages wrap images in theme-adaptive <picture> with dark and light WebP <source>, JPEG fallback, and fetchpriority=\"high\"");
 }
 
+const writingInteractiveProsePath = path.join(componentsRoot, "WritingInteractiveProse.astro");
+const writingInteractiveProseExists = fs.existsSync(writingInteractiveProsePath);
+const writingInteractiveProseSource = writingInteractiveProseExists
+  ? fs.readFileSync(writingInteractiveProsePath, "utf8")
+  : "";
+if (!writingInteractiveProseExists) {
+  failures.push("src/components/WritingInteractiveProse.astro: interactive writing prose wrapper exists");
+}
+if (
+  !/import\s+WritingInteractiveProse\s+from\s+"@\/components\/WritingInteractiveProse\.astro";/.test(writingArticlePageSource)
+  || !/<WritingInteractiveProse\b/.test(writingArticlePageSource)
+) {
+  failures.push("src/pages/writing/[...slug].astro imports and renders <WritingInteractiveProse>");
+}
+
 const evaluationFigureComponents = [
-  { name: "BlockingGateFigure", file: "BlockingGateFigure.astro" },
-  { name: "JudgeCalibrationFigure", file: "JudgeCalibrationFigure.astro" },
+  {
+    name: "BlockingGateFigure",
+    file: "BlockingGateFigure.astro",
+    hostLabel: "src/pages/projects/sentrysearch/llm-evaluation.astro",
+    hostSource: sentrySearchEvaluationPageSource,
+  },
+  {
+    name: "JudgeCalibrationFigure",
+    file: "JudgeCalibrationFigure.astro",
+    hostLabel: "src/pages/projects/sentrysearch/llm-evaluation.astro",
+    hostSource: sentrySearchEvaluationPageSource,
+  },
+  {
+    name: "CausalStateBindingFigure",
+    file: "CausalStateBindingFigure.astro",
+    hostLabel: "src/components/WritingInteractiveProse.astro",
+    hostSource: writingInteractiveProseSource,
+  },
+  {
+    name: "PipelinePruningFigure",
+    file: "PipelinePruningFigure.astro",
+    hostLabel: "src/components/WritingInteractiveProse.astro",
+    hostSource: writingInteractiveProseSource,
+  },
 ];
-for (const { name, file } of evaluationFigureComponents) {
+for (const { name, file, hostLabel, hostSource } of evaluationFigureComponents) {
   const importPattern = new RegExp(`import\\s+${name}\\s+from\\s+"@/components/${file.replace(".", "\\.")}";`);
   const renderPattern = new RegExp(`<${name}\\s*/>`);
-  if (!importPattern.test(sentrySearchEvaluationPageSource) || !renderPattern.test(sentrySearchEvaluationPageSource)) {
-    failures.push(`src/pages/projects/sentrysearch/llm-evaluation.astro imports and renders <${name} />`);
+  if (!importPattern.test(hostSource) || !renderPattern.test(hostSource)) {
+    failures.push(`${hostLabel} imports and renders <${name} />`);
   }
 
   const componentPath = path.join(componentsRoot, file);

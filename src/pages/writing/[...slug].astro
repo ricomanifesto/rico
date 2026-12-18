@@ -5,6 +5,7 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import SkipLink from "@/components/SkipLink";
 import WritingBreadcrumbs from "@/components/WritingBreadcrumbs.astro";
+import WritingInteractiveProse from "@/components/WritingInteractiveProse.astro";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { breadcrumbStructuredData } from "@/lib/breadcrumbs";
 import { formatPublishedDate, getReadingMinutes } from "@/lib/writing";
@@ -132,7 +133,9 @@ const structuredData = {
           </div>
         )}
         <div class="writing-prose">
-          <Content />
+          <WritingInteractiveProse postId={post.id}>
+            <Content />
+          </WritingInteractiveProse>
         </div>
         <aside class="writing-newsletter-callout" aria-labelledby="writing-newsletter-heading">
           <p class="writing-newsletter-eyebrow">Newsletter</p>

@@ -162,6 +162,12 @@
     --ef-fail-border: light-dark(#b55239, #c96b52);
     --ef-fail-ink: light-dark(#8f3923, #f0afa0);
     --ef-fail-sub: light-dark(#8f3923, #f5cdc3);
+    --ef-slot-bg: light-dark(#f3efe5, #202733);
+    --ef-slot-border: light-dark(#b8b09f, #495463);
+    --ef-event-bg: light-dark(#ebe5d8, #202733);
+    --ef-event-border: light-dark(#7a8494, #495463);
+    --ef-guide-stroke: light-dark(#d2cab9, #2d3540);
+    --ef-spine-ink: light-dark(#3c495b, #8f99a6);
   }
 
   @media (prefers-color-scheme: dark) {
@@ -1471,6 +1477,10 @@ html[data-theme="dark"] .theme-icon-moon {
   background: var(--ef-plate-bg);
 }
 
+.writing-prose .eval-figure[data-js-ready="true"] .eval-figure-readout {
+  min-height: 9.625rem;
+}
+
 .eval-figure-readout-meta {
   display: flex;
   min-width: 0;
@@ -1494,6 +1504,7 @@ html[data-theme="dark"] .theme-icon-moon {
   line-height: 1.35;
 }
 
+.writing-prose :not(pre) > code.eval-figure-readout-code,
 .eval-figure-readout-code {
   max-width: 100%;
   padding: 0.14rem 0.45rem;
@@ -1508,6 +1519,7 @@ html[data-theme="dark"] .theme-icon-moon {
   overflow-wrap: anywhere;
 }
 
+.writing-prose .eval-figure-readout-summary,
 .project-detail-prose .eval-figure-readout-summary,
 .eval-figure-readout-summary {
   margin: 0;
@@ -1563,6 +1575,10 @@ html[data-theme="dark"] .theme-icon-moon {
 }
 
 @media (max-width: 680px) {
+  .eval-figure {
+    scroll-margin-top: 9.5rem;
+  }
+
   .eval-figure-topbar {
     padding: 0.55rem 0.75rem;
   }
@@ -1602,6 +1618,10 @@ html[data-theme="dark"] .theme-icon-moon {
     padding: 0.65rem 0.75rem;
   }
 
+  .writing-prose .eval-figure[data-js-ready="true"] .eval-figure-readout {
+    min-height: 16.5rem;
+  }
+
   .eval-fig-svg-desktop {
     display: none;
   }
@@ -1614,6 +1634,10 @@ html[data-theme="dark"] .theme-icon-moon {
 @media (max-width: 360px) {
   .eval-figure[data-js-ready="true"] .eval-figure-readout {
     min-height: 16.5rem;
+  }
+
+  .writing-prose .eval-figure[data-js-ready="true"] .eval-figure-readout {
+    min-height: 19.75rem;
   }
 }
 
@@ -2003,7 +2027,12 @@ html[data-theme="dark"] .theme-icon-moon {
 }
 
 @media (max-width: 899px) {
-  .portfolio-section,
+  .portfolio-section {
+    scroll-margin-top: 8.5rem;
+  }
+}
+
+@media (min-width: 681px) and (max-width: 899px) {
   .eval-figure {
     scroll-margin-top: 8.5rem;
   }

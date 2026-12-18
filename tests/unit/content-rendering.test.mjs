@@ -150,6 +150,8 @@ Ordinary **text** and a [reference link](https://example.com/notes).
 
 ![Example image](/images/social-card.png)
 
+![Fixture diagram](../../../public/images/writing/causal-state-binding.svg)
+
 Inline <em data-formatting="inline">HTML example</em> stays text.
 
 <div data-formatting="block">Block HTML example</div>
@@ -173,6 +175,11 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.match(html, /<strong>text<\/strong>/);
       assert.match(html, /<a href="https:\/\/example.com\/notes">reference link<\/a>/);
       assert.match(html, /<img[^>]*alt="Example image"/);
+      assert.match(
+        html,
+        /<picture class="writing-diagram"><source(?=[^>]*data-theme-media="dark")(?=[^>]*data-viewport-media="\(max-width: 680px\)")(?=[^>]*media="\(max-width: 680px\) and \(prefers-color-scheme: dark\)")(?=[^>]*srcset="\/images\/writing\/causal-state-binding-dark-mobile\.svg")[^>]*><source(?=[^>]*data-theme-media="dark")(?=[^>]*media="\(prefers-color-scheme: dark\)")(?=[^>]*srcset="\/images\/writing\/causal-state-binding-dark\.svg")[^>]*><source(?=[^>]*media="\(max-width: 680px\)")(?=[^>]*srcset="\/images\/writing\/causal-state-binding-mobile\.svg")[^>]*><img(?=[^>]*src="\/images\/writing\/causal-state-binding\.svg")(?=[^>]*alt="Fixture diagram")(?=[^>]*width="920")(?=[^>]*height="536")(?=[^>]*loading="lazy")(?=[^>]*decoding="async")[^>]*><\/picture>/,
+      );
+      assert.ok(!html.includes("data-eval-figure"), "non-upgraded writing posts keep static responsive <picture> diagrams without interactive figure controls");
       assert.ok(!/<(?:em|div) data-formatting=/.test(html), "raw inline and block HTML do not render as elements");
       assert.match(html, /&lt;em data-formatting=/);
       assert.match(html, /&lt;div data-formatting=/);
@@ -587,12 +594,13 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(writingMd.includes(`\nCanonical URL: https://ricomanifesto.com/writing/${slug}/\n`));
       assert.ok(writingMd.includes("## Markdown heading"));
       assert.ok(writingMd.includes("Ordinary **text** and a [reference link](https://example.com/notes)."));
+      assert.ok(writingMd.includes("![Fixture diagram](/images/writing/causal-state-binding.svg)"));
       assert.doesNotMatch(writingMd, /\u2014|&mdash;|&#8212;|&#x2014;/i);
       assert.ok(!existsSync(join(output, "writing", `${draftSlug}.md`)), "draft writing entry has no Markdown twin");
       assert.match(html, /<link rel="alternate" type="text\/markdown" title="Markdown version" href="\/writing\/formatting&amp;notes(?:&#39;|')edition\.md">/);
     });
 
-    await t.test("upgrades writing SVG diagrams to 4-way responsive <picture> and renders lead hero media in HTML while keeping Markdown twins pure", async () => {
+    await t.test("upgrades architecture writing diagrams to interactive figures and renders lead hero media in HTML while keeping Markdown twins pure", async () => {
       const postHtml = await readFile(
         join(output, "writing", "what-overwriting-state-hid-in-my-security-tools", "index.html"),
         "utf8",
@@ -610,14 +618,40 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
         "utf8",
       );
 
-      assert.match(
-        postHtml,
-        /<picture class="writing-diagram"><source(?=[^>]*data-theme-media="dark")(?=[^>]*data-viewport-media="\(max-width: 680px\)")(?=[^>]*media="\(max-width: 680px\) and \(prefers-color-scheme: dark\)")(?=[^>]*srcset="\/images\/writing\/causal-state-binding-dark-mobile\.svg")[^>]*><source(?=[^>]*data-theme-media="dark")(?=[^>]*media="\(prefers-color-scheme: dark\)")(?=[^>]*srcset="\/images\/writing\/causal-state-binding-dark\.svg")[^>]*><source(?=[^>]*media="\(max-width: 680px\)")(?=[^>]*srcset="\/images\/writing\/causal-state-binding-mobile\.svg")[^>]*><img(?=[^>]*src="\/images\/writing\/causal-state-binding\.svg")(?=[^>]*alt="In-place overwrite versus same-commit event log and read view")(?=[^>]*width="920")(?=[^>]*height="536")(?=[^>]*loading="lazy")(?=[^>]*decoding="async")[^>]*><\/picture>/,
-      );
-      assert.match(
-        postHtml,
-        /<picture class="writing-diagram"><source(?=[^>]*data-theme-media="dark")(?=[^>]*data-viewport-media="\(max-width: 680px\)")(?=[^>]*media="\(max-width: 680px\) and \(prefers-color-scheme: dark\)")(?=[^>]*srcset="\/images\/writing\/pipeline-pruning-dark-mobile\.svg")[^>]*><source(?=[^>]*data-theme-media="dark")(?=[^>]*media="\(prefers-color-scheme: dark\)")(?=[^>]*srcset="\/images\/writing\/pipeline-pruning-dark\.svg")[^>]*><source(?=[^>]*media="\(max-width: 680px\)")(?=[^>]*srcset="\/images\/writing\/pipeline-pruning-mobile\.svg")[^>]*><img(?=[^>]*src="\/images\/writing\/pipeline-pruning\.svg")(?=[^>]*alt="Causal pruning across static security pipelines")(?=[^>]*width="920")(?=[^>]*height="556")(?=[^>]*loading="lazy")(?=[^>]*decoding="async")[^>]*><\/picture>/,
-      );
+      const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      for (const { id, alt } of [
+        {
+          id: "causal-state-binding",
+          alt: "In-place overwrite versus same-commit event log and read view",
+        },
+        {
+          id: "pipeline-pruning",
+          alt: "Causal pruning across static security pipelines",
+        },
+      ]) {
+        assert.match(
+          postHtml,
+          new RegExp(
+            `<figure(?=[^>]*class="writing-diagram project-evaluation-diagram eval-figure")`
+            + `(?=[^>]*data-eval-figure="${escape(id)}")`
+            + `(?=[^>]*data-mode="overview")`
+            + `(?=[^>]*data-playing="false")`
+            + `(?=[^>]*aria-label="${escape(alt)}")[^>]*>`,
+          ),
+        );
+      }
+      assert.equal((postHtml.match(/<svg(?=[^>]*class="eval-fig-svg-desktop")[^>]*>/g) ?? []).length, 2);
+      assert.equal((postHtml.match(/<svg(?=[^>]*class="eval-fig-svg-mobile")[^>]*>/g) ?? []).length, 2);
+      assert.match(postHtml, /<button(?=[^>]*type="button")(?=[^>]*data-eval-action="toggle-play")[^>]*>/);
+      assert.match(postHtml, /<button(?=[^>]*type="button")(?=[^>]*data-eval-action="select-overview")[^>]*>/);
+      assert.match(postHtml, /<button(?=[^>]*type="button")(?=[^>]*data-eval-action="select-step")[^>]*>/);
+      assert.match(postHtml, /data-eval-badge(?:\s|=|>)/);
+      assert.match(postHtml, /data-eval-code(?:\s|=|>)/);
+      assert.match(postHtml, /data-eval-summary(?:\s|=|>)/);
+      assert.match(postHtml, /<span(?=[^>]*aria-live="polite")(?=[^>]*data-eval-announcer)[^>]*>/);
+      assert.ok(!postHtml.includes('<picture class="writing-diagram"'));
+      assert.doesNotMatch(postHtml, /<p>\s*<figure\b/i);
+      assert.doesNotMatch(postHtml, /<p>\s*<\/p>/i);
       const articleMedia = postHtml.match(/<div class="writing-article-media">[\s\S]*?<\/div>/)?.[0] ?? "";
       assert.ok(articleMedia.includes("/images/writing/causal-state-ledger-dark-640.webp"));
       assert.ok(articleMedia.includes("/images/writing/causal-state-ledger-640.webp"));
@@ -629,6 +663,7 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(newsletterMedia.includes('alt="Isometric stone model where one origin block splits into five echoed channels that reconverge through a sluice gate into a stone envelope holding jade, terracotta, ochre, and slate-cobalt notes."'));
       assert.ok(newsletterHtml.includes('<link rel="canonical" href="https://ricomanifesto.com/writing/how-one-security-report-can-look-like-five/">'));
       assert.ok(newsletterHtml.includes("<h1>How One Security Report Can Look Like Five</h1>"));
+      assert.ok(!newsletterHtml.includes("data-eval-figure"));
       assert.ok(newsletterMd.startsWith("# How One Security Report Can Look Like Five\n"));
       assert.ok(newsletterMd.includes("\nCanonical URL: https://ricomanifesto.com/writing/how-one-security-report-can-look-like-five/\n"));
       assert.ok(!newsletterHtml.includes("<astro-island"));
@@ -638,6 +673,7 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(postMd.includes("![In-place overwrite versus same-commit event log and read view](/images/writing/causal-state-binding.svg)"));
       assert.ok(postMd.includes("![Causal pruning across static security pipelines](/images/writing/pipeline-pruning.svg)"));
       assert.ok(!postMd.includes("<picture"));
+      assert.ok(!postMd.includes("<figure"));
     });
   } finally {
     await rm(fixtureDirectory, { recursive: true, force: true });
