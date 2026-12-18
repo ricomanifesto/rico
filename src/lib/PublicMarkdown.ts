@@ -21,12 +21,10 @@ export const SENTRYSEARCH_EVALUATION_DESCRIPTION =
 export const SENTRYSEARCH_EVALUATION_OG_IMAGE_PATH = "/images/projects/sentrysearch-llm-evaluation-og.png";
 export const SENTRYSEARCH_EVALUATION_OG_IMAGE_ALT =
   "Editorial card for Why I’d Keep the Version That Failed More Checks contrasting a 3 of 6 original section kept with zero blocking failures against a 4 of 6 rewrite rejected for adding a blocking failure.";
-export const SENTRYSEARCH_EVALUATION_DIAGRAM_STEM = "sentrysearch-blocking-gate";
-export const SENTRYSEARCH_EVALUATION_DIAGRAM_SRC = "/images/projects/sentrysearch-blocking-gate.svg";
+const SENTRYSEARCH_EVALUATION_DIAGRAM_SRC = "/images/projects/sentrysearch-blocking-gate.svg";
 export const SENTRYSEARCH_EVALUATION_DIAGRAM_ALT =
   "Blocking versus advisory check comparison for forensic artifacts: original 3 of 6 section kept with zero blocking failures versus rewritten 4 of 6 candidate rejected for introducing a blocking failure";
-export const SENTRYSEARCH_EVALUATION_CALIBRATION_DIAGRAM_STEM = "sentrysearch-judge-calibration";
-export const SENTRYSEARCH_EVALUATION_CALIBRATION_DIAGRAM_SRC = "/images/projects/sentrysearch-judge-calibration.svg";
+const SENTRYSEARCH_EVALUATION_CALIBRATION_DIAGRAM_SRC = "/images/projects/sentrysearch-judge-calibration.svg";
 export const SENTRYSEARCH_EVALUATION_CALIBRATION_DIAGRAM_ALT =
   "Evaluator and analyst calibration comparison: separate automated gate and analyst review streams exclude unreviewed reports and isolate false-pass reports cleared by the gate and flagged by an analyst";
 export const SENTRYSEARCH_EVIDENCE_REVISION = "c70749ffe7c1b8a38f890680187b8f3d9613f1b6";

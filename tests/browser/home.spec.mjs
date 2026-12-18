@@ -1671,14 +1671,14 @@ test("serves the SentrySearch LLM evaluation case study as crawlable HTML", asyn
 
 test("renders the SentrySearch LLM evaluation diagrams, opening hook, mobile evidence links, and code chips", async ({ page, browser, baseURL }) => {
   const route = "/projects/sentrysearch/llm-evaluation/";
-  const diagramSpecs = [
+  const figureSpecs = [
     {
-      stem: "sentrysearch-blocking-gate",
+      id: "blocking-gate",
       afterHeading: "Which checks did it fail?",
       beforeHeading: "What I’ll let the model decide",
     },
     {
-      stem: "sentrysearch-judge-calibration",
+      id: "judge-calibration",
       afterHeading: "How do I know the evaluator is any good?",
       beforeHeading: "How this is implemented in SentrySearch",
     },
@@ -1724,12 +1724,30 @@ test("renders the SentrySearch LLM evaluation diagrams, opening hook, mobile evi
     return (Math.max(fgLum, bgLum) + 0.05) / (Math.min(fgLum, bgLum) + 0.05);
   });
 
+  const assertVisibleControlsAccessible = async (figures) => {
+    for (const [idx] of figureSpecs.entries()) {
+      const buttons = figures.nth(idx).locator(".eval-figure-btn");
+      const count = await buttons.count();
+      expect(count).toBeGreaterThanOrEqual(6);
+      for (let btnIdx = 0; btnIdx < count; btnIdx += 1) {
+        const btn = buttons.nth(btnIdx);
+        if (await btn.isVisible()) {
+          const box = await btn.boundingBox();
+          expect(box).not.toBeNull();
+          expect(box.width).toBeGreaterThanOrEqual(44);
+          expect(box.height).toBeGreaterThanOrEqual(44);
+          await expect.poll(() => measureContrast(btn)).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    }
+  };
+
   for (const viewport of [
     { width: 1440, height: 900 },
     { width: 390, height: 844 },
   ]) {
     await page.setViewportSize(viewport);
-    await page.emulateMedia({ colorScheme: "light" });
+    await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
     const response = await page.goto(route);
     expect(response?.status()).toBe(200);
     await expect(page.locator("astro-island")).toHaveCount(0);
@@ -1743,12 +1761,16 @@ test("renders the SentrySearch LLM evaluation diagrams, opening hook, mobile evi
     expect(leadBox.y + leadBox.height).toBeLessThanOrEqual(viewport.height);
     expect(hookBox.y + hookBox.height).toBeLessThanOrEqual(viewport.height);
 
-    await expect(page.locator(".project-evaluation-diagram")).toHaveCount(2);
-    for (const [idx, spec] of diagramSpecs.entries()) {
+    const figures = page.locator("figure.project-evaluation-diagram[data-eval-figure]");
+    await expect(figures).toHaveCount(2);
+    for (const [idx, spec] of figureSpecs.entries()) {
+      const figure = figures.nth(idx);
+      await expect(figure).toHaveAttribute("data-eval-figure", spec.id);
+      await expect(figure).toHaveAttribute("data-js-ready", "true");
       const afterHeadingBox = await page
         .getByRole("heading", { level: 2, name: spec.afterHeading })
         .boundingBox();
-      const diagramBox = await page.locator(".project-evaluation-diagram").nth(idx).boundingBox();
+      const diagramBox = await figure.boundingBox();
       const beforeHeadingBox = await page
         .getByRole("heading", { level: 2, name: spec.beforeHeading })
         .boundingBox();
@@ -1760,53 +1782,80 @@ test("renders the SentrySearch LLM evaluation diagrams, opening hook, mobile evi
     }
   }
 
-  for (const { viewport, darkSuffix, lightSuffix, checkDetails } of [
+  for (const { viewport, isMobile, checkDetails, checkZeroCls } of [
     {
       viewport: { width: 1280, height: 900 },
-      darkSuffix: "-dark.svg",
-      lightSuffix: ".svg",
+      isMobile: false,
       checkDetails: true,
+      checkZeroCls: true,
     },
     {
       viewport: { width: 390, height: 844 },
-      darkSuffix: "-dark-mobile.svg",
-      lightSuffix: "-mobile.svg",
+      isMobile: true,
       checkDetails: false,
+      checkZeroCls: true,
     },
     {
       viewport: { width: 320, height: 740 },
-      darkSuffix: "-dark-mobile.svg",
-      lightSuffix: "-mobile.svg",
+      isMobile: true,
       checkDetails: false,
+      checkZeroCls: false,
     },
   ]) {
     await page.setViewportSize(viewport);
-    await page.emulateMedia({ colorScheme: "dark" });
+    await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
     const response = await page.goto(route);
     expect(response?.status()).toBe(200);
     await page.evaluate(() => {
       localStorage.removeItem("theme");
     });
     await page.reload();
+    await page.evaluate(() => document.fonts.ready);
 
-    const diagrams = page.locator(".project-detail-prose picture.project-evaluation-diagram");
-    await expect(diagrams).toHaveCount(2);
-    for (const [idx, { stem }] of diagramSpecs.entries()) {
-      const diagram = diagrams.nth(idx);
-      const darkMobileSource = diagram.locator('source[data-theme-media="dark"][data-viewport-media="(max-width: 680px)"]');
-      const darkSource = diagram.locator('source[data-theme-media="dark"]:not([data-viewport-media])');
-      const mobileSource = diagram.locator('source:not([data-theme-media])[media="(max-width: 680px)"]');
-      const img = diagram.locator("img");
+    const figures = page.locator("figure.project-evaluation-diagram[data-eval-figure]");
+    await expect(figures).toHaveCount(2);
+    for (const [idx, { id }] of figureSpecs.entries()) {
+      const figure = figures.nth(idx);
+      await expect(figure).toHaveAttribute("data-eval-figure", id);
+      await expect(figure).toHaveAttribute("data-js-ready", "true");
+      if (isMobile) {
+        await expect(figure.locator(".eval-fig-svg-mobile")).toBeVisible();
+        await expect(figure.locator(".eval-fig-svg-desktop")).toBeHidden();
+        await expect(figure.locator(".eval-figure-chip-mobile")).toBeVisible();
+        await expect(figure.locator(".eval-figure-chip-desktop")).toBeHidden();
+      } else {
+        await expect(figure.locator(".eval-fig-svg-desktop")).toBeVisible();
+        await expect(figure.locator(".eval-fig-svg-mobile")).toBeHidden();
+        await expect(figure.locator(".eval-figure-chip-desktop")).toBeVisible();
+        await expect(figure.locator(".eval-figure-chip-mobile")).toBeHidden();
+      }
 
-      await expect(darkMobileSource).toHaveAttribute("srcset", `/images/projects/${stem}-dark-mobile.svg`);
-      await expect(darkSource).toHaveAttribute("srcset", `/images/projects/${stem}-dark.svg`);
-      await expect(mobileSource).toHaveAttribute("srcset", `/images/projects/${stem}-mobile.svg`);
-      await expect(img).toHaveAttribute("src", `/images/projects/${stem}.svg`);
-      await expect(img).toHaveAttribute("loading", "lazy");
-      await expect(img).toHaveAttribute("decoding", "async");
+      if (checkZeroCls) {
+        await figure.locator(".eval-figure-controls").evaluate((el) => el.scrollIntoView({ block: "center" }));
+        const overviewBtn = figure.locator('[data-eval-action="select-overview"]');
+        await overviewBtn.click();
+        await expect(figure).toHaveAttribute("data-mode", "overview");
+        const overviewBox = await figure.boundingBox();
+        expect(overviewBox).not.toBeNull();
+        const overviewHeight = overviewBox.height;
 
-      await expectDecodedSrc(img, new RegExp(`/images/projects/${stem}${darkSuffix.replace(".", "\\.")}$`));
+        const stepButtons = figure.locator('[data-eval-action="select-step"]');
+        const stepCount = await stepButtons.count();
+        expect(stepCount).toBeGreaterThanOrEqual(4);
+        for (let stepIdx = 0; stepIdx < stepCount; stepIdx += 1) {
+          await stepButtons.nth(stepIdx).click();
+          await expect(figure).toHaveAttribute("data-active-step", String(stepIdx + 1));
+          const stepBox = await figure.boundingBox();
+          expect(stepBox).not.toBeNull();
+          expect(Math.abs(stepBox.height - overviewHeight)).toBeLessThanOrEqual(1);
+        }
+
+        await overviewBtn.click();
+        await expect(figure).toHaveAttribute("data-mode", "overview");
+      }
     }
+
+    await assertVisibleControlsAccessible(figures);
 
     const codeChip = page.locator(".project-detail-prose p:not(.project-evidence-vintage) code").first();
     if (checkDetails) {
@@ -1822,12 +1871,7 @@ test("renders the SentrySearch LLM evaluation diagrams, opening hook, mobile evi
 
     await page.locator("#theme-toggle").click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    for (const [idx, { stem }] of diagramSpecs.entries()) {
-      await expectDecodedSrc(
-        diagrams.nth(idx).locator("img"),
-        new RegExp(`/images/projects/${stem}${lightSuffix.replace(".", "\\.")}$`),
-      );
-    }
+    await assertVisibleControlsAccessible(figures);
 
     if (checkDetails) {
       const lightChipBg = await codeChip.evaluate((el) => getComputedStyle(el).backgroundColor);
@@ -1841,8 +1885,91 @@ test("renders the SentrySearch LLM evaluation diagrams, opening hook, mobile evi
     ).toBe(0);
   }
 
+  // Interactive walkthrough, reduced-motion guard, node inspection, keyboard, and theme persistence
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await page.goto(route);
+  await page.evaluate(() => {
+    localStorage.removeItem("theme");
+  });
+  await page.reload();
+
+  const reducedFig1 = page.locator('figure.project-evaluation-diagram[data-eval-figure="blocking-gate"]');
+  await expect(reducedFig1).toHaveAttribute("data-js-ready", "true");
+  await reducedFig1.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect(reducedFig1).toHaveAttribute("data-playing", "false");
+  await expect(reducedFig1).toHaveAttribute("data-mode", "overview");
+
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "no-preference" });
+  await page.goto(route);
+  const fig1 = page.locator('figure.project-evaluation-diagram[data-eval-figure="blocking-gate"]');
+  const fig2 = page.locator('figure.project-evaluation-diagram[data-eval-figure="judge-calibration"]');
+  await expect(fig1).toHaveAttribute("data-js-ready", "true");
+  await expect(fig2).toHaveAttribute("data-js-ready", "true");
+
+  await fig1.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await expect(fig1).toHaveAttribute("data-playing", "true");
+  await expect(fig1).toHaveAttribute("data-active-step", "1");
+  await expect(fig1.locator('[data-eval-action="toggle-play"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(fig1.locator("[data-eval-play-label]")).toHaveText("Pause");
+
+  await fig1.locator('[data-eval-action="select-step"][data-step-index="2"]').click();
+  await expect(fig1).toHaveAttribute("data-playing", "false");
+  await expect(fig1).toHaveAttribute("data-mode", "focused");
+  await expect(fig1).toHaveAttribute("data-active-step", "3");
+  await expect(fig1.locator('.eval-fig-svg-desktop [data-fig-target="row-concrete-artifacts"]').first()).toHaveAttribute(
+    "data-target-state",
+    "active",
+  );
+  await expect(fig1.locator('.eval-fig-svg-desktop [data-fig-target="row-no-filler"]').first()).toHaveAttribute(
+    "data-target-state",
+    "dim",
+  );
+  await expect(fig1.locator("[data-eval-badge]")).toContainText("STEP 3 OF 4");
+
+  expect(await fig1.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(24, 30, 38)");
+  await page.locator("#theme-toggle").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(fig1).toHaveAttribute("data-active-step", "3");
+  await expect(fig1).toHaveAttribute("data-mode", "focused");
+  expect(await fig1.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(250, 248, 243)");
+
+  await page.locator("#theme-toggle").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(fig1).toHaveAttribute("data-active-step", "3");
+  await expect(fig1).toHaveAttribute("data-mode", "focused");
+  expect(await fig1.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(24, 30, 38)");
+
+  await fig2.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  const falsePassCell = fig2.locator('.eval-fig-svg-desktop [data-inspect-node="false_pass"]');
+  await falsePassCell.click();
+  await expect(fig2).toHaveAttribute("data-active-node", "false_pass");
+  await expect(fig2).toHaveAttribute("data-mode", "focused");
+  await expect(fig2.locator('.eval-fig-svg-desktop [data-fig-target~="cell-false-pass"]')).toHaveAttribute(
+    "data-target-state",
+    "active",
+  );
+  await expect(fig2.locator('.eval-fig-svg-desktop [data-fig-target~="cell-true-pass"]')).toHaveAttribute(
+    "data-target-state",
+    "dim",
+  );
+  await expect(fig2.locator("[data-eval-badge]")).toHaveText("MATRIX CELL · INSPECT FIRST");
+
+  await falsePassCell.click();
+  await expect(fig2).toHaveAttribute("data-mode", "overview");
+
+  await fig2.locator('[data-eval-action="select-overview"]').focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(fig2).toHaveAttribute("data-active-step", "1");
+
+  const unreviewedTarget = fig2.locator('.eval-fig-svg-desktop [data-inspect-node="unreviewed"]').first();
+  await unreviewedTarget.focus();
+  await page.keyboard.press("Enter");
+  await expect(fig2).toHaveAttribute("data-active-node", "unreviewed");
+
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.emulateMedia({ colorScheme: "light" });
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await page.goto(route);
   const wrappedEvidenceLink = page.locator(".project-evidence-list a", {
     hasText: "Blocking and advisory checks for forensic artifacts",
@@ -1905,10 +2032,7 @@ test("renders the SentrySearch LLM evaluation diagrams, opening hook, mobile evi
     expect(linkGeometry.svgRect.right).toBeLessThan(linkGeometry.linkRight - 10);
   }
 
-  for (const { colorScheme, expectedSuffix } of [
-    { colorScheme: "light", expectedSuffix: "-mobile.svg" },
-    { colorScheme: "dark", expectedSuffix: "-dark-mobile.svg" },
-  ]) {
+  for (const colorScheme of ["light", "dark"]) {
     const noJsContext = await browser.newContext({
       baseURL,
       colorScheme,
@@ -1919,13 +2043,21 @@ test("renders the SentrySearch LLM evaluation diagrams, opening hook, mobile evi
       const noJsPage = await noJsContext.newPage();
       const response = await noJsPage.goto(route);
       expect(response?.status()).toBe(200);
-      const imgs = noJsPage.locator(".project-detail-prose picture.project-evaluation-diagram img");
-      await expect(imgs).toHaveCount(2);
-      for (const [idx, spec] of diagramSpecs.entries()) {
-        await expectDecodedSrc(
-          imgs.nth(idx),
-          new RegExp(`/images/projects/${spec.stem}${expectedSuffix.replace(".", "\\.")}$`),
-        );
+      const noJsFigures = noJsPage.locator("figure.project-evaluation-diagram[data-eval-figure]");
+      await expect(noJsFigures).toHaveCount(2);
+      for (const [idx, spec] of figureSpecs.entries()) {
+        const figure = noJsFigures.nth(idx);
+        await expect(figure).toHaveAttribute("data-eval-figure", spec.id);
+        expect(await figure.getAttribute("data-js-ready")).toBeNull();
+        await expect(figure.locator(".eval-figure-controls")).toBeHidden();
+        await expect(figure.locator(".eval-figure-readout")).toBeHidden();
+        await expect(figure.locator(".eval-fig-svg-desktop")).toBeHidden();
+        const mobileSvg = figure.locator(".eval-fig-svg-mobile");
+        await expect(mobileSvg).toBeVisible();
+        const svgBox = await mobileSvg.boundingBox();
+        expect(svgBox).not.toBeNull();
+        expect(svgBox.width).toBeGreaterThan(0);
+        expect(svgBox.height).toBeGreaterThan(0);
       }
       const noJsOverflow = await noJsPage.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

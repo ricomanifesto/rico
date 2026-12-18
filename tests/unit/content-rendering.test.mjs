@@ -313,24 +313,24 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(evaluationMd.includes("src/core/markdown_generator.py#L60-L224"));
       const evaluationDiagrams = [
         {
+          id: "blocking-gate",
           stem: "sentrysearch-blocking-gate",
           alt: "Blocking versus advisory check comparison for forensic artifacts: original 3 of 6 section kept with zero blocking failures versus rewritten 4 of 6 candidate rejected for introducing a blocking failure",
         },
         {
+          id: "judge-calibration",
           stem: "sentrysearch-judge-calibration",
           alt: "Evaluator and analyst calibration comparison: separate automated gate and analyst review streams exclude unreviewed reports and isolate false-pass reports cleared by the gate and flagged by an analyst",
         },
       ];
-      const buildEvaluationDiagramPattern = (stem, alt) => {
+      const buildInteractiveFigurePattern = (id, alt) => {
         const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        const escapedStem = escape(stem);
         return new RegExp(
-          `<picture class="writing-diagram project-evaluation-diagram">\\s*`
-          + `<source(?=[^>]*data-theme-media="dark")(?=[^>]*data-viewport-media="\\(max-width: 680px\\)")(?=[^>]*media="\\(max-width: 680px\\) and \\(prefers-color-scheme: dark\\)")(?=[^>]*srcset="/images/projects/${escapedStem}-dark-mobile\\.svg")[^>]*>\\s*`
-          + `<source(?=[^>]*data-theme-media="dark")(?=[^>]*media="\\(prefers-color-scheme: dark\\)")(?=[^>]*srcset="/images/projects/${escapedStem}-dark\\.svg")[^>]*>\\s*`
-          + `<source(?=[^>]*media="\\(max-width: 680px\\)")(?=[^>]*srcset="/images/projects/${escapedStem}-mobile\\.svg")[^>]*>\\s*`
-          + `<img(?=[^>]*src="/images/projects/${escapedStem}\\.svg")(?=[^>]*alt="${escape(alt)}")(?=[^>]*width="920")(?=[^>]*height="536")(?=[^>]*loading="lazy")(?=[^>]*decoding="async")[^>]*>\\s*`
-          + `</picture>`,
+          `<figure(?=[^>]*class="writing-diagram project-evaluation-diagram eval-figure")`
+          + `(?=[^>]*data-eval-figure="${escape(id)}")`
+          + `(?=[^>]*data-mode="overview")`
+          + `(?=[^>]*data-playing="false")`
+          + `(?=[^>]*aria-label="${escape(alt)}")[^>]*>`,
         );
       };
       for (const { stem, alt } of evaluationDiagrams) {
@@ -394,32 +394,34 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
         '<meta name="twitter:image" content="https://ricomanifesto.com/images/projects/sentrysearch-llm-evaluation-og.png">',
       ));
       assert.ok(!evaluationHtml.includes("<astro-island"));
-      for (const { stem, alt } of evaluationDiagrams) {
-        assert.match(evaluationHtml, buildEvaluationDiagramPattern(stem, alt));
+      assert.equal((evaluationHtml.match(/<svg(?=[^>]*class="eval-fig-svg-desktop")[^>]*>/g) ?? []).length, 2);
+      assert.equal((evaluationHtml.match(/<svg(?=[^>]*class="eval-fig-svg-mobile")[^>]*>/g) ?? []).length, 2);
+      for (const { id, alt } of evaluationDiagrams) {
+        assert.match(evaluationHtml, buildInteractiveFigurePattern(id, alt));
       }
       assertAppearsBefore(
         evaluationHtml,
         "That’s why SentrySearch keeps the original.",
-        "/images/projects/sentrysearch-blocking-gate.svg",
-        "Blocking-gate diagram must appear after the check-comparison paragraph in HTML",
+        'data-eval-figure="blocking-gate"',
+        "Blocking-gate interactive figure must appear after the check-comparison paragraph in HTML",
       );
       assertAppearsBefore(
         evaluationHtml,
-        "/images/projects/sentrysearch-blocking-gate.svg",
+        'data-eval-figure="blocking-gate"',
         "<h2>What I’ll let the model decide</h2>",
-        "Blocking-gate diagram must appear before the model boundary section in HTML",
+        "Blocking-gate interactive figure must appear before the model boundary section in HTML",
       );
       assertAppearsBefore(
         evaluationHtml,
         "I’d want to know what we missed.",
-        "/images/projects/sentrysearch-judge-calibration.svg",
-        "Calibration diagram must appear after the evaluator quality section in HTML",
+        'data-eval-figure="judge-calibration"',
+        "Calibration interactive figure must appear after the evaluator quality section in HTML",
       );
       assertAppearsBefore(
         evaluationHtml,
-        "/images/projects/sentrysearch-judge-calibration.svg",
+        'data-eval-figure="judge-calibration"',
         "<h2>How this is implemented in SentrySearch</h2>",
-        "Calibration diagram must appear before the technical implementation section in HTML",
+        "Calibration interactive figure must appear before the technical implementation section in HTML",
       );
       assert.ok(evaluationHtml.includes(
         '<p class="project-detail-description">There’s a test in SentrySearch where the section on forensic artifacts passes three out of six checks.</p>',

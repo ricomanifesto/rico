@@ -1,0 +1,1837 @@
+---
+import EvaluationFigureFrame from "@/components/EvaluationFigureFrame.astro";
+import { JUDGE_CALIBRATION_FIGURE_SPEC } from "@/lib/EvaluationFigureModel";
+import { SENTRYSEARCH_EVALUATION_CALIBRATION_DIAGRAM_ALT } from "@/lib/PublicMarkdown";
+
+const FONT_SANS = "-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif";
+const FONT_MONO = "Menlo, Consolas, monospace";
+
+interface SvgTextLine {
+  readonly x: number;
+  readonly y: number;
+  readonly text: string;
+  readonly font: "sans" | "mono";
+  readonly size: number;
+  readonly fill: string;
+  readonly weight?: number;
+  readonly anchor?: "start" | "middle";
+  readonly letterSpacing?: string;
+}
+
+interface SvgBox {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+  readonly rx: number;
+}
+
+interface PanelChrome {
+  readonly frame: SvgBox;
+  readonly title: SvgTextLine;
+  readonly pill: SvgBox;
+  readonly pillText: SvgTextLine;
+  readonly subtitle?: SvgTextLine;
+  readonly ruleY: number;
+  readonly ruleX1: number;
+  readonly ruleX2: number;
+}
+
+interface OutcomeCard {
+  readonly box: SvgBox;
+  readonly halo?: SvgBox;
+  readonly fill: string;
+  readonly stroke: string;
+  readonly strokeWidth: number;
+  readonly lines: readonly SvgTextLine[];
+}
+
+interface WireSegment {
+  readonly d: string;
+  readonly target: string;
+  readonly stroke: string;
+  readonly strokeWidth: number;
+  readonly animated?: boolean;
+  readonly markerEnd?: string;
+  readonly dashArray?: string;
+  readonly roundCaps?: boolean;
+}
+
+interface CardDeckSpec {
+  readonly targetId: string;
+  readonly box: SvgBox;
+  readonly lines: readonly SvgTextLine[];
+}
+
+interface MatrixCellSpec {
+  readonly targetId: string;
+  readonly nodeId: string;
+  readonly inspectLabel: string;
+  readonly box: SvgBox;
+  readonly halo?: SvgBox;
+  readonly fill: string;
+  readonly stroke: string;
+  readonly strokeWidth: number;
+  readonly dashed?: boolean;
+  readonly title: SvgTextLine;
+  readonly badge?: {
+    readonly box: SvgBox;
+    readonly fill: string;
+    readonly stroke: string;
+    readonly strokeWidth: number;
+    readonly text: SvgTextLine;
+  };
+  readonly lines: readonly SvgTextLine[];
+}
+
+interface RowHeaderSpec {
+  readonly x: number;
+  readonly y: number;
+  readonly size: number;
+  readonly prefix: string;
+  readonly value: string;
+  readonly valueFill: string;
+}
+
+interface CalibrationViewport {
+  readonly kind: "desktop" | "mobile";
+  readonly svgClass: string;
+  readonly viewBox: string;
+  readonly width: number;
+  readonly height: number;
+  readonly titleId: string;
+  readonly descId: string;
+  readonly desc: string;
+  readonly panel1: PanelChrome;
+  readonly matchedCards: readonly OutcomeCard[];
+  readonly falsePassCards: readonly OutcomeCard[];
+  readonly shrouds: readonly SvgBox[];
+  readonly wires: readonly WireSegment[];
+  readonly gateTag: { readonly path: string; readonly label: SvgTextLine };
+  readonly reviewTag: {
+    readonly circle: { readonly cx: number; readonly cy: number; readonly r: number; readonly strokeWidth: number };
+    readonly path: string;
+    readonly label: SvgTextLine;
+  };
+  readonly statusCard: { readonly box: SvgBox; readonly lines: readonly SvgTextLine[] };
+  readonly decks: readonly CardDeckSpec[];
+  readonly unreviewedCard: { readonly box: SvgBox; readonly lines: readonly SvgTextLine[] };
+  readonly bifurcationDot: { readonly cx: number; readonly cy: number };
+  readonly recordAutomated: {
+    readonly path: string;
+    readonly dividers: readonly { readonly x: number; readonly y1: number; readonly y2: number }[];
+    readonly labels: readonly SvgTextLine[];
+  };
+  readonly recordAnalyst: { readonly path: string; readonly label: SvgTextLine };
+  readonly panel2: PanelChrome;
+  readonly columnSuperHeading?: SvgTextLine;
+  readonly columnPills: readonly {
+    readonly box: SvgBox;
+    readonly stroke: string;
+    readonly label: SvgTextLine;
+  }[];
+  readonly rowHeaders: readonly RowHeaderSpec[];
+  readonly matrixCells: readonly MatrixCellSpec[];
+  readonly exclusionStrip: {
+    readonly box: SvgBox;
+    readonly tBarX: number;
+    readonly tBarYTop: number;
+    readonly tBarYBottom: number;
+    readonly tBarHalfWidth: number;
+    readonly label: SvgTextLine;
+  };
+  readonly ruleBarBox: SvgBox;
+}
+
+const DECK_LAYERS = [
+  { offset: 4, fill: "var(--ef-deck-back-1)", stroke: "var(--ef-recessed-border)", strokeWidth: 1 },
+  { offset: 2, fill: "var(--ef-deck-back-2)", stroke: "var(--ef-recessed-border)", strokeWidth: 1 },
+  { offset: 0, fill: "var(--ef-card-bg)", stroke: "var(--ef-card-border)", strokeWidth: 1.2 },
+] as const;
+
+const VIEWPORTS: readonly CalibrationViewport[] = [
+  {
+    kind: "desktop",
+    svgClass: "eval-fig-svg-desktop",
+    viewBox: "0 44 920 492",
+    width: 920,
+    height: 492,
+    titleId: "jc-fig-title",
+    descId: "jc-fig-desc",
+    desc: "Two-panel diagram of SentrySearch build_judge_calibration showing how automated review-gate statuses (reviewable or needs_attention from DET and LLM section gates plus four cross-section consistency checks) and separately recorded analyst dispositions (accepted, needs_revision, rejected, or unreviewed) are routed. Unreviewed reports stop at an exclusion barrier and count in uncalibrated_evaluated_count rather than calibrated_count, while reviewed reports join into a 2x2 matrix of true_pass, false_pass, false_flag, and true_flag defining false_pass_rate and agreement_rate and highlighting false_pass findings for first inspection.",
+    panel1: {
+      frame: { x: 24, y: 58, width: 472, height: 394, rx: 8 },
+      title: { x: 40, y: 82, text: "1. Dual-Stream Routing", font: "sans", size: 16, weight: 700, fill: "var(--ef-ink)" },
+      pill: { x: 348, y: 66, width: 132, height: 22, rx: 11 },
+      pillText: {
+        x: 414,
+        y: 80.5,
+        text: "SEPARATE LEDGERS",
+        font: "mono",
+        size: 11,
+        weight: 700,
+        anchor: "middle",
+        fill: "var(--ef-cobalt-ink)",
+      },
+      subtitle: {
+        x: 40,
+        y: 102,
+        text: "Automated gate and analyst review stay separate until compared.",
+        font: "sans",
+        size: 12,
+        fill: "var(--ef-copy)",
+      },
+      ruleX1: 40,
+      ruleX2: 480,
+      ruleY: 112,
+    },
+    matchedCards: [
+      {
+        box: { x: 40, y: 121, width: 204, height: 36, rx: 6 },
+        fill: "var(--ef-recessed-bg)",
+        stroke: "var(--ef-recessed-border)",
+        strokeWidth: 1.1,
+        lines: [
+          {
+            x: 142,
+            y: 136,
+            text: "Calibrated Agreement",
+            font: "sans",
+            size: 11.5,
+            weight: 700,
+            anchor: "middle",
+            fill: "var(--ef-copy)",
+          },
+          {
+            x: 142,
+            y: 150,
+            text: "true_pass · true_flag",
+            font: "mono",
+            size: 11,
+            weight: 600,
+            anchor: "middle",
+            fill: "var(--ef-muted)",
+          },
+        ],
+      },
+      {
+        box: { x: 70, y: 172, width: 144, height: 34, rx: 6 },
+        fill: "var(--ef-recessed-bg)",
+        stroke: "var(--ef-recessed-border)",
+        strokeWidth: 1.1,
+        lines: [
+          {
+            x: 142,
+            y: 186,
+            text: "Matched Verdict",
+            font: "sans",
+            size: 11,
+            weight: 600,
+            anchor: "middle",
+            fill: "var(--ef-copy)",
+          },
+          {
+            x: 142,
+            y: 200,
+            text: "agreement_rate",
+            font: "mono",
+            size: 11,
+            weight: 600,
+            anchor: "middle",
+            fill: "var(--ef-muted)",
+          },
+        ],
+      },
+    ],
+    falsePassCards: [
+      {
+        box: { x: 256, y: 121, width: 224, height: 36, rx: 6 },
+        fill: "var(--ef-fail-bg)",
+        stroke: "var(--ef-fail-border)",
+        strokeWidth: 1.6,
+        lines: [
+          {
+            x: 368,
+            y: 136,
+            text: "Inspect First: false_pass",
+            font: "sans",
+            size: 11.5,
+            weight: 700,
+            anchor: "middle",
+            fill: "var(--ef-fail-ink)",
+          },
+          {
+            x: 368,
+            y: 150,
+            text: "cleared by gate, flagged later",
+            font: "mono",
+            size: 11,
+            weight: 600,
+            anchor: "middle",
+            fill: "var(--ef-fail-sub)",
+          },
+        ],
+      },
+      {
+        halo: { x: 284, y: 168, width: 168, height: 42, rx: 10 },
+        box: { x: 289, y: 172, width: 158, height: 34, rx: 6 },
+        fill: "var(--ef-fail-bg)",
+        stroke: "var(--ef-fail-border)",
+        strokeWidth: 1.7,
+        lines: [
+          {
+            x: 368,
+            y: 186,
+            text: "False-Pass Gate",
+            font: "sans",
+            size: 11.5,
+            weight: 700,
+            anchor: "middle",
+            fill: "var(--ef-fail-ink)",
+          },
+          {
+            x: 368,
+            y: 200,
+            text: "reviewable + flagged",
+            font: "mono",
+            size: 11,
+            weight: 700,
+            anchor: "middle",
+            letterSpacing: "-0.2",
+            fill: "var(--ef-fail-sub)",
+          },
+        ],
+      },
+    ],
+    shrouds: [
+      { x: 40, y: 258, width: 186, height: 128, rx: 10 },
+      { x: 238, y: 258, width: 242, height: 128, rx: 10 },
+    ],
+    wires: [
+      {
+        d: "M214 237 V224 Q214 218 208 218 H148 Q142 218 142 212 V206",
+        target: "wire-matched-verdict",
+        stroke: "var(--ef-wire-neutral)",
+        strokeWidth: 1.3,
+        animated: true,
+      },
+      {
+        d: "M142 172 V160",
+        target: "wire-matched-verdict",
+        stroke: "var(--ef-wire-neutral)",
+        strokeWidth: 1.4,
+        animated: true,
+        markerEnd: "url(#jc-arrow-neutral)",
+      },
+      {
+        d: "M222 237 V224 Q222 218 228 218 H362 Q368 218 368 212 V206",
+        target: "wire-false-pass-gate",
+        stroke: "var(--ef-fail-border)",
+        strokeWidth: 1.9,
+        animated: true,
+      },
+      {
+        d: "M368 172 V160",
+        target: "wire-false-pass-gate",
+        stroke: "var(--ef-fail-border)",
+        strokeWidth: 1.9,
+        animated: true,
+        markerEnd: "url(#jc-arrow-focal)",
+      },
+      {
+        d: "M133 266 V246 Q133 238 141 238 H162",
+        target: "wire-gate-port",
+        stroke: "var(--ef-wire-routing)",
+        strokeWidth: 1.8,
+        animated: true,
+      },
+      {
+        d: "M306 290 V246 Q306 238 298 238 H288",
+        target: "wire-review-port",
+        stroke: "var(--ef-wire-routing)",
+        strokeWidth: 1.8,
+        animated: true,
+      },
+      {
+        d: "M133 330 V316",
+        target: "wire-deck-to-status",
+        stroke: "var(--ef-wire-routing)",
+        strokeWidth: 1.6,
+        animated: true,
+      },
+      {
+        d: "M84 404 V399 Q84 395 88 395 H133 V376",
+        target: "wire-automated-risers",
+        stroke: "var(--ef-wire-neutral)",
+        strokeWidth: 1.3,
+        animated: true,
+      },
+      {
+        d: "M175 404 V399 Q175 395 171 395 H133",
+        target: "wire-automated-risers",
+        stroke: "var(--ef-wire-neutral)",
+        strokeWidth: 1.3,
+        animated: true,
+      },
+      {
+        d: "M263 404 V399 Q263 395 259 395 H171",
+        target: "wire-automated-risers",
+        stroke: "var(--ef-wire-neutral)",
+        strokeWidth: 1.3,
+        animated: true,
+      },
+      {
+        d: "M392 404 V395",
+        target: "wire-analyst-stem",
+        stroke: "var(--ef-wire-routing)",
+        strokeWidth: 1.8,
+        animated: true,
+      },
+      {
+        d: "M392 395 H312 Q306 395 306 389 V368",
+        target: "wire-reviewed-branch",
+        stroke: "var(--ef-wire-routing)",
+        strokeWidth: 1.8,
+        animated: true,
+      },
+      {
+        d: "M392 395 H420 Q426 395 426 389 V346",
+        target: "wire-unreviewed-tbar",
+        stroke: "var(--ef-wire-routing)",
+        strokeWidth: 1.8,
+        animated: true,
+      },
+      {
+        d: "M413 346 H439",
+        target: "wire-unreviewed-tbar",
+        stroke: "var(--ef-wire-routing)",
+        strokeWidth: 2.4,
+        roundCaps: true,
+      },
+      {
+        d: "M496 189 H514",
+        target: "wire-cross-gutter",
+        stroke: "var(--ef-fail-border)",
+        strokeWidth: 1.5,
+        animated: true,
+        dashArray: "3 2.5",
+        markerEnd: "url(#jc-arrow-focal)",
+      },
+    ],
+    gateTag: {
+      path: "M162 231 Q162 227 166 227 H201 L210 238 L201 249 H166 Q162 249 162 245 Z",
+      label: {
+        x: 184,
+        y: 242,
+        text: "GATE",
+        font: "mono",
+        size: 11,
+        weight: 700,
+        anchor: "middle",
+        fill: "var(--ef-cobalt-ink)",
+      },
+    },
+    reviewTag: {
+      circle: { cx: 218, cy: 238, r: 5, strokeWidth: 1.5 },
+      path: "M234 227 H284 Q288 227 288 231 V245 Q288 249 284 249 H234 L226 238 Z",
+      label: {
+        x: 260,
+        y: 242,
+        text: "REVIEW",
+        font: "mono",
+        size: 11,
+        weight: 700,
+        anchor: "middle",
+        fill: "var(--ef-ink)",
+      },
+    },
+    statusCard: {
+      box: { x: 48, y: 266, width: 170, height: 50, rx: 6 },
+      lines: [
+        {
+          x: 133,
+          y: 281,
+          text: "Automated Status",
+          font: "sans",
+          size: 11,
+          weight: 700,
+          anchor: "middle",
+          fill: "var(--ef-ink)",
+        },
+        {
+          x: 133,
+          y: 296,
+          text: "reviewable",
+          font: "mono",
+          size: 11,
+          weight: 700,
+          anchor: "middle",
+          fill: "var(--ef-cobalt-accent)",
+        },
+        {
+          x: 133,
+          y: 310,
+          text: "or needs_attention",
+          font: "mono",
+          size: 11,
+          weight: 600,
+          anchor: "middle",
+          fill: "var(--ef-muted)",
+        },
+      ],
+    },
+    decks: [
+      {
+        targetId: "node-section-consistency",
+        box: { x: 53, y: 330, width: 158, height: 42, rx: 6 },
+        lines: [
+          {
+            x: 132,
+            y: 347,
+            text: "Section & Consistency",
+            font: "sans",
+            size: 11.5,
+            weight: 700,
+            anchor: "middle",
+            fill: "var(--ef-ink)",
+          },
+          {
+            x: 132,
+            y: 363,
+            text: "DET + LLM · 4 checks",
+            font: "mono",
+            size: 11,
+            weight: 600,
+            anchor: "middle",
+            letterSpacing: "-0.2",
+            fill: "var(--ef-muted)",
+          },
+        ],
+      },
+      {
+        targetId: "node-reviewed-deck",
+        box: { x: 246, y: 290, width: 120, height: 74, rx: 6 },
+        lines: [
+          {
+            x: 306,
+            y: 307,
+            text: "Reviewed",
+            font: "sans",
+            size: 11.5,
+            weight: 700,
+            anchor: "middle",
+            fill: "var(--ef-ink)",
+          },
+          {
+            x: 306,
+            y: 325,
+            text: "accepted",
+            font: "mono",
+            size: 11,
+            weight: 600,
+            anchor: "middle",
+            fill: "var(--ef-copy)",
+          },
+          {
+            x: 306,
+            y: 341,
+            text: "needs_revision",
+            font: "mono",
+            size: 11,
+            weight: 700,
+            anchor: "middle",
+            letterSpacing: "-0.2",
+            fill: "var(--ef-fail-ink)",
+          },
+          {
+            x: 306,
+            y: 356,
+            text: "/ rejected",
+            font: "mono",
+            size: 11,
+            weight: 700,
+            anchor: "middle",
+            fill: "var(--ef-fail-ink)",
+          },
+        ],
+      },
+    ],
+    unreviewedCard: {
+      box: { x: 378, y: 280, width: 96, height: 54, rx: 6 },
+      lines: [
+        {
+          x: 426,
+          y: 298,
+          text: "unreviewed",
+          font: "mono",
+          size: 11,
+          weight: 700,
+          anchor: "middle",
+          fill: "var(--ef-copy)",
+        },
+        {
+          x: 426,
+          y: 314,
+          text: "Excluded",
+          font: "sans",
+          size: 11,
+          weight: 600,
+          anchor: "middle",
+          fill: "var(--ef-muted)",
+        },
+        {
+          x: 426,
+          y: 328,
+          text: "(uncalibrated)",
+          font: "sans",
+          size: 11,
+          anchor: "middle",
+          fill: "var(--ef-muted)",
+        },
+      ],
+    },
+    bifurcationDot: { cx: 392, cy: 395 },
+    recordAutomated: {
+      path: "M46 404 H304 V440 H46 Q40 440 40 434 V410 Q40 404 46 404 Z",
+      dividers: [
+        { x: 128, y1: 404, y2: 440 },
+        { x: 222, y1: 404, y2: 440 },
+      ],
+      labels: [
+        { x: 84, y: 426, text: "Section Gates", font: "sans", size: 11, weight: 600, anchor: "middle", fill: "var(--ef-copy)" },
+        { x: 175, y: 426, text: "Consistency (4)", font: "sans", size: 11, weight: 600, anchor: "middle", fill: "var(--ef-copy)" },
+        { x: 263, y: 426, text: "Admissibility", font: "sans", size: 11, weight: 600, anchor: "middle", fill: "var(--ef-copy)" },
+      ],
+    },
+    recordAnalyst: {
+      path: "M304 404 H474 Q480 404 480 410 V434 Q480 440 474 440 H304 Z",
+      label: {
+        x: 392,
+        y: 426,
+        text: "Analyst Review",
+        font: "sans",
+        size: 11.5,
+        weight: 700,
+        anchor: "middle",
+        fill: "var(--ef-cobalt-ink)",
+      },
+    },
+    panel2: {
+      frame: { x: 516, y: 58, width: 380, height: 394, rx: 8 },
+      title: { x: 532, y: 82, text: "2. Calibration Matrix", font: "sans", size: 16, weight: 700, fill: "var(--ef-ink)" },
+      pill: { x: 718, y: 66, width: 162, height: 22, rx: 11 },
+      pillText: {
+        x: 799,
+        y: 80.5,
+        text: "build_judge_calibration",
+        font: "mono",
+        size: 11,
+        weight: 700,
+        anchor: "middle",
+        letterSpacing: "-0.2",
+        fill: "var(--ef-cobalt-ink)",
+      },
+      subtitle: {
+        x: 532,
+        y: 102,
+        text: "2×2 comparison over calibrated_count reports.",
+        font: "sans",
+        size: 12,
+        fill: "var(--ef-copy)",
+      },
+      ruleX1: 532,
+      ruleX2: 880,
+      ruleY: 112,
+    },
+    columnSuperHeading: {
+      x: 706,
+      y: 127,
+      text: "ANALYST DISPOSITION",
+      font: "mono",
+      size: 11,
+      weight: 700,
+      anchor: "middle",
+      letterSpacing: "0.3",
+      fill: "var(--ef-muted)",
+    },
+    columnPills: [
+      {
+        box: { x: 532, y: 134, width: 166, height: 22, rx: 5 },
+        stroke: "var(--ef-recessed-border)",
+        label: { x: 615, y: 149, text: "accepted", font: "mono", size: 11, weight: 700, anchor: "middle", fill: "var(--ef-copy)" },
+      },
+      {
+        box: { x: 706, y: 134, width: 174, height: 22, rx: 5 },
+        stroke: "var(--ef-fail-border)",
+        label: {
+          x: 793,
+          y: 149,
+          text: "needs_revision / rejected",
+          font: "mono",
+          size: 11,
+          weight: 700,
+          anchor: "middle",
+          letterSpacing: "-0.35",
+          fill: "var(--ef-fail-ink)",
+        },
+      },
+    ],
+    rowHeaders: [
+      { x: 532, y: 170, size: 11, prefix: "GATE STATUS: ", value: "reviewable", valueFill: "var(--ef-cobalt-accent)" },
+      { x: 532, y: 268, size: 11, prefix: "GATE STATUS: ", value: "needs_attention", valueFill: "var(--ef-copy)" },
+    ],
+    matrixCells: [
+      {
+        targetId: "cell-true-pass",
+        nodeId: "true_pass",
+        inspectLabel: "Inspect true_pass calibration cell",
+        box: { x: 532, y: 176, width: 166, height: 72, rx: 7 },
+        fill: "var(--ef-recessed-bg)",
+        stroke: "var(--ef-recessed-border)",
+        strokeWidth: 1.1,
+        title: { x: 543, y: 196, text: "true_pass", font: "mono", size: 12, weight: 700, fill: "var(--ef-copy)" },
+        badge: {
+          box: { x: 642, y: 183, width: 46, height: 18, rx: 4 },
+          fill: "var(--ef-pass-muted-bg)",
+          stroke: "var(--ef-pass-muted-border)",
+          strokeWidth: 1,
+          text: {
+            x: 665,
+            y: 196,
+            text: "AGREE",
+            font: "mono",
+            size: 11,
+            weight: 700,
+            anchor: "middle",
+            letterSpacing: "-0.2",
+            fill: "var(--ef-pass-muted-ink)",
+          },
+        },
+        lines: [
+          { x: 543, y: 218, text: "Cleared & accepted", font: "sans", size: 11.5, weight: 500, fill: "var(--ef-copy)" },
+          { x: 543, y: 236, text: "Counts in agreement", font: "sans", size: 11, fill: "var(--ef-muted)" },
+        ],
+      },
+      {
+        targetId: "cell-false-pass",
+        nodeId: "false_pass",
+        inspectLabel: "Inspect false_pass calibration cell",
+        halo: { x: 702, y: 172, width: 182, height: 80, rx: 10 },
+        box: { x: 706, y: 176, width: 174, height: 72, rx: 7 },
+        fill: "var(--ef-fail-bg)",
+        stroke: "var(--ef-fail-border)",
+        strokeWidth: 1.8,
+        title: { x: 717, y: 196, text: "false_pass", font: "mono", size: 12, weight: 700, fill: "var(--ef-fail-ink)" },
+        badge: {
+          box: { x: 808, y: 183, width: 62, height: 18, rx: 4 },
+          fill: "var(--ef-plate-bg)",
+          stroke: "var(--ef-fail-border)",
+          strokeWidth: 1.1,
+          text: {
+            x: 839,
+            y: 196,
+            text: "INSPECT",
+            font: "mono",
+            size: 11,
+            weight: 700,
+            anchor: "middle",
+            letterSpacing: "-0.2",
+            fill: "var(--ef-fail-sub)",
+          },
+        },
+        lines: [
+          { x: 717, y: 218, text: "Cleared, then flagged", font: "sans", size: 11.5, weight: 600, fill: "var(--ef-fail-sub)" },
+          { x: 717, y: 236, text: "false_pass_rate", font: "mono", size: 11, weight: 700, fill: "var(--ef-fail-ink)" },
+        ],
+      },
+      {
+        targetId: "cell-false-flag",
+        nodeId: "false_flag",
+        inspectLabel: "Inspect false_flag calibration cell",
+        box: { x: 532, y: 274, width: 166, height: 68, rx: 7 },
+        fill: "var(--ef-recessed-bg)",
+        stroke: "var(--ef-recessed-border)",
+        strokeWidth: 1.1,
+        dashed: true,
+        title: { x: 543, y: 294, text: "false_flag", font: "mono", size: 12, weight: 700, fill: "var(--ef-muted)" },
+        lines: [
+          { x: 543, y: 314, text: "Flagged, then accepted", font: "sans", size: 11.5, weight: 500, fill: "var(--ef-muted)" },
+          { x: 543, y: 331, text: "Conservative gate flag", font: "sans", size: 11, fill: "var(--ef-muted)" },
+        ],
+      },
+      {
+        targetId: "cell-true-flag",
+        nodeId: "true_flag",
+        inspectLabel: "Inspect true_flag calibration cell",
+        box: { x: 706, y: 274, width: 174, height: 68, rx: 7 },
+        fill: "var(--ef-recessed-bg)",
+        stroke: "var(--ef-recessed-border)",
+        strokeWidth: 1.1,
+        title: { x: 717, y: 294, text: "true_flag", font: "mono", size: 12, weight: 700, fill: "var(--ef-copy)" },
+        badge: {
+          box: { x: 824, y: 281, width: 46, height: 18, rx: 4 },
+          fill: "var(--ef-pass-muted-bg)",
+          stroke: "var(--ef-pass-muted-border)",
+          strokeWidth: 1,
+          text: {
+            x: 847,
+            y: 294,
+            text: "AGREE",
+            font: "mono",
+            size: 11,
+            weight: 700,
+            anchor: "middle",
+            letterSpacing: "-0.2",
+            fill: "var(--ef-pass-muted-ink)",
+          },
+        },
+        lines: [
+          { x: 717, y: 314, text: "Flagged & revised", font: "sans", size: 11.5, weight: 500, fill: "var(--ef-copy)" },
+          { x: 717, y: 331, text: "Counts in agreement", font: "sans", size: 11, fill: "var(--ef-muted)" },
+        ],
+      },
+    ],
+    exclusionStrip: {
+      box: { x: 532, y: 413, width: 348, height: 30, rx: 6 },
+      tBarX: 549,
+      tBarYTop: 422,
+      tBarYBottom: 434,
+      tBarHalfWidth: 6,
+      label: {
+        x: 564,
+        y: 432,
+        text: "unreviewed -> uncalibrated_evaluated_count",
+        font: "mono",
+        size: 11,
+        weight: 600,
+        letterSpacing: "-0.2",
+        fill: "var(--ef-copy)",
+      },
+    },
+    ruleBarBox: { x: 24, y: 468, width: 872, height: 48, rx: 8 },
+  },
+  {
+    kind: "mobile",
+    svgClass: "eval-fig-svg-mobile",
+    viewBox: "0 44 380 720",
+    width: 380,
+    height: 720,
+    titleId: "jc-m-title",
+    descId: "jc-m-desc",
+    desc: "Stacked mobile diagram of SentrySearch evaluator-analyst calibration showing automated gate status (reviewable or needs_attention) and analyst review dispositions (accepted, needs_revision, rejected, or unreviewed) routed into a 2x2 matrix of true_pass, false_pass, false_flag, and true_flag defining agreement_rate and false_pass_rate, excluding unreviewed reports and flagging false_pass for first inspection.",
+    panel1: {
+      frame: { x: 12, y: 52, width: 356, height: 318, rx: 8 },
+      title: { x: 20, y: 75, text: "1. Dual-Stream Routing", font: "sans", size: 15, weight: 700, fill: "var(--ef-ink)" },
+      pill: { x: 274, y: 59, width: 86, height: 22, rx: 11 },
+      pillText: {
+        x: 317,
+        y: 74.5,
+        text: "SEPARATE",
+        font: "mono",
+        size: 12,
+        weight: 700,
+        anchor: "middle",
+        letterSpacing: "-0.3",
+        fill: "var(--ef-cobalt-ink)",
+      },
+      ruleX1: 20,
+      ruleX2: 360,
+      ruleY: 88,
+    },
+    matchedCards: [
+      {
+        box: { x: 20, y: 94, width: 136, height: 38, rx: 6 },
+        fill: "var(--ef-recessed-bg)",
+        stroke: "var(--ef-recessed-border)",
+        strokeWidth: 1.1,
+        lines: [
+          {
+            x: 88,
+            y: 110,
+            text: "Agreement",
+            font: "sans",
+            size: 12,
+            weight: 700,
+            anchor: "middle",
+            fill: "var(--ef-copy)",
+          },
+          {
+            x: 88,
+            y: 126,
+            text: "Matched verdict",
+            font: "sans",
+            size: 12,
+            anchor: "middle",
+            fill: "var(--ef-muted)",
+          },
+        ],
+      },
+    ],
+    falsePassCards: [
+      {
+        halo: { x: 164, y: 91, width: 200, height: 44, rx: 9 },
+        box: { x: 168, y: 94, width: 192, height: 38, rx: 6 },
+        fill: "var(--ef-fail-bg)",
+        stroke: "var(--ef-fail-border)",
+        strokeWidth: 1.6,
+        lines: [
+          {
+            x: 264,
+            y: 110,
+            text: "false_pass",
+            font: "mono",
+            size: 12,
+            weight: 700,
+            anchor: "middle",
+            fill: "var(--ef-fail-ink)",
+          },
+          {
+            x: 264,
+            y: 126,
+            text: "Inspect First",
+            font: "sans",
+            size: 12,
+            weight: 700,
+            anchor: "middle",
+            fill: "var(--ef-fail-sub)",
+          },
+        ],
+      },
+    ],
+    shrouds: [
+      { x: 20, y: 191, width: 130, height: 123, rx: 8 },
+      { x: 155, y: 191, width: 205, height: 123, rx: 8 },
+    ],
+    wires: [
+      {
+        d: "M146.5 167 V152 Q146.5 147 141 147 H94 Q88 147 88 141 V135",
+        target: "wire-matched-verdict",
+        stroke: "var(--ef-wire-neutral)",
+        strokeWidth: 1.4,
+        animated: true,
+      },
+      {
+        d: "M84.5 139 L88 134.5 L91.5 139",
+        target: "wire-matched-verdict",
+        stroke: "var(--ef-wire-neutral)",
+        strokeWidth: 1.4,
+        roundCaps: true,
+      },
+      {
+        d: "M153.5 167 V152 Q153.5 147 159 147 H258 Q264 147 264 141 V135",
+        target: "wire-false-pass-gate",
+        stroke: "var(--ef-fail-border)",
+        strokeWidth: 1.9,
+        animated: true,
+      },
+      {
+        d: "M260 139.5 L264 134.5 L268 139.5",
+        target: "wire-false-pass-gate",
+        stroke: "var(--ef-fail-border)",
+        strokeWidth: 1.9,
+        roundCaps: true,
+      },
+      {
+        d: "M85 196 V174 Q85 168 91 168 H96",
+        target: "wire-gate-port",
+        stroke: "var(--ef-wire-routing)",
+        strokeWidth: 1.8,
+        animated: true,
+      },
+      {
+        d: "M224 204 V174 Q224 168 218 168 H216",
+        target: "wire-review-port",
+        stroke: "var(--ef-wire-routing)",
+        strokeWidth: 1.8,
+        animated: true,
+      },
+      {
+        d: "M85 257 V245",
+        target: "wire-deck-to-status",
+        stroke: "var(--ef-wire-routing)",
+        strokeWidth: 1.6,
+        animated: true,
+      },
+      {
+        d: "M85 328 V307",
+        target: "wire-automated-risers",
+        stroke: "var(--ef-wire-neutral)",
+        strokeWidth: 1.5,
+        animated: true,
+      },
+      {
+        d: "M256 328 V321",
+        target: "wire-analyst-stem",
+        stroke: "var(--ef-wire-routing)",
+        strokeWidth: 1.8,
+        animated: true,
+      },
+      {
+        d: "M256 321 H219 Q213 321 213 315 V298",
+        target: "wire-reviewed-branch",
+        stroke: "var(--ef-wire-routing)",
+        strokeWidth: 1.8,
+        animated: true,
+      },
+      {
+        d: "M256 321 H309 Q315 321 315 315 V270",
+        target: "wire-unreviewed-tbar",
+        stroke: "var(--ef-wire-routing)",
+        strokeWidth: 1.8,
+        animated: true,
+      },
+      {
+        d: "M303 270 H327",
+        target: "wire-unreviewed-tbar",
+        stroke: "var(--ef-wire-routing)",
+        strokeWidth: 2.4,
+        roundCaps: true,
+      },
+      {
+        d: "M190 372 V382",
+        target: "wire-cross-gutter",
+        stroke: "var(--ef-fail-border)",
+        strokeWidth: 1.5,
+        animated: true,
+        roundCaps: true,
+      },
+      {
+        d: "M186 378.5 L190 382.5 L194 378.5",
+        target: "wire-cross-gutter",
+        stroke: "var(--ef-fail-border)",
+        strokeWidth: 1.5,
+        roundCaps: true,
+      },
+    ],
+    gateTag: {
+      path: "M96 161 Q96 157 100 157 H134 L142 168 L134 179 H100 Q96 179 96 175 Z",
+      label: {
+        x: 117,
+        y: 172,
+        text: "GATE",
+        font: "mono",
+        size: 12,
+        weight: 700,
+        anchor: "middle",
+        letterSpacing: "-0.3",
+        fill: "var(--ef-cobalt-ink)",
+      },
+    },
+    reviewTag: {
+      circle: { cx: 150, cy: 168, r: 4.5, strokeWidth: 1.4 },
+      path: "M166 157 H212 Q216 157 216 161 V175 Q216 179 212 179 H166 L158 168 Z",
+      label: {
+        x: 190,
+        y: 172,
+        text: "REVIEW",
+        font: "mono",
+        size: 12,
+        weight: 700,
+        anchor: "middle",
+        letterSpacing: "-0.35",
+        fill: "var(--ef-ink)",
+      },
+    },
+    statusCard: {
+      box: { x: 24, y: 196, width: 122, height: 49, rx: 6 },
+      lines: [
+        {
+          x: 85,
+          y: 211,
+          text: "Gate Status",
+          font: "sans",
+          size: 12,
+          weight: 700,
+          anchor: "middle",
+          fill: "var(--ef-ink)",
+        },
+        {
+          x: 85,
+          y: 226,
+          text: "reviewable",
+          font: "mono",
+          size: 12,
+          weight: 700,
+          anchor: "middle",
+          letterSpacing: "-0.35",
+          fill: "var(--ef-cobalt-accent)",
+        },
+        {
+          x: 85,
+          y: 240,
+          text: "needs_attention",
+          font: "mono",
+          size: 12,
+          weight: 600,
+          anchor: "middle",
+          letterSpacing: "-0.55",
+          fill: "var(--ef-muted)",
+        },
+      ],
+    },
+    decks: [
+      {
+        targetId: "node-section-consistency",
+        box: { x: 25, y: 257, width: 114, height: 46, rx: 6 },
+        lines: [
+          {
+            x: 82,
+            y: 276,
+            text: "DET + LLM",
+            font: "mono",
+            size: 12,
+            weight: 700,
+            anchor: "middle",
+            letterSpacing: "-0.3",
+            fill: "var(--ef-ink)",
+          },
+          {
+            x: 82,
+            y: 294,
+            text: "4 cross-checks",
+            font: "sans",
+            size: 12,
+            anchor: "middle",
+            fill: "var(--ef-muted)",
+          },
+        ],
+      },
+      {
+        targetId: "node-reviewed-deck",
+        box: { x: 160, y: 204, width: 106, height: 90, rx: 6 },
+        lines: [
+          {
+            x: 213,
+            y: 224,
+            text: "Reviewed",
+            font: "sans",
+            size: 12,
+            weight: 700,
+            anchor: "middle",
+            fill: "var(--ef-ink)",
+          },
+          {
+            x: 213,
+            y: 244,
+            text: "accepted",
+            font: "mono",
+            size: 12,
+            weight: 600,
+            anchor: "middle",
+            letterSpacing: "-0.3",
+            fill: "var(--ef-copy)",
+          },
+          {
+            x: 213,
+            y: 264,
+            text: "needs_revision",
+            font: "mono",
+            size: 12,
+            weight: 700,
+            anchor: "middle",
+            letterSpacing: "-0.55",
+            fill: "var(--ef-fail-ink)",
+          },
+          {
+            x: 213,
+            y: 283,
+            text: "/ rejected",
+            font: "mono",
+            size: 12,
+            weight: 700,
+            anchor: "middle",
+            letterSpacing: "-0.3",
+            fill: "var(--ef-fail-ink)",
+          },
+        ],
+      },
+    ],
+    unreviewedCard: {
+      box: { x: 275, y: 204, width: 80, height: 54, rx: 6 },
+      lines: [
+        {
+          x: 315,
+          y: 226,
+          text: "unreviewed",
+          font: "mono",
+          size: 12,
+          weight: 700,
+          anchor: "middle",
+          letterSpacing: "-0.65",
+          fill: "var(--ef-copy)",
+        },
+        {
+          x: 315,
+          y: 246,
+          text: "Excluded",
+          font: "sans",
+          size: 12,
+          anchor: "middle",
+          fill: "var(--ef-muted)",
+        },
+      ],
+    },
+    bifurcationDot: { cx: 256, cy: 321 },
+    recordAutomated: {
+      path: "M26 328 H152 V360 H26 Q20 360 20 354 V334 Q20 328 26 328 Z",
+      dividers: [],
+      labels: [
+        { x: 86, y: 348, text: "Automated Checks", font: "sans", size: 12, weight: 600, anchor: "middle", fill: "var(--ef-copy)" },
+      ],
+    },
+    recordAnalyst: {
+      path: "M152 328 H354 Q360 328 360 334 V354 Q360 360 354 360 H152 Z",
+      label: {
+        x: 256,
+        y: 348,
+        text: "Analyst Review",
+        font: "sans",
+        size: 12,
+        weight: 700,
+        anchor: "middle",
+        fill: "var(--ef-cobalt-ink)",
+      },
+    },
+    panel2: {
+      frame: { x: 12, y: 386, width: 356, height: 300, rx: 8 },
+      title: { x: 20, y: 409, text: "2. 2×2 Calibration Matrix", font: "sans", size: 15, weight: 700, fill: "var(--ef-ink)" },
+      pill: { x: 278, y: 393, width: 82, height: 22, rx: 11 },
+      pillText: {
+        x: 319,
+        y: 408.5,
+        text: "4 BUCKETS",
+        font: "mono",
+        size: 12,
+        weight: 700,
+        anchor: "middle",
+        letterSpacing: "-0.45",
+        fill: "var(--ef-cobalt-ink)",
+      },
+      ruleX1: 20,
+      ruleX2: 360,
+      ruleY: 420,
+    },
+    columnPills: [
+      {
+        box: { x: 20, y: 427, width: 140, height: 22, rx: 5 },
+        stroke: "var(--ef-recessed-border)",
+        label: { x: 90, y: 442.5, text: "accepted", font: "mono", size: 12, weight: 700, anchor: "middle", fill: "var(--ef-copy)" },
+      },
+      {
+        box: { x: 168, y: 427, width: 192, height: 22, rx: 5 },
+        stroke: "var(--ef-fail-border)",
+        label: {
+          x: 264,
+          y: 442.5,
+          text: "needs_revision / rejected",
+          font: "mono",
+          size: 12,
+          weight: 700,
+          anchor: "middle",
+          letterSpacing: "-0.55",
+          fill: "var(--ef-fail-ink)",
+        },
+      },
+    ],
+    rowHeaders: [
+      { x: 20, y: 465, size: 12, prefix: "GATE: ", value: "reviewable", valueFill: "var(--ef-cobalt-accent)" },
+      { x: 20, y: 564, size: 12, prefix: "GATE: ", value: "needs_attention", valueFill: "var(--ef-copy)" },
+    ],
+    matrixCells: [
+      {
+        targetId: "cell-true-pass formula-agreement",
+        nodeId: "true_pass",
+        inspectLabel: "Inspect true_pass calibration cell",
+        box: { x: 20, y: 472, width: 140, height: 72, rx: 6 },
+        fill: "var(--ef-recessed-bg)",
+        stroke: "var(--ef-recessed-border)",
+        strokeWidth: 1.1,
+        title: {
+          x: 29,
+          y: 493,
+          text: "true_pass",
+          font: "mono",
+          size: 12,
+          weight: 700,
+          letterSpacing: "-0.2",
+          fill: "var(--ef-copy)",
+        },
+        badge: {
+          box: { x: 102, y: 479, width: 51, height: 20, rx: 4 },
+          fill: "var(--ef-pass-muted-bg)",
+          stroke: "var(--ef-pass-muted-border)",
+          strokeWidth: 1,
+          text: {
+            x: 127.5,
+            y: 493.5,
+            text: "AGREE",
+            font: "mono",
+            size: 12,
+            weight: 700,
+            anchor: "middle",
+            letterSpacing: "-0.4",
+            fill: "var(--ef-pass-muted-ink)",
+          },
+        },
+        lines: [
+          { x: 29, y: 514, text: "Cleared & accepted", font: "sans", size: 12, fill: "var(--ef-copy)" },
+          {
+            x: 29,
+            y: 533,
+            text: "agreement_rate",
+            font: "mono",
+            size: 12,
+            weight: 600,
+            letterSpacing: "-0.35",
+            fill: "var(--ef-muted)",
+          },
+        ],
+      },
+      {
+        targetId: "cell-false-pass formula-false-pass",
+        nodeId: "false_pass",
+        inspectLabel: "Inspect false_pass calibration cell",
+        halo: { x: 164, y: 468, width: 200, height: 80, rx: 9 },
+        box: { x: 168, y: 472, width: 192, height: 72, rx: 6 },
+        fill: "var(--ef-fail-bg)",
+        stroke: "var(--ef-fail-border)",
+        strokeWidth: 1.7,
+        title: { x: 178, y: 493, text: "false_pass", font: "mono", size: 12.5, weight: 700, fill: "var(--ef-fail-ink)" },
+        badge: {
+          box: { x: 284, y: 479, width: 68, height: 20, rx: 4 },
+          fill: "var(--ef-plate-bg)",
+          stroke: "var(--ef-fail-border)",
+          strokeWidth: 1.1,
+          text: {
+            x: 318,
+            y: 493.5,
+            text: "INSPECT",
+            font: "mono",
+            size: 12,
+            weight: 700,
+            anchor: "middle",
+            letterSpacing: "-0.4",
+            fill: "var(--ef-fail-sub)",
+          },
+        },
+        lines: [
+          { x: 178, y: 514, text: "Cleared, then flagged", font: "sans", size: 12, weight: 700, fill: "var(--ef-fail-sub)" },
+          {
+            x: 178,
+            y: 533,
+            text: "false_pass_rate",
+            font: "mono",
+            size: 12,
+            weight: 700,
+            letterSpacing: "-0.2",
+            fill: "var(--ef-fail-ink)",
+          },
+        ],
+      },
+      {
+        targetId: "cell-false-flag",
+        nodeId: "false_flag",
+        inspectLabel: "Inspect false_flag calibration cell",
+        box: { x: 20, y: 571, width: 140, height: 68, rx: 6 },
+        fill: "var(--ef-recessed-bg)",
+        stroke: "var(--ef-recessed-border)",
+        strokeWidth: 1.1,
+        dashed: true,
+        title: { x: 30, y: 592, text: "false_flag", font: "mono", size: 12.5, weight: 700, fill: "var(--ef-muted)" },
+        lines: [
+          { x: 30, y: 611, text: "Flagged, then", font: "sans", size: 12, fill: "var(--ef-muted)" },
+          { x: 30, y: 628, text: "accepted", font: "sans", size: 12, fill: "var(--ef-muted)" },
+        ],
+      },
+      {
+        targetId: "cell-true-flag formula-agreement",
+        nodeId: "true_flag",
+        inspectLabel: "Inspect true_flag calibration cell",
+        box: { x: 168, y: 571, width: 192, height: 68, rx: 6 },
+        fill: "var(--ef-recessed-bg)",
+        stroke: "var(--ef-recessed-border)",
+        strokeWidth: 1.1,
+        title: { x: 178, y: 592, text: "true_flag", font: "mono", size: 12.5, weight: 700, fill: "var(--ef-copy)" },
+        badge: {
+          box: { x: 298, y: 578, width: 54, height: 20, rx: 4 },
+          fill: "var(--ef-pass-muted-bg)",
+          stroke: "var(--ef-pass-muted-border)",
+          strokeWidth: 1,
+          text: {
+            x: 325,
+            y: 592.5,
+            text: "AGREE",
+            font: "mono",
+            size: 12,
+            weight: 700,
+            anchor: "middle",
+            letterSpacing: "-0.35",
+            fill: "var(--ef-pass-muted-ink)",
+          },
+        },
+        lines: [
+          { x: 178, y: 612, text: "Flagged & revised", font: "sans", size: 12, fill: "var(--ef-copy)" },
+          {
+            x: 178,
+            y: 629,
+            text: "agreement_rate",
+            font: "mono",
+            size: 12,
+            weight: 600,
+            letterSpacing: "-0.2",
+            fill: "var(--ef-muted)",
+          },
+        ],
+      },
+    ],
+    exclusionStrip: {
+      box: { x: 20, y: 647, width: 340, height: 30, rx: 5 },
+      tBarX: 36,
+      tBarYTop: 656,
+      tBarYBottom: 668,
+      tBarHalfWidth: 6,
+      label: {
+        x: 50,
+        y: 666.5,
+        text: "unreviewed · excluded from rates",
+        font: "mono",
+        size: 12,
+        weight: 600,
+        letterSpacing: "-0.3",
+        fill: "var(--ef-copy)",
+      },
+    },
+    ruleBarBox: { x: 12, y: 698, width: 356, height: 54, rx: 8 },
+  },
+];
+
+function textAttrs(line: SvgTextLine) {
+  return {
+    x: line.x,
+    y: line.y,
+    "text-anchor": line.anchor,
+    "font-family": line.font === "mono" ? FONT_MONO : FONT_SANS,
+    "font-size": line.size,
+    "font-weight": line.weight,
+    "letter-spacing": line.letterSpacing,
+    fill: line.fill,
+  };
+}
+
+function boxAttrs(box: SvgBox, offset = 0) {
+  return {
+    x: box.x + offset,
+    y: box.y + offset,
+    width: box.width,
+    height: box.height,
+    rx: box.rx,
+  };
+}
+---
+
+<EvaluationFigureFrame spec={JUDGE_CALIBRATION_FIGURE_SPEC} alt={SENTRYSEARCH_EVALUATION_CALIBRATION_DIAGRAM_ALT}>
+  {
+    VIEWPORTS.map((view) => (
+      <svg
+        class={view.svgClass}
+        viewBox={view.viewBox}
+        width={view.width}
+        height={view.height}
+        fill="none"
+        role="group"
+        aria-labelledby={`${view.titleId} ${view.descId}`}
+      >
+        <title id={view.titleId}>Evaluator-analyst calibration routing and 2x2 matrix</title>
+        <desc id={view.descId}>{view.desc}</desc>
+
+        {view.kind === "desktop" && (
+          <defs>
+            {[
+              { id: "jc-arrow-neutral", stroke: "var(--ef-wire-neutral)" },
+              { id: "jc-arrow-focal", stroke: "var(--ef-fail-border)" },
+            ].map((marker) => (
+              <marker
+                id={marker.id}
+                viewBox="0 0 8 8"
+                refX="6"
+                refY="4"
+                markerWidth="5"
+                markerHeight="5"
+                orient="auto"
+              >
+                <path
+                  d="M1 1.5L6.5 4L1 6.5"
+                  fill="none"
+                  stroke={marker.stroke}
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </marker>
+            ))}
+          </defs>
+        )}
+
+        {[view.panel1, view.panel2].map((panel) => (
+          <g>
+            <rect {...boxAttrs(panel.frame)} fill="var(--ef-panel-bg)" stroke="var(--ef-panel-border)" stroke-width="1.3" />
+            <text {...textAttrs(panel.title)}>{panel.title.text}</text>
+            <rect {...boxAttrs(panel.pill)} fill="var(--ef-cobalt-bg)" stroke="var(--ef-cobalt-border)" stroke-width="1.1" />
+            <text {...textAttrs(panel.pillText)}>{panel.pillText.text}</text>
+            {panel.subtitle && <text {...textAttrs(panel.subtitle)}>{panel.subtitle.text}</text>}
+            <line
+              x1={panel.ruleX1}
+              y1={panel.ruleY}
+              x2={panel.ruleX2}
+              y2={panel.ruleY}
+              stroke="var(--ef-panel-border)"
+              stroke-width="1"
+            />
+          </g>
+        ))}
+
+        {view.shrouds.map((shroud) => (
+          <rect {...boxAttrs(shroud)} fill="var(--ef-shroud-bg)" stroke="var(--ef-shroud-border)" stroke-width="1.1" />
+        ))}
+
+        {view.wires.map((wire) => (
+          <path
+            d={wire.d}
+            stroke={wire.stroke}
+            stroke-width={wire.strokeWidth}
+            stroke-dasharray={wire.dashArray}
+            stroke-linecap={wire.roundCaps ? "round" : undefined}
+            stroke-linejoin={wire.roundCaps ? "round" : undefined}
+            marker-end={wire.markerEnd}
+            data-fig-target={wire.target}
+            data-fig-wire={wire.animated ? "true" : undefined}
+          />
+        ))}
+
+        {[
+          { targetId: "node-matched-verdict", cards: view.matchedCards },
+          { targetId: "node-false-pass-gate", cards: view.falsePassCards },
+        ].map((group) => (
+          <g data-fig-target={group.targetId}>
+            {group.cards.map((card) => (
+              <g>
+                {card.halo && <rect {...boxAttrs(card.halo)} fill="var(--ef-fail-halo)" />}
+                <rect {...boxAttrs(card.box)} fill={card.fill} stroke={card.stroke} stroke-width={card.strokeWidth} />
+                {card.lines.map((line) => (
+                  <text {...textAttrs(line)}>{line.text}</text>
+                ))}
+              </g>
+            ))}
+          </g>
+        ))}
+
+        <g data-fig-target="wire-gate-port">
+          <path d={view.gateTag.path} fill="var(--ef-cobalt-bg)" stroke="var(--ef-cobalt-border)" stroke-width="1.3" />
+          <text {...textAttrs(view.gateTag.label)}>{view.gateTag.label.text}</text>
+        </g>
+
+        <g data-fig-target="wire-review-port">
+          <circle
+            cx={view.reviewTag.circle.cx}
+            cy={view.reviewTag.circle.cy}
+            r={view.reviewTag.circle.r}
+            fill="var(--ef-ink)"
+            stroke="var(--ef-plate-bg)"
+            stroke-width={view.reviewTag.circle.strokeWidth}
+          />
+          <path d={view.reviewTag.path} fill="var(--ef-card-bg)" stroke="var(--ef-wire-routing)" stroke-width="1.3" />
+          <text {...textAttrs(view.reviewTag.label)}>{view.reviewTag.label.text}</text>
+        </g>
+
+        <g data-fig-target="node-automated-status">
+          <rect {...boxAttrs(view.statusCard.box)} fill="var(--ef-card-bg)" stroke="var(--ef-card-border)" stroke-width="1.2" />
+          {view.statusCard.lines.map((line) => (
+            <text {...textAttrs(line)}>{line.text}</text>
+          ))}
+        </g>
+
+        {view.decks.map((deck) => (
+          <g data-fig-target={deck.targetId}>
+            {DECK_LAYERS.map((layer) => (
+              <rect
+                {...boxAttrs(deck.box, layer.offset)}
+                fill={layer.fill}
+                stroke={layer.stroke}
+                stroke-width={layer.strokeWidth}
+              />
+            ))}
+            {deck.lines.map((line) => (
+              <text {...textAttrs(line)}>{line.text}</text>
+            ))}
+          </g>
+        ))}
+
+        <g
+          data-fig-target="node-unreviewed-excluded"
+          data-inspect-node="unreviewed"
+          role="button"
+          tabindex="0"
+          aria-pressed="false"
+          aria-label="Inspect unreviewed exclusion barrier"
+        >
+          <rect
+            {...boxAttrs(view.unreviewedCard.box)}
+            fill="var(--ef-recessed-bg)"
+            stroke="var(--ef-recessed-border)"
+            stroke-width="1.1"
+            stroke-dasharray="3 2"
+          />
+          {view.unreviewedCard.lines.map((line) => (
+            <text {...textAttrs(line)}>{line.text}</text>
+          ))}
+        </g>
+
+        <circle
+          cx={view.bifurcationDot.cx}
+          cy={view.bifurcationDot.cy}
+          r="3"
+          fill="var(--ef-wire-routing)"
+          stroke="var(--ef-panel-bg)"
+          stroke-width="1.2"
+          data-fig-target="wire-analyst-stem wire-reviewed-branch wire-unreviewed-tbar"
+        />
+
+        <g data-fig-target="record-automated">
+          <path
+            d={view.recordAutomated.path}
+            fill="var(--ef-recessed-bg)"
+            stroke="var(--ef-recessed-border)"
+            stroke-width="1.2"
+          />
+          {view.recordAutomated.dividers.map((div) => (
+            <line x1={div.x} y1={div.y1} x2={div.x} y2={div.y2} stroke="var(--ef-recessed-border)" stroke-width="1" />
+          ))}
+          {view.recordAutomated.labels.map((label) => (
+            <text {...textAttrs(label)}>{label.text}</text>
+          ))}
+        </g>
+
+        <g data-fig-target="record-analyst">
+          <path
+            d={view.recordAnalyst.path}
+            fill="var(--ef-cobalt-bg)"
+            stroke="var(--ef-cobalt-border)"
+            stroke-width="1.1"
+          />
+          <text {...textAttrs(view.recordAnalyst.label)}>{view.recordAnalyst.label.text}</text>
+        </g>
+
+        <g data-fig-target="matrix-headers">
+          {view.columnSuperHeading && <text {...textAttrs(view.columnSuperHeading)}>{view.columnSuperHeading.text}</text>}
+          {view.columnPills.map((pill) => (
+            <g>
+              <rect {...boxAttrs(pill.box)} fill="var(--ef-recessed-bg)" stroke={pill.stroke} stroke-width="1" />
+              <text {...textAttrs(pill.label)}>{pill.label.text}</text>
+            </g>
+          ))}
+          {view.rowHeaders.map((row) => (
+            <text x={row.x} y={row.y} font-family={FONT_MONO} font-size={row.size} font-weight="700" fill="var(--ef-muted)">
+              {row.prefix}
+              <tspan font-family={FONT_MONO} font-size={row.size} font-weight="700" fill={row.valueFill}>
+                {row.value}
+              </tspan>
+            </text>
+          ))}
+        </g>
+
+        {view.matrixCells.map((cell) => (
+          <g
+            data-fig-target={cell.targetId}
+            data-inspect-node={cell.nodeId}
+            role="button"
+            tabindex="0"
+            aria-pressed="false"
+            aria-label={cell.inspectLabel}
+          >
+            {cell.halo && <rect {...boxAttrs(cell.halo)} fill="var(--ef-fail-halo)" />}
+            <rect
+              {...boxAttrs(cell.box)}
+              fill={cell.fill}
+              stroke={cell.stroke}
+              stroke-width={cell.strokeWidth}
+              stroke-dasharray={cell.dashed ? "3 2" : undefined}
+            />
+            <text {...textAttrs(cell.title)}>{cell.title.text}</text>
+            {cell.badge && (
+              <g>
+                <rect
+                  {...boxAttrs(cell.badge.box)}
+                  fill={cell.badge.fill}
+                  stroke={cell.badge.stroke}
+                  stroke-width={cell.badge.strokeWidth}
+                />
+                <text {...textAttrs(cell.badge.text)}>{cell.badge.text.text}</text>
+              </g>
+            )}
+            {cell.lines.map((line) => (
+              <text {...textAttrs(line)}>{line.text}</text>
+            ))}
+          </g>
+        ))}
+
+        {view.kind === "desktop" && (
+          <>
+            <g data-fig-target="formula-false-pass">
+              <path
+                d="M538 348 H874 Q880 348 880 354 V370 H532 V354 Q532 348 538 348 Z"
+                fill="var(--ef-fail-bg)"
+                stroke="var(--ef-panel-border)"
+                stroke-width="1"
+              />
+              <text
+                x="544"
+                y="363"
+                font-family={FONT_MONO}
+                font-size="11"
+                font-weight="700"
+                letter-spacing="-0.2"
+                fill="var(--ef-fail-ink)"
+              >
+                false_pass_rate = false_pass / calibrated_count
+              </text>
+            </g>
+            <g data-fig-target="formula-agreement">
+              <path
+                d="M532 370 H880 V400 Q880 406 874 406 H538 Q532 406 532 400 Z"
+                fill="var(--ef-recessed-bg)"
+                stroke="var(--ef-panel-border)"
+                stroke-width="1"
+              />
+              <text x="544" y="391.5" font-family={FONT_MONO} font-size="11" font-weight="700" fill="var(--ef-copy)">
+                agreement_rate =
+              </text>
+              <text
+                x="764"
+                y="383"
+                text-anchor="middle"
+                font-family={FONT_MONO}
+                font-size="11"
+                font-weight="600"
+                fill="var(--ef-copy)"
+              >
+                true_pass + true_flag
+              </text>
+              <line x1="686" y1="388.5" x2="842" y2="388.5" stroke="var(--ef-wire-neutral)" stroke-width="1" />
+              <text
+                x="764"
+                y="401"
+                text-anchor="middle"
+                font-family={FONT_MONO}
+                font-size="11"
+                font-weight="600"
+                fill="var(--ef-muted)"
+              >
+                calibrated_count
+              </text>
+            </g>
+          </>
+        )}
+
+        <g
+          data-fig-target="strip-unreviewed"
+          data-inspect-node="unreviewed"
+          role="button"
+          tabindex="0"
+          aria-pressed="false"
+          aria-label="Inspect unreviewed exclusion barrier"
+        >
+          <rect
+            {...boxAttrs(view.exclusionStrip.box)}
+            fill="var(--ef-recessed-bg)"
+            stroke="var(--ef-recessed-border)"
+            stroke-width="1.1"
+            stroke-dasharray="3 2"
+          />
+          <line
+            x1={view.exclusionStrip.tBarX}
+            y1={view.exclusionStrip.tBarYBottom}
+            x2={view.exclusionStrip.tBarX}
+            y2={view.exclusionStrip.tBarYTop}
+            stroke="var(--ef-wire-routing)"
+            stroke-width="1.8"
+          />
+          <line
+            x1={view.exclusionStrip.tBarX - view.exclusionStrip.tBarHalfWidth}
+            y1={view.exclusionStrip.tBarYTop}
+            x2={view.exclusionStrip.tBarX + view.exclusionStrip.tBarHalfWidth}
+            y2={view.exclusionStrip.tBarYTop}
+            stroke="var(--ef-wire-routing)"
+            stroke-width="2.2"
+            stroke-linecap="round"
+          />
+          <text {...textAttrs(view.exclusionStrip.label)}>{view.exclusionStrip.label.text}</text>
+        </g>
+
+        <g data-fig-target="calibration-rule-bar">
+          <rect {...boxAttrs(view.ruleBarBox)} fill="var(--ef-topbar-bg)" stroke="var(--ef-plate-border)" stroke-width="1.2" />
+          {view.kind === "desktop" ? (
+            <>
+              <rect
+                x="38"
+                y="480"
+                width="134"
+                height="24"
+                rx="5"
+                fill="var(--ef-cobalt-bg)"
+                stroke="var(--ef-cobalt-border)"
+                stroke-width="1.1"
+              />
+              <text
+                x="105"
+                y="496"
+                text-anchor="middle"
+                font-family={FONT_MONO}
+                font-size="11"
+                font-weight="700"
+                fill="var(--ef-cobalt-accent)"
+              >
+                CALIBRATION RULE
+              </text>
+              <text x="186" y="496" font-family={FONT_SANS} font-size="12.5" font-weight="600" fill="var(--ef-ink)">
+                Exclude{" "}
+                <tspan font-family={FONT_MONO} font-size="12" font-weight="700" fill="var(--ef-cobalt-accent)">
+                  unreviewed
+                </tspan>{" "}
+                reports from rates; inspect{" "}
+                <tspan font-family={FONT_MONO} font-size="12" font-weight="700" fill="var(--ef-fail-ink)">
+                  false_pass
+                </tspan>{" "}
+                (cleared, then flagged) first.
+              </text>
+            </>
+          ) : (
+            <>
+              <text
+                x="190"
+                y="719"
+                text-anchor="middle"
+                font-family={FONT_SANS}
+                font-size="12"
+                font-weight="600"
+                fill="var(--ef-ink)"
+              >
+                Exclude unreviewed reports from rates;
+              </text>
+              <text
+                x="190"
+                y="738"
+                text-anchor="middle"
+                font-family={FONT_SANS}
+                font-size="12"
+                font-weight="700"
+                fill="var(--ef-fail-ink)"
+              >
+                inspect false_pass findings first.
+              </text>
+            </>
+          )}
+        </g>
+      </svg>
+    ))
+  }
+</EvaluationFigureFrame>

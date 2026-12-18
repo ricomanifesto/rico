@@ -1071,27 +1071,55 @@ if (existsSync(caseStudyPath)) {
     failures.push("SentrySearch case study must not ship <astro-island> client hydration");
   }
 
-  for (const { stem, alt } of [
+  const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  for (const { id, alt } of [
     {
-      stem: "sentrysearch-blocking-gate",
+      id: "blocking-gate",
       alt: "Blocking versus advisory check comparison for forensic artifacts: original 3 of 6 section kept with zero blocking failures versus rewritten 4 of 6 candidate rejected for introducing a blocking failure",
     },
     {
-      stem: "sentrysearch-judge-calibration",
+      id: "judge-calibration",
       alt: "Evaluator and analyst calibration comparison: separate automated gate and analyst review streams exclude unreviewed reports and isolate false-pass reports cleared by the gate and flagged by an analyst",
     },
   ]) {
-    const evaluationDiagramPattern = buildResponsivePicturePattern({
-      className: "writing-diagram project-evaluation-diagram",
-      dir: "/images/projects",
-      stem,
-      alt,
-      width: 920,
-      height: 536,
-    });
-    if (!evaluationDiagramPattern.test(caseStudy)) {
-      failures.push(`SentrySearch case study is missing 4-way <picture class="writing-diagram project-evaluation-diagram"> markup for ${stem}`);
+    const interactiveFigurePattern = new RegExp(
+      `<figure(?=[^>]*class="writing-diagram project-evaluation-diagram eval-figure")`
+      + `(?=[^>]*data-eval-figure="${escapeRegex(id)}")`
+      + `(?=[^>]*data-mode="overview")`
+      + `(?=[^>]*data-playing="false")`
+      + `(?=[^>]*aria-label="${escapeRegex(alt)}")[^>]*>`,
+    );
+    if (!interactiveFigurePattern.test(caseStudy)) {
+      failures.push(`SentrySearch case study is missing interactive <figure> markup for ${id}`);
     }
+  }
+
+  for (const [label, pattern] of [
+    ["desktop inline SVG layer", /<svg(?=[^>]*class="eval-fig-svg-desktop")[^>]*>/],
+    ["mobile inline SVG layer", /<svg(?=[^>]*class="eval-fig-svg-mobile")[^>]*>/],
+    ["toggle-play button control", /<button(?=[^>]*type="button")(?=[^>]*data-eval-action="toggle-play")[^>]*>/],
+    ["select-overview button control", /<button(?=[^>]*type="button")(?=[^>]*data-eval-action="select-overview")[^>]*>/],
+    ["select-step button control", /<button(?=[^>]*type="button")(?=[^>]*data-eval-action="select-step")[^>]*>/],
+    ["live readout badge hook", /data-eval-badge(?:\s|=|>)/],
+    ["live readout code hook", /data-eval-code(?:\s|=|>)/],
+    ["live readout summary hook", /data-eval-summary(?:\s|=|>)/],
+    ["polite live region announcer", /<span(?=[^>]*aria-live="polite")(?=[^>]*data-eval-announcer)[^>]*>/],
+  ]) {
+    if (!pattern.test(caseStudy)) {
+      failures.push(`SentrySearch case study is missing ${label}`);
+    }
+  }
+
+  for (const [label, expected] of [
+    ["concrete-artifacts inspect target", 'data-inspect-node="concrete-artifacts"'],
+    ["false_pass inspect target", 'data-inspect-node="false_pass"'],
+    ["unreviewed inspect target", 'data-inspect-node="unreviewed"'],
+    ["Concrete forensic artifacts label", "Concrete forensic artifacts"],
+    ["build_judge_calibration label", "build_judge_calibration"],
+    ["false_pass_rate label", "false_pass_rate"],
+    ["uncalibrated_evaluated_count label", "uncalibrated_evaluated_count"],
+  ]) {
+    expectations.push([label, expected]);
   }
 
   for (const evidenceUrl of sentrySearchCaseStudy.evidenceUrls) {

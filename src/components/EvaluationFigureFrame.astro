@@ -1,0 +1,323 @@
+---
+import type { EvaluationFigureSpec } from "@/lib/EvaluationFigureModel";
+
+interface Props {
+  readonly spec: EvaluationFigureSpec;
+  readonly alt: string;
+}
+
+const { spec, alt } = Astro.props;
+---
+
+<figure
+  class="writing-diagram project-evaluation-diagram eval-figure"
+  data-eval-figure={spec.id}
+  data-mode="overview"
+  data-playing="false"
+  aria-label={alt}
+>
+  <div class="eval-figure-topbar">
+    <span class="eval-figure-heading-desktop">{spec.desktopHeading}</span>
+    <span class="eval-figure-heading-mobile">{spec.mobileHeading}</span>
+    <span class="eval-figure-chip eval-figure-chip-desktop">{spec.domainChip}</span>
+    <span class="eval-figure-chip eval-figure-chip-mobile">{spec.mobileChip}</span>
+  </div>
+
+  <div class="eval-figure-controls">
+    <button
+      type="button"
+      class="eval-figure-btn eval-figure-play-btn"
+      data-eval-action="toggle-play"
+      aria-pressed="false"
+      aria-label={`Play Figure ${spec.figureNumber} step walkthrough`}
+    >
+      <svg
+        class="eval-icon eval-icon-play"
+        width="12"
+        height="12"
+        viewBox="0 0 12 12"
+        fill="currentColor"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M3 2.25v7.5L9.75 6 3 2.25Z" />
+      </svg>
+      <svg
+        class="eval-icon eval-icon-pause"
+        width="12"
+        height="12"
+        viewBox="0 0 12 12"
+        fill="currentColor"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <rect x="2.5" y="2.25" width="2.5" height="7.5" rx="0.6" />
+        <rect x="7" y="2.25" width="2.5" height="7.5" rx="0.6" />
+      </svg>
+      <span data-eval-play-label>Play</span>
+    </button>
+
+    <div class="eval-figure-steps" role="group" aria-label={`Figure ${spec.figureNumber} walkthrough stages`}>
+      <button
+        type="button"
+        class="eval-figure-btn eval-figure-step-btn"
+        data-eval-action="select-overview"
+        aria-pressed="true"
+      >
+        All
+      </button>
+      {
+        spec.steps.map((step, idx) => (
+          <button
+            type="button"
+            class="eval-figure-btn eval-figure-step-btn"
+            data-eval-action="select-step"
+            data-step-index={idx}
+            aria-pressed="false"
+            aria-label={`Step ${step.number}: ${step.shortLabel}`}
+          >
+            <span class="eval-step-num">{step.number}</span>
+            <span class="eval-step-label">{step.shortLabel.replace(/^\d+\.\s*/, "")}</span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="eval-figure-readout">
+    <div class="eval-figure-readout-meta">
+      <span class="eval-figure-readout-badge" data-eval-badge>{spec.overviewBadge}</span>
+      <code class="eval-figure-readout-code" data-eval-code>{spec.overviewCodeToken}</code>
+    </div>
+    <p class="eval-figure-readout-summary" data-eval-summary>{spec.overviewSummary}</p>
+    <span class="sr-only" aria-live="polite" data-eval-announcer></span>
+  </div>
+
+  <div class="eval-figure-canvas">
+    <slot />
+  </div>
+</figure>
+
+<script>
+  import {
+    EVALUATION_FIGURE_SPECS,
+    createInitialStepperState,
+    reduceStepperAction,
+    resolveActivePresentation,
+    type EvaluationFigureId,
+    type EvaluationStepperAction,
+    type EvaluationStepperState,
+  } from "@/lib/EvaluationFigureModel";
+
+  const STEP_INTERVAL_MS = 3400;
+
+  function isFigureId(value: string | undefined): value is EvaluationFigureId {
+    return value === "blocking-gate" || value === "judge-calibration";
+  }
+
+  function initEvaluationFigure(figure: HTMLElement): void {
+    const figureId = figure.dataset.evalFigure;
+    if (!isFigureId(figureId) || figure.dataset.jsReady === "true") {
+      return;
+    }
+
+    const spec = EVALUATION_FIGURE_SPECS[figureId];
+    figure.dataset.jsReady = "true";
+
+    const badgeEl = figure.querySelector<HTMLElement>("[data-eval-badge]");
+    const codeEl = figure.querySelector<HTMLElement>("[data-eval-code]");
+    const summaryEl = figure.querySelector<HTMLElement>("[data-eval-summary]");
+    const announcerEl = figure.querySelector<HTMLElement>("[data-eval-announcer]");
+    const playBtn = figure.querySelector<HTMLButtonElement>('[data-eval-action="toggle-play"]');
+    const playLabelEl = figure.querySelector<HTMLElement>("[data-eval-play-label]");
+    const overviewBtn = figure.querySelector<HTMLButtonElement>('[data-eval-action="select-overview"]');
+    const stepBtns = Array.from(figure.querySelectorAll<HTMLButtonElement>('[data-eval-action="select-step"]'));
+    const targetEls = Array.from(figure.querySelectorAll<Element>("[data-fig-target]"));
+    const inspectEls = Array.from(figure.querySelectorAll<Element>("[data-inspect-node]"));
+
+    let state: EvaluationStepperState = createInitialStepperState();
+    let timerId: number | null = null;
+
+    const render = (announce: boolean): void => {
+      const presentation = resolveActivePresentation(spec, state);
+
+      figure.dataset.mode = presentation.isOverview ? "overview" : "focused";
+      figure.dataset.playing = presentation.isPlaying ? "true" : "false";
+
+      if (presentation.activeStepNumber !== null) {
+        figure.dataset.activeStep = String(presentation.activeStepNumber);
+      } else {
+        delete figure.dataset.activeStep;
+      }
+
+      if (presentation.activeNodeId !== null) {
+        figure.dataset.activeNode = presentation.activeNodeId;
+      } else {
+        delete figure.dataset.activeNode;
+      }
+
+      for (const el of targetEls) {
+        if (presentation.isOverview) {
+          el.setAttribute("data-target-state", "active");
+          continue;
+        }
+        const rawTokens = el.getAttribute("data-fig-target") ?? "";
+        const isActive = rawTokens
+          .trim()
+          .split(/\s+/)
+          .some((token) => token.length > 0 && presentation.activeTargets.has(token));
+        el.setAttribute("data-target-state", isActive ? "active" : "dim");
+      }
+
+      for (const el of inspectEls) {
+        const nodeId = el.getAttribute("data-inspect-node");
+        el.setAttribute("aria-pressed", String(nodeId !== null && presentation.activeNodeId === nodeId));
+      }
+
+      if (playBtn) {
+        playBtn.setAttribute("aria-pressed", String(presentation.isPlaying));
+        playBtn.setAttribute(
+          "aria-label",
+          `${presentation.isPlaying ? "Pause" : "Play"} Figure ${spec.figureNumber} step walkthrough`,
+        );
+      }
+      if (playLabelEl) {
+        playLabelEl.textContent = presentation.isPlaying ? "Pause" : "Play";
+      }
+      if (overviewBtn) {
+        overviewBtn.setAttribute("aria-pressed", String(presentation.isOverview));
+      }
+      for (const btn of stepBtns) {
+        const idx = Number(btn.dataset.stepIndex);
+        btn.setAttribute("aria-pressed", String(presentation.activeStepIndex === idx));
+      }
+
+      if (badgeEl) {
+        badgeEl.textContent = presentation.badge;
+      }
+      if (codeEl) {
+        codeEl.textContent = presentation.codeToken;
+      }
+      if (summaryEl) {
+        summaryEl.textContent = presentation.summary;
+      }
+      if (announce && announcerEl) {
+        announcerEl.textContent = `${presentation.badge}. ${presentation.summary}`;
+      }
+    };
+
+    const syncTimer = (): void => {
+      if (state.isPlaying && timerId === null) {
+        timerId = window.setInterval(() => {
+          dispatch({ type: "tick" }, false);
+        }, STEP_INTERVAL_MS);
+      } else if (!state.isPlaying && timerId !== null) {
+        window.clearInterval(timerId);
+        timerId = null;
+      }
+    };
+
+    const dispatch = (action: EvaluationStepperAction, announce: boolean): void => {
+      const nextState = reduceStepperAction(spec, state, action);
+      if (nextState === state) {
+        syncTimer();
+        return;
+      }
+      state = nextState;
+      render(announce);
+      syncTimer();
+    };
+
+    const handleActionClick = (actionBtn: HTMLElement): void => {
+      const actionName = actionBtn.dataset.evalAction;
+      if (actionName === "toggle-play") {
+        dispatch({ type: "toggle-play" }, true);
+      } else if (actionName === "select-overview") {
+        dispatch({ type: "select-overview" }, true);
+      } else if (actionName === "select-step") {
+        const stepIndex = Number(actionBtn.dataset.stepIndex);
+        if (Number.isInteger(stepIndex)) {
+          dispatch({ type: "select-step", stepIndex }, true);
+        }
+      }
+    };
+
+    figure.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) {
+        return;
+      }
+      const actionBtn = event.target.closest<HTMLElement>("[data-eval-action]");
+      if (actionBtn && figure.contains(actionBtn)) {
+        handleActionClick(actionBtn);
+        return;
+      }
+      const inspectTarget = event.target.closest<Element>("[data-inspect-node]");
+      if (inspectTarget && figure.contains(inspectTarget)) {
+        const nodeId = inspectTarget.getAttribute("data-inspect-node");
+        if (nodeId) {
+          dispatch({ type: "select-node", nodeId }, true);
+        }
+      }
+    });
+
+    figure.addEventListener("keydown", (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) {
+        return;
+      }
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        dispatch({ type: "step-delta", delta: 1 }, true);
+        return;
+      }
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        dispatch({ type: "step-delta", delta: -1 }, true);
+        return;
+      }
+      if (event.key !== "Enter" && event.key !== " ") {
+        return;
+      }
+      const target = event.target instanceof Element ? event.target.closest<Element>("[data-inspect-node]") : null;
+      const nodeId = target && figure.contains(target) ? target.getAttribute("data-inspect-node") : null;
+      if (nodeId) {
+        event.preventDefault();
+        dispatch({ type: "select-node", nodeId }, true);
+      }
+    });
+
+    const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    reducedMotionQuery.addEventListener("change", (event) => {
+      if (event.matches) {
+        dispatch({ type: "viewport-leave" }, false);
+      }
+    });
+
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting && !document.hidden) {
+              dispatch({ type: "viewport-enter", reducedMotion: reducedMotionQuery.matches }, false);
+            } else {
+              dispatch({ type: "viewport-leave" }, false);
+            }
+          }
+        },
+        { threshold: 0.45 },
+      );
+      observer.observe(figure);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        dispatch({ type: "page-hidden" }, false);
+      }
+    });
+
+    render(false);
+  }
+
+  for (const figure of document.querySelectorAll<HTMLElement>("figure[data-eval-figure]")) {
+    initEvaluationFigure(figure);
+  }
+</script>

@@ -1,0 +1,1278 @@
+---
+import EvaluationFigureFrame from "@/components/EvaluationFigureFrame.astro";
+import { BLOCKING_GATE_FIGURE_SPEC } from "@/lib/EvaluationFigureModel";
+import { SENTRYSEARCH_EVALUATION_DIAGRAM_ALT } from "@/lib/PublicMarkdown";
+
+const FONT_MONO = "Menlo, Consolas, monospace";
+const FONT_SANS = "-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif";
+
+type RowToneKey = "blockingPass" | "blockingFail" | "advisoryAmber" | "advisoryPass" | "recessedPass" | "recessedFail";
+type VerdictToneKey = "cobalt" | "fail";
+type VariantKind = "desktop" | "mobile";
+
+interface RowToneStyle {
+  readonly rowFill: string;
+  readonly rowStroke: string;
+  readonly rowDash?: string;
+  readonly tagFill: string;
+  readonly tagStroke: string;
+  readonly tagInk: string;
+  readonly labelInk: string;
+  readonly subInk?: string;
+  readonly deltaFill?: string;
+  readonly deltaStroke?: string;
+  readonly deltaInk?: string;
+  readonly statusFill: string;
+  readonly statusStroke: string;
+  readonly statusInk: string;
+}
+
+interface VerdictToneStyle {
+  readonly bg: string;
+  readonly border: string;
+  readonly headingInk: string;
+  readonly subInk: string;
+  readonly pillInk: string;
+}
+
+interface CriterionMeta {
+  readonly nodeId: string;
+  readonly targetId: string;
+  readonly tier: "blocking" | "advisory";
+  readonly evaluator: "LLM" | "DET";
+  readonly label: string;
+  readonly origStatus: "PASS" | "FAIL";
+  readonly candStatus: "PASS" | "FAIL";
+  readonly origTone: RowToneKey;
+  readonly candTone: RowToneKey;
+  readonly desktopOrigSub?: string;
+  readonly desktopCandSub?: string;
+  readonly mobileOrigSub?: string;
+  readonly mobileCandSub?: string;
+  readonly desktopDelta?: string;
+  readonly mobileDelta?: string;
+}
+
+interface RenderedRow {
+  readonly targetId: string;
+  readonly nodeId: string;
+  readonly inspectLabel: string;
+  readonly evaluator: "LLM" | "DET";
+  readonly label: string;
+  readonly subtext?: string;
+  readonly status: "PASS" | "FAIL";
+  readonly tone: RowToneStyle;
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+  readonly rx: number;
+  readonly strokeWidth: number;
+  readonly tagX: number;
+  readonly tagY: number;
+  readonly tagW: number;
+  readonly tagH: number;
+  readonly tagRx: number;
+  readonly tagStrokeWidth: number;
+  readonly tagTextX: number;
+  readonly textY: number;
+  readonly tagFontSize: number;
+  readonly tagLetterSpacing?: string;
+  readonly labelX: number;
+  readonly labelFontSize: number;
+  readonly labelWeight: number;
+  readonly labelLetterSpacing?: string;
+  readonly subY?: number;
+  readonly subFontSize?: number;
+  readonly subLetterSpacing?: string;
+  readonly delta?: {
+    readonly text: string;
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+    readonly rx: number;
+    readonly textX: number;
+    readonly textY: number;
+    readonly fontSize: number;
+    readonly letterSpacing: string;
+  };
+  readonly statusX: number;
+  readonly statusY: number;
+  readonly statusW: number;
+  readonly statusH: number;
+  readonly statusRx: number;
+  readonly statusStrokeWidth: number;
+  readonly statusTextX: number;
+  readonly statusTextY: number;
+  readonly statusFontSize: number;
+  readonly statusLetterSpacing?: string;
+}
+
+interface RenderedTier {
+  readonly targetId: "blocking-tier-header" | "advisory-tier-header";
+  readonly heading: string;
+  readonly countText: string;
+  readonly countInk: string;
+  readonly headingX: number;
+  readonly countX: number;
+  readonly y: number;
+  readonly headingFont: string;
+  readonly fontSize: number;
+  readonly letterSpacing?: string;
+  readonly rows: readonly RenderedRow[];
+}
+
+interface RenderedPanel {
+  readonly boxX: number;
+  readonly boxY: number;
+  readonly boxW: number;
+  readonly boxH: number;
+  readonly headerTarget: "orig-header" | "cand-header";
+  readonly title: string;
+  readonly titleX: number;
+  readonly titleY: number;
+  readonly titleFontSize: number;
+  readonly scoreText: string;
+  readonly scoreTone: VerdictToneStyle;
+  readonly scoreX: number;
+  readonly scoreY: number;
+  readonly scoreW: number;
+  readonly scoreH: number;
+  readonly scoreRx: number;
+  readonly scoreTextX: number;
+  readonly scoreTextY: number;
+  readonly scoreFontSize: number;
+  readonly subtitle: string;
+  readonly subtitleX: number;
+  readonly subtitleY: number;
+  readonly subtitleFontSize: number;
+  readonly dividerX1: number;
+  readonly dividerX2: number;
+  readonly dividerY: number;
+  readonly tiers: readonly RenderedTier[];
+  readonly outcomeTarget: "orig-outcome" | "cand-outcome";
+  readonly outcomeTone: VerdictToneStyle;
+  readonly outcomeX: number;
+  readonly outcomeY: number;
+  readonly outcomeW: number;
+  readonly outcomeH: number;
+  readonly outcomeStrokeWidth: number;
+  readonly outcomeTitle: string;
+  readonly outcomeSub: string;
+  readonly outcomeTextX: number;
+  readonly outcomeTitleY: number;
+  readonly outcomeSubY: number;
+  readonly outcomeFontSize: number;
+  readonly verdictText: string;
+  readonly verdictX: number;
+  readonly verdictY: number;
+  readonly verdictW: number;
+  readonly verdictH: number;
+  readonly verdictRx: number;
+  readonly verdictTextX: number;
+  readonly verdictTextY: number;
+  readonly verdictFontSize: number;
+}
+
+interface FigureVariant {
+  readonly kind: VariantKind;
+  readonly svgClass: string;
+  readonly viewBox: string;
+  readonly width: number;
+  readonly height: number;
+  readonly titleId: string;
+  readonly descId: string;
+  readonly descText: string;
+  readonly panels: readonly RenderedPanel[];
+}
+
+const ROW_TONES: Readonly<Record<RowToneKey, RowToneStyle>> = {
+  blockingPass: {
+    rowFill: "var(--ef-pass-bg)",
+    rowStroke: "var(--ef-pass-border)",
+    tagFill: "var(--ef-plate-bg)",
+    tagStroke: "var(--ef-pass-border)",
+    tagInk: "var(--ef-pass-ink)",
+    labelInk: "var(--ef-pass-ink)",
+    subInk: "var(--ef-pass-sub)",
+    statusFill: "var(--ef-plate-bg)",
+    statusStroke: "var(--ef-pass-border)",
+    statusInk: "var(--ef-pass-ink)",
+  },
+  blockingFail: {
+    rowFill: "var(--ef-fail-bg)",
+    rowStroke: "var(--ef-fail-border)",
+    tagFill: "var(--ef-plate-bg)",
+    tagStroke: "var(--ef-fail-border)",
+    tagInk: "var(--ef-fail-ink)",
+    labelInk: "var(--ef-fail-ink)",
+    subInk: "var(--ef-fail-sub)",
+    deltaFill: "var(--ef-fail-pill-bg)",
+    deltaStroke: "var(--ef-fail-border)",
+    deltaInk: "var(--ef-fail-sub)",
+    statusFill: "var(--ef-plate-bg)",
+    statusStroke: "var(--ef-fail-border)",
+    statusInk: "var(--ef-fail-ink)",
+  },
+  advisoryAmber: {
+    rowFill: "var(--ef-amber-bg)",
+    rowStroke: "var(--ef-amber-border)",
+    tagFill: "var(--ef-amber-pill-bg)",
+    tagStroke: "var(--ef-amber-border)",
+    tagInk: "var(--ef-amber-ink)",
+    labelInk: "var(--ef-ink)",
+    statusFill: "var(--ef-amber-pill-bg)",
+    statusStroke: "var(--ef-amber-border)",
+    statusInk: "var(--ef-amber-ink)",
+  },
+  advisoryPass: {
+    rowFill: "var(--ef-pass-bg)",
+    rowStroke: "var(--ef-pass-border)",
+    tagFill: "var(--ef-plate-bg)",
+    tagStroke: "var(--ef-pass-border)",
+    tagInk: "var(--ef-pass-ink)",
+    labelInk: "var(--ef-pass-sub)",
+    deltaFill: "var(--ef-pass-pill-bg)",
+    deltaStroke: "var(--ef-pass-border)",
+    deltaInk: "var(--ef-pass-sub)",
+    statusFill: "var(--ef-plate-bg)",
+    statusStroke: "var(--ef-pass-border)",
+    statusInk: "var(--ef-pass-ink)",
+  },
+  recessedPass: {
+    rowFill: "var(--ef-recessed-bg)",
+    rowStroke: "var(--ef-recessed-border)",
+    rowDash: "3 2",
+    tagFill: "var(--ef-chip-bg)",
+    tagStroke: "var(--ef-recessed-border)",
+    tagInk: "var(--ef-muted)",
+    labelInk: "var(--ef-muted)",
+    statusFill: "var(--ef-pass-muted-bg)",
+    statusStroke: "var(--ef-pass-muted-border)",
+    statusInk: "var(--ef-pass-muted-ink)",
+  },
+  recessedFail: {
+    rowFill: "var(--ef-recessed-bg)",
+    rowStroke: "var(--ef-recessed-border)",
+    rowDash: "3 2",
+    tagFill: "var(--ef-chip-bg)",
+    tagStroke: "var(--ef-recessed-border)",
+    tagInk: "var(--ef-muted)",
+    labelInk: "var(--ef-muted)",
+    statusFill: "var(--ef-chip-bg)",
+    statusStroke: "var(--ef-panel-border)",
+    statusInk: "var(--ef-copy)",
+  },
+};
+
+const VERDICT_TONES: Readonly<Record<VerdictToneKey, VerdictToneStyle>> = {
+  cobalt: {
+    bg: "var(--ef-cobalt-bg)",
+    border: "var(--ef-cobalt-border)",
+    headingInk: "var(--ef-cobalt-ink)",
+    subInk: "var(--ef-copy)",
+    pillInk: "var(--ef-cobalt-accent)",
+  },
+  fail: {
+    bg: "var(--ef-fail-bg)",
+    border: "var(--ef-fail-border)",
+    headingInk: "var(--ef-fail-ink)",
+    subInk: "var(--ef-fail-sub)",
+    pillInk: "var(--ef-fail-ink)",
+  },
+};
+
+const INSPECT_LABELS = new Map(BLOCKING_GATE_FIGURE_SPEC.nodes.map((node) => [node.id, node.label]));
+
+const CRITERIA: readonly CriterionMeta[] = [
+  {
+    nodeId: "concrete-artifacts",
+    targetId: "row-concrete-artifacts",
+    tier: "blocking",
+    evaluator: "LLM",
+    label: "Concrete forensic artifacts",
+    origStatus: "PASS",
+    candStatus: "FAIL",
+    origTone: "blockingPass",
+    candTone: "blockingFail",
+    desktopOrigSub: "Registry key matches linked researcher write-up",
+    desktopCandSub: "Mutated registry path absent from research",
+    mobileOrigSub: "Registry key matches linked write-up",
+    mobileCandSub: "Path absent from original research",
+    desktopDelta: "PASS -> FAIL",
+    mobileDelta: "-1 BLK",
+  },
+  {
+    nodeId: "admissible-sourcing",
+    targetId: "row-admissible-sourcing",
+    tier: "blocking",
+    evaluator: "LLM",
+    label: "Admissible artifact sourcing",
+    origStatus: "PASS",
+    candStatus: "PASS",
+    origTone: "recessedPass",
+    candTone: "recessedPass",
+  },
+  {
+    nodeId: "investigative-meaning",
+    targetId: "row-investigative-meaning",
+    tier: "advisory",
+    evaluator: "LLM",
+    label: "Investigative meaning explained",
+    origStatus: "FAIL",
+    candStatus: "PASS",
+    origTone: "advisoryAmber",
+    candTone: "advisoryPass",
+    desktopDelta: "FAIL -> PASS",
+    mobileDelta: "+PASS",
+  },
+  {
+    nodeId: "required-fields",
+    targetId: "row-required-fields",
+    tier: "advisory",
+    evaluator: "DET",
+    label: "Required fields populated",
+    origStatus: "FAIL",
+    candStatus: "PASS",
+    origTone: "advisoryAmber",
+    candTone: "advisoryPass",
+    desktopDelta: "FAIL -> PASS",
+    mobileDelta: "+PASS",
+  },
+  {
+    nodeId: "no-filler",
+    targetId: "row-no-filler",
+    tier: "advisory",
+    evaluator: "DET",
+    label: "No placeholder filler",
+    origStatus: "PASS",
+    candStatus: "PASS",
+    origTone: "recessedPass",
+    candTone: "recessedPass",
+  },
+  {
+    nodeId: "multi-surface",
+    targetId: "row-multi-surface",
+    tier: "advisory",
+    evaluator: "LLM",
+    label: "Multi-surface artifact coverage",
+    origStatus: "FAIL",
+    candStatus: "FAIL",
+    origTone: "recessedFail",
+    candTone: "recessedFail",
+  },
+];
+
+interface RowSlotGeometry {
+  readonly y: number;
+  readonly height: number;
+  readonly rx: number;
+  readonly origStroke: number;
+  readonly candStroke: number;
+  readonly tagY: number;
+  readonly tagStrokeWidth: number;
+  readonly textY: number;
+  readonly labelFontSize: number;
+  readonly labelWeight: number;
+  readonly subY?: number;
+  readonly statusY: number;
+  readonly statusRx: number;
+  readonly origStatusStroke: number;
+  readonly candStatusStroke: number;
+  readonly deltaX?: number;
+  readonly deltaW?: number;
+  readonly deltaRx?: number;
+  readonly deltaSpacing?: string;
+  readonly origLabelSpacing?: string;
+  readonly candLabelSpacing?: string;
+}
+
+const DESKTOP_ROW_SLOTS: readonly RowSlotGeometry[] = [
+  {
+    y: 148,
+    height: 48,
+    rx: 6,
+    origStroke: 1.5,
+    candStroke: 1.7,
+    tagY: 155,
+    tagStrokeWidth: 1,
+    textY: 168,
+    labelFontSize: 12.5,
+    labelWeight: 700,
+    subY: 186,
+    statusY: 155,
+    statusRx: 5,
+    origStatusStroke: 1.2,
+    candStatusStroke: 1.3,
+    deltaX: 278,
+    deltaW: 86,
+    deltaRx: 5,
+    deltaSpacing: "-0.3",
+  },
+  {
+    y: 202,
+    height: 30,
+    rx: 6,
+    origStroke: 1,
+    candStroke: 1,
+    tagY: 208,
+    tagStrokeWidth: 0.9,
+    textY: 221,
+    labelFontSize: 12,
+    labelWeight: 500,
+    statusY: 207,
+    statusRx: 4,
+    origStatusStroke: 1,
+    candStatusStroke: 1,
+  },
+  {
+    y: 265,
+    height: 28,
+    rx: 5,
+    origStroke: 1.3,
+    candStroke: 1.4,
+    tagY: 270,
+    tagStrokeWidth: 0.9,
+    textY: 283,
+    labelFontSize: 12,
+    labelWeight: 600,
+    statusY: 269,
+    statusRx: 4,
+    origStatusStroke: 1.1,
+    candStatusStroke: 1.2,
+    deltaX: 278,
+    deltaW: 86,
+    deltaRx: 4,
+    deltaSpacing: "-0.3",
+  },
+  {
+    y: 298,
+    height: 28,
+    rx: 5,
+    origStroke: 1.3,
+    candStroke: 1.4,
+    tagY: 303,
+    tagStrokeWidth: 0.9,
+    textY: 316,
+    labelFontSize: 12,
+    labelWeight: 600,
+    statusY: 302,
+    statusRx: 4,
+    origStatusStroke: 1.1,
+    candStatusStroke: 1.2,
+    deltaX: 278,
+    deltaW: 86,
+    deltaRx: 4,
+    deltaSpacing: "-0.3",
+  },
+  {
+    y: 331,
+    height: 26,
+    rx: 5,
+    origStroke: 1,
+    candStroke: 1,
+    tagY: 335,
+    tagStrokeWidth: 0.9,
+    textY: 348,
+    labelFontSize: 12,
+    labelWeight: 500,
+    statusY: 334,
+    statusRx: 4,
+    origStatusStroke: 1,
+    candStatusStroke: 1,
+  },
+  {
+    y: 362,
+    height: 26,
+    rx: 5,
+    origStroke: 1,
+    candStroke: 1,
+    tagY: 366,
+    tagStrokeWidth: 0.9,
+    textY: 379,
+    labelFontSize: 12,
+    labelWeight: 500,
+    statusY: 365,
+    statusRx: 4,
+    origStatusStroke: 1,
+    candStatusStroke: 1,
+  },
+];
+
+const MOBILE_ROW_SLOTS: readonly RowSlotGeometry[] = [
+  {
+    y: 122,
+    height: 40,
+    rx: 5,
+    origStroke: 1.4,
+    candStroke: 1.6,
+    tagY: 125.5,
+    tagStrokeWidth: 0.9,
+    textY: 138,
+    labelFontSize: 12,
+    labelWeight: 700,
+    subY: 155,
+    statusY: 124.5,
+    statusRx: 4,
+    origStatusStroke: 1.1,
+    candStatusStroke: 1.2,
+    deltaX: 253,
+    deltaW: 54,
+    deltaRx: 4,
+    deltaSpacing: "-0.4",
+    origLabelSpacing: "-0.15",
+    candLabelSpacing: "-0.15",
+  },
+  {
+    y: 166,
+    height: 24,
+    rx: 5,
+    origStroke: 1,
+    candStroke: 1,
+    tagY: 169.5,
+    tagStrokeWidth: 0.9,
+    textY: 182,
+    labelFontSize: 12,
+    labelWeight: 500,
+    statusY: 168.5,
+    statusRx: 4,
+    origStatusStroke: 1,
+    candStatusStroke: 1,
+    origLabelSpacing: "-0.15",
+    candLabelSpacing: "-0.15",
+  },
+  {
+    y: 212,
+    height: 23,
+    rx: 4,
+    origStroke: 1.2,
+    candStroke: 1.3,
+    tagY: 215,
+    tagStrokeWidth: 0.9,
+    textY: 227.5,
+    labelFontSize: 12,
+    labelWeight: 600,
+    statusY: 214,
+    statusRx: 4,
+    origStatusStroke: 1,
+    candStatusStroke: 1.1,
+    deltaX: 261,
+    deltaW: 46,
+    deltaRx: 4,
+    deltaSpacing: "-0.45",
+    origLabelSpacing: "-0.2",
+    candLabelSpacing: "-0.25",
+  },
+  {
+    y: 238,
+    height: 23,
+    rx: 4,
+    origStroke: 1.2,
+    candStroke: 1.3,
+    tagY: 241,
+    tagStrokeWidth: 0.9,
+    textY: 253.5,
+    labelFontSize: 12,
+    labelWeight: 600,
+    statusY: 240,
+    statusRx: 4,
+    origStatusStroke: 1,
+    candStatusStroke: 1.1,
+    deltaX: 261,
+    deltaW: 46,
+    deltaRx: 4,
+    deltaSpacing: "-0.45",
+    origLabelSpacing: "-0.2",
+    candLabelSpacing: "-0.2",
+  },
+  {
+    y: 264,
+    height: 22,
+    rx: 4,
+    origStroke: 1,
+    candStroke: 1,
+    tagY: 266.5,
+    tagStrokeWidth: 0.9,
+    textY: 279,
+    labelFontSize: 12,
+    labelWeight: 500,
+    statusY: 265.5,
+    statusRx: 4,
+    origStatusStroke: 1,
+    candStatusStroke: 1,
+    origLabelSpacing: "-0.15",
+    candLabelSpacing: "-0.15",
+  },
+  {
+    y: 289,
+    height: 22,
+    rx: 4,
+    origStroke: 1,
+    candStroke: 1,
+    tagY: 291.5,
+    tagStrokeWidth: 0.9,
+    textY: 304,
+    labelFontSize: 12,
+    labelWeight: 500,
+    statusY: 290.5,
+    statusRx: 4,
+    origStatusStroke: 1,
+    candStatusStroke: 1,
+    origLabelSpacing: "-0.15",
+    candLabelSpacing: "-0.15",
+  },
+];
+
+function buildRows(kind: VariantKind, isCandidate: boolean, dx: number, dy: number): readonly RenderedRow[] {
+  const isDesktop = kind === "desktop";
+  const slots = isDesktop ? DESKTOP_ROW_SLOTS : MOBILE_ROW_SLOTS;
+
+  return CRITERIA.map((criterion, index) => {
+    const slot = slots[index];
+    const tone = ROW_TONES[isCandidate ? criterion.candTone : criterion.origTone];
+    const subtext = isDesktop
+      ? isCandidate
+        ? criterion.desktopCandSub
+        : criterion.desktopOrigSub
+      : isCandidate
+        ? criterion.mobileCandSub
+        : criterion.mobileOrigSub;
+    const deltaText = isCandidate ? (isDesktop ? criterion.desktopDelta : criterion.mobileDelta) : undefined;
+    const statusTextY = isDesktop ? (index === 0 ? slot.textY + 1 : slot.textY) : slot.textY;
+    const pillH = isDesktop ? 20 : 19;
+
+    return {
+      targetId: criterion.targetId,
+      nodeId: criterion.nodeId,
+      inspectLabel: INSPECT_LABELS.get(criterion.nodeId) ?? `Inspect ${criterion.label} check`,
+      evaluator: criterion.evaluator,
+      label: criterion.label,
+      subtext,
+      status: isCandidate ? criterion.candStatus : criterion.origStatus,
+      tone,
+      x: (isDesktop ? 40 : 20) + dx,
+      y: slot.y + dy,
+      width: isDesktop ? 388 : 340,
+      height: slot.height,
+      rx: slot.rx,
+      strokeWidth: isCandidate ? slot.candStroke : slot.origStroke,
+      tagX: (isDesktop ? 48 : 25) + dx,
+      tagY: slot.tagY + dy,
+      tagW: isDesktop ? 30 : 33,
+      tagH: isDesktop ? 18 : 17,
+      tagRx: isDesktop ? 4 : 3.5,
+      tagStrokeWidth: slot.tagStrokeWidth,
+      tagTextX: (isDesktop ? 63 : 41.5) + dx,
+      textY: slot.textY + dy,
+      tagFontSize: isDesktop ? 11 : 12,
+      tagLetterSpacing: isDesktop ? undefined : "-0.4",
+      labelX: (isDesktop ? 83 : 63) + dx,
+      labelFontSize: slot.labelFontSize,
+      labelWeight: slot.labelWeight,
+      labelLetterSpacing: isCandidate ? slot.candLabelSpacing : slot.origLabelSpacing,
+      subY: slot.subY !== undefined ? slot.subY + dy : undefined,
+      subFontSize: isDesktop ? 11.5 : 12,
+      subLetterSpacing: isDesktop ? undefined : "-0.1",
+      delta:
+        deltaText && slot.deltaX !== undefined && slot.deltaW !== undefined
+          ? {
+              text: deltaText,
+              x: slot.deltaX + dx,
+              y: slot.statusY + dy,
+              width: slot.deltaW,
+              height: pillH,
+              rx: slot.deltaRx ?? 4,
+              textX: slot.deltaX + slot.deltaW / 2 + dx,
+              textY: statusTextY + dy,
+              fontSize: isDesktop ? 11 : 12,
+              letterSpacing: slot.deltaSpacing ?? "-0.3",
+            }
+          : undefined,
+      statusX: (isDesktop ? 370 : 311) + dx,
+      statusY: slot.statusY + dy,
+      statusW: isDesktop ? 50 : 44,
+      statusH: pillH,
+      statusRx: slot.statusRx,
+      statusStrokeWidth: isCandidate ? slot.candStatusStroke : slot.origStatusStroke,
+      statusTextX: (isDesktop ? 395 : 333) + dx,
+      statusTextY: statusTextY + dy,
+      statusFontSize: isDesktop ? 11 : 12,
+      statusLetterSpacing: isDesktop ? undefined : "-0.3",
+    };
+  });
+}
+
+function buildPanel(kind: VariantKind, isCandidate: boolean): RenderedPanel {
+  const isDesktop = kind === "desktop";
+  const dx = isDesktop && isCandidate ? 452 : 0;
+  const dy = !isDesktop && isCandidate ? 326 : 0;
+  const rows = buildRows(kind, isCandidate, dx, dy);
+  const blockingRows = rows.slice(0, 2);
+  const advisoryRows = rows.slice(2);
+  const tone = isCandidate ? VERDICT_TONES.fail : VERDICT_TONES.cobalt;
+
+  return {
+    boxX: (isDesktop ? 24 : 12) + dx,
+    boxY: (isDesktop ? 58 : 52) + dy,
+    boxW: isDesktop ? 420 : 356,
+    boxH: isDesktop ? 394 : 310,
+    headerTarget: isCandidate ? "cand-header" : "orig-header",
+    title: isDesktop
+      ? isCandidate
+        ? "Candidate Rewrite"
+        : "Original Section"
+      : isCandidate
+        ? "2. Candidate Rewrite"
+        : "1. Original Section",
+    titleX: (isDesktop ? 40 : 20) + dx,
+    titleY: (isDesktop ? 83 : 75) + dy,
+    titleFontSize: isDesktop ? 16.5 : 15.5,
+    scoreText: isDesktop
+      ? isCandidate
+        ? "4 / 6 PASSED"
+        : "3 / 6 PASSED"
+      : isCandidate
+        ? "4/6 PASS"
+        : "3/6 PASS",
+    scoreTone: tone,
+    scoreX: (isDesktop ? 330 : 270) + dx,
+    scoreY: (isDesktop ? 67 : 59) + dy,
+    scoreW: isDesktop ? 98 : 90,
+    scoreH: isDesktop ? 24 : 22,
+    scoreRx: isDesktop ? 12 : 11,
+    scoreTextX: (isDesktop ? 379 : 315) + dx,
+    scoreTextY: (isDesktop ? 83 : 74.5) + dy,
+    scoreFontSize: isDesktop ? 11 : 12,
+    subtitle: isDesktop
+      ? isCandidate
+        ? "Better significance prose, but registry path changed."
+        : "Registry key verified in research; significance thin."
+      : isCandidate
+        ? "Better prose, but registry path changed."
+        : "Registry key verified; significance thin.",
+    subtitleX: (isDesktop ? 40 : 20) + dx,
+    subtitleY: (isDesktop ? 105 : 94) + dy,
+    subtitleFontSize: isDesktop ? 12.5 : 12,
+    dividerX1: (isDesktop ? 40 : 20) + dx,
+    dividerX2: (isDesktop ? 428 : 360) + dx,
+    dividerY: (isDesktop ? 118 : 102) + dy,
+    tiers: [
+      {
+        targetId: "blocking-tier-header",
+        heading: isDesktop ? "BLOCKING CHECKS" : "BLOCKING",
+        countText: isDesktop
+          ? isCandidate
+            ? "1 FAILURE (0 -> 1)"
+            : "0 FAILURES"
+          : isCandidate
+            ? "1 FAIL (0->1)"
+            : "0 FAIL",
+        countInk: isCandidate ? "var(--ef-fail-ink)" : "var(--ef-pass-ink)",
+        headingX: (isDesktop ? 40 : 20) + dx,
+        countX: (isDesktop ? 428 : 360) + dx,
+        y: (isDesktop ? 139 : 116) + dy,
+        headingFont: isDesktop ? FONT_MONO : FONT_SANS,
+        fontSize: isDesktop ? 11 : 12,
+        letterSpacing: isDesktop ? "0.3" : undefined,
+        rows: blockingRows,
+      },
+      {
+        targetId: "advisory-tier-header",
+        heading: isDesktop ? "ADVISORY CHECKS" : "ADVISORY",
+        countText: isDesktop
+          ? isCandidate
+            ? "3 PASSED · 1 FAILED (3 -> 1)"
+            : "1 PASSED · 3 FAILED"
+          : isCandidate
+            ? "3 PASS · 1 FAIL"
+            : "1 PASS · 3 FAIL",
+        countInk: isCandidate ? "var(--ef-pass-ink)" : "var(--ef-amber-ink)",
+        headingX: (isDesktop ? 40 : 20) + dx,
+        countX: (isDesktop ? 428 : 360) + dx,
+        y: (isDesktop ? 256 : 206) + dy,
+        headingFont: isDesktop ? FONT_MONO : FONT_SANS,
+        fontSize: isDesktop ? 11 : 12,
+        letterSpacing: isDesktop ? "0.3" : undefined,
+        rows: advisoryRows,
+      },
+    ],
+    outcomeTarget: isCandidate ? "cand-outcome" : "orig-outcome",
+    outcomeTone: tone,
+    outcomeX: (isDesktop ? 40 : 20) + dx,
+    outcomeY: (isDesktop ? 398 : 316) + dy,
+    outcomeW: isDesktop ? 388 : 340,
+    outcomeH: isDesktop ? 44 : 39,
+    outcomeStrokeWidth: isDesktop ? 1.6 : 1.5,
+    outcomeTitle: isCandidate
+      ? isDesktop
+        ? "REJECTED · BLOCKING REGRESSION"
+        : "REJECTED · BLOCKING +1"
+      : "KEPT · ORIGINAL RETAINED",
+    outcomeSub: isDesktop
+      ? isCandidate
+        ? "4 > 3 passed, but blocking rose 0 -> 1"
+        : "0 blocking failures · 3 advisory failures"
+      : isCandidate
+        ? "4 > 3 passed, blocking 0 -> 1"
+        : "0 blocking · 3 advisory",
+    outcomeTextX: (isDesktop ? 52 : 30) + dx,
+    outcomeTitleY: (isDesktop ? 416 : 332) + dy,
+    outcomeSubY: (isDesktop ? 433 : 348) + dy,
+    outcomeFontSize: isDesktop ? 11.5 : 12,
+    verdictText: isCandidate ? (isDesktop ? "REJECTED" : "REJECT") : "KEPT",
+    verdictX: isDesktop ? (isCandidate ? 790 : 354) : isCandidate ? 280 : 298,
+    verdictY: (isDesktop ? 408 : 325) + dy,
+    verdictW: isDesktop ? (isCandidate ? 80 : 64) : isCandidate ? 72 : 54,
+    verdictH: isDesktop ? 24 : 21,
+    verdictRx: isDesktop ? 5 : 4,
+    verdictTextX: isDesktop ? (isCandidate ? 830 : 386) : isCandidate ? 316 : 325,
+    verdictTextY: (isDesktop ? 424 : 340) + dy,
+    verdictFontSize: isDesktop ? (isCandidate ? 11 : 11.5) : 12,
+  };
+}
+
+const VARIANTS: readonly FigureVariant[] = [
+  {
+    kind: "desktop",
+    svgClass: "eval-fig-svg-desktop",
+    viewBox: "0 44 920 492",
+    width: 920,
+    height: 492,
+    titleId: "bg-fig-title",
+    descId: "bg-fig-desc",
+    descText:
+      "Side-by-side comparison of the six forensicArtifacts checks (two blocking LLM checks and four advisory checks split across deterministic and LLM evaluators) showing why SentrySearch retains an original section passing 3 of 6 checks with 0 blocking failures instead of a candidate rewrite passing 4 of 6 checks that regresses Concrete forensic artifacts from PASS to FAIL.",
+    panels: [buildPanel("desktop", false), buildPanel("desktop", true)],
+  },
+  {
+    kind: "mobile",
+    svgClass: "eval-fig-svg-mobile",
+    viewBox: "0 44 380 720",
+    width: 380,
+    height: 720,
+    titleId: "bg-m-title",
+    descId: "bg-m-desc",
+    descText:
+      "Stacked mobile comparison of the six forensicArtifacts checks (two blocking LLM checks and four advisory deterministic and LLM checks) showing why SentrySearch retains an original section passing 3 of 6 checks with 0 blocking failures instead of a rewrite passing 4 of 6 checks that regresses Concrete forensic artifacts.",
+    panels: [buildPanel("mobile", false), buildPanel("mobile", true)],
+  },
+];
+---
+
+<EvaluationFigureFrame spec={BLOCKING_GATE_FIGURE_SPEC} alt={SENTRYSEARCH_EVALUATION_DIAGRAM_ALT}>
+  {
+    VARIANTS.map((variant) => (
+      <svg
+        class={variant.svgClass}
+        viewBox={variant.viewBox}
+        width={variant.width}
+        height={variant.height}
+        fill="none"
+        role="group"
+        aria-labelledby={`${variant.titleId} ${variant.descId}`}
+      >
+        <title id={variant.titleId}>Blocking versus advisory evaluation gate for forensic artifacts</title>
+        <desc id={variant.descId}>{variant.descText}</desc>
+        {variant.kind === "desktop" && (
+          <defs>
+            <marker
+              id="bg-arrow-warn"
+              viewBox="0 0 8 8"
+              refX="6.5"
+              refY="4"
+              markerWidth="6"
+              markerHeight="6"
+              orient="auto"
+            >
+              <path
+                d="M1 1.5L6.5 4L1 6.5"
+                fill="none"
+                stroke="var(--ef-fail-border)"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </marker>
+          </defs>
+        )}
+
+        {variant.panels.map((panel) => (
+          <>
+            <rect
+              x={panel.boxX}
+              y={panel.boxY}
+              width={panel.boxW}
+              height={panel.boxH}
+              rx="8"
+              fill="var(--ef-panel-bg)"
+              stroke="var(--ef-panel-border)"
+              stroke-width="1.3"
+            />
+            <g data-fig-target={panel.headerTarget}>
+              <text
+                x={panel.titleX}
+                y={panel.titleY}
+                font-family={FONT_SANS}
+                font-size={panel.titleFontSize}
+                font-weight="700"
+                fill="var(--ef-ink)"
+              >
+                {panel.title}
+              </text>
+              <rect
+                x={panel.scoreX}
+                y={panel.scoreY}
+                width={panel.scoreW}
+                height={panel.scoreH}
+                rx={panel.scoreRx}
+                fill={panel.scoreTone.bg}
+                stroke={panel.scoreTone.border}
+                stroke-width="1.1"
+              />
+              <text
+                x={panel.scoreTextX}
+                y={panel.scoreTextY}
+                text-anchor="middle"
+                font-family={FONT_MONO}
+                font-size={panel.scoreFontSize}
+                font-weight="700"
+                fill={panel.scoreTone.headingInk}
+              >
+                {panel.scoreText}
+              </text>
+              <text
+                x={panel.subtitleX}
+                y={panel.subtitleY}
+                font-family={FONT_SANS}
+                font-size={panel.subtitleFontSize}
+                fill="var(--ef-copy)"
+              >
+                {panel.subtitle}
+              </text>
+              <line
+                x1={panel.dividerX1}
+                y1={panel.dividerY}
+                x2={panel.dividerX2}
+                y2={panel.dividerY}
+                stroke="var(--ef-panel-border)"
+                stroke-width="1"
+              />
+            </g>
+
+            {panel.tiers.map((tier) => (
+              <>
+                <g data-fig-target={tier.targetId}>
+                  <text
+                    x={tier.headingX}
+                    y={tier.y}
+                    font-family={tier.headingFont}
+                    font-size={tier.fontSize}
+                    font-weight="700"
+                    letter-spacing={tier.letterSpacing}
+                    fill="var(--ef-muted)"
+                  >
+                    {tier.heading}
+                  </text>
+                  <text
+                    x={tier.countX}
+                    y={tier.y}
+                    text-anchor="end"
+                    font-family={FONT_MONO}
+                    font-size={tier.fontSize}
+                    font-weight="700"
+                    fill={tier.countInk}
+                  >
+                    {tier.countText}
+                  </text>
+                </g>
+
+                {tier.rows.map((row) => (
+                  <g
+                    data-fig-target={row.targetId}
+                    data-inspect-node={row.nodeId}
+                    role="button"
+                    tabindex="0"
+                    aria-pressed="false"
+                    aria-label={row.inspectLabel}
+                  >
+                    <rect
+                      x={row.x}
+                      y={row.y}
+                      width={row.width}
+                      height={row.height}
+                      rx={row.rx}
+                      fill={row.tone.rowFill}
+                      stroke={row.tone.rowStroke}
+                      stroke-width={row.strokeWidth}
+                      stroke-dasharray={row.tone.rowDash}
+                    />
+                    <rect
+                      x={row.tagX}
+                      y={row.tagY}
+                      width={row.tagW}
+                      height={row.tagH}
+                      rx={row.tagRx}
+                      fill={row.tone.tagFill}
+                      stroke={row.tone.tagStroke}
+                      stroke-width={row.tagStrokeWidth}
+                    />
+                    <text
+                      x={row.tagTextX}
+                      y={row.textY}
+                      text-anchor="middle"
+                      font-family={FONT_MONO}
+                      font-size={row.tagFontSize}
+                      font-weight="700"
+                      letter-spacing={row.tagLetterSpacing}
+                      fill={row.tone.tagInk}
+                    >
+                      {row.evaluator}
+                    </text>
+                    <text
+                      x={row.labelX}
+                      y={row.textY}
+                      font-family={FONT_SANS}
+                      font-size={row.labelFontSize}
+                      font-weight={row.labelWeight}
+                      letter-spacing={row.labelLetterSpacing}
+                      fill={row.tone.labelInk}
+                    >
+                      {row.label}
+                    </text>
+                    {row.subtext && row.subY !== undefined && (
+                      <text
+                        x={row.labelX}
+                        y={row.subY}
+                        font-family={FONT_SANS}
+                        font-size={row.subFontSize}
+                        letter-spacing={row.subLetterSpacing}
+                        fill={row.tone.subInk}
+                      >
+                        {row.subtext}
+                      </text>
+                    )}
+                    {row.delta && (
+                      <>
+                        <rect
+                          x={row.delta.x}
+                          y={row.delta.y}
+                          width={row.delta.width}
+                          height={row.delta.height}
+                          rx={row.delta.rx}
+                          fill={row.tone.deltaFill}
+                          stroke={row.tone.deltaStroke}
+                          stroke-width="1"
+                        />
+                        <text
+                          x={row.delta.textX}
+                          y={row.delta.textY}
+                          text-anchor="middle"
+                          font-family={FONT_MONO}
+                          font-size={row.delta.fontSize}
+                          font-weight="700"
+                          letter-spacing={row.delta.letterSpacing}
+                          fill={row.tone.deltaInk}
+                        >
+                          {row.delta.text}
+                        </text>
+                      </>
+                    )}
+                    <rect
+                      x={row.statusX}
+                      y={row.statusY}
+                      width={row.statusW}
+                      height={row.statusH}
+                      rx={row.statusRx}
+                      fill={row.tone.statusFill}
+                      stroke={row.tone.statusStroke}
+                      stroke-width={row.statusStrokeWidth}
+                    />
+                    <text
+                      x={row.statusTextX}
+                      y={row.statusTextY}
+                      text-anchor="middle"
+                      font-family={FONT_MONO}
+                      font-size={row.statusFontSize}
+                      font-weight="700"
+                      letter-spacing={row.statusLetterSpacing}
+                      fill={row.tone.statusInk}
+                    >
+                      {row.status}
+                    </text>
+                  </g>
+                ))}
+              </>
+            ))}
+
+            <g data-fig-target={panel.outcomeTarget}>
+              <rect
+                x={panel.outcomeX}
+                y={panel.outcomeY}
+                width={panel.outcomeW}
+                height={panel.outcomeH}
+                rx="6"
+                fill={panel.outcomeTone.bg}
+                stroke={panel.outcomeTone.border}
+                stroke-width={panel.outcomeStrokeWidth}
+              />
+              <text
+                x={panel.outcomeTextX}
+                y={panel.outcomeTitleY}
+                font-family={FONT_MONO}
+                font-size={panel.outcomeFontSize}
+                font-weight="700"
+                fill={panel.outcomeTone.headingInk}
+              >
+                {panel.outcomeTitle}
+              </text>
+              <text
+                x={panel.outcomeTextX}
+                y={panel.outcomeSubY}
+                font-family={FONT_SANS}
+                font-size={panel.outcomeFontSize}
+                fill={panel.outcomeTone.subInk}
+              >
+                {panel.outcomeSub}
+              </text>
+              <rect
+                x={panel.verdictX}
+                y={panel.verdictY}
+                width={panel.verdictW}
+                height={panel.verdictH}
+                rx={panel.verdictRx}
+                fill="var(--ef-plate-bg)"
+                stroke={panel.outcomeTone.border}
+                stroke-width="1.2"
+              />
+              <text
+                x={panel.verdictTextX}
+                y={panel.verdictTextY}
+                text-anchor="middle"
+                font-family={FONT_MONO}
+                font-size={panel.verdictFontSize}
+                font-weight="700"
+                fill={panel.outcomeTone.pillInk}
+              >
+                {panel.verdictText}
+              </text>
+            </g>
+          </>
+        ))}
+
+        {variant.kind === "desktop" ? (
+          <>
+            <g data-fig-target="wire-blocking-regression">
+              <path
+                data-fig-target="wire-blocking-regression"
+                data-fig-wire="true"
+                d="M428 172 H489"
+                stroke="var(--ef-fail-border)"
+                stroke-width="1.6"
+                stroke-dasharray="4 3"
+                marker-end="url(#bg-arrow-warn)"
+              />
+              <circle cx="460" cy="172" r="8.5" fill="var(--ef-fail-bg)" stroke="var(--ef-fail-border)" stroke-width="1.3" />
+              <path
+                d="M456.8 168.8 L463.2 175.2 M463.2 168.8 L456.8 175.2"
+                stroke="var(--ef-fail-border)"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
+            </g>
+            <g data-fig-target="gate-rule-bar">
+              <rect
+                x="24"
+                y="468"
+                width="872"
+                height="48"
+                rx="8"
+                fill="var(--ef-topbar-bg)"
+                stroke="var(--ef-plate-border)"
+                stroke-width="1.2"
+              />
+              <rect
+                x="38"
+                y="480"
+                width="96"
+                height="24"
+                rx="5"
+                fill="var(--ef-cobalt-bg)"
+                stroke="var(--ef-cobalt-border)"
+                stroke-width="1.1"
+              />
+              <text
+                x="86"
+                y="496"
+                text-anchor="middle"
+                font-family={FONT_MONO}
+                font-size="11"
+                font-weight="700"
+                fill="var(--ef-cobalt-accent)"
+              >
+                {BLOCKING_GATE_FIGURE_SPEC.ruleLabel}
+              </text>
+              <text x="148" y="496" font-family={FONT_SANS} font-size="12.5" font-weight="600" fill="var(--ef-ink)">
+                Rewrite replaces original only when{" "}
+                <tspan font-family={FONT_MONO} font-size="12" font-weight="700" fill="var(--ef-cobalt-accent)">
+                  checks_passed
+                </tspan>{" "}
+                increases AND{" "}
+                <tspan font-family={FONT_MONO} font-size="12" font-weight="700" fill="var(--ef-fail-ink)">
+                  blocking_failures
+                </tspan>{" "}
+                does not increase.
+              </text>
+            </g>
+          </>
+        ) : (
+          <>
+            <path
+              data-fig-target="wire-blocking-regression"
+              data-fig-wire="true"
+              d="M190 364 V375 M186 371.5 L190 375.5 L194 371.5"
+              stroke="var(--ef-fail-border)"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <g data-fig-target="gate-rule-bar">
+              <rect
+                x="12"
+                y="698"
+                width="356"
+                height="54"
+                rx="8"
+                fill="var(--ef-topbar-bg)"
+                stroke="var(--ef-plate-border)"
+                stroke-width="1.2"
+              />
+              <text
+                x="190"
+                y="719"
+                text-anchor="middle"
+                font-family={FONT_SANS}
+                font-size="12"
+                font-weight="600"
+                fill="var(--ef-ink)"
+              >
+                {BLOCKING_GATE_FIGURE_SPEC.mobileRuleLines[0]}
+              </text>
+              <text
+                x="190"
+                y="738"
+                text-anchor="middle"
+                font-family={FONT_SANS}
+                font-size="12"
+                font-weight="700"
+                fill="var(--ef-cobalt-accent)"
+              >
+                {BLOCKING_GATE_FIGURE_SPEC.mobileRuleLines[1]}
+              </text>
+            </g>
+          </>
+        )}
+      </svg>
+    ))
+  }
+</EvaluationFigureFrame>

@@ -604,8 +604,35 @@ if (!/<picture>[\s\S]*<source(?=[\s\S]*data-theme-media="dark")(?=[\s\S]*media="
   failures.push("project detail pages wrap images in theme-adaptive <picture> with dark and light WebP <source>, JPEG fallback, and fetchpriority=\"high\"");
 }
 
-if (!/<picture class="writing-diagram project-evaluation-diagram">[\s\S]*<source(?=[\s\S]*data-theme-media="dark")(?=[\s\S]*data-viewport-media="\(max-width: 680px\)")(?=[\s\S]*media="\(max-width: 680px\) and \(prefers-color-scheme: dark\)")(?=[\s\S]*-dark-mobile\.svg)[\s\S]*\/>[\s\S]*<source(?=[\s\S]*data-theme-media="dark")(?=[\s\S]*media="\(prefers-color-scheme: dark\)")(?=[\s\S]*-dark\.svg)[\s\S]*\/>[\s\S]*<source(?=[\s\S]*media="\(max-width: 680px\)")(?=[\s\S]*-mobile\.svg)[\s\S]*\/>[\s\S]*<img(?=[\s\S]*width="920")(?=[\s\S]*height="536")(?=[\s\S]*loading="lazy")(?=[\s\S]*decoding="async")[\s\S]*\/>[\s\S]*<\/picture>/.test(sentrySearchEvaluationPageSource)) {
-  failures.push('src/pages/projects/sentrysearch/llm-evaluation.astro declares the 4-way <picture class="writing-diagram project-evaluation-diagram"> with -dark-mobile.svg, -dark.svg, -mobile.svg, and lazy 920x536 <img> fallback');
+const evaluationFigureComponents = [
+  { name: "BlockingGateFigure", file: "BlockingGateFigure.astro" },
+  { name: "JudgeCalibrationFigure", file: "JudgeCalibrationFigure.astro" },
+];
+for (const { name, file } of evaluationFigureComponents) {
+  const importPattern = new RegExp(`import\\s+${name}\\s+from\\s+"@/components/${file.replace(".", "\\.")}";`);
+  const renderPattern = new RegExp(`<${name}\\s*/>`);
+  if (!importPattern.test(sentrySearchEvaluationPageSource) || !renderPattern.test(sentrySearchEvaluationPageSource)) {
+    failures.push(`src/pages/projects/sentrysearch/llm-evaluation.astro imports and renders <${name} />`);
+  }
+
+  const componentPath = path.join(componentsRoot, file);
+  if (!fs.existsSync(componentPath)) {
+    failures.push(`src/components/${file}: interactive evaluation figure component exists`);
+    continue;
+  }
+  const componentSource = fs.readFileSync(componentPath, "utf8");
+  if (!componentSource.includes("<EvaluationFigureFrame")) {
+    failures.push(`src/components/${file}: wraps its inline SVGs in <EvaluationFigureFrame>`);
+  }
+  if (!componentSource.includes("eval-fig-svg-desktop") || !componentSource.includes("eval-fig-svg-mobile")) {
+    failures.push(`src/components/${file}: declares both .eval-fig-svg-desktop and .eval-fig-svg-mobile variants`);
+  }
+  if (/#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})\b/i.test(componentSource)) {
+    failures.push(`src/components/${file}: uses CSS custom properties instead of hardcoded hex colors`);
+  }
+  if (/\u2014|&mdash;|&#8212;|&#x2014;/i.test(componentSource)) {
+    failures.push(`src/components/${file}: excludes em-dashes`);
+  }
 }
 
 const evaluationUsesLiteralOg = sentrySearchEvaluationPageSource.includes("/images/projects/sentrysearch-llm-evaluation-og.png");
