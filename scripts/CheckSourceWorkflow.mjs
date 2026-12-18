@@ -197,11 +197,21 @@ if (releaseSteps.includes("npm run browser") || /\bbrowser\b/.test(releaseCheck)
   failures.push("Release check must exclude browser checks");
 }
 
-const expectedRedirects = ["sentrydigest", "sentryinsight", "grcinsight"].map((slug) => ({
+const expectedRedirects = ["sentrydigest", "sentryinsight", "grcinsight", "sentrysearch"].map((slug) => ({
   source: `/${slug}`,
   destination: `/projects/${slug}/`,
   permanent: true,
 }));
+expectedRedirects.push({
+  source: "/sentrydigest/archive/",
+  destination: "https://sentrydigest.ricomanifesto.com/archive/",
+  permanent: true,
+});
+expectedRedirects.push({
+  source: "/sentrydigest/",
+  destination: "/projects/sentrydigest/",
+  permanent: true,
+});
 
 const vercelConfigPath = join(root, "vercel.json");
 if (!existsSync(vercelConfigPath)) {
@@ -216,7 +226,7 @@ if (!existsSync(vercelConfigPath)) {
       failures.push('vercel.json outputDirectory must be "dist"');
     }
     if (!isDeepStrictEqual(vercelConfig?.redirects, expectedRedirects)) {
-      failures.push("vercel.json redirects must contain only the exact permanent rules for /sentrydigest, /sentryinsight, and /grcinsight");
+      failures.push("vercel.json must match the six expected permanent redirects exactly");
     }
   } catch {
     failures.push("vercel.json must be valid JSON");

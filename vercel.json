@@ -17,6 +17,21 @@
       "source": "/grcinsight",
       "destination": "/projects/grcinsight/",
       "permanent": true
+    },
+    {
+      "source": "/sentrysearch",
+      "destination": "/projects/sentrysearch/",
+      "permanent": true
+    },
+    {
+      "source": "/sentrydigest/archive/",
+      "destination": "https://sentrydigest.ricomanifesto.com/archive/",
+      "permanent": true
+    },
+    {
+      "source": "/sentrydigest/",
+      "destination": "/projects/sentrydigest/",
+      "permanent": true
     }
   ]
 }
