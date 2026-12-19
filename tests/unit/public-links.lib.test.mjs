@@ -5,11 +5,14 @@ import { projects } from "../../src/content/portfolio.ts";
 import { breadcrumbStructuredData } from "../../src/lib/breadcrumbs.ts";
 import {
   getMarkdownTwinPath,
+  PUBLIC_PROFILE_URLS,
   renderLlmsTxt,
   renderProjectMarkdown,
   renderSentrySearchEvaluationMarkdown,
   renderWritingMarkdown,
   toAbsoluteSiteUrl,
+  X_HANDLE,
+  X_PROFILE_URL,
 } from "../../src/lib/PublicMarkdown.ts";
 
 test("breadcrumb positions start at one and only ancestors link to absolute URLs", () => {
@@ -60,6 +63,22 @@ test("the writing index sorts by newest date, then ID, without reordering the in
   const writing = index.split("## Writing\n")[1];
   assert.deepEqual(writing.match(/\/writing\/[^)]+\.md/g), ["/writing/a.md", "/writing/b.md", "/writing/notes/one.md"]);
   assert.deepEqual(entries.map(({ id }) => id), ["notes/one", "b", "a"]);
+});
+
+test("exposes canonical public profile constants and includes X in the llms.txt author line", () => {
+  assert.equal(X_PROFILE_URL, "https://x.com/ricomanifesto");
+  assert.equal(X_HANDLE, "@ricomanifesto");
+  assert.deepEqual(PUBLIC_PROFILE_URLS, [
+    "https://github.com/ricomanifesto",
+    "https://www.linkedin.com/in/ricomanifesto",
+    "https://x.com/ricomanifesto",
+  ]);
+  const index = renderLlmsTxt(projects, []);
+  assert.ok(
+    index.includes(
+      "Author: Michael Rico (https://ricomanifesto.com/) | GitHub: https://github.com/ricomanifesto | LinkedIn: https://www.linkedin.com/in/ricomanifesto | X: https://x.com/ricomanifesto",
+    ),
+  );
 });
 
 test("writing exports strip initial metadata while retaining thematic breaks and optional fields", () => {

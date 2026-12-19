@@ -1,6 +1,11 @@
 import type { PortfolioProject } from "@/content/portfolio";
 
 const SITE_URL = "https://ricomanifesto.com";
+const GITHUB_PROFILE_URL = "https://github.com/ricomanifesto";
+const LINKEDIN_PROFILE_URL = "https://www.linkedin.com/in/ricomanifesto";
+export const X_PROFILE_URL = "https://x.com/ricomanifesto";
+export const X_HANDLE = "@ricomanifesto";
+export const PUBLIC_PROFILE_URLS: readonly string[] = [GITHUB_PROFILE_URL, LINKEDIN_PROFILE_URL, X_PROFILE_URL];
 
 export const SITE_TITLE = "Michael Rico | Threat Intelligence & Detection Engineering";
 
@@ -434,7 +439,7 @@ export function renderLlmsTxt(
     `> ${SITE_DESCRIPTION}`,
     "",
     `Canonical site: ${SITE_URL}/`,
-    `Author: Michael Rico (${SITE_URL}/) | GitHub: https://github.com/ricomanifesto | LinkedIn: https://www.linkedin.com/in/ricomanifesto`,
+    `Author: Michael Rico (${SITE_URL}/) | GitHub: ${GITHUB_PROFILE_URL} | LinkedIn: ${LINKEDIN_PROFILE_URL} | X: ${X_PROFILE_URL}`,
     "",
     "## Projects",
     "",

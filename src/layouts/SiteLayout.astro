@@ -1,6 +1,6 @@
 ---
 import "@/index.css";
-import { getMarkdownTwinPath } from "@/lib/PublicMarkdown";
+import { getMarkdownTwinPath, X_HANDLE } from "@/lib/PublicMarkdown";
 import openSansLatinWoff2 from "@fontsource-variable/open-sans/files/open-sans-latin-wght-normal.woff2?url";
 import robotoSlabLatinWoff2 from "@fontsource-variable/roboto-slab/files/roboto-slab-latin-wght-normal.woff2?url";
 
@@ -92,6 +92,8 @@ const imageType = imagePath.toLowerCase().match(/\.jpe?g$/) ? "image/jpeg" : "im
     {articleTopics.map((topic) => <meta property="article:tag" content={topic} />)}
 
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content={X_HANDLE} />
+    <meta name="twitter:creator" content={X_HANDLE} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageUrl} />

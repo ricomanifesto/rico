@@ -1526,13 +1526,15 @@ test("keeps newsletter entry points accessible across writing, footer, and priva
     const rssLink = page.getByRole("link", { name: "Subscribe via RSS" });
     const footer = page.getByRole("contentinfo");
     const footerNewsletter = footer.getByRole("link", { name: "Newsletter" });
+    const footerX = footer.getByRole("link", { name: "X", exact: true });
     const footerPrivacy = footer.getByRole("link", { name: "Privacy" });
 
     await expect(emailLink).toHaveAttribute("href", "https://newsletter.ricomanifesto.com/");
     await expect(footerNewsletter).toHaveAttribute("href", "https://newsletter.ricomanifesto.com/");
+    await expect(footerX).toHaveAttribute("href", "https://x.com/ricomanifesto");
     await expect(footerPrivacy).toHaveAttribute("href", "/privacy/");
 
-    for (const link of [rssLink, emailLink, footerNewsletter, footerPrivacy]) {
+    for (const link of [rssLink, emailLink, footerNewsletter, footerX, footerPrivacy]) {
       const box = await link.boundingBox();
       expect(box).not.toBeNull();
       expect(box.width).toBeGreaterThanOrEqual(44);
@@ -2433,5 +2435,92 @@ test("serves project OG cards and an image-free evidence section across viewport
     }
   } finally {
     await noJsContext.close();
+  }
+});
+
+test("exposes X profile in footer, Person.sameAs, and Twitter card metadata across routes and viewports", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+
+  const headMeta = await page.evaluate(() => {
+    const metas = Array.from(document.head.querySelectorAll('meta[name^="twitter:"]')).map((el) => ({
+      name: el.getAttribute("name"),
+      content: el.getAttribute("content"),
+    }));
+    const ldJson = document.querySelector('script[type="application/ld+json"]')?.textContent ?? "{}";
+    const person = JSON.parse(ldJson)["@graph"]?.find((entry) => entry["@type"] === "Person");
+    return { metas, sameAs: person?.sameAs ?? [] };
+  });
+
+  expect(headMeta.metas.slice(0, 3)).toEqual([
+    { name: "twitter:card", content: "summary_large_image" },
+    { name: "twitter:site", content: "@ricomanifesto" },
+    { name: "twitter:creator", content: "@ricomanifesto" },
+  ]);
+  expect(headMeta.sameAs).toEqual([
+    "https://github.com/ricomanifesto",
+    "https://www.linkedin.com/in/ricomanifesto",
+    "https://x.com/ricomanifesto",
+  ]);
+
+  const footerRoutes = ["/", "/writing/", "/privacy/", "/projects/sentrysearch/"];
+  const viewports = [
+    { width: 1280, height: 800 },
+    { width: 390, height: 844 },
+    { width: 360, height: 740 },
+    { width: 320, height: 740 },
+  ];
+
+  for (const route of footerRoutes) {
+    for (const viewport of viewports) {
+      await page.setViewportSize(viewport);
+      await page.goto(route);
+
+      const footer = page.getByRole("contentinfo");
+      const xLink = footer.getByRole("link", { name: "X", exact: true });
+      await expect(xLink).toBeVisible();
+      await expect(xLink).toHaveAttribute("href", "https://x.com/ricomanifesto");
+      await expect(xLink).toHaveAttribute("target", "_blank");
+      await expect(xLink).toHaveAttribute("rel", "noopener noreferrer");
+
+      const xBox = await xLink.boundingBox();
+      expect(xBox).not.toBeNull();
+      expect(xBox.width).toBeGreaterThanOrEqual(44);
+      expect(xBox.height).toBeGreaterThanOrEqual(44);
+
+      const layout = await page.evaluate(() => {
+        const links = Array.from(document.querySelectorAll(".footer-links a"));
+        const rects = links.map((link) => {
+          const box = link.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(link);
+          const textBox = range.getBoundingClientRect();
+          return {
+            label: link.textContent?.trim() ?? "",
+            boxLeft: box.left,
+            boxRight: box.right,
+            textLeft: textBox.left,
+            textRight: textBox.right,
+          };
+        });
+        return {
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          rects,
+        };
+      });
+
+      expect(layout.overflow).toBe(0);
+      expect(layout.rects.map(({ label }) => label)).toEqual(["Newsletter", "X", "Privacy"]);
+      const [newsletterRect, xRect, privacyRect] = layout.rects;
+      // Adjacent tap targets do not overlap horizontally.
+      expect(xRect.boxLeft).toBeGreaterThanOrEqual(newsletterRect.boxRight);
+      expect(privacyRect.boxLeft).toBeGreaterThanOrEqual(xRect.boxRight);
+      // Visual text spacing around X is balanced (not lopsided with trailing dead space).
+      const gapBeforeX = xRect.textLeft - newsletterRect.textRight;
+      const gapAfterX = privacyRect.textLeft - xRect.textRight;
+      expect(Math.abs(gapBeforeX - gapAfterX)).toBeLessThanOrEqual(4);
+      expect(gapBeforeX).toBeGreaterThanOrEqual(14);
+      expect(gapBeforeX).toBeLessThanOrEqual(32);
+    }
   }
 });

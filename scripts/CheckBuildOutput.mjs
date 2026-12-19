@@ -408,8 +408,8 @@ if (existsSync(indexPath)) {
       pattern: /<meta\s+property="og:image:width"\s+content="1200"\s*\/?>[\s\S]*<meta\s+property="og:image:height"\s+content="630"\s*\/?>/,
     },
     {
-      label: "Twitter card",
-      pattern: /<meta\s+name="twitter:card"\s+content="summary_large_image"\s*\/?>/,
+      label: "Twitter card and X handles",
+      pattern: /<meta\s+name="twitter:card"\s+content="summary_large_image"\s*\/?>\s*<meta\s+name="twitter:site"\s+content="@ricomanifesto"\s*\/?>\s*<meta\s+name="twitter:creator"\s+content="@ricomanifesto"\s*\/?>/,
     },
     {
       label: "Twitter social card",
@@ -418,6 +418,10 @@ if (existsSync(indexPath)) {
     {
       label: "structured data",
       pattern: /<script\s+type="application\/ld\+json">[\s\S]*?"@type":\s*"Person"[\s\S]*?"name":\s*"Michael Rico"[\s\S]*?<\/script>/,
+    },
+    {
+      label: "Person sameAs profiles",
+      pattern: /"sameAs":\s*\[\s*"https:\/\/github\.com\/ricomanifesto",\s*"https:\/\/www\.linkedin\.com\/in\/ricomanifesto",\s*"https:\/\/x\.com\/ricomanifesto"\s*\]/,
     },
     {
       label: "ProfilePage structured data",
@@ -559,6 +563,7 @@ if (existsSync(indexPath)) {
     ["hero essay link with possible italic 2", 'href="/writing/how-one-security-report-can-look-like-five/" class="hero-inline-link">I’d like to know what happened to the word <em>possible</em>.</a>'],
     ["footer newsletter link", `href="${newsletterWritingPost.newsletterUrl}"`],
     ["footer newsletter label", ">Newsletter</a>"],
+    ["footer X link", 'href="https://x.com/ricomanifesto" target="_blank" rel="noopener noreferrer">X</a>'],
     ["homepage writing subscribe link", "Subscribe by email"],
     ["post-tools newsletter heading", '<h3 class="projects-newsletter-title">Security &amp; GRC Notes</h3>'],
     ["post-tools newsletter link", "one evening email</a>"],
@@ -883,7 +888,7 @@ if (existsSync(llmsPath)) {
       "site summary blockquote",
       "> I’m Michael Rico. I build open-source security tools in Chicago. See how I evaluate AI-generated threat reports before I use them to write detections.",
     ],
-    ["author identity", "Author: Michael Rico (https://ricomanifesto.com/)"],
+    ["author identity", "Author: Michael Rico (https://ricomanifesto.com/) | GitHub: https://github.com/ricomanifesto | LinkedIn: https://www.linkedin.com/in/ricomanifesto | X: https://x.com/ricomanifesto"],
     ["Projects section", "## Projects"],
     ["Newsletter section", "## Newsletter"],
     [

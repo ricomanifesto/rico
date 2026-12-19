@@ -1,10 +1,10 @@
 ---
 import App from "@/App";
-import { socialLinks } from "@/content/navigation";
 import { projects } from "@/content/portfolio";
 import { getWritingIndex } from "@/content/FeaturedWriting";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import {
+  PUBLIC_PROFILE_URLS,
   SENTRYSEARCH_EVALUATION_DESCRIPTION,
   SENTRYSEARCH_EVALUATION_PATH,
   SENTRYSEARCH_EVALUATION_TITLE,
@@ -16,7 +16,6 @@ const allPublishedPosts = await getWritingIndex();
 const posts = allPublishedPosts.slice(0, 3);
 const hasMoreWriting = allPublishedPosts.length > posts.length;
 const latestWriting = posts.map(({ summary }) => summary);
-const publicProfileUrls = socialLinks.filter(({ external }) => external).map(({ href }) => href);
 const writingStructuredData = posts.flatMap(({ post, summary }) => {
   // The featured project essay already has its own Article in the graph.
   if (!post) return [];
@@ -63,7 +62,7 @@ const structuredData = {
       "@id": "https://ricomanifesto.com/#michael-rico",
       name: "Michael Rico",
       url: "https://ricomanifesto.com/",
-      sameAs: publicProfileUrls,
+      sameAs: PUBLIC_PROFILE_URLS,
       knowsAbout: ["Threat intelligence", "Threat hunting", "Detection engineering", "Incident readiness"],
       subjectOf: [{ "@id": "https://ricomanifesto.com/projects/sentrysearch/llm-evaluation/#article" }],
     },

@@ -946,6 +946,11 @@ html[data-theme="dark"] .theme-icon-moon {
   color: var(--portfolio-accent);
 }
 
+.footer-link-compact {
+  justify-content: center;
+  margin-inline: -0.75rem;
+}
+
 .footer-privacy-link:hover {
   color: var(--portfolio-accent-strong);
 }

@@ -209,6 +209,11 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       const llms = await readFile(join(output, "llms.txt"), "utf8");
       assert.ok(llms.startsWith("# Michael Rico | Threat Intelligence & Detection Engineering\n"));
       assert.ok(llms.includes("> I’m Michael Rico. I build open-source security tools in Chicago. See how I evaluate AI-generated threat reports before I use them to write detections."));
+      assert.ok(
+        llms.includes(
+          "Author: Michael Rico (https://ricomanifesto.com/) | GitHub: https://github.com/ricomanifesto | LinkedIn: https://www.linkedin.com/in/ricomanifesto | X: https://x.com/ricomanifesto",
+        ),
+      );
       assert.ok(llms.includes("## Projects"));
       assert.ok(llms.includes("## Newsletter"));
       assert.ok(llms.includes("[Security & GRC Notes](https://newsletter.ricomanifesto.com/): "));
@@ -470,6 +475,22 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(indexHtml.includes(
         '<meta name="description" content="I’m Michael Rico. I build open-source security tools in Chicago. See how I evaluate AI-generated threat reports before I use them to write detections.">',
       ));
+      assert.match(
+        indexHtml,
+        /<meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@ricomanifesto"><meta name="twitter:creator" content="@ricomanifesto">/,
+      );
+      const indexJson = indexHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+      assert.ok(indexJson, "homepage structured data script exists");
+      const personEntity = JSON.parse(indexJson)["@graph"].find((entry) => entry["@type"] === "Person");
+      assert.deepEqual(personEntity?.sameAs, [
+        "https://github.com/ricomanifesto",
+        "https://www.linkedin.com/in/ricomanifesto",
+        "https://x.com/ricomanifesto",
+      ]);
+      assert.match(
+        indexHtml,
+        /<a(?=[^>]*href="https:\/\/x\.com\/ricomanifesto")(?=[^>]*target="_blank")(?=[^>]*rel="noopener noreferrer")[^>]*>X<\/a>/,
+      );
       const aboutSection = indexHtml.match(/<section[^>]*id="about"[\s\S]*?<\/section>/)?.[0] ?? "";
       assert.match(aboutSection, /I’m based in Chicago\. One of the things I really enjoy about threat hunting is reading through someone else’s incident response write-up and asking, <em>Would we have caught it\?<\/em>/);
       assert.match(aboutSection, /Outside of work, I read a lot about geopolitics, security history, and how people make decisions with incomplete information\./);

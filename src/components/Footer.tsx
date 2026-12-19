@@ -1,3 +1,6 @@
+import { socialLinkBehavior } from "@/content/navigation";
+import { X_PROFILE_URL } from "@/lib/PublicMarkdown";
+
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
@@ -9,6 +12,14 @@ export default function Footer() {
         </p>
         <div className="footer-links">
           <a className="footer-privacy-link" href="https://newsletter.ricomanifesto.com/">Newsletter</a>
+          <a
+            className="footer-privacy-link footer-link-compact"
+            href={X_PROFILE_URL}
+            target={socialLinkBehavior.externalTarget}
+            rel={socialLinkBehavior.externalRel}
+          >
+            X
+          </a>
           <a className="footer-privacy-link" href="/privacy/">Privacy</a>
         </div>
       </div>
