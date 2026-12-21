@@ -1,0 +1,4 @@
+{"comparison_id": "pair-1", "choice": "left", "rationale": "Preserves 28 check count and states no analyst sign-off boundary without superlatives."}
+{"comparison_id": "pair-2", "choice": "right", "rationale": "Retains 3/6 vs 4/6 and required_fields_populated identifiers and states code-structure boundary."}
+{"comparison_id": "pair-3", "choice": "left", "rationale": "Leads with evidence-manifest.json digest skip mechanism and explicit run-outcome boundary."}
+{"comparison_id": "pair-4", "choice": "right", "rationale": "Leads with three-hour UTC polling mechanism and explicit quiet-feed boundary."}

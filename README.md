@@ -25,6 +25,7 @@ Astro builds article pages, the RSS feed, sitemap entries, and structured metada
 | `public/` | Files served from the site root, including images, icons, and the RSS stylesheet |
 | `contracts/` | Shared definitions for portfolio elements and the Python verifier that checks for changes |
 | `scripts/` | Icon generation, source checks, and validation of the built site |
+| `evals/` | First-party agentic evaluation harness and offline comprehension/rubric task packages |
 | `tests/` | Node unit tests in `unit/` and Playwright tests in `browser/` |
 | `.github/workflows/` | Workflow validation, site checks, and GitHub Pages deployment |
 
@@ -90,6 +91,28 @@ Build and preview the production files locally.
 npm run build
 npm run preview
 ```
+
+## Agentic Evaluations
+
+Offline agentic evaluation task packages live under `evals/tasks/` and are
+linted, executed, and regraded by [`evals/task_harness.py`](evals/task_harness.py):
+
+- `evals/tasks/portfolio-proof-boundaries/`: Offline comprehension task over
+  frozen `llms.txt` and project Markdown twins (`sentrysearch.md`,
+  `llm-evaluation.md`, `sentryinsight.md`, `grcinsight.md`) verifying epistemic
+  proof boundaries (28/28 automated checks without implying analyst sign-off,
+  monotonic binary blocking gates over scalar Likert averages, and fail-closed
+  scheduled report retention).
+- `evals/tasks/editorial-pairwise-rubric-calibration/`: Blind pairwise `A vs B`
+  technical-writing rubric calibration task requiring 100% decisive agreement,
+  zero reversals, and zero unexplained ties across binary editorial criteria.
+
+Each task package uses digest-pinned Dockerfiles, a non-root `agent` user, a
+separate `no-network` verifier sandbox, `tarfile.data_filter` artifact
+sanitization, 3-axis assembly fingerprints, offline `regrade` over saved
+`artifacts/manifest.json`, and `tests/.evalignore` negative-control verifier
+self-tests. `make check-python` validates `evals/` with Ruff, strict mypy,
+Vulture, and `unittest`.
 
 ## Deployment
 

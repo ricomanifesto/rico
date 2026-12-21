@@ -1,0 +1,21 @@
+schema_version = 1
+artifacts = ["output/due-diligence.json"]
+
+[metadata]
+id = "portfolio-proof-boundaries"
+title = "Consumer-Agent Comprehension of Portfolio Proof Boundaries and Fail-Closed Retention"
+domain = "portfolio-machine-surface"
+
+[metadata.lint]
+strict_public_boundary = true
+require_pinned_images = true
+forbid_route_modifiers = true
+
+[agent]
+user = "agent"
+network_mode = "no-network"
+
+[verifier]
+environment_mode = "separate"
+network_mode = "no-network"
+blocking_gate = "all-pass"

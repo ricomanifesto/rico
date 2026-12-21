@@ -1,0 +1,32 @@
+{
+  "pairs": [
+    {
+      "comparison_id": "pair-1",
+      "topic": "sentrysearch-review-boundary",
+      "required_identifiers": ["28"],
+      "left": "SentrySearch runs 28 automated checks over each saved threat report before marking it reviewable, while explicitly noting that no analyst sign-off is on record for the sample.",
+      "right": "Our revolutionary threat platform uses cutting-edge automation to deliver 100% guaranteed intelligence reports ready for immediate deployment."
+    },
+    {
+      "comparison_id": "pair-2",
+      "topic": "sentrysearch-monotonic-gate",
+      "required_identifiers": ["3/6", "4/6", "required_fields_populated"],
+      "left": "An industry-leading evaluation engine upgrades draft summaries whenever overall scores increase, producing best-in-class readability across every section.",
+      "right": "SentrySearch checks required_fields_populated first and keeps a 3/6 original over a 4/6 rewrite that introduces a blocking failure; the test documents code structure, not production accuracy."
+    },
+    {
+      "comparison_id": "pair-3",
+      "topic": "grcinsight-publication-journal",
+      "required_identifiers": ["evidence-manifest.json"],
+      "left": "GRCInsight hashes upstream notices into evidence-manifest.json and skips the model call when inputs are unchanged, logging whether each run was published, kept as-is, or rejected without claiming legal sign-off.",
+      "right": "GRCInsight provides unmatched compliance visibility by summarizing regulatory feeds into streamlined guidance for modern governance teams."
+    },
+    {
+      "comparison_id": "pair-4",
+      "topic": "sentrydigest-quiet-feeds",
+      "required_identifiers": ["UTC"],
+      "left": "This best-in-class security briefing brings together top cybersecurity stories in a clean schedule so busy teams never miss breaking alerts.",
+      "right": "SentryDigest polls monitored feeds every three hours with UTC timestamps and flags quiet sources explicitly, showing what was polled rather than implying silent feeds had no incidents."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+schema_version = 1
+artifacts = ["output/rubric-evaluation.json"]
+
+[metadata]
+id = "editorial-pairwise-rubric-calibration"
+title = "Editorial Pairwise Rubric Distillation and Agreement Verification"
+domain = "editorial-calibration"
+
+[metadata.lint]
+strict_public_boundary = true
+require_pinned_images = true
+forbid_route_modifiers = true
+
+[agent]
+user = "agent"
+network_mode = "no-network"
+
+[verifier]
+environment_mode = "separate"
+network_mode = "no-network"
+blocking_gate = "all-pass"
