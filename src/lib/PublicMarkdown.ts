@@ -351,6 +351,12 @@ export const MACHINE_READABLE_ENDPOINTS: readonly MachineEndpointLink[] = [
       "Public sample threat research profile demonstrating linked sources, detection ideas, and binary section checks.",
   },
   {
+    label: "Security & GRC Notes LLM Context Index",
+    url: "https://newsletter.ricomanifesto.com/llms.txt",
+    summary:
+      "Machine-readable LLM context index for Security & GRC Notes covering public subscription pages, privacy posture, and upstream portfolio surfaces.",
+  },
+  {
     label: "Rico Manifesto Writing RSS",
     url: `${SITE_URL}/rss.xml`,
     summary: "RSS feed for published notes and essays on Rico Manifesto.",
@@ -373,6 +379,7 @@ const TRIAGE_ORIENTATION_LINES: readonly string[] = [
   "- [current-findings.json](https://grcinsight.ricomanifesto.com/current-findings.json): Structured regulatory and control findings across ISO/IEC 27001:2022 and NIST CSF 2.0.",
   "- [control-trends.json](https://grcinsight.ricomanifesto.com/control-trends.json): 30-day control-area source velocity, prior-window comparisons, and UTC coverage gaps across comparable GRCInsight reports.",
   "- Full evidence-linked Markdown twins: [SentryDigest index.md](https://sentrydigest.ricomanifesto.com/index.md), [SentryInsight index.md](https://sentryinsight.ricomanifesto.com/index.md), [GRCInsight index.md](https://grcinsight.ricomanifesto.com/index.md), and [SentrySearch sample.md](https://sentrysearch.ricomanifesto.com/sample.md).",
+  "- Newsletter context index: [Security & GRC Notes llms.txt](https://newsletter.ricomanifesto.com/llms.txt) for public subscription pages, privacy posture, and upstream portfolio surfaces.",
 ];
 
 export interface WritingMarkdownInput {

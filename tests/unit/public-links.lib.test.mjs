@@ -92,7 +92,12 @@ test("exposes canonical public profile constants and includes X in the llms.txt 
   assert.ok(index.includes("### Just-in-Time Triage and Trend Endpoints"));
   assert.ok(index.includes("[reports/trends.json](https://sentryinsight.ricomanifesto.com/reports/trends.json)"));
   assert.ok(index.includes("[control-trends.json](https://grcinsight.ricomanifesto.com/control-trends.json)"));
-  assert.ok(!index.includes("https://newsletter.ricomanifesto.com/llms.txt"));
+  assert.ok(
+    index.includes(
+      "[Security & GRC Notes LLM Context Index](https://newsletter.ricomanifesto.com/llms.txt): ",
+    ),
+  );
+  assert.ok(index.includes("[Security & GRC Notes llms.txt](https://newsletter.ricomanifesto.com/llms.txt)"));
   assert.doesNotMatch(index, /`https:\/\//);
 });
 

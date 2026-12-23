@@ -35,6 +35,7 @@ const EXPECTED_PORTFOLIO_MACHINE_ENDPOINTS = [
   "https://sentrysearch.ricomanifesto.com/llms.txt",
   "https://sentrysearch.ricomanifesto.com/sample.md",
   "https://sentrysearch.ricomanifesto.com/sample",
+  "https://newsletter.ricomanifesto.com/llms.txt",
   "https://ricomanifesto.com/rss.xml",
   "https://ricomanifesto.com/sitemap.xml",
 ];
@@ -122,6 +123,16 @@ test("exposes complete cross-portfolio machine-context endpoints in MACHINE_READ
     url: "https://grcinsight.ricomanifesto.com/control-trends.json",
     summary:
       "Structured 30-day control-area source velocity, prior-window comparison, and UTC coverage gaps across comparable GRCInsight reports.",
+  });
+
+  const newsletterIndex = MACHINE_READABLE_ENDPOINTS.find(
+    (endpoint) => endpoint.url === "https://newsletter.ricomanifesto.com/llms.txt",
+  );
+  assert.deepEqual(newsletterIndex, {
+    label: "Security & GRC Notes LLM Context Index",
+    url: "https://newsletter.ricomanifesto.com/llms.txt",
+    summary:
+      "Machine-readable LLM context index for Security & GRC Notes covering public subscription pages, privacy posture, and upstream portfolio surfaces.",
   });
 });
 
@@ -259,7 +270,12 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(llms.includes("[current-findings.json](https://grcinsight.ricomanifesto.com/current-findings.json)"));
       assert.ok(llms.includes("[control-trends.json](https://grcinsight.ricomanifesto.com/control-trends.json)"));
       assert.ok(llms.includes("[SentrySearch sample.md](https://sentrysearch.ricomanifesto.com/sample.md)"));
-      assert.ok(!llms.includes("https://newsletter.ricomanifesto.com/llms.txt"));
+      assert.ok(
+        llms.includes(
+          "[Security & GRC Notes LLM Context Index](https://newsletter.ricomanifesto.com/llms.txt): ",
+        ),
+      );
+      assert.ok(llms.includes("[Security & GRC Notes llms.txt](https://newsletter.ricomanifesto.com/llms.txt)"));
       assert.doesNotMatch(llms, /`https:\/\//);
       assert.ok(llms.includes("## Writing"));
       assert.ok(llms.includes("https://ricomanifesto.com/projects/sentrysearch/"));

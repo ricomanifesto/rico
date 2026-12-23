@@ -931,6 +931,8 @@ if (existsSync(llmsPath)) {
     ["SentrySearch LLM context index", "https://sentrysearch.ricomanifesto.com/llms.txt"],
     ["SentrySearch public sample Markdown twin", "https://sentrysearch.ricomanifesto.com/sample.md"],
     ["SentrySearch public sample", "https://sentrysearch.ricomanifesto.com/sample"],
+    ["Security & GRC Notes LLM context index", "https://newsletter.ricomanifesto.com/llms.txt"],
+    ["Security & GRC Notes triage orientation link", "[Security & GRC Notes llms.txt](https://newsletter.ricomanifesto.com/llms.txt)"],
     ["Rico Manifesto Writing RSS", `${siteUrl}/rss.xml`],
     ["Rico Manifesto XML Sitemap", `${siteUrl}/sitemap.xml`],
     ["newsletter article URL", newsletterWritingPost.url],
