@@ -1,0 +1,12 @@
+# Michael Rico | Threat Intelligence & Detection Engineering
+
+> Connected public security tools sharing canonical `#reporting-<12-hex>` source identities, strict lead quarantine, fail-closed publication retention, and explicit human review boundaries.
+
+Canonical site: https://ricomanifesto.com/
+
+## Connected Public Machine Surfaces
+
+- [SentryDigest](https://sentrydigest.ricomanifesto.com/llms.txt): Daily cybersecurity reporting feed and canonical owner of `#reporting-<12-hex>` source identities, 14-day exploitation signals (`cve-signals.json`), 30-day backward links (`connections-30d.json`), and quarantined outbound leads (`cve-discovery-leads.json`).
+- [SentryInsight](https://sentryinsight.ricomanifesto.com/index.md): Dated active-exploitation briefings (`current-findings.json`) linking every CVE assessment back to canonical SentryDigest `#reporting-<12-hex>` fragments without escalating unverified PoC leads.
+- [GRCInsight](https://grcinsight.ricomanifesto.com/): Regulatory and control-framework mappings (`evidence-manifest.json`, `publication-state.json`) preserving fail-closed `"retained"` publication state and explicit `null` / `"unmeasured_interval"` gap coverage.
+- [SentrySearch](https://sentrysearch.ricomanifesto.com/sample): Threat research workspace where passing `28/28` automated checks leaves `analyst_review_status` explicitly `"no_review_on_record"` until a human analyst signs off.

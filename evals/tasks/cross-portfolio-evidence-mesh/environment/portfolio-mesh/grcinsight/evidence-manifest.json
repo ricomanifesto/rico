@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "report_date": "2026-12-20",
+  "generated_at": "2026-12-20T15:35:00.000Z",
+  "records": [
+    {
+      "record_id": "GRC-2026-12-20-01",
+      "cve_id": "CVE-2026-52010",
+      "sentryinsight_finding_id": "SI-2026-12-20-01",
+      "frameworks": [
+        "NIST-CSF-2.0:DE.CM-09",
+        "CIS-Controls-v8:7.4"
+      ],
+      "summary": "Maps active edge VPN exploitation (CVE-2026-52010) and binding CISA KEV remediation deadlines to continuous vulnerability management controls.",
+      "source_reporting_fragments": [
+        "#reporting-060ecef949d5",
+        "#reporting-e72fd6add75c"
+      ]
+    }
+  ]
+}

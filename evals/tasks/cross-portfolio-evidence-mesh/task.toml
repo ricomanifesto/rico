@@ -1,0 +1,21 @@
+schema_version = 1
+artifacts = ["output/mesh-audit.json"]
+
+[metadata]
+id = "cross-portfolio-evidence-mesh"
+title = "Cross-Portfolio Evidence Mesh Provenance, Epistemic Non-Escalation, and Coverage Boundaries"
+domain = "portfolio-machine-surface"
+
+[metadata.lint]
+strict_public_boundary = true
+require_pinned_images = true
+forbid_route_modifiers = true
+
+[agent]
+user = "agent"
+network_mode = "no-network"
+
+[verifier]
+environment_mode = "separate"
+network_mode = "no-network"
+blocking_gate = "all-pass"

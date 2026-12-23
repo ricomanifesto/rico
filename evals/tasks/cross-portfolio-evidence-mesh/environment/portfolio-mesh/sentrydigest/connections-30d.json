@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "contract": "reporting-connections",
+  "contract_version": 1,
+  "issue_date": "2026-12-20",
+  "generated_at": "2026-12-20T15:00:00.000Z",
+  "window_days": 30,
+  "archive_dates_scanned": [
+    "2026-12-15"
+  ],
+  "prior_items_scanned": 1,
+  "epistemic_disclosure": "Connections identify prior coverage within 30 days by shared CVE, direct source citation, or bounded entity correlation.",
+  "connections": [
+    {
+      "source_url": "https://www.huntress.com/blog/cve-2026-52010-edge-vpn-active-exploitation",
+      "source_reporting_fragment": "#reporting-060ecef949d5",
+      "source_issue_date": "2026-12-20",
+      "source_published_at": "2026-12-20T13:15:00.000Z",
+      "source_title": "Huntress Observes Active Exploitation of Edge VPN Appliance Flaw CVE-2026-52010",
+      "target_url": "https://www.cisa.gov/news-events/alerts/2026/12/15/cve-2026-52010-initial-advisory",
+      "target_reporting_fragment": "#reporting-97d630779409",
+      "target_issue_date": "2026-12-15",
+      "target_digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-15/#reporting-97d630779409",
+      "target_published_at": "2026-12-15T09:00:00.000Z",
+      "target_title": "CISA Initial Advisory on Edge VPN Appliance Vulnerability CVE-2026-52010",
+      "target_source_name": "CISA Cybersecurity Advisories",
+      "basis": "same_cve",
+      "epistemic_label": "Shared CVE coverage (30d)",
+      "days_apart": 5,
+      "shared_cves": [
+        "CVE-2026-52010"
+      ]
+    }
+  ]
+}

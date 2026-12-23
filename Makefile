@@ -14,6 +14,7 @@ check-python:
 	uv run --locked mypy --strict evals/task_harness.py evals/test_task_evals.py
 	uv run --locked mypy --strict evals/tasks/portfolio-proof-boundaries/tests/grade.py
 	uv run --locked mypy --strict evals/tasks/editorial-pairwise-rubric-calibration/tests/grade.py
+	uv run --locked mypy --strict evals/tasks/cross-portfolio-evidence-mesh/tests/grade.py
 	uv run --locked vulture evals --min-confidence 90
 	uv run --locked python -B -m unittest discover -s evals -p "test_*.py" -v
 

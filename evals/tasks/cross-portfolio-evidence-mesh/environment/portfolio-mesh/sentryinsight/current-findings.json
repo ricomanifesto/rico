@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "report_date": "2026-12-20",
+  "generated_at": "2026-12-20T15:20:00.000Z",
+  "source_digest_issue_date": "2026-12-20",
+  "findings": [
+    {
+      "finding_id": "SI-2026-12-20-01",
+      "cve_id": "CVE-2026-52010",
+      "exploitation_status": "confirmed_active",
+      "in_the_wild_observed": true,
+      "summary": "Independent Huntress and GreyNoise frontline telemetry corroborate active exploitation of CVE-2026-52010 on exposed edge VPN appliances alongside CISA KEV listing.",
+      "source_reporting_links": [
+        {
+          "reporting_fragment": "#reporting-060ecef949d5",
+          "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-20/#reporting-060ecef949d5",
+          "source_name": "Huntress"
+        },
+        {
+          "reporting_fragment": "#reporting-e72fd6add75c",
+          "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-20/#reporting-e72fd6add75c",
+          "source_name": "GreyNoise"
+        }
+      ]
+    },
+    {
+      "finding_id": "SI-2026-12-20-02",
+      "cve_id": "CVE-2026-52011",
+      "exploitation_status": "unconfirmed",
+      "in_the_wild_observed": false,
+      "epistemic_note": "An unverified outbound PoC URL appears in SentryDigest cve-discovery-leads.json; exploitation remains unconfirmed and not observed in frontline telemetry.",
+      "source_reporting_links": [
+        {
+          "reporting_fragment": "#reporting-eb1307a9769a",
+          "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-20/#reporting-eb1307a9769a",
+          "source_name": "Dark Reading"
+        }
+      ]
+    }
+  ]
+}

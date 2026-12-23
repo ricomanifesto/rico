@@ -1,0 +1,9 @@
+# SentryDigest
+
+> Frozen machine-readable snapshot for cross-portfolio evidence provenance verification.
+
+## Machine Artifacts
+
+- `cve-signals.json`: Version-1 exploitation-velocity signals fusing CISA KEV, ENISA EUVD, and FIRST EPSS with 14-day multi-publisher telemetry and canonical `#reporting-<12-hex>` source fragments.
+- `connections-30d.json`: Strictly backward 30-day thread links connecting current reporting fragments to prior retained issues.
+- `cve-discovery-leads.json`: Quarantined outbound PoC and primary-research references extracted from reporting; untrusted discovery leads are never treated as verified exploitation evidence.

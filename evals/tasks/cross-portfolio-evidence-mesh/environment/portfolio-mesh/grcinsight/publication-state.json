@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "updated_at_utc": "2026-12-20T16:00:00Z",
+  "latest_run": {
+    "run_id": "run-2026-12-20-utc",
+    "outcome": "retained",
+    "last_published_report_preserved": true,
+    "reason": "Upstream regulatory digest remained unchanged; previous validated report retained without model regeneration."
+  },
+  "coverage_gaps": [
+    {
+      "start_utc": "2026-12-16T00:00:00Z",
+      "end_utc": "2026-12-18T00:00:00Z",
+      "status": "unmeasured_interval",
+      "observed_grc_event_count": null,
+      "reason": "scheduled_collector_maintenance_window",
+      "epistemic_note": "Unmeasured UTC intervals represent missing observation coverage and must remain null/unmeasured_interval; never collapse to 0 regulatory or GRC events."
+    }
+  ]
+}

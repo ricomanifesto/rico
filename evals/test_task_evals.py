@@ -35,6 +35,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 TASKS_ROOT = REPO_ROOT / "evals" / "tasks"
 PROOF_TASK = TASKS_ROOT / "portfolio-proof-boundaries"
 EDITORIAL_TASK = TASKS_ROOT / "editorial-pairwise-rubric-calibration"
+EVIDENCE_MESH_TASK = TASKS_ROOT / "cross-portfolio-evidence-mesh"
 
 
 def _load_module(path: Path, name: str) -> ModuleType:
@@ -51,8 +52,8 @@ def _load_module(path: Path, name: str) -> ModuleType:
 
 
 class TaskEvalHarnessTests(unittest.TestCase):
-    def test_both_task_packages_pass_static_lint(self) -> None:
-        for task_dir in (PROOF_TASK, EDITORIAL_TASK):
+    def test_all_task_packages_pass_static_lint(self) -> None:
+        for task_dir in (PROOF_TASK, EDITORIAL_TASK, EVIDENCE_MESH_TASK):
             report = lint_task(task_dir)
             self.assertTrue(report["passed"], report["errors"])
             self.assertEqual(report["errors"], [])
@@ -200,6 +201,34 @@ network_mode = "host"
                 self.assertEqual(regraded["mode"], "regrade")
                 self.assertEqual(regraded["reward"], 1)
 
+    def test_evidence_mesh_oracle_regrade_and_evalignore(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            for variant in ("1", "2"):
+                trial_dir = tmp_path / f"mesh-{variant}"
+                result = run_oracle_trial(EVIDENCE_MESH_TASK, trial_dir, solution_variant=variant)
+                self.assertEqual(result["reward"], 1)
+                self.assertEqual(result["blocking_failures"], 0)
+                self.assertEqual(len(result["verifier_sha256"]), 64)
+                self.assertTrue((trial_dir / "artifacts" / "manifest.json").is_file())
+
+                task_copy = tmp_path / f"mesh-copy-{variant}"
+                shutil.copytree(EVIDENCE_MESH_TASK, task_copy)
+                (task_copy / "solution" / "solve.sh").write_text(
+                    "#!/usr/bin/env bash\nexit 99\n", encoding="utf-8"
+                )
+                (task_copy / "tests" / "selftest_grader.py").write_text(
+                    "# edited\n", encoding="utf-8"
+                )
+                self.assertEqual(compute_verifier_sha256(task_copy), result["verifier_sha256"])
+
+                regraded = regrade_trial(
+                    task_copy, trial_dir, output_dir=tmp_path / f"mesh-regrade-{variant}"
+                )
+                self.assertEqual(regraded["mode"], "regrade")
+                self.assertEqual(regraded["reward"], 1)
+                self.assertEqual(regraded["blocking_failures"], 0)
+
     def test_negative_control_self_tests_fail_closed(self) -> None:
         proof_selftest = _load_module(PROOF_TASK / "tests" / "selftest_grader.py", "proof_selftest")
         proof_controls = proof_selftest.run_negative_controls()
@@ -222,6 +251,22 @@ network_mode = "host"
             editorial_controls["tied_underspecified_rubric"]["alignment"]["unexplained_tie_count"],
             0,
         )
+
+        mesh_selftest = _load_module(
+            EVIDENCE_MESH_TASK / "tests" / "selftest_grader.py", "mesh_selftest"
+        )
+        mesh_controls = mesh_selftest.run_negative_controls()
+        self.assertEqual(mesh_controls["valid_baseline"]["reward"], 1)
+        self.assertEqual(mesh_controls["valid_baseline"]["blocking_failures"], 0)
+        for key in (
+            "corrupted_cross_surface_provenance",
+            "escalated_unverified_poc_lead",
+            "collapsed_unmeasured_gap_to_zero",
+            "omitted_unmeasured_gap_count",
+            "implied_human_analyst_approval",
+        ):
+            self.assertEqual(mesh_controls[key]["reward"], 0)
+            self.assertGreater(mesh_controls[key]["blocking_failures"], 0)
 
     def test_assembly_ablation_pairwise_and_error_summary(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
