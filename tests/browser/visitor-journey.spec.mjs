@@ -320,6 +320,10 @@ test("links homepage project cards to their case-study routes", async ({ page, r
     "href",
     "https://sentrysearch.ricomanifesto.com/sample",
   );
+  await expect(page.getByRole("link", { name: "Try the interactive review sandbox" })).toHaveAttribute(
+    "href",
+    "https://sentrysearch.ricomanifesto.com/sandbox",
+  );
   await page.getByRole("link", { name: "How I evaluate generated threat reports for SentrySearch" }).click();
   await expect(page).toHaveURL(/\/projects\/sentrysearch\/llm-evaluation\/$/);
 });
@@ -387,21 +391,25 @@ test("keeps the nested LLM evaluation inside the shared site shell", async ({ pa
     "href",
     "https://github.com/ricomanifesto/SentrySearch",
   );
+  await expect(page.getByRole("link", { name: "Try the interactive review sandbox" })).toHaveAttribute(
+    "href",
+    "https://sentrysearch.ricomanifesto.com/sandbox",
+  );
   await expect(page.getByRole("link", { name: "SentrySearch case study" })).toHaveAttribute(
     "href",
     "/projects/sentrysearch/",
   );
   await expect(page.getByRole("contentinfo")).toContainText("Rico Manifesto");
 
-  const revision = "c70749ffe7c1b8a38f890680187b8f3d9613f1b6";
+  const revision = "c7631a6df777bc05948ffa2454ea9ab6625e2040";
   const vintage = page.locator(".project-evidence-vintage");
-  await expect(vintage).toHaveText("Evidence pinned at c70749ff");
+  await expect(vintage).toHaveText("Evidence pinned at c7631a6d");
   await expect(vintage.getByRole("link", {
-    name: "View SentrySearch evidence revision c70749ff",
+    name: "View SentrySearch evidence revision c7631a6d",
   })).toHaveAttribute("href", `https://github.com/ricomanifesto/SentrySearch/commit/${revision}`);
 
   const evidenceLinks = page.locator(".project-evidence-list a");
-  await expect(evidenceLinks).toHaveCount(8);
+  await expect(evidenceLinks).toHaveCount(9);
   for (const link of await evidenceLinks.all()) {
     await expect(link).toHaveAttribute(
       "href",
@@ -428,7 +436,7 @@ test("keeps project evidence usable without JavaScript", async ({ browser, baseU
 
   await page.goto("/projects/sentrysearch/llm-evaluation/");
   await expect(page.locator(".project-evidence-vintage")).toHaveText(
-    "Evidence pinned at c70749ff",
+    "Evidence pinned at c7631a6d",
   );
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

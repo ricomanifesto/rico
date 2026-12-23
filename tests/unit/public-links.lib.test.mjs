@@ -119,16 +119,27 @@ test("project exports keep repository evidence without a demo and link both side
   const example = {
     ...search,
     links: { repository: search.links.repository },
-    page: { ...search.page, slug: "example", openingSegments: undefined, sampleReport: undefined, pinnedTest: undefined },
+    page: {
+      ...search.page,
+      slug: "example",
+      openingSegments: undefined,
+      sampleReport: undefined,
+      interactiveSandbox: undefined,
+      pinnedTest: undefined,
+    },
   };
   const markdown = renderProjectMarkdown(example);
   assert.ok(markdown.includes(example.links.repository.href));
   assert.ok(markdown.includes(example.description));
-  assert.doesNotMatch(markdown, /Live demo:|llm-evaluation\.md/);
-  assert.doesNotMatch(renderLlmsTxt([example], []), /Live:|Sample:|Test:/);
-  assert.ok(renderProjectMarkdown(search).includes("/projects/sentrysearch/llm-evaluation.md)"));
+  assert.doesNotMatch(markdown, /Live demo:|llm-evaluation\.md|\/sandbox/);
+  assert.doesNotMatch(renderLlmsTxt([example], []), /Live:|Sample:|Sandbox:|Test:/);
+  const searchMarkdown = renderProjectMarkdown(search);
+  assert.ok(searchMarkdown.includes("/projects/sentrysearch/llm-evaluation.md)"));
+  assert.ok(searchMarkdown.includes("https://sentrysearch.ricomanifesto.com/sandbox)"));
+  assert.ok(renderLlmsTxt([search], []).includes("Sandbox: https://sentrysearch.ricomanifesto.com/sandbox"));
   const evaluationMarkdown = renderSentrySearchEvaluationMarkdown();
   assert.ok(evaluationMarkdown.includes("/projects/sentrysearch.md)"));
+  assert.ok(evaluationMarkdown.includes("- Interactive sandbox: https://sentrysearch.ricomanifesto.com/sandbox"));
   assert.ok(evaluationMarkdown.includes("/images/projects/sentrysearch-blocking-gate.svg)"));
   assert.ok(evaluationMarkdown.includes("/images/projects/sentrysearch-judge-calibration.svg)"));
 });

@@ -500,7 +500,7 @@ test("renders approved homepage hero, Selected work cards, and newsletter story 
   assert.match(projectsMarkup, /A model can do a much better job of explaining why a registry key matters and change the key in the process\./);
   assert.match(
     projectsMarkup,
-    /href="https:\/\/github\.com\/ricomanifesto\/SentrySearch\/blob\/c70749ffe7c1b8a38f890680187b8f3d9613f1b6\/tests\/test_llm_evaluation\.py#L643-L701"/,
+    /href="https:\/\/github\.com\/ricomanifesto\/SentrySearch\/blob\/c7631a6df777bc05948ffa2454ea9ab6625e2040\/tests\/test_llm_evaluation\.py#L775-L804"/,
   );
   assert.match(projectsMarkup, /href="https:\/\/sentrysearch\.ricomanifesto\.com\/sample"/);
   assert.match(projectsMarkup, /href="\/projects\/sentrysearch\/llm-evaluation\/"/);

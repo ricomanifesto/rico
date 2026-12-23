@@ -1735,24 +1735,25 @@ test("serves the SentrySearch LLM evaluation case study as crawlable HTML", asyn
     "href",
     "https://github.com/ricomanifesto/SentrySearch",
   );
-  const evidenceRevision = "c70749ffe7c1b8a38f890680187b8f3d9613f1b6";
+  const evidenceRevision = "c7631a6df777bc05948ffa2454ea9ab6625e2040";
   const evidenceVintage = page.locator(".project-evidence-vintage");
-  await expect(evidenceVintage).toHaveText("Evidence pinned at c70749ff");
+  await expect(evidenceVintage).toHaveText("Evidence pinned at c7631a6d");
   await expect(evidenceVintage.getByRole("link", {
-    name: "View SentrySearch evidence revision c70749ff",
+    name: "View SentrySearch evidence revision c7631a6d",
   })).toHaveAttribute(
     "href",
     `https://github.com/ricomanifesto/SentrySearch/commit/${evidenceRevision}`,
   );
   const evidenceLinks = page.locator(".project-evidence-list a");
-  await expect(evidenceLinks).toHaveCount(8);
+  await expect(evidenceLinks).toHaveCount(9);
   const evidenceHrefs = await evidenceLinks.evaluateAll((links) => (
     links.map((link) => link.getAttribute("href"))
   ));
-  expect(evidenceHrefs.slice(0, 3)).toEqual([
-    `https://github.com/ricomanifesto/SentrySearch/blob/${evidenceRevision}/tests/test_llm_evaluation.py#L643-L701`,
-    `https://github.com/ricomanifesto/SentrySearch/blob/${evidenceRevision}/src/core/validation_criteria.py#L315-L356`,
-    `https://github.com/ricomanifesto/SentrySearch/blob/${evidenceRevision}/src/core/section_validator.py#L101-L119`,
+  expect(evidenceHrefs.slice(0, 4)).toEqual([
+    `https://github.com/ricomanifesto/SentrySearch/blob/${evidenceRevision}/tests/test_llm_evaluation.py#L775-L804`,
+    `https://github.com/ricomanifesto/SentrySearch/blob/${evidenceRevision}/tests/test_llm_evaluation.py#L588-L635`,
+    `https://github.com/ricomanifesto/SentrySearch/blob/${evidenceRevision}/src/core/validation_criteria.py#L321-L362`,
+    `https://github.com/ricomanifesto/SentrySearch/blob/${evidenceRevision}/src/core/validation_criteria.py#L620-L702`,
   ]);
   expect(evidenceHrefs.every((href) => (
     /^https:\/\/github\.com\/ricomanifesto\/SentrySearch\/blob\/[0-9a-f]{40}\/(?:src\/core|tests)\//.test(href)
@@ -1766,7 +1767,7 @@ test("serves the SentrySearch LLM evaluation case study as crawlable HTML", asyn
   expect(articleSchema.headline).toBe("Why I’d Keep the Version That Failed More Checks");
   expect(articleSchema.image).toBe("https://ricomanifesto.com/images/projects/sentrysearch-llm-evaluation-og.png");
   expect(articleSchema.about.version).toBe(evidenceRevision);
-  expect(articleSchema.citation).toHaveLength(8);
+  expect(articleSchema.citation).toHaveLength(9);
   expect(articleSchema.author).toMatchObject({
     "@type": "Person",
     "@id": "https://ricomanifesto.com/#michael-rico",
@@ -1898,6 +1899,38 @@ test("renders the SentrySearch LLM evaluation diagrams, opening hook, mobile evi
       expect(beforeHeadingBox).not.toBeNull();
       expect(afterHeadingBox.y + afterHeadingBox.height).toBeLessThanOrEqual(diagramBox.y + 1);
       expect(diagramBox.y + diagramBox.height).toBeLessThanOrEqual(beforeHeadingBox.y + 1);
+    }
+
+    const activeSvgSelector = viewport.width >= 680 ? ".eval-fig-svg-desktop" : ".eval-fig-svg-mobile";
+    const ruleBarGeometry = await figures.nth(0).locator(`${activeSvgSelector} [data-fig-target="gate-rule-bar"]`).evaluate((group) => {
+      const containerRect = group.querySelector("rect")?.getBoundingClientRect();
+      const texts = Array.from(group.querySelectorAll("text")).map((node) => {
+        const rect = node.getBoundingClientRect();
+        return {
+          text: node.textContent?.trim() ?? "",
+          left: rect.left,
+          right: rect.right,
+          top: rect.top,
+          bottom: rect.bottom,
+        };
+      });
+      return {
+        container: containerRect ? {
+          left: containerRect.left,
+          right: containerRect.right,
+          top: containerRect.top,
+          bottom: containerRect.bottom,
+        } : null,
+        texts,
+      };
+    });
+    expect(ruleBarGeometry.container).not.toBeNull();
+    expect(ruleBarGeometry.texts.length).toBeGreaterThanOrEqual(2);
+    for (const textBox of ruleBarGeometry.texts) {
+      expect(textBox.left).toBeGreaterThanOrEqual(ruleBarGeometry.container.left + 2);
+      expect(textBox.right).toBeLessThanOrEqual(ruleBarGeometry.container.right - 2);
+      expect(textBox.top).toBeGreaterThanOrEqual(ruleBarGeometry.container.top);
+      expect(textBox.bottom).toBeLessThanOrEqual(ruleBarGeometry.container.bottom);
     }
   }
 

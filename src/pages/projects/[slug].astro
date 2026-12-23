@@ -177,6 +177,17 @@ const structuredData = {
               {project.page.sampleReport.label}
             </a>
           )}
+          {project.page.interactiveSandbox && (
+            <a
+              href={project.page.interactiveSandbox.href}
+              target={project.page.interactiveSandbox.external ? "_blank" : undefined}
+              rel={project.page.interactiveSandbox.external ? "noopener noreferrer" : undefined}
+              class="project-detail-action"
+            >
+              <ExternalLink size={19} aria-hidden="true" focusable="false" />
+              {project.page.interactiveSandbox.label}
+            </a>
+          )}
         </div>
 
         <section

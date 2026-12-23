@@ -35,6 +35,7 @@ const EXPECTED_PORTFOLIO_MACHINE_ENDPOINTS = [
   "https://sentrysearch.ricomanifesto.com/llms.txt",
   "https://sentrysearch.ricomanifesto.com/sample.md",
   "https://sentrysearch.ricomanifesto.com/sample",
+  "https://sentrysearch.ricomanifesto.com/sandbox",
   "https://newsletter.ricomanifesto.com/llms.txt",
   "https://ricomanifesto.com/rss.xml",
   "https://ricomanifesto.com/sitemap.xml",
@@ -270,6 +271,7 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(llms.includes("[current-findings.json](https://grcinsight.ricomanifesto.com/current-findings.json)"));
       assert.ok(llms.includes("[control-trends.json](https://grcinsight.ricomanifesto.com/control-trends.json)"));
       assert.ok(llms.includes("[SentrySearch sample.md](https://sentrysearch.ricomanifesto.com/sample.md)"));
+      assert.ok(llms.includes("[SentrySearch sandbox](https://sentrysearch.ricomanifesto.com/sandbox)"));
       assert.ok(
         llms.includes(
           "[Security & GRC Notes LLM Context Index](https://newsletter.ricomanifesto.com/llms.txt): ",
@@ -281,9 +283,10 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(llms.includes("https://ricomanifesto.com/projects/sentrysearch/"));
       assert.ok(llms.includes("https://ricomanifesto.com/projects/sentrysearch.md"));
       assert.ok(llms.includes("Sample: https://sentrysearch.ricomanifesto.com/sample"));
+      assert.ok(llms.includes("Sandbox: https://sentrysearch.ricomanifesto.com/sandbox"));
       assert.ok(
         llms.includes(
-          "Test: https://github.com/ricomanifesto/SentrySearch/blob/c70749ffe7c1b8a38f890680187b8f3d9613f1b6/tests/test_llm_evaluation.py#L643-L701",
+          "Test: https://github.com/ricomanifesto/SentrySearch/blob/c7631a6df777bc05948ffa2454ea9ab6625e2040/tests/test_llm_evaluation.py#L775-L804",
         ),
       );
       assert.ok(llms.includes("https://ricomanifesto.com/projects/sentrysearch/llm-evaluation/"));
@@ -320,7 +323,8 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(!sentrySearchMd.includes("- Sample report:"), "project Markdown must avoid gratuitous third sample link in metadata");
       const sampleMatches = sentrySearchMd.match(/https:\/\/sentrysearch\.ricomanifesto\.com\/sample/g) ?? [];
       assert.equal(sampleMatches.length, 2, "SentrySearch project Markdown should include inline sample and evidence sample without 3x repetition");
-      assert.ok(sentrySearchMd.includes("tests/test_llm_evaluation.py#L643-L701"));
+      assert.ok(sentrySearchMd.includes("https://sentrysearch.ricomanifesto.com/sandbox"));
+      assert.ok(sentrySearchMd.includes("tests/test_llm_evaluation.py#L775-L804"));
       assert.doesNotMatch(sentrySearchMd, /Tech stack:|Programming languages:/i);
       assert.ok(sentrySearchMd.includes("https://ricomanifesto.com/projects/sentrysearch/llm-evaluation/"));
       assert.doesNotMatch(sentrySearchMd, /\u2014|&mdash;|&#8212;|&#x2014;/i);
@@ -335,14 +339,17 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(evaluationMd.startsWith("# Why I’d Keep the Version That Failed More Checks\n"));
       assert.ok(evaluationMd.includes("- Author: [Michael Rico](https://ricomanifesto.com/)"));
       assert.ok(evaluationMd.includes("Canonical URL: https://ricomanifesto.com/projects/sentrysearch/llm-evaluation/"));
-      assert.ok(evaluationMd.includes("c70749ffe7c1b8a38f890680187b8f3d9613f1b6"));
+      assert.ok(evaluationMd.includes("- Interactive sandbox: https://sentrysearch.ricomanifesto.com/sandbox"));
+      assert.ok(evaluationMd.includes("c7631a6df777bc05948ffa2454ea9ab6625e2040"));
       assert.ok(!evaluationMd.includes("Evaluating Threat Research Sections in SentrySearch"));
       assert.ok(!evaluationMd.includes("Five-dimension rubric"));
       assert.ok(!evaluationMd.includes("overall quality score"));
       assert.ok(!evaluationMd.includes("## What this solves in practice"));
       assert.ok(evaluationMd.includes(
-        "Evidence commit: https://github.com/ricomanifesto/SentrySearch/commit/c70749ffe7c1b8a38f890680187b8f3d9613f1b6\n\nThere’s a test in SentrySearch where the section on forensic artifacts passes three out of six checks.\n\nThe rewritten version passes four.",
+        "Evidence commit: https://github.com/ricomanifesto/SentrySearch/commit/c7631a6df777bc05948ffa2454ea9ab6625e2040\n\nThere’s a test in SentrySearch where the section on forensic artifacts passes three out of six checks.\n\nThe rewritten version passes four.",
       ));
+      assert.ok(evaluationMd.includes("without introducing any new blocking failure"));
+      assert.ok(!evaluationMd.includes("without increasing the number of blocking failures"));
       assert.ok(evaluationMd.includes("If I search a thousand endpoints for it and get zero results, what have I actually ruled out?"));
       assert.ok(evaluationMd.includes("## Which checks did it fail?"));
       assert.ok(evaluationMd.includes("## What I’ll let the model decide"));
@@ -370,14 +377,15 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(!evaluationMd.includes("flagged_for_review"));
       assert.ok(evaluationMd.includes("unreviewed"));
       assert.ok(evaluationMd.includes("registry key"));
-      assert.ok(evaluationMd.includes("tests/test_llm_evaluation.py#L643-L701"));
-      assert.ok(evaluationMd.includes("src/core/validation_criteria.py#L315-L356"));
-      assert.ok(evaluationMd.includes("src/core/section_validator.py#L101-L119"));
+      assert.ok(evaluationMd.includes("tests/test_llm_evaluation.py#L775-L804"));
+      assert.ok(evaluationMd.includes("tests/test_llm_evaluation.py#L588-L635"));
+      assert.ok(evaluationMd.includes("src/core/validation_criteria.py#L321-L362"));
+      assert.ok(evaluationMd.includes("src/core/validation_criteria.py#L620-L702"));
       assert.ok(evaluationMd.includes("src/core/validation_criteria.py#L13-L101"));
-      assert.ok(evaluationMd.includes("src/core/section_validator.py#L377-L509"));
-      assert.ok(evaluationMd.includes("src/core/parallel_section_validator.py#L36-L138"));
-      assert.ok(evaluationMd.includes("src/core/eval_calibration.py#L52-L158"));
-      assert.ok(evaluationMd.includes("src/core/markdown_generator.py#L60-L224"));
+      assert.ok(evaluationMd.includes("src/core/section_validator.py#L561-L759"));
+      assert.ok(evaluationMd.includes("src/core/parallel_section_validator.py#L38-L308"));
+      assert.ok(evaluationMd.includes("src/core/eval_calibration.py#L138-L243"));
+      assert.ok(evaluationMd.includes("src/core/markdown_generator.py#L73-L236"));
       const evaluationDiagrams = [
         {
           id: "blocking-gate",
@@ -430,7 +438,7 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       );
       assertAppearsBefore(
         evaluationMd,
-        "tests/test_llm_evaluation.py#L643-L701",
+        "tests/test_llm_evaluation.py#L775-L804",
         "src/core/validation_criteria.py#L13-L101",
         "Example evidence link must appear before existing evidence links in Markdown",
       );
@@ -446,6 +454,7 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
         sentrySearchHtml,
         /I built SentrySearch to help me decide whether I had enough evidence to write a detection\. The <a[^>]*href="https:\/\/sentrysearch\.ricomanifesto\.com\/sample"[^>]*>sample report<\/a> passed all 28 automated checks\. If you asked me whether an analyst had signed off on it, I’d have to tell you there’s no review on record\./,
       );
+      assert.ok(sentrySearchHtml.includes('href="https://sentrysearch.ricomanifesto.com/sandbox"'));
       const evaluationHtml = await readFile(join(output, "projects", "sentrysearch", "llm-evaluation", "index.html"), "utf8");
       assert.ok(evaluationHtml.includes('<link rel="alternate" type="text/markdown" title="Markdown version" href="/projects/sentrysearch/llm-evaluation.md">'));
       assert.ok(evaluationHtml.includes("<title>Why I’d Keep the Version That Failed More Checks | SentrySearch | Michael Rico</title>"));
@@ -518,9 +527,12 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
         "<h2>How this is implemented in SentrySearch</h2>",
         "Technical implementation heading must appear after the narrative",
       );
+      assert.ok(evaluationHtml.includes('href="https://sentrysearch.ricomanifesto.com/sandbox"'));
+      assert.ok(evaluationHtml.includes("without introducing any new blocking failure"));
+      assert.ok(!evaluationHtml.includes("without increasing the number of blocking failures"));
       assertAppearsBefore(
         evaluationHtml,
-        "tests/test_llm_evaluation.py#L643-L701",
+        "tests/test_llm_evaluation.py#L775-L804",
         "src/core/validation_criteria.py#L13-L101",
         "Example evidence link must appear before existing evidence links in HTML",
       );

@@ -176,5 +176,5 @@
   <rect x="24" y="468" width="872" height="48" rx="8" fill="#f3efe5" stroke="#d1c9bc" stroke-width="1.2" />
   <rect x="38" y="480" width="96" height="24" rx="5" fill="#e8eff7" stroke="#075caa" stroke-width="1.1" />
   <text x="86" y="496" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#075caa">GATE RULE</text>
-  <text x="148" y="496" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1a2637">Rewrite replaces original only when <tspan font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#075caa">checks_passed</tspan> increases AND <tspan font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#8f3923">blocking_failures</tspan> does not increase.</text>
+  <text x="148" y="496" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1a2637">Rewrite replaces original only when <tspan font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#075caa">checks_passed</tspan> increases without any new <tspan font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#8f3923">blocking</tspan> failure.</text>
 </svg>

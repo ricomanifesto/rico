@@ -168,5 +168,5 @@
   <!-- Bottom acceptance invariant bar -->
   <rect x="12" y="698" width="356" height="54" rx="8" fill="#141921" stroke="#303741" stroke-width="1.2" />
   <text x="190" y="719" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#f1eee7">Accept rewrite only if more checks pass</text>
-  <text x="190" y="738" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#8db7df">and blocking failures do not increase.</text>
+  <text x="190" y="738" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#8db7df">without any new blocking failure.</text>
 </svg>

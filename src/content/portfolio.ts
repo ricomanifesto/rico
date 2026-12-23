@@ -57,6 +57,7 @@ interface ProjectPageDetails {
   readonly openingSegments?: readonly InlineCopySegment[];
   readonly caseStudy: ProjectCaseStudy;
   readonly sampleReport?: ProjectPageLink;
+  readonly interactiveSandbox?: ProjectPageLink;
   readonly evidence: ProjectPageLink;
   readonly pinnedTest?: ProjectPageLink;
 }
@@ -91,13 +92,18 @@ const sentrySearchSample: ProjectPageLink = {
   label: "Read the SentrySearch sample threat report",
   external: true,
 };
+const sentrySearchSandbox: ProjectPageLink = {
+  href: "https://sentrysearch.ricomanifesto.com/sandbox",
+  label: "Try the interactive review sandbox",
+  external: true,
+};
 const sentrySearchEvidence: ProjectPageLink = {
   href: "/projects/sentrysearch/llm-evaluation/",
   label: "How I evaluate generated threat reports",
   external: false,
 };
 const sentrySearchPinnedTest: ProjectPageLink = {
-  href: "https://github.com/ricomanifesto/SentrySearch/blob/c70749ffe7c1b8a38f890680187b8f3d9613f1b6/tests/test_llm_evaluation.py#L643-L701",
+  href: "https://github.com/ricomanifesto/SentrySearch/blob/c7631a6df777bc05948ffa2454ea9ab6625e2040/tests/test_llm_evaluation.py#L775-L804",
   label: "Inspect the test that rejects a rewrite introducing a blocking failure",
   external: true,
 };
@@ -240,6 +246,7 @@ export const projects: readonly PortfolioProject[] = [
           "Each report keeps its source links attached, shows which automated checks passed or failed, and leaves human review status explicit rather than implying analyst sign-off.",
       },
       sampleReport: sentrySearchSample,
+      interactiveSandbox: sentrySearchSandbox,
       evidence: sentrySearchEvidence,
       pinnedTest: sentrySearchPinnedTest,
     },

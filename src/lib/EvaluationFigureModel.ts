@@ -183,8 +183,8 @@ export const BLOCKING_GATE_FIGURE_SPEC: EvaluationRuleFigureSpec = {
   overviewCodeToken: "forensicArtifacts · 2 blocking + 4 advisory checks",
   ruleLabel: "GATE RULE",
   desktopRuleHtml:
-    "Rewrite replaces original only when <code>checks_passed</code> increases AND <code>blocking_failures</code> does not increase.",
-  mobileRuleLines: ["Accept rewrite only if more checks pass", "and blocking failures do not increase."],
+    "Rewrite replaces original only when <code>checks_passed</code> increases without any new <code>blocking</code> failure.",
+  mobileRuleLines: ["Accept rewrite only if more checks pass", "without any new blocking failure."],
   steps: [
     {
       number: 1,

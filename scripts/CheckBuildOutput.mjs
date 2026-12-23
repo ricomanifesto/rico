@@ -105,7 +105,8 @@ const projectPages = [
     repository: "https://github.com/ricomanifesto/SentrySearch",
     evidence: "/projects/sentrysearch/llm-evaluation/",
     sampleReport: "https://sentrysearch.ricomanifesto.com/sample",
-    pinnedTest: "https://github.com/ricomanifesto/SentrySearch/blob/c70749ffe7c1b8a38f890680187b8f3d9613f1b6/tests/test_llm_evaluation.py#L643-L701",
+    interactiveSandbox: "https://sentrysearch.ricomanifesto.com/sandbox",
+    pinnedTest: "https://github.com/ricomanifesto/SentrySearch/blob/c7631a6df777bc05948ffa2454ea9ab6625e2040/tests/test_llm_evaluation.py#L775-L804",
   },
   {
     slug: "sentrydigest",
@@ -144,7 +145,7 @@ const projectPages = [
     evidence: "https://grcinsight.ricomanifesto.com/publication-history/",
   },
 ];
-const sentrySearchEvidenceRevision = "c70749ffe7c1b8a38f890680187b8f3d9613f1b6";
+const sentrySearchEvidenceRevision = "c7631a6df777bc05948ffa2454ea9ab6625e2040";
 const sentrySearchEvidenceShortRevision = sentrySearchEvidenceRevision.slice(0, 8);
 const retiredProjectMarkers = [
   "Pinecone",
@@ -163,14 +164,15 @@ const sentrySearchCaseStudy = {
   title: "Why I’d Keep the Version That Failed More Checks",
   description: "Why SentrySearch rejects a threat report rewrite that passes more checks when it introduces a blocking failure, and how its binary evaluation checks work.",
   evidenceUrls: [
-    `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/tests/test_llm_evaluation.py#L643-L701`,
-    `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/src/core/validation_criteria.py#L315-L356`,
-    `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/src/core/section_validator.py#L101-L119`,
+    `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/tests/test_llm_evaluation.py#L775-L804`,
+    `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/tests/test_llm_evaluation.py#L588-L635`,
+    `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/src/core/validation_criteria.py#L321-L362`,
+    `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/src/core/validation_criteria.py#L620-L702`,
     `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/src/core/validation_criteria.py#L13-L101`,
-    `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/src/core/section_validator.py#L377-L509`,
-    `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/src/core/parallel_section_validator.py#L36-L138`,
-    `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/src/core/eval_calibration.py#L52-L158`,
-    `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/src/core/markdown_generator.py#L60-L224`,
+    `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/src/core/section_validator.py#L561-L759`,
+    `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/src/core/parallel_section_validator.py#L38-L308`,
+    `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/src/core/eval_calibration.py#L138-L243`,
+    `https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/src/core/markdown_generator.py#L73-L236`,
   ],
 };
 
@@ -902,9 +904,10 @@ if (existsSync(llmsPath)) {
     ["SentrySearch evaluation page", sentrySearchCaseStudy.url],
     ["SentrySearch evaluation Markdown twin", `${siteUrl}/projects/sentrysearch/llm-evaluation.md`],
     ["SentrySearch sample link in project entry", "Sample: https://sentrysearch.ricomanifesto.com/sample"],
+    ["SentrySearch sandbox link in project entry", "Sandbox: https://sentrysearch.ricomanifesto.com/sandbox"],
     [
       "SentrySearch pinned test link in project entry",
-      `Test: https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/tests/test_llm_evaluation.py#L643-L701`,
+      `Test: https://github.com/ricomanifesto/SentrySearch/blob/${sentrySearchEvidenceRevision}/tests/test_llm_evaluation.py#L775-L804`,
     ],
     ["SentryDigest LLM context index", "https://sentrydigest.ricomanifesto.com/llms.txt"],
     ["SentryDigest latest issue Markdown twin", "https://sentrydigest.ricomanifesto.com/index.md"],
@@ -931,6 +934,8 @@ if (existsSync(llmsPath)) {
     ["SentrySearch LLM context index", "https://sentrysearch.ricomanifesto.com/llms.txt"],
     ["SentrySearch public sample Markdown twin", "https://sentrysearch.ricomanifesto.com/sample.md"],
     ["SentrySearch public sample", "https://sentrysearch.ricomanifesto.com/sample"],
+    ["SentrySearch interactive sandbox", "https://sentrysearch.ricomanifesto.com/sandbox"],
+    ["SentrySearch triage orientation sandbox link", "[SentrySearch sandbox](https://sentrysearch.ricomanifesto.com/sandbox)"],
     ["Security & GRC Notes LLM context index", "https://newsletter.ricomanifesto.com/llms.txt"],
     ["Security & GRC Notes triage orientation link", "[Security & GRC Notes llms.txt](https://newsletter.ricomanifesto.com/llms.txt)"],
     ["Rico Manifesto Writing RSS", `${siteUrl}/rss.xml`],
@@ -1106,6 +1111,8 @@ if (existsSync(caseStudyPath)) {
     ["Open Graph image height", '<meta property="og:image:height" content="630">'],
     ["Twitter case study OG card", `<meta name="twitter:image" content="${siteUrl}/images/projects/sentrysearch-llm-evaluation-og.png">`],
     ["accessible repository link", "View SentrySearch repository"],
+    ["interactive sandbox action link", 'href="https://sentrysearch.ricomanifesto.com/sandbox"'],
+    ["blocker-set preservation wording", "without introducing any new blocking failure"],
   ];
 
   if (caseStudy.includes("<astro-island")) {
@@ -1172,6 +1179,8 @@ if (existsSync(caseStudyMarkdownPath)) {
     ["calibration subheading", "### Calibration and regression checks"],
     ["inspectable output subheading", "### Inspectable output"],
     ["claim boundary", "What this proves and what it does not"],
+    ["interactive sandbox metadata", "- Interactive sandbox: https://sentrysearch.ricomanifesto.com/sandbox"],
+    ["blocker-set preservation wording", "without introducing any new blocking failure"],
     ["evidence revision", sentrySearchEvidenceRevision],
     ["short evidence revision", sentrySearchEvidenceShortRevision],
     ...sentrySearchCaseStudy.evidenceUrls.map((evidenceUrl) => [
@@ -1196,7 +1205,7 @@ if (existsSync(caseStudyMarkdownPath)) {
   }
 }
 
-for (const { slug, name, title, pageTitle, claim, htmlOpening, markdownOpening, trust, repository, evidence, sampleReport, pinnedTest } of projectPages) {
+for (const { slug, name, title, pageTitle, claim, htmlOpening, markdownOpening, trust, repository, evidence, sampleReport, interactiveSandbox, pinnedTest } of projectPages) {
   const projectPath = join(dist, "projects", slug, "index.html");
 
   if (!existsSync(projectPath)) {
@@ -1233,6 +1242,7 @@ for (const { slug, name, title, pageTitle, claim, htmlOpening, markdownOpening, 
     ["repository link", `href="${repository}"`],
     ["evidence link", `href="${evidence}"`],
     ...(sampleReport ? [["sample report link", `href="${sampleReport}"`]] : []),
+    ...(interactiveSandbox ? [["interactive sandbox link", `href="${interactiveSandbox}"`]] : []),
     ...(pinnedTest ? [["pinned test link", `href="${pinnedTest}"`]] : []),
     ["structured data", 'type="application/ld+json"'],
     ["case study story surface contract", 'data-contract="Portfolio.CaseStudyStory.v1"'],
@@ -1288,6 +1298,7 @@ for (const { slug, name, title, pageTitle, claim, htmlOpening, markdownOpening, 
       ...(trust ? [["current trust contract", `- Why it can be trusted: ${trust}`]] : []),
       ["evidence link", expectedEvidenceUrl],
       ...(sampleReport ? [["sample report link", sampleReport]] : []),
+      ...(interactiveSandbox ? [["interactive sandbox link", interactiveSandbox]] : []),
       ...(pinnedTest ? [["pinned test link", pinnedTest]] : []),
     ]) {
       if (!projectMarkdown.includes(expected)) {

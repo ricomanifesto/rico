@@ -32,7 +32,7 @@ export const SENTRYSEARCH_EVALUATION_DIAGRAM_ALT =
 const SENTRYSEARCH_EVALUATION_CALIBRATION_DIAGRAM_SRC = "/images/projects/sentrysearch-judge-calibration.svg";
 export const SENTRYSEARCH_EVALUATION_CALIBRATION_DIAGRAM_ALT =
   "Evaluator and analyst calibration comparison: separate automated gate and analyst review streams exclude unreviewed reports and isolate false-pass reports cleared by the gate and flagged by an analyst";
-export const SENTRYSEARCH_EVIDENCE_REVISION = "c70749ffe7c1b8a38f890680187b8f3d9613f1b6";
+export const SENTRYSEARCH_EVIDENCE_REVISION = "c7631a6df777bc05948ffa2454ea9ab6625e2040";
 export const SENTRYSEARCH_EVIDENCE_SHORT_REVISION = SENTRYSEARCH_EVIDENCE_REVISION.slice(0, 8);
 export const SENTRYSEARCH_EVIDENCE_COMMIT_URL = `https://github.com/ricomanifesto/SentrySearch/commit/${SENTRYSEARCH_EVIDENCE_REVISION}`;
 
@@ -82,7 +82,7 @@ export const SENTRYSEARCH_EVALUATION_NARRATIVE_SECTIONS: readonly SentrySearchNa
       "Other questions require considerably more context.",
       "Does the technical description agree with the research? Is the attribution supported by the available evidence? Is the detection guidance specific enough to be useful?",
       "I have the model evaluate those questions individually. Each one either passes or fails, and the application determines what happens next.",
-      "For sections eligible for a rewrite, the revised version has to pass more checks without increasing the number of blocking failures.",
+      "For sections eligible for a rewrite, the revised version has to pass more checks without introducing any new blocking failure.",
     ],
   },
   {
@@ -135,7 +135,7 @@ export const SENTRYSEARCH_EVALUATION_TECHNICAL_SECTIONS: readonly SentrySearchTe
     segments: [
       "By default, ",
       { code: "ParallelSectionValidator" },
-      " can evaluate up to three sections at a time and work on up to two rewrites at a time. It skips rewrites for sections protected by claim attribution. To replace the original, a rewrite must pass more checks without increasing the number of blocking failures.",
+      " can evaluate up to three sections at a time and work on up to two rewrites at a time. It skips rewrites for sections protected by claim attribution. To replace the original, a rewrite must pass more checks without introducing any new blocking failure.",
     ],
   },
   {
@@ -172,15 +172,19 @@ export const SENTRYSEARCH_EVALUATION_LIMITATIONS =
 
 export const SENTRYSEARCH_EVALUATION_EVIDENCE = [
   {
-    href: `https://github.com/ricomanifesto/SentrySearch/blob/${SENTRYSEARCH_EVIDENCE_REVISION}/tests/test_llm_evaluation.py#L643-L701`,
+    href: `https://github.com/ricomanifesto/SentrySearch/blob/${SENTRYSEARCH_EVIDENCE_REVISION}/tests/test_llm_evaluation.py#L775-L804`,
     label: "The test that rejects the rewrite",
   },
   {
-    href: `https://github.com/ricomanifesto/SentrySearch/blob/${SENTRYSEARCH_EVIDENCE_REVISION}/src/core/validation_criteria.py#L315-L356`,
+    href: `https://github.com/ricomanifesto/SentrySearch/blob/${SENTRYSEARCH_EVIDENCE_REVISION}/tests/test_llm_evaluation.py#L588-L635`,
+    label: "Test rejecting a rewrite that swaps one failed blocking criterion for another",
+  },
+  {
+    href: `https://github.com/ricomanifesto/SentrySearch/blob/${SENTRYSEARCH_EVIDENCE_REVISION}/src/core/validation_criteria.py#L321-L362`,
     label: "Blocking and advisory checks for forensic artifacts",
   },
   {
-    href: `https://github.com/ricomanifesto/SentrySearch/blob/${SENTRYSEARCH_EVIDENCE_REVISION}/src/core/section_validator.py#L101-L119`,
+    href: `https://github.com/ricomanifesto/SentrySearch/blob/${SENTRYSEARCH_EVIDENCE_REVISION}/src/core/validation_criteria.py#L620-L702`,
     label: "How SentrySearch compares the two versions",
   },
   {
@@ -188,19 +192,19 @@ export const SENTRYSEARCH_EVALUATION_EVIDENCE = [
     label: "Binary criterion schema and severity contract",
   },
   {
-    href: `https://github.com/ricomanifesto/SentrySearch/blob/${SENTRYSEARCH_EVIDENCE_REVISION}/src/core/section_validator.py#L377-L509`,
+    href: `https://github.com/ricomanifesto/SentrySearch/blob/${SENTRYSEARCH_EVIDENCE_REVISION}/src/core/section_validator.py#L561-L759`,
     label: "Deterministic step checks and binary section evaluation",
   },
   {
-    href: `https://github.com/ricomanifesto/SentrySearch/blob/${SENTRYSEARCH_EVIDENCE_REVISION}/src/core/parallel_section_validator.py#L36-L138`,
+    href: `https://github.com/ricomanifesto/SentrySearch/blob/${SENTRYSEARCH_EVIDENCE_REVISION}/src/core/parallel_section_validator.py#L38-L308`,
     label: "Bounded parallel validation and monotonic enhancement",
   },
   {
-    href: `https://github.com/ricomanifesto/SentrySearch/blob/${SENTRYSEARCH_EVIDENCE_REVISION}/src/core/eval_calibration.py#L52-L158`,
+    href: `https://github.com/ricomanifesto/SentrySearch/blob/${SENTRYSEARCH_EVIDENCE_REVISION}/src/core/eval_calibration.py#L138-L243`,
     label: "Analyst calibration matrix and golden-trace regression models",
   },
   {
-    href: `https://github.com/ricomanifesto/SentrySearch/blob/${SENTRYSEARCH_EVIDENCE_REVISION}/src/core/markdown_generator.py#L60-L224`,
+    href: `https://github.com/ricomanifesto/SentrySearch/blob/${SENTRYSEARCH_EVIDENCE_REVISION}/src/core/markdown_generator.py#L73-L236`,
     label: "Rendered binary gate verdict and criterion findings",
   },
 ] as const;
@@ -351,6 +355,12 @@ export const MACHINE_READABLE_ENDPOINTS: readonly MachineEndpointLink[] = [
       "Public sample threat research profile demonstrating linked sources, detection ideas, and binary section checks.",
   },
   {
+    label: "SentrySearch Interactive Review Sandbox",
+    url: "https://sentrysearch.ricomanifesto.com/sandbox",
+    summary:
+      "Zero-account interactive review sandbox for inspecting SentrySearch binary section checks, blocking gates, and review state.",
+  },
+  {
     label: "Security & GRC Notes LLM Context Index",
     url: "https://newsletter.ricomanifesto.com/llms.txt",
     summary:
@@ -379,6 +389,7 @@ const TRIAGE_ORIENTATION_LINES: readonly string[] = [
   "- [current-findings.json](https://grcinsight.ricomanifesto.com/current-findings.json): Structured regulatory and control findings across ISO/IEC 27001:2022 and NIST CSF 2.0.",
   "- [control-trends.json](https://grcinsight.ricomanifesto.com/control-trends.json): 30-day control-area source velocity, prior-window comparisons, and UTC coverage gaps across comparable GRCInsight reports.",
   "- Full evidence-linked Markdown twins: [SentryDigest index.md](https://sentrydigest.ricomanifesto.com/index.md), [SentryInsight index.md](https://sentryinsight.ricomanifesto.com/index.md), [GRCInsight index.md](https://grcinsight.ricomanifesto.com/index.md), and [SentrySearch sample.md](https://sentrysearch.ricomanifesto.com/sample.md).",
+  "- Interactive review sandbox: [SentrySearch sandbox](https://sentrysearch.ricomanifesto.com/sandbox) for inspecting binary section checks and blocking gates without an account.",
   "- Newsletter context index: [Security & GRC Notes llms.txt](https://newsletter.ricomanifesto.com/llms.txt) for public subscription pages, privacy posture, and upstream portfolio surfaces.",
 ];
 
@@ -437,6 +448,9 @@ export function renderLlmsTxt(
       ...(project.links.demo ? [`Live: ${project.links.demo.href}`] : []),
       `Repository: ${project.links.repository.href}`,
       ...(project.page.sampleReport ? [`Sample: ${toAbsoluteSiteUrl(project.page.sampleReport.href)}`] : []),
+      ...(project.page.interactiveSandbox
+        ? [`Sandbox: ${toAbsoluteSiteUrl(project.page.interactiveSandbox.href)}`]
+        : []),
       ...(project.page.pinnedTest ? [`Test: ${toAbsoluteSiteUrl(project.page.pinnedTest.href)}`] : []),
       `Evidence: ${toAbsoluteSiteUrl(project.page.evidence.href)}`,
     ].join(" | ");
@@ -524,6 +538,11 @@ export function renderProjectMarkdown(project: PortfolioProject): string {
           `- [${project.page.sampleReport.label}](${formatMarkdownUrl(toAbsoluteSiteUrl(project.page.sampleReport.href))})`,
         ]
       : []),
+    ...(project.page.interactiveSandbox
+      ? [
+          `- [${project.page.interactiveSandbox.label}](${formatMarkdownUrl(toAbsoluteSiteUrl(project.page.interactiveSandbox.href))})`,
+        ]
+      : []),
     `- [${project.page.evidence.label}](${formatMarkdownUrl(evidenceUrl)})`,
     ...(project.page.slug === "sentrysearch"
       ? [
@@ -606,6 +625,7 @@ export function renderSentrySearchEvaluationMarkdown(): string {
     `- Project: [SentrySearch](${formatMarkdownUrl(projectCanonicalUrl)}) ([Markdown](${formatMarkdownUrl(projectMarkdownUrl)}))`,
     "- Repository: https://github.com/ricomanifesto/SentrySearch",
     "- Sample report: https://sentrysearch.ricomanifesto.com/sample",
+    "- Interactive sandbox: https://sentrysearch.ricomanifesto.com/sandbox",
     `- Evidence revision: ${SENTRYSEARCH_EVIDENCE_REVISION} (${SENTRYSEARCH_EVIDENCE_SHORT_REVISION})`,
     `- Evidence commit: ${SENTRYSEARCH_EVIDENCE_COMMIT_URL}`,
     "",

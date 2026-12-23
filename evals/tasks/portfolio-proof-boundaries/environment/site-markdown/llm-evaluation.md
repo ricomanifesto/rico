@@ -1,7 +1,7 @@
 # Why I'd Keep the Version That Failed More Checks
 
 - Canonical URL: https://ricomanifesto.com/projects/sentrysearch/llm-evaluation/
-- Evidence revision: c70749ffe7c1b8a38f890680187b8f3d9613f1b6 (c70749ff)
+- Evidence revision: c7631a6df777bc05948ffa2454ea9ab6625e2040 (c7631a6d)
 
 There's a test in SentrySearch where the section on forensic artifacts passes three out of six checks.
 The rewritten version passes four.
@@ -16,7 +16,7 @@ That's why SentrySearch keeps the original.
 ## Monotonic binary gate
 
 Each criterion is evaluated individually as PASS or FAIL with severity `blocking` or `advisory`.
-To replace the original, a rewrite must pass strictly more checks without increasing the number of blocking failures.
+To replace the original, a rewrite must pass strictly more checks without introducing any new blocking failure.
 
 ## What this proves and what it does not
 
