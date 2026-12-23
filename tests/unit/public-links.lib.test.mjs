@@ -79,6 +79,16 @@ test("exposes canonical public profile constants and includes X in the llms.txt 
       "Author: Michael Rico (https://ricomanifesto.com/) | GitHub: https://github.com/ricomanifesto | LinkedIn: https://www.linkedin.com/in/ricomanifesto | X: https://x.com/ricomanifesto",
     ),
   );
+  assert.ok(
+    index.includes(
+      "[SentryInsight 30-Day Exploitation Trends (JSON)](https://sentryinsight.ricomanifesto.com/reports/trends.json): ",
+    ),
+  );
+  assert.ok(index.includes("### Just-in-Time Triage and Trend Endpoints"));
+  assert.ok(index.includes("[reports/trends.json](https://sentryinsight.ricomanifesto.com/reports/trends.json)"));
+  assert.ok(!index.includes("https://grcinsight.ricomanifesto.com/control-trends.json"));
+  assert.ok(!index.includes("https://newsletter.ricomanifesto.com/llms.txt"));
+  assert.doesNotMatch(index, /`https:\/\//);
 });
 
 test("writing exports strip initial metadata while retaining thematic breaks and optional fields", () => {

@@ -25,6 +25,7 @@ const EXPECTED_PORTFOLIO_MACHINE_ENDPOINTS = [
   "https://sentryinsight.ricomanifesto.com/index.md",
   "https://sentryinsight.ricomanifesto.com/current-findings.json",
   "https://sentryinsight.ricomanifesto.com/reports/index.json",
+  "https://sentryinsight.ricomanifesto.com/reports/trends.json",
   "https://grcinsight.ricomanifesto.com/llms.txt",
   "https://grcinsight.ricomanifesto.com/index.md",
   "https://grcinsight.ricomanifesto.com/current-findings.json",
@@ -94,6 +95,16 @@ test("exposes complete cross-portfolio machine-context endpoints in MACHINE_READ
     url: "https://sentrydigest.ricomanifesto.com/contracts/exploitation-signals-v1.json",
     summary:
       "Versioned JSON contract defining active exploitation signal tiers, public telemetry provenance, and non-fabricated orientation boundaries across portfolio apps.",
+  });
+
+  const sentryInsightTrendsEndpoint = MACHINE_READABLE_ENDPOINTS.find(
+    (endpoint) => endpoint.url === "https://sentryinsight.ricomanifesto.com/reports/trends.json",
+  );
+  assert.deepEqual(sentryInsightTrendsEndpoint, {
+    label: "SentryInsight 30-Day Exploitation Trends (JSON)",
+    url: "https://sentryinsight.ricomanifesto.com/reports/trends.json",
+    summary:
+      "Structured 30-day CVE recurrence, newly observed CVEs, and prior-window comparison across retained dated SentryInsight reports.",
   });
 });
 
@@ -222,6 +233,16 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(llms.includes("## Machine-Readable Feeds and Endpoints"));
       assert.ok(llms.includes("https://sentrydigest.ricomanifesto.com/cve-signals.json"));
       assert.ok(llms.includes("https://sentrydigest.ricomanifesto.com/contracts/exploitation-signals-v1.json"));
+      assert.ok(llms.includes("https://sentryinsight.ricomanifesto.com/reports/trends.json"));
+      assert.ok(llms.includes("### Just-in-Time Triage and Trend Endpoints"));
+      assert.ok(llms.includes("[cve-signals.json](https://sentrydigest.ricomanifesto.com/cve-signals.json)"));
+      assert.ok(llms.includes("[connections-30d.json](https://sentrydigest.ricomanifesto.com/connections-30d.json)"));
+      assert.ok(llms.includes("[reports/trends.json](https://sentryinsight.ricomanifesto.com/reports/trends.json)"));
+      assert.ok(llms.includes("[current-findings.json](https://grcinsight.ricomanifesto.com/current-findings.json)"));
+      assert.ok(llms.includes("[SentrySearch sample.md](https://sentrysearch.ricomanifesto.com/sample.md)"));
+      assert.ok(!llms.includes("https://grcinsight.ricomanifesto.com/control-trends.json"));
+      assert.ok(!llms.includes("https://newsletter.ricomanifesto.com/llms.txt"));
+      assert.doesNotMatch(llms, /`https:\/\//);
       assert.ok(llms.includes("## Writing"));
       assert.ok(llms.includes("https://ricomanifesto.com/projects/sentrysearch/"));
       assert.ok(llms.includes("https://ricomanifesto.com/projects/sentrysearch.md"));

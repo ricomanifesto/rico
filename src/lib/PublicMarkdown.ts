@@ -277,7 +277,7 @@ export const MACHINE_READABLE_ENDPOINTS: readonly MachineEndpointLink[] = [
     label: "SentryInsight LLM Context Index",
     url: "https://sentryinsight.ricomanifesto.com/llms.txt",
     summary:
-      "LLM context index listing SentryInsight Markdown reports, active CVE findings, and report archive endpoints.",
+      "LLM context index listing SentryInsight Markdown reports, active CVE findings, 30-day exploitation trends, and report archive endpoints.",
   },
   {
     label: "SentryInsight Latest Report (Markdown)",
@@ -293,6 +293,12 @@ export const MACHINE_READABLE_ENDPOINTS: readonly MachineEndpointLink[] = [
     label: "SentryInsight Report Archive Index (JSON)",
     url: "https://sentryinsight.ricomanifesto.com/reports/index.json",
     summary: "Machine-readable JSON index of published historical SentryInsight active exploitation reports.",
+  },
+  {
+    label: "SentryInsight 30-Day Exploitation Trends (JSON)",
+    url: "https://sentryinsight.ricomanifesto.com/reports/trends.json",
+    summary:
+      "Structured 30-day CVE recurrence, newly observed CVEs, and prior-window comparison across retained dated SentryInsight reports.",
   },
   {
     label: "GRCInsight LLM Context Index",
@@ -349,6 +355,18 @@ export const MACHINE_READABLE_ENDPOINTS: readonly MachineEndpointLink[] = [
     summary: "Canonical XML sitemap for ricomanifesto.com.",
   },
 ] as const;
+
+const TRIAGE_ORIENTATION_LINES: readonly string[] = [
+  "### Just-in-Time Triage and Trend Endpoints",
+  "",
+  "For just-in-time orientation across the public security feeds, start with structured JSON triage and trend endpoints before fetching full Markdown twins:",
+  "",
+  "- [cve-signals.json](https://sentrydigest.ricomanifesto.com/cve-signals.json): Active multi-publisher exploitation tiers combining frontline MDR velocity, CISA KEV, ENISA EUVD, and FIRST EPSS.",
+  "- [connections-30d.json](https://sentrydigest.ricomanifesto.com/connections-30d.json): Bounded 30-day prior coverage threads linking current items to earlier SentryDigest issues.",
+  "- [reports/trends.json](https://sentryinsight.ricomanifesto.com/reports/trends.json): 30-day CVE recurrence, newly observed CVEs, and prior-window comparisons across retained dated SentryInsight reports.",
+  "- [current-findings.json](https://grcinsight.ricomanifesto.com/current-findings.json): Structured regulatory and control findings across ISO/IEC 27001:2022 and NIST CSF 2.0.",
+  "- Full evidence-linked Markdown twins: [SentryDigest index.md](https://sentrydigest.ricomanifesto.com/index.md), [SentryInsight index.md](https://sentryinsight.ricomanifesto.com/index.md), [GRCInsight index.md](https://grcinsight.ricomanifesto.com/index.md), and [SentrySearch sample.md](https://sentrysearch.ricomanifesto.com/sample.md).",
+];
 
 export interface WritingMarkdownInput {
   readonly id: string;
@@ -452,6 +470,8 @@ export function renderLlmsTxt(
     "## Machine-Readable Feeds and Endpoints",
     "",
     ...endpointLines,
+    "",
+    ...TRIAGE_ORIENTATION_LINES,
     "",
     "## Writing",
     "",
