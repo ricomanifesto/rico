@@ -304,7 +304,7 @@ export const MACHINE_READABLE_ENDPOINTS: readonly MachineEndpointLink[] = [
     label: "GRCInsight LLM Context Index",
     url: "https://grcinsight.ricomanifesto.com/llms.txt",
     summary:
-      "LLM context index listing GRCInsight Markdown reports, current findings, evidence manifests, and publication logs.",
+      "LLM context index listing GRCInsight Markdown reports, current findings, 30-day control-area trends, evidence manifests, and publication logs.",
   },
   {
     label: "GRCInsight Latest Report (Markdown)",
@@ -315,6 +315,12 @@ export const MACHINE_READABLE_ENDPOINTS: readonly MachineEndpointLink[] = [
     label: "GRCInsight Current Findings (JSON)",
     url: "https://grcinsight.ricomanifesto.com/current-findings.json",
     summary: "Structured JSON payload of current regulatory and control findings from GRCInsight.",
+  },
+  {
+    label: "GRCInsight Control-Area Trends (JSON)",
+    url: "https://grcinsight.ricomanifesto.com/control-trends.json",
+    summary:
+      "Structured 30-day control-area source velocity, prior-window comparison, and UTC coverage gaps across comparable GRCInsight reports.",
   },
   {
     label: "GRCInsight Evidence Manifest (JSON)",
@@ -365,6 +371,7 @@ const TRIAGE_ORIENTATION_LINES: readonly string[] = [
   "- [connections-30d.json](https://sentrydigest.ricomanifesto.com/connections-30d.json): Bounded 30-day prior coverage threads linking current items to earlier SentryDigest issues.",
   "- [reports/trends.json](https://sentryinsight.ricomanifesto.com/reports/trends.json): 30-day CVE recurrence, newly observed CVEs, and prior-window comparisons across retained dated SentryInsight reports.",
   "- [current-findings.json](https://grcinsight.ricomanifesto.com/current-findings.json): Structured regulatory and control findings across ISO/IEC 27001:2022 and NIST CSF 2.0.",
+  "- [control-trends.json](https://grcinsight.ricomanifesto.com/control-trends.json): 30-day control-area source velocity, prior-window comparisons, and UTC coverage gaps across comparable GRCInsight reports.",
   "- Full evidence-linked Markdown twins: [SentryDigest index.md](https://sentrydigest.ricomanifesto.com/index.md), [SentryInsight index.md](https://sentryinsight.ricomanifesto.com/index.md), [GRCInsight index.md](https://grcinsight.ricomanifesto.com/index.md), and [SentrySearch sample.md](https://sentrysearch.ricomanifesto.com/sample.md).",
 ];
 

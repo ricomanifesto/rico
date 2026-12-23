@@ -84,9 +84,14 @@ test("exposes canonical public profile constants and includes X in the llms.txt 
       "[SentryInsight 30-Day Exploitation Trends (JSON)](https://sentryinsight.ricomanifesto.com/reports/trends.json): ",
     ),
   );
+  assert.ok(
+    index.includes(
+      "[GRCInsight Control-Area Trends (JSON)](https://grcinsight.ricomanifesto.com/control-trends.json): ",
+    ),
+  );
   assert.ok(index.includes("### Just-in-Time Triage and Trend Endpoints"));
   assert.ok(index.includes("[reports/trends.json](https://sentryinsight.ricomanifesto.com/reports/trends.json)"));
-  assert.ok(!index.includes("https://grcinsight.ricomanifesto.com/control-trends.json"));
+  assert.ok(index.includes("[control-trends.json](https://grcinsight.ricomanifesto.com/control-trends.json)"));
   assert.ok(!index.includes("https://newsletter.ricomanifesto.com/llms.txt"));
   assert.doesNotMatch(index, /`https:\/\//);
 });

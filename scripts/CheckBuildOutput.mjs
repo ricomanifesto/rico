@@ -925,6 +925,7 @@ if (existsSync(llmsPath)) {
     ["GRCInsight LLM context index", "https://grcinsight.ricomanifesto.com/llms.txt"],
     ["GRCInsight Markdown report", "https://grcinsight.ricomanifesto.com/index.md"],
     ["GRCInsight current findings JSON", "https://grcinsight.ricomanifesto.com/current-findings.json"],
+    ["GRCInsight control-area trends JSON", "https://grcinsight.ricomanifesto.com/control-trends.json"],
     ["GRCInsight evidence manifest JSON", "https://grcinsight.ricomanifesto.com/evidence-manifest.json"],
     ["GRCInsight publication journal JSON", "https://grcinsight.ricomanifesto.com/publication-history.json"],
     ["SentrySearch LLM context index", "https://sentrysearch.ricomanifesto.com/llms.txt"],
