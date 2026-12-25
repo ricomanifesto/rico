@@ -182,6 +182,22 @@ function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+function hasCanonicalPersonNode(node) {
+  if (Array.isArray(node)) {
+    return node.some(hasCanonicalPersonNode);
+  }
+  if (!node || typeof node !== "object") {
+    return false;
+  }
+  const nodeType = node["@type"];
+  const isPerson = nodeType === "Person"
+    || (Array.isArray(nodeType) && nodeType.includes("Person"));
+  if (isPerson && node["@id"] === `${siteUrl}/#michael-rico`) {
+    return true;
+  }
+  return Object.values(node).some(hasCanonicalPersonNode);
+}
+
 function checkInteractiveFigures(html, label, figures, inspectNodes) {
   for (const { id, alt } of figures) {
     const interactiveFigurePattern = new RegExp(
@@ -618,6 +634,65 @@ if (existsSync(sitemapPath)) {
       failures.push(`Sitemap is missing URL: ${expectedUrl}`);
     }
   }
+
+  const sitemapLocs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1].trim());
+  if (sitemapLocs.length === 0) {
+    failures.push("Sitemap contains no <loc> routes");
+  }
+
+  for (const loc of sitemapLocs) {
+    let parsedLoc;
+    try {
+      parsedLoc = new URL(loc);
+    } catch {
+      failures.push(`Sitemap contains an invalid <loc> URL: ${loc}`);
+      continue;
+    }
+
+    if (parsedLoc.origin !== siteUrl) {
+      failures.push(`Sitemap <loc> uses unexpected origin: ${loc}`);
+      continue;
+    }
+
+    const cleanPath = parsedLoc.pathname.replace(/^\/|\/$/g, "");
+    const htmlPath = cleanPath.endsWith(".html")
+      ? join(dist, cleanPath)
+      : join(dist, cleanPath, "index.html");
+    if (!existsSync(htmlPath)) {
+      failures.push(`Sitemap route ${loc} has no built HTML file at ${relative(dist, htmlPath)}`);
+      continue;
+    }
+
+    const html = readFileSync(htmlPath, "utf8");
+    const jsonLdMatches = Array.from(
+      html.matchAll(/<script\b[^>]*\btype=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi),
+      (match) => match[1],
+    );
+    if (jsonLdMatches.length === 0) {
+      failures.push(`Sitemap page ${loc} is missing <script type="application/ld+json">`);
+      continue;
+    }
+
+    let foundCanonicalPerson = false;
+    for (const rawJsonLd of jsonLdMatches) {
+      let parsedJsonLd;
+      try {
+        parsedJsonLd = JSON.parse(rawJsonLd);
+      } catch (error) {
+        failures.push(`Sitemap page ${loc} has invalid JSON-LD: ${error.message}`);
+        continue;
+      }
+      if (hasCanonicalPersonNode(parsedJsonLd)) {
+        foundCanonicalPerson = true;
+      }
+    }
+
+    if (!foundCanonicalPerson) {
+      failures.push(
+        `Sitemap page ${loc} JSON-LD is missing a typed Person node with @id "${siteUrl}/#michael-rico"`,
+      );
+    }
+  }
 }
 
 const privacyPath = join(dist, "privacy", "index.html");
@@ -636,6 +711,9 @@ if (existsSync(privacyPath)) {
     ["newsletter subscribe link", `href="${newsletterWritingPost.newsletterUrl}"`],
     ["newsletter privacy link", `href="${newsletterWritingPost.newsletterPrivacyUrl}"`],
     ["footer newsletter link", ">Newsletter</a>"],
+    ["WebPage structured data", '"@type":"WebPage"'],
+    ["Privacy WebPage @id", `"@id":"${siteUrl}/privacy/#webpage"`],
+    ["BreadcrumbList structured data", '"@type":"BreadcrumbList"'],
   ]) {
     if (!privacyPage.includes(expected)) {
       failures.push(`Privacy page is missing ${label}`);

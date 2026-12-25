@@ -3,12 +3,40 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import SkipLink from "@/components/SkipLink";
 import SiteLayout from "@/layouts/SiteLayout.astro";
+import { breadcrumbStructuredData } from "@/lib/breadcrumbs";
+
+const description = "Rico Manifesto does not run analytics or track visitors. Details on the Security & GRC Notes newsletter, hosting, and external links.";
+const breadcrumbs = [
+  { name: "Home", path: "/" },
+  { name: "Privacy", path: "/privacy/" },
+] as const;
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://ricomanifesto.com/privacy/#webpage",
+      url: "https://ricomanifesto.com/privacy/",
+      name: "Privacy | Michael Rico",
+      description,
+      isPartOf: { "@id": "https://ricomanifesto.com/#website" },
+      author: {
+        "@type": "Person",
+        "@id": "https://ricomanifesto.com/#michael-rico",
+        name: "Michael Rico",
+        url: "https://ricomanifesto.com/",
+      },
+    },
+    breadcrumbStructuredData(breadcrumbs),
+  ],
+};
 ---
 
 <SiteLayout
   title="Privacy | Michael Rico"
-  description="Rico Manifesto does not run analytics or track visitors. Details on the Security & GRC Notes newsletter, hosting, and external links."
+  description={description}
   canonicalPath="/privacy/"
+  structuredData={structuredData}
 >
   <div class="writing-page-shell">
     <SkipLink />
