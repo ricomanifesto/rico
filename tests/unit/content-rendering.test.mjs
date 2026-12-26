@@ -245,6 +245,21 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(!sitemap.includes(`<loc>https://ricomanifesto.com/writing/${slug}/</loc>`));
     });
 
+    await t.test("emits /rss.xml with Atom self-link, language, and Dublin Core authorship", async () => {
+      const rssFeed = await readFile(join(output, "rss.xml"), "utf8");
+      assert.ok(rssFeed.includes('xmlns:atom="http://www.w3.org/2005/Atom"'));
+      assert.ok(rssFeed.includes('xmlns:dc="http://purl.org/dc/elements/1.1/"'));
+      assert.ok(rssFeed.includes("<language>en-us</language>"));
+      assert.ok(rssFeed.includes('<atom:link href="https://ricomanifesto.com/rss.xml" rel="self" type="application/rss+xml"'));
+      assert.ok(rssFeed.includes("<dc:creator>Michael Rico</dc:creator>"));
+      const items = Array.from(rssFeed.matchAll(/<item>[\s\S]*?<\/item>/g), ([entry]) => entry);
+      assert.ok(items.length >= 3, "RSS feed includes published articles plus the fixture");
+      for (const item of items) {
+        assert.ok(item.includes("<dc:creator>Michael Rico</dc:creator>"));
+      }
+      assert.ok(!rssFeed.includes(draftSlug), "draft writing entries are excluded from /rss.xml");
+    });
+
     await t.test("emits /llms.txt with canonical projects, feeds, and writing routes", async () => {
       const llms = await readFile(join(output, "llms.txt"), "utf8");
       assert.ok(llms.startsWith("# Michael Rico | Threat Intelligence & Detection Engineering\n"));

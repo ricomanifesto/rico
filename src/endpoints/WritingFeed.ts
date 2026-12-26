@@ -5,18 +5,25 @@ export async function GET(context: { site: URL }) {
   const posts = (await getCollection("writing", ({ data }) => !data.draft)).sort(
     (left, right) => right.data.publishedAt.valueOf() - left.data.publishedAt.valueOf(),
   );
+  const selfUrl = new URL("/rss.xml", context.site).toString();
 
   return rss({
     title: "Rico Manifesto Writing",
     description: "Notes on threat hunting, security tooling, and building systems whose outputs you can check.",
     site: context.site,
     stylesheet: "/rss.xsl",
+    xmlns: {
+      atom: "http://www.w3.org/2005/Atom",
+      dc: "http://purl.org/dc/elements/1.1/",
+    },
+    customData: `<language>en-us</language><atom:link href="${selfUrl}" rel="self" type="application/rss+xml" /><dc:creator>Michael Rico</dc:creator>`,
     items: posts.map((post) => ({
       title: post.data.title,
       description: post.data.description,
       pubDate: post.data.publishedAt,
       link: `/writing/${post.id}/`,
       categories: post.data.topics,
+      customData: "<dc:creator>Michael Rico</dc:creator>",
     })),
   });
 }

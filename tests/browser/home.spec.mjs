@@ -1574,6 +1574,11 @@ test("publishes the newsletter article in the writing RSS feed", async ({ reques
   expect(response.headers()["content-type"]).toContain("xml");
   const body = await response.text();
   expect(body).toMatch(/<\?xml-stylesheet (?=[^?]*href="\/rss\.xsl")(?=[^?]*type="text\/xsl")[^?]*\?>/);
+  expect(body).toContain('xmlns:atom="http://www.w3.org/2005/Atom"');
+  expect(body).toContain('xmlns:dc="http://purl.org/dc/elements/1.1/"');
+  expect(body).toContain("<language>en-us</language>");
+  expect(body).toContain('<atom:link href="https://ricomanifesto.com/rss.xml" rel="self" type="application/rss+xml"');
+  expect(body).toContain("<dc:creator>Michael Rico</dc:creator>");
   expect(body).not.toContain("I Thought I Was Reading a Repo");
   expect(body).not.toContain("https://ricomanifesto.com/writing/i-thought-i-was-reading-a-repo/");
   expect(body).toContain("How One Security Report Can Look Like Five");

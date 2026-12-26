@@ -952,9 +952,24 @@ if (existsSync(rssPath)) {
     architectureWritingPost.title,
     architectureWritingPost.url,
     "<rss",
+    'xmlns:atom="http://www.w3.org/2005/Atom"',
+    'xmlns:dc="http://purl.org/dc/elements/1.1/"',
+    "<language>en-us</language>",
+    `<atom:link href="${siteUrl}/rss.xml" rel="self" type="application/rss+xml"`,
+    "<dc:creator>Michael Rico</dc:creator>",
   ]) {
     if (!rssFeed.includes(expected)) {
       failures.push(`Writing RSS feed is missing: ${expected}`);
+    }
+  }
+
+  const rssItems = Array.from(rssFeed.matchAll(/<item>[\s\S]*?<\/item>/g), ([entry]) => entry);
+  if (rssItems.length === 0) {
+    failures.push("Writing RSS feed contains no <item> entries");
+  }
+  for (const item of rssItems) {
+    if (!item.includes("<dc:creator>Michael Rico</dc:creator>")) {
+      failures.push("Writing RSS feed item is missing <dc:creator>Michael Rico</dc:creator>");
     }
   }
 }
