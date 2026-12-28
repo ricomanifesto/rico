@@ -27,7 +27,8 @@ function sitemapLocation(path: string): string {
 
 export async function GET() {
   const posts = (await getCollection("writing", ({ data }) => !data.draft)).sort(
-    (left, right) => right.data.publishedAt.valueOf() - left.data.publishedAt.valueOf(),
+    (left, right) =>
+      right.data.publishedAt.valueOf() - left.data.publishedAt.valueOf() || left.id.localeCompare(right.id),
   );
   const writingLastModified = posts
     .map((post) => post.data.updatedAt ?? post.data.publishedAt)

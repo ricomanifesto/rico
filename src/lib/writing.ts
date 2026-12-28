@@ -18,6 +18,14 @@ export function formatPublishedDate(date: Date): string {
   }).format(date);
 }
 
+export function getCopyrightYear(date: Date = new Date()): number {
+  if (Number.isNaN(date.valueOf())) {
+    throw new RangeError("Invalid date");
+  }
+
+  return date.getUTCFullYear();
+}
+
 export function getReadingMinutes(markdown: string): number {
   const prose = markdown
     .replace(/^---[\s\S]*?---/m, "")

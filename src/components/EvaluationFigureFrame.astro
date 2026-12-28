@@ -63,6 +63,7 @@ const { spec, alt } = Astro.props;
         class="eval-figure-btn eval-figure-step-btn"
         data-eval-action="select-overview"
         aria-pressed="true"
+        tabindex="0"
       >
         All
       </button>
@@ -74,6 +75,7 @@ const { spec, alt } = Astro.props;
             data-eval-action="select-step"
             data-step-index={idx}
             aria-pressed="false"
+            tabindex="-1"
             aria-label={`Step ${step.number}: ${step.shortLabel}`}
           >
             <span class="eval-step-num">{step.number}</span>
@@ -126,6 +128,7 @@ const { spec, alt } = Astro.props;
     const announcerEl = figure.querySelector<HTMLElement>("[data-eval-announcer]");
     const playBtn = figure.querySelector<HTMLButtonElement>('[data-eval-action="toggle-play"]');
     const playLabelEl = figure.querySelector<HTMLElement>("[data-eval-play-label]");
+    const stepGroupEl = figure.querySelector<HTMLElement>(".eval-figure-steps");
     const overviewBtn = figure.querySelector<HTMLButtonElement>('[data-eval-action="select-overview"]');
     const stepBtns = Array.from(figure.querySelectorAll<HTMLButtonElement>('[data-eval-action="select-step"]'));
     const targetEls = Array.from(figure.querySelectorAll<Element>("[data-fig-target]"));
@@ -182,10 +185,13 @@ const { spec, alt } = Astro.props;
       }
       if (overviewBtn) {
         overviewBtn.setAttribute("aria-pressed", String(presentation.isOverview));
+        overviewBtn.tabIndex = presentation.activeStepIndex === null ? 0 : -1;
       }
       for (const btn of stepBtns) {
         const idx = Number(btn.dataset.stepIndex);
-        btn.setAttribute("aria-pressed", String(presentation.activeStepIndex === idx));
+        const isActiveStep = presentation.activeStepIndex === idx;
+        btn.setAttribute("aria-pressed", String(isActiveStep));
+        btn.tabIndex = isActiveStep ? 0 : -1;
       }
 
       if (badgeEl) {
@@ -256,19 +262,43 @@ const { spec, alt } = Astro.props;
       }
     });
 
+    const focusActiveStepButton = (): void => {
+      const targetButton =
+        state.mode.kind === "step" ? (stepBtns[state.mode.stepIndex] ?? overviewBtn) : overviewBtn;
+      targetButton?.focus();
+    };
+
     figure.addEventListener("keydown", (event) => {
       if (event.altKey || event.ctrlKey || event.metaKey) {
         return;
       }
-      if (event.key === "ArrowRight") {
-        event.preventDefault();
-        dispatch({ type: "step-delta", delta: 1 }, true);
-        return;
-      }
-      if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        dispatch({ type: "step-delta", delta: -1 }, true);
-        return;
+      const stepBtnTarget =
+        event.target instanceof Element ? event.target.closest<HTMLButtonElement>(".eval-figure-step-btn") : null;
+      if (stepBtnTarget && stepGroupEl?.contains(stepBtnTarget)) {
+        if (event.key === "ArrowRight") {
+          event.preventDefault();
+          dispatch({ type: "step-delta", delta: 1 }, true);
+          focusActiveStepButton();
+          return;
+        }
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          dispatch({ type: "step-delta", delta: -1 }, true);
+          focusActiveStepButton();
+          return;
+        }
+        if (event.key === "Home") {
+          event.preventDefault();
+          dispatch({ type: "select-overview" }, true);
+          focusActiveStepButton();
+          return;
+        }
+        if (event.key === "End" && spec.steps.length > 0) {
+          event.preventDefault();
+          dispatch({ type: "select-step", stepIndex: spec.steps.length - 1 }, true);
+          focusActiveStepButton();
+          return;
+        }
       }
       if (event.key !== "Enter" && event.key !== " ") {
         return;

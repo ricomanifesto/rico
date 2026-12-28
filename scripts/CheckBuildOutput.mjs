@@ -479,13 +479,58 @@ if (existsSync(indexPath)) {
     },
     {
       label: "module entry",
-      pattern: /component-url="\/_astro\/App\.[^"]+\.js"/,
+      pattern: /component-url="\/_astro\/Header\.[^"]+\.js"/,
     },
   ];
 
   for (const { label, pattern } of htmlMetadataChecks) {
     if (!pattern.test(index)) {
       failures.push(`Built index is missing ${label}`);
+    }
+  }
+
+  const indexIslandTags = Array.from(index.matchAll(/<astro-island\b[^>]*>/g), (match) => match[0]);
+  if (indexIslandTags.length !== 1) {
+    failures.push(`Built index must render exactly one <astro-island> (Header), found ${indexIslandTags.length}`);
+  }
+  const inspectedChunks = new Set();
+  const coldCaseStudySnippets = [
+    "Notes on malware, attack tools, and exposed software end up scattered",
+    "Each report keeps its source links attached, shows which automated checks passed or failed",
+    "Security analysts who want one place to check recent security reporting",
+  ];
+  for (const islandTag of indexIslandTags) {
+    if (!/component-url="\/_astro\/Header\.[^"]+\.js"/.test(islandTag)) {
+      failures.push("Built index hydrates a non-Header client bundle instead of isolating Header");
+    }
+    if (/props="[^"]*latestWriting/.test(islandTag)) {
+      failures.push("Built index serializes latestWriting props into the client island");
+    }
+    const islandChunkUrls = Array.from(
+      islandTag.matchAll(/\b(?:component-url|renderer-url)="(\/_astro\/[^"]+\.js)"/g),
+      (match) => match[1],
+    );
+    const pendingChunks = [...islandChunkUrls];
+    while (pendingChunks.length > 0) {
+      const chunkUrl = pendingChunks.pop();
+      if (!chunkUrl || inspectedChunks.has(chunkUrl)) {
+        continue;
+      }
+      inspectedChunks.add(chunkUrl);
+      const chunkPath = join(dist, chunkUrl.replace(/^\//, ""));
+      if (!existsSync(chunkPath)) {
+        failures.push(`Built index references missing island chunk ${chunkUrl}`);
+        continue;
+      }
+      const chunkCode = readFileSync(chunkPath, "utf8");
+      for (const snippet of coldCaseStudySnippets) {
+        if (chunkCode.includes(snippet)) {
+          failures.push(`Homepage client bundle ${chunkUrl} leaks cold portfolio case-study prose`);
+        }
+      }
+      for (const importMatch of chunkCode.matchAll(/from\s*["']\.\/([^"']+\.js)["']/g)) {
+        pendingChunks.push(`/_astro/${importMatch[1]}`);
+      }
     }
   }
 

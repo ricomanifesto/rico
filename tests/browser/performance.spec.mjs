@@ -1,6 +1,10 @@
 import { expect, test } from "@playwright/test";
 
 const performanceRoutes = ["/", "/writing/", "/privacy/"];
+const interactiveFigureRoutes = [
+  "/writing/what-overwriting-state-hid-in-my-security-tools/",
+  "/projects/sentrysearch/llm-evaluation/",
+];
 const viewports = [
   { label: "desktop", width: 1280, height: 800 },
   { label: "mobile", width: 390, height: 844 },
@@ -304,14 +308,17 @@ test("toggles header scrolled state on static non-hydrated routes", async ({ pag
   }
 });
 
-test("defers homepage island hydration to client:idle while keeping static routes island-free", async ({ request }) => {
+test("defers homepage header island hydration to client:idle while keeping static routes island-free", async ({ request }) => {
   const indexResponse = await request.get("/");
   expect(indexResponse.ok()).toBe(true);
   const indexHtml = await indexResponse.text();
 
-  expect(indexHtml).toMatch(/<astro-island\b[^>]*\bcomponent-url="\/_astro\/App\.[^"]+\.js"/);
+  expect(indexHtml).toMatch(/<astro-island\b[^>]*\bcomponent-url="\/_astro\/Header\.[^"]+\.js"/);
+  expect(indexHtml).not.toMatch(/<astro-island\b[^>]*\bcomponent-url="\/_astro\/App\.[^"]+\.js"/);
   expect(indexHtml).toMatch(/<astro-island\b[^>]*\bclient="idle"/);
   expect(indexHtml).not.toMatch(/<astro-island\b[^>]*\bclient="load"/);
+  const islandTag = indexHtml.match(/<astro-island\b[^>]*>/)?.[0] ?? "";
+  expect(islandTag).not.toContain("latestWriting");
 
   for (const staticRoute of [
     "/writing/",
@@ -444,4 +451,152 @@ test("serves responsive WebP project illustrations with expected priority hints"
     complete: true,
     currentSrc: expect.stringMatching(/\.webp$/),
   });
+});
+
+test("reserves SSR geometry on interactive evaluation figures without post-hydration CLS", async ({ browser }) => {
+  for (const viewport of viewports) {
+    for (const route of interactiveFigureRoutes) {
+      const context = await browser.newContext({
+        viewport: { width: viewport.width, height: viewport.height },
+      });
+      const page = await context.newPage();
+      let releaseFigureScript;
+      const figureScriptHeld = new Promise((resolve) => {
+        releaseFigureScript = resolve;
+      });
+      let interceptedFigureScript = false;
+
+      try {
+        await page.route(/\/_astro\/EvaluationFigureFrame.*\.js$/, async (routeHandler) => {
+          interceptedFigureScript = true;
+          await figureScriptHeld;
+          await routeHandler.continue();
+        });
+
+        await installClsObserver(page);
+        const response = await page.goto(route, { waitUntil: "commit" });
+        expect(response?.status()).toBe(200);
+        await page.locator("figure[data-eval-figure] .eval-figure-canvas").last().waitFor({ state: "attached" });
+        await waitForFontsAndPaint(page);
+
+        const preHydration = await page.evaluate(() =>
+          Array.from(document.querySelectorAll("figure[data-eval-figure]"), (figure) => {
+            const canvas = figure.querySelector(".eval-figure-canvas");
+            const controls = figure.querySelector(".eval-figure-controls");
+            const readout = figure.querySelector(".eval-figure-readout");
+            return {
+              id: figure.getAttribute("data-eval-figure"),
+              jsReady: figure.getAttribute("data-js-ready"),
+              controlsDisplay: controls ? getComputedStyle(controls).display : null,
+              readoutDisplay: readout ? getComputedStyle(readout).display : null,
+              canvasTop: canvas ? canvas.getBoundingClientRect().top + window.scrollY : null,
+            };
+          }),
+        );
+
+        releaseFigureScript();
+        await page.waitForLoadState("load");
+        await waitForFontsAndPaint(page);
+
+        expect(interceptedFigureScript, `Expected to intercept EvaluationFigureFrame module on ${route}`).toBe(true);
+        const figures = page.locator("figure[data-eval-figure]");
+        const figureCount = await figures.count();
+        expect(figureCount).toBeGreaterThanOrEqual(2);
+        for (let idx = 0; idx < figureCount; idx += 1) {
+          await expect(figures.nth(idx)).toHaveAttribute("data-js-ready", "true");
+        }
+
+        const metrics = await page.evaluate(() => ({
+          cls: window.__clsScore ?? 0,
+          entries: window.__clsEntries ?? [],
+          hydrated: Array.from(document.querySelectorAll("figure[data-eval-figure]"), (figure) => {
+            const canvas = figure.querySelector(".eval-figure-canvas");
+            return {
+              id: figure.getAttribute("data-eval-figure"),
+              canvasTop: canvas ? canvas.getBoundingClientRect().top + window.scrollY : null,
+            };
+          }),
+        }));
+
+        expect(
+          metrics.cls,
+          `Interactive figure CLS on ${route} (${viewport.label}) was ${metrics.cls}: ${JSON.stringify(metrics.entries)}`,
+        ).toBeLessThan(0.01);
+        expect(preHydration.length).toBe(figureCount);
+
+        for (let idx = 0; idx < figureCount; idx += 1) {
+          expect(preHydration[idx].jsReady).toBeNull();
+          expect(preHydration[idx].controlsDisplay).toBe("flex");
+          expect(preHydration[idx].readoutDisplay).toBe("flex");
+          const topShift = Math.abs(metrics.hydrated[idx].canvasTop - preHydration[idx].canvasTop);
+          expect(
+            topShift,
+            `Figure ${preHydration[idx].id} canvas shifted by ${topShift}px on ${route} (${viewport.label})`,
+          ).toBeLessThanOrEqual(1);
+        }
+      } finally {
+        releaseFigureScript();
+        await context.close();
+      }
+    }
+  }
+});
+
+test("synchronizes roving tabindex and DOM focus across interactive figure step keys", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+
+  for (const route of interactiveFigureRoutes) {
+    await page.goto(route, { waitUntil: "load" });
+    await waitForFontsAndPaint(page);
+
+    const figure = page.locator("figure[data-eval-figure]").first();
+    await expect(figure).toHaveAttribute("data-js-ready", "true");
+    await figure.scrollIntoViewIfNeeded();
+
+    const overviewBtn = figure.locator('[data-eval-action="select-overview"]');
+    const stepBtns = figure.locator('[data-eval-action="select-step"]');
+    const stepCount = await stepBtns.count();
+    expect(stepCount).toBeGreaterThanOrEqual(4);
+
+    // Initial roving tabindex: All is tabbable (0), every step button is -1.
+    await expect(overviewBtn).toHaveAttribute("aria-pressed", "true");
+    await expect(overviewBtn).toHaveAttribute("tabindex", "0");
+    for (let idx = 0; idx < stepCount; idx += 1) {
+      await expect(stepBtns.nth(idx)).toHaveAttribute("aria-pressed", "false");
+      await expect(stepBtns.nth(idx)).toHaveAttribute("tabindex", "-1");
+    }
+
+    // ArrowRight moves selection, tabindex="0", and DOM focus to Step 1.
+    await overviewBtn.focus();
+    await page.keyboard.press("ArrowRight");
+    const firstStepBtn = stepBtns.first();
+    await expect(firstStepBtn).toHaveAttribute("aria-pressed", "true");
+    await expect(firstStepBtn).toHaveAttribute("tabindex", "0");
+    await expect(firstStepBtn).toBeFocused();
+    await expect(overviewBtn).toHaveAttribute("tabindex", "-1");
+
+    // End moves selection, tabindex="0", and DOM focus to the last step.
+    await page.keyboard.press("End");
+    const lastStepBtn = stepBtns.last();
+    await expect(lastStepBtn).toHaveAttribute("aria-pressed", "true");
+    await expect(lastStepBtn).toHaveAttribute("tabindex", "0");
+    await expect(lastStepBtn).toBeFocused();
+    await expect(firstStepBtn).toHaveAttribute("tabindex", "-1");
+
+    // ArrowLeft steps back one stage with synchronized DOM focus.
+    await page.keyboard.press("ArrowLeft");
+    const penultimateStepBtn = stepBtns.nth(stepCount - 2);
+    await expect(penultimateStepBtn).toHaveAttribute("aria-pressed", "true");
+    await expect(penultimateStepBtn).toHaveAttribute("tabindex", "0");
+    await expect(penultimateStepBtn).toBeFocused();
+    await expect(lastStepBtn).toHaveAttribute("tabindex", "-1");
+
+    // Home returns selection, tabindex="0", and DOM focus to All.
+    await page.keyboard.press("Home");
+    await expect(overviewBtn).toHaveAttribute("aria-pressed", "true");
+    await expect(overviewBtn).toHaveAttribute("tabindex", "0");
+    await expect(overviewBtn).toBeFocused();
+    await expect(penultimateStepBtn).toHaveAttribute("tabindex", "-1");
+  }
 });

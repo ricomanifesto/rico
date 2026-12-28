@@ -50,8 +50,8 @@ Both the HTML processor and the Markdown formatter convert these paths to `/imag
 `src/layouts/SiteLayout.astro` supplies canonical URLs, social metadata, and links to alternate formats.
 Its inline script reads the saved theme from local storage and falls back to the system preference.
 It also updates dark diagram sources when the reader changes themes.
-On the home page, `src/pages/index.astro` renders the React app with the article summaries at build time.
-The `client:idle` directive loads the interactive behavior when the browser is idle.
+On the home page, `src/pages/index.astro` renders the static sections and article summaries at build time.
+Only `<Header client:idle />` hydrates when the browser is idle.
 
 ## Checking a change
 

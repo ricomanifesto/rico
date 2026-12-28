@@ -65,6 +65,44 @@ test("the writing index sorts by newest date, then ID, without reordering the in
   assert.deepEqual(entries.map(({ id }) => id), ["notes/one", "b", "a"]);
 });
 
+test("renderLlmsTxt is byte-identical across all 24 permutations of articles with tied dates", () => {
+  const corpus = [
+    { ...article, id: "alpha", title: "Alpha", publishedAt: new Date("2026-01-02") },
+    { ...article, id: "beta", title: "Beta", publishedAt: new Date("2026-01-02") },
+    { ...article, id: "gamma", title: "Gamma", publishedAt: new Date("2026-01-01") },
+    { ...article, id: "delta", title: "Delta", publishedAt: new Date("2026-01-03") },
+  ];
+
+  const permute = (items) => {
+    if (items.length <= 1) return [items];
+    const results = [];
+    for (let i = 0; i < items.length; i += 1) {
+      const rest = [...items.slice(0, i), ...items.slice(i + 1)];
+      for (const tail of permute(rest)) {
+        results.push([items[i], ...tail]);
+      }
+    }
+    return results;
+  };
+
+  const permutations = permute(corpus);
+  assert.equal(permutations.length, 24);
+  const baseline = renderLlmsTxt(projects, permutations[0]);
+  const writingSection = baseline.split("## Writing\n")[1];
+  assert.deepEqual(writingSection.match(/\/writing\/[^)]+\.md/g), [
+    "/writing/delta.md",
+    "/writing/alpha.md",
+    "/writing/beta.md",
+    "/writing/gamma.md",
+  ]);
+
+  for (const ordering of permutations) {
+    const snapshotIds = ordering.map(({ id }) => id);
+    assert.equal(renderLlmsTxt(projects, ordering), baseline);
+    assert.deepEqual(ordering.map(({ id }) => id), snapshotIds);
+  }
+});
+
 test("exposes canonical public profile constants and includes X in the llms.txt author line", () => {
   assert.equal(X_PROFILE_URL, "https://x.com/ricomanifesto");
   assert.equal(X_HANDLE, "@ricomanifesto");

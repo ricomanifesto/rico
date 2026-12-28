@@ -19,7 +19,7 @@ import tempfile
 import tomllib
 from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Any, TypeGuard
+from typing import Any, Protocol, TypeGuard
 
 SCHEMA_VERSION = 1
 DEFAULT_WORKSPACE_DIR = "/workspace"
@@ -214,20 +214,33 @@ def _iter_non_ignored_files(
     return sorted(entries, key=lambda item: item[0])
 
 
+class _DigestUpdater(Protocol):
+    def update(self, data: bytes, /) -> None: ...
+
+
+def _hash_part(hasher: _DigestUpdater, label: str, data: bytes) -> None:
+    encoded_label = label.encode("utf-8")
+    hasher.update(f"{len(encoded_label)}:".encode("ascii"))
+    hasher.update(encoded_label)
+    hasher.update(b":")
+    hasher.update(f"{len(data)}:".encode("ascii"))
+    hasher.update(data)
+    hasher.update(b"\x00")
+
+
 def _sha256_tree(
     root: Path,
     *,
     ignore_patterns: Sequence[str] = (),
     exclude_relpaths: frozenset[str] = frozenset(),
+    domain: str = "eval-tree/v1",
 ) -> str:
     hasher = hashlib.sha256()
+    _hash_part(hasher, "domain", domain.encode("utf-8"))
     for rel_file, file_path in _iter_non_ignored_files(
         root, ignore_patterns=ignore_patterns, exclude_relpaths=exclude_relpaths
     ):
-        hasher.update(rel_file.encode("utf-8"))
-        hasher.update(b"\x00")
-        hasher.update(file_path.read_bytes())
-        hasher.update(b"\x00")
+        _hash_part(hasher, f"file:{rel_file}", file_path.read_bytes())
     return hasher.hexdigest()
 
 
@@ -797,18 +810,35 @@ def compute_verifier_sha256(task_dir: Path | str) -> str:
 
 def _compute_context_sha256(root: Path) -> str:
     hasher = hashlib.sha256()
+    _hash_part(hasher, "domain", b"eval-context/v1")
     for rel in ("task.toml", "instruction.md"):
         candidate = root / rel
         if candidate.is_file():
-            hasher.update(rel.encode("utf-8") + b"\x00" + candidate.read_bytes() + b"\x00")
-    if (root / "steps").is_dir():
-        hasher.update(_sha256_tree(root / "steps").encode("ascii"))
-    if (root / "environment").is_dir():
-        hasher.update(
-            _sha256_tree(root / "environment", exclude_relpaths=frozenset({"Dockerfile"})).encode(
-                "ascii"
-            )
+            _hash_part(hasher, f"file:{rel}", candidate.read_bytes())
+        else:
+            _hash_part(hasher, f"missing:{rel}", b"")
+    steps_dir = root / "steps"
+    if steps_dir.is_dir():
+        _hash_part(
+            hasher,
+            "tree:steps",
+            _sha256_tree(steps_dir, domain="eval-tree/steps/v1").encode("ascii"),
         )
+    else:
+        _hash_part(hasher, "missing:steps", b"")
+    env_dir = root / "environment"
+    if env_dir.is_dir():
+        _hash_part(
+            hasher,
+            "tree:environment",
+            _sha256_tree(
+                env_dir,
+                exclude_relpaths=frozenset({"Dockerfile"}),
+                domain="eval-tree/environment/v1",
+            ).encode("ascii"),
+        )
+    else:
+        _hash_part(hasher, "missing:environment", b"")
     return hasher.hexdigest()
 
 
@@ -828,14 +858,18 @@ def compute_assembly_fingerprint(
     solution_dir = root / "solution"
     ignore_patterns = _load_ignore_patterns(solution_dir / ".evalignore")
     tools_hasher = hashlib.sha256()
-    tools_hasher.update(
+    _hash_part(tools_hasher, "domain", b"eval-tools/v1")
+    _hash_part(
+        tools_hasher,
+        "tree:solution",
         _sha256_tree(
             solution_dir,
             ignore_patterns=ignore_patterns,
             exclude_relpaths=frozenset({".evalignore"}),
-        ).encode("ascii")
+            domain="eval-tree/solution/v1",
+        ).encode("ascii"),
     )
-    tools_hasher.update(f":variant={solution_variant}".encode())
+    _hash_part(tools_hasher, "variant", solution_variant.encode("utf-8"))
     return {
         "context_sha256": _compute_context_sha256(root),
         "tools_sha256": tools_hasher.hexdigest(),

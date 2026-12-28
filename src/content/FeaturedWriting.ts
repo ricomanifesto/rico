@@ -18,7 +18,10 @@ export async function getWritingIndex() {
     readingMinutes: getReadingMinutes(renderSentrySearchEvaluationMarkdown()),
   };
   const posts = await getCollection("writing", ({ data }) => !data.draft);
-  posts.sort((left, right) => right.data.publishedAt.valueOf() - left.data.publishedAt.valueOf());
+  posts.sort(
+    (left, right) =>
+      right.data.publishedAt.valueOf() - left.data.publishedAt.valueOf() || left.id.localeCompare(right.id),
+  );
 
   return [
     {

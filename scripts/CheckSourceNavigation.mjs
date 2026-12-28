@@ -7,7 +7,7 @@ const navigation = read("src/content/navigation.ts");
 const header = read("src/components/Header.tsx");
 const headerNavLink = read("src/components/HeaderNavLink.tsx");
 const socialLink = read("src/components/SocialLink.tsx");
-const home = read("src/Home.tsx");
+const indexPage = read("src/pages/index.astro");
 const failures = [];
 
 // Navigation checks own route/data integrity and semantic composition. Layout,
@@ -75,8 +75,8 @@ if (!navigation.includes("scrollListenerOptions: { passive: true }")) {
   failures.push("Header scroll behavior is not passive");
 }
 
-if (!home.includes("<Header />")) {
-  failures.push("Home does not render the shared Header");
+if (!indexPage.includes("<Header client:idle />")) {
+  failures.push("Homepage does not render the shared Header island");
 }
 
 if (!headerNavLink.includes("export default function HeaderNavLink")) {

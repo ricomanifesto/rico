@@ -1,5 +1,7 @@
 ---
-import App from "@/App";
+import Header from "@/components/Header";
+import SkipLink from "@/components/SkipLink";
+import Home from "@/Home";
 import { projects } from "@/content/portfolio";
 import { getWritingIndex } from "@/content/FeaturedWriting";
 import SiteLayout from "@/layouts/SiteLayout.astro";
@@ -100,5 +102,9 @@ const structuredData = {
   canonicalPath="/"
   structuredData={structuredData}
 >
-  <App latestWriting={latestWriting} hasMoreWriting={hasMoreWriting} client:idle />
+  <div class="min-h-screen flex flex-col overflow-x-hidden">
+    <SkipLink />
+    <Header client:idle />
+    <Home latestWriting={latestWriting} hasMoreWriting={hasMoreWriting} />
+  </div>
 </SiteLayout>

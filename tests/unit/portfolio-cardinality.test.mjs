@@ -351,8 +351,13 @@ test("renders homepage All writing link only when hasMoreWriting is true", () =>
   );
   assert.match(
     indexAstro,
-    /<App[^>]*hasMoreWriting=\{hasMoreWriting\}/,
-    "src/pages/index.astro must pass hasMoreWriting to App",
+    /<Home[^>]*hasMoreWriting=\{hasMoreWriting\}/,
+    "src/pages/index.astro must pass hasMoreWriting to Home",
+  );
+  assert.doesNotMatch(
+    indexAstro,
+    /<Home[^>]*client:/,
+    "src/pages/index.astro must keep Home server-rendered without client hydration",
   );
 });
 

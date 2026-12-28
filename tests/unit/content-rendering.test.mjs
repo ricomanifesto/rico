@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, readdir, realpath, rm, symlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 import { build } from "astro";
@@ -148,10 +149,10 @@ test("writing diagrams resolve from the source article", () => {
 });
 
 test("serializes Writing content through the production Astro pipeline", async (t) => {
-  const root = process.cwd();
-  await mkdir(join(root, "test-results"), { recursive: true });
-  const output = await mkdtemp(join(root, "test-results", "rico-content-"));
-  const fixtureDirectory = await mkdtemp(join(root, "src/content/writing/formatting-fixture-"));
+  const repoRoot = process.cwd();
+  const tempWorkspace = await realpath(await mkdtemp(join(tmpdir(), "rico-content-build-")));
+  const output = join(tempWorkspace, "dist");
+  const fixtureDirectory = join(tempWorkspace, "src/content/writing/formatting-fixture");
   const fixturePath = join(fixtureDirectory, "notes.md");
   const draftFixturePath = join(fixtureDirectory, "unpublished-draft.md");
   const title = "Formatting < notes > & \"quotes\" 'apostrophes'";
@@ -202,9 +203,28 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
 `;
 
   try {
+    await symlink(join(repoRoot, "node_modules"), join(tempWorkspace, "node_modules"));
+    await symlink(join(repoRoot, "public"), join(tempWorkspace, "public"));
+    for (const configFile of [
+      "package.json",
+      "tsconfig.json",
+      "astro.config.mjs",
+      "tailwind.config.ts",
+      ".postcssrc.json",
+    ]) {
+      await cp(join(repoRoot, configFile), join(tempWorkspace, configFile));
+    }
+    await cp(join(repoRoot, "src"), join(tempWorkspace, "src"), { recursive: true });
+    await mkdir(fixtureDirectory, { recursive: true });
     await writeFile(fixturePath, fixture, { flag: "wx" });
     await writeFile(draftFixturePath, draftFixture, { flag: "wx" });
-    await build({ root, outDir: output, logLevel: "error" });
+    await build({ root: tempWorkspace, outDir: output, logLevel: "error" });
+    const repoWritingEntries = await readdir(join(repoRoot, "src/content/writing"));
+    assert.equal(
+      repoWritingEntries.some((entry) => entry.startsWith("formatting-fixture")),
+      false,
+      "Astro content rendering test must never create fixture files inside the live repository tree",
+    );
     const articleDirectories = await readdir(join(output, "writing"));
     const articleDirectory = articleDirectories.find((entry) => entry.includes("formatting"));
     assert.ok(articleDirectory, "fixture article is built by the Writing route");
@@ -778,8 +798,162 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
       assert.ok(!postMd.includes("<picture"));
       assert.ok(!postMd.includes("<figure"));
     });
+
+    await t.test("preserves cross-surface route and date parity across HTML, Markdown twins, RSS, sitemap, and llms.txt", async () => {
+      const decodeXml = (value) =>
+        value
+          .replace(/&amp;/g, "&")
+          .replace(/&apos;/g, "'")
+          .replace(/&quot;/g, '"')
+          .replace(/&lt;/g, "<")
+          .replace(/&gt;/g, ">");
+
+      const collectRelativePaths = async (baseDir, prefix = "") => {
+        const entries = await readdir(baseDir, { withFileTypes: true });
+        const found = [];
+        for (const entry of entries) {
+          const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+          const full = join(baseDir, entry.name);
+          if (entry.isDirectory()) {
+            found.push(...(await collectRelativePaths(full, rel)));
+          } else {
+            found.push(rel);
+          }
+        }
+        return found;
+      };
+
+      const writingFiles = await collectRelativePaths(join(output, "writing"));
+      const htmlWritingSlugs = writingFiles
+        .filter((file) => file.endsWith("/index.html"))
+        .map((file) => file.slice(0, -"/index.html".length))
+        .sort();
+      const mdWritingSlugs = writingFiles
+        .filter((file) => file.endsWith(".md"))
+        .map((file) => file.slice(0, -".md".length))
+        .sort();
+
+      assert.ok(htmlWritingSlugs.length >= 3, "expected published writing HTML routes plus fixture");
+      assert.deepEqual(mdWritingSlugs, htmlWritingSlugs, "writing .md twins must match writing HTML routes");
+
+      const htmlWritingDates = new Map();
+      for (const writingSlug of htmlWritingSlugs) {
+        const articleHtml = await readFile(join(output, "writing", writingSlug, "index.html"), "utf8");
+        const publishedMeta = articleHtml.match(/<meta\s+property="article:published_time"\s+content="(\d{4}-\d{2}-\d{2})"/i)?.[1];
+        assert.ok(publishedMeta, `HTML writing route ${writingSlug} must declare article:published_time`);
+        htmlWritingDates.set(writingSlug, publishedMeta);
+
+        const articleMd = await readFile(join(output, "writing", `${writingSlug}.md`), "utf8");
+        const mdPublished = articleMd.match(/^Published:\s*(\d{4}-\d{2}-\d{2})$/m)?.[1];
+        assert.equal(mdPublished, publishedMeta, `Markdown twin ${writingSlug}.md date must match HTML`);
+        assert.ok(
+          articleMd.includes(`Canonical URL: https://ricomanifesto.com/writing/${writingSlug}/`),
+          `Markdown twin ${writingSlug}.md must declare matching canonical URL`,
+        );
+      }
+
+      const rssXml = await readFile(join(output, "rss.xml"), "utf8");
+      const rssItems = Array.from(rssXml.matchAll(/<item>([\s\S]*?)<\/item>/g), (match) => match[1]);
+      assert.equal(rssItems.length, htmlWritingSlugs.length, "RSS item count must match published HTML writing count");
+      const rssDates = new Map();
+      for (const item of rssItems) {
+        const link = decodeXml(item.match(/<link>([^<]+)<\/link>/)?.[1] ?? "");
+        const pubDateRaw = item.match(/<pubDate>([^<]+)<\/pubDate>/)?.[1] ?? "";
+        const routeSlug = decodeURIComponent(
+          new URL(link).pathname.replace(/^\/writing\//, "").replace(/\/$/, ""),
+        );
+        rssDates.set(routeSlug, new Date(pubDateRaw).toISOString().slice(0, 10));
+      }
+      assert.deepEqual([...rssDates.keys()].sort(), htmlWritingSlugs, "RSS slugs must match HTML writing routes");
+      for (const [writingSlug, expectedDate] of htmlWritingDates) {
+        assert.equal(rssDates.get(writingSlug), expectedDate, `RSS date for ${writingSlug} must match HTML`);
+      }
+
+      const sitemapXml = await readFile(join(output, "sitemap.xml"), "utf8");
+      const sitemapLocs = Array.from(sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g), (match) =>
+        decodeXml(match[1].trim()),
+      );
+      const sitemapWritingSlugs = sitemapLocs
+        .map((loc) => new URL(loc).pathname)
+        .filter((pathname) => pathname.startsWith("/writing/") && pathname !== "/writing/")
+        .map((pathname) => decodeURIComponent(pathname.replace(/^\/writing\//, "").replace(/\/$/, "")))
+        .sort();
+      assert.deepEqual(sitemapWritingSlugs, htmlWritingSlugs, "sitemap writing routes must match HTML writing routes");
+
+      const llmsTxt = await readFile(join(output, "llms.txt"), "utf8");
+      const writingSection = llmsTxt.split("## Writing\n")[1] ?? "";
+      const llmsWritingMatches = Array.from(
+        writingSection.matchAll(
+          /\(https:\/\/ricomanifesto\.com\/writing\/([^)\n]+)\/\)\s+\(\[Markdown\]\(https:\/\/ricomanifesto\.com\/writing\/([^)\n]+)\.md\)\)\s+\((\d{4}-\d{2}-\d{2})\)/g,
+        ),
+      );
+      assert.equal(
+        llmsWritingMatches.length,
+        htmlWritingSlugs.length,
+        "llms.txt writing entries must match published HTML writing count",
+      );
+      const llmsWritingDates = new Map();
+      for (const [, htmlPart, mdPart, datePart] of llmsWritingMatches) {
+        assert.equal(mdPart, htmlPart, "llms.txt writing HTML and Markdown twin slugs must agree");
+        llmsWritingDates.set(decodeURIComponent(htmlPart), datePart);
+      }
+      assert.deepEqual(
+        [...llmsWritingDates.keys()].sort(),
+        htmlWritingSlugs,
+        "llms.txt writing slugs must match HTML writing routes",
+      );
+      for (const [writingSlug, expectedDate] of htmlWritingDates) {
+        assert.equal(llmsWritingDates.get(writingSlug), expectedDate, `llms.txt date for ${writingSlug} must match HTML`);
+      }
+
+      // Draft entries must never leak into any emitted surface.
+      assert.equal(htmlWritingSlugs.includes(draftSlug), false);
+      assert.equal(mdWritingSlugs.includes(draftSlug), false);
+      assert.equal(rssXml.includes(draftSlug), false);
+      assert.equal(sitemapXml.includes(draftSlug), false);
+      assert.equal(llmsTxt.includes(draftSlug), false);
+
+      // Project route differential parity across HTML, .md twins, sitemap.xml, and llms.txt.
+      const projectFiles = await collectRelativePaths(join(output, "projects"));
+      const htmlProjectRoutes = projectFiles
+        .filter((file) => file.endsWith("/index.html"))
+        .map((file) => `/projects/${file.slice(0, -"/index.html".length)}/`)
+        .sort();
+      const mdProjectRoutes = projectFiles
+        .filter((file) => file.endsWith(".md"))
+        .map((file) => `/projects/${file.slice(0, -".md".length)}/`)
+        .sort();
+      assert.ok(htmlProjectRoutes.length >= 5, "expected all project pages plus evaluation case study");
+      assert.deepEqual(mdProjectRoutes, htmlProjectRoutes, "project .md twins must match project HTML routes");
+
+      const sitemapProjectRoutes = sitemapLocs
+        .map((loc) => new URL(loc).pathname)
+        .filter((pathname) => pathname.startsWith("/projects/"))
+        .sort();
+      assert.deepEqual(sitemapProjectRoutes, htmlProjectRoutes, "sitemap project routes must match HTML project routes");
+
+      const projectsSection = llmsTxt.split("## Projects\n")[1]?.split("\n## ")[0] ?? "";
+      const llmsProjectRoutes = Array.from(
+        projectsSection.matchAll(
+          /\(https:\/\/ricomanifesto\.com(\/projects\/[^)\n]+\/)\)\s+\(\[Markdown\]\(https:\/\/ricomanifesto\.com(\/projects\/[^)\n]+)\.md\)\)/g,
+        ),
+        ([, htmlRoute, mdBase]) => {
+          assert.equal(`${mdBase}/`, htmlRoute, "llms.txt project HTML and Markdown twin routes must agree");
+          return htmlRoute;
+        },
+      ).sort();
+      assert.deepEqual(llmsProjectRoutes, htmlProjectRoutes, "llms.txt project routes must match HTML project routes");
+
+      // Footer renders the UTC copyright year consistently.
+      const builtIndexHtml = await readFile(join(output, "index.html"), "utf8");
+      const utcYear = String(new Date().getUTCFullYear());
+      assert.ok(
+        builtIndexHtml.includes(`<time dateTime="${utcYear}">${utcYear}</time>`)
+          || builtIndexHtml.includes(`<time datetime="${utcYear}">${utcYear}</time>`),
+        `Built index footer must render UTC year ${utcYear}`,
+      );
+    });
   } finally {
-    await rm(fixtureDirectory, { recursive: true, force: true });
-    await rm(output, { recursive: true, force: true });
+    await rm(tempWorkspace, { recursive: true, force: true });
   }
 });

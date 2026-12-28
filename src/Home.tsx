@@ -1,5 +1,3 @@
-import Header from "@/components/Header";
-import SkipLink from "@/components/SkipLink";
 import IntroSection from "@/components/IntroSection";
 import AboutMe from "@/components/AboutMe";
 import ProjectsSection from "@/components/ProjectsSection";
@@ -14,9 +12,7 @@ interface HomeProps {
 
 export default function Home({ latestWriting, hasMoreWriting = false }: HomeProps) {
   return (
-    <div className="min-h-screen flex flex-col overflow-x-hidden">
-      <SkipLink />
-      <Header />
+    <>
       <main id="main-content" tabIndex={-1} className="flex-grow">
         <IntroSection />
         <AboutMe />
@@ -24,6 +20,6 @@ export default function Home({ latestWriting, hasMoreWriting = false }: HomeProp
         <LatestWritingSection posts={latestWriting} hasMoreWriting={hasMoreWriting} />
       </main>
       <Footer />
-    </div>
+    </>
   );
 }

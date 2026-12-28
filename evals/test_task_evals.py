@@ -18,6 +18,7 @@ from types import ModuleType
 from evals.task_harness import (
     classify_trial_error,
     compare_assembly_ablation,
+    compute_assembly_fingerprint,
     compute_verifier_sha256,
     evaluate_rubric_alignment,
     extract_sanitized_tar,
@@ -325,6 +326,68 @@ network_mode = "host"
             self.assertEqual(summary["valid_trials"], 2)
             self.assertEqual(summary["invalid_trials"], 1)
             self.assertAlmostEqual(summary["mean_reward"], 0.5)
+
+    def test_context_and_tree_digests_enforce_domain_separation_and_length_framing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+
+            steps_only = tmp_path / "steps-only"
+            (steps_only / "steps").mkdir(parents=True)
+            (steps_only / "solution").mkdir(parents=True)
+            (steps_only / "task.toml").write_text("schema_version = 1\n", encoding="utf-8")
+            (steps_only / "instruction.md").write_text("check\n", encoding="utf-8")
+            (steps_only / "steps" / "fixture.txt").write_text("payload", encoding="utf-8")
+
+            env_only = tmp_path / "env-only"
+            (env_only / "environment").mkdir(parents=True)
+            (env_only / "solution").mkdir(parents=True)
+            (env_only / "task.toml").write_text("schema_version = 1\n", encoding="utf-8")
+            (env_only / "instruction.md").write_text("check\n", encoding="utf-8")
+            (env_only / "environment" / "fixture.txt").write_text("payload", encoding="utf-8")
+
+            fp_steps = compute_assembly_fingerprint(steps_only)
+            fp_env = compute_assembly_fingerprint(env_only)
+            self.assertNotEqual(fp_steps["context_sha256"], fp_env["context_sha256"])
+            self.assertEqual(
+                fp_steps["context_sha256"],
+                compute_assembly_fingerprint(steps_only)["context_sha256"],
+            )
+
+            # Even when the counterpart directory exists empty, swapped placement stays distinct.
+            (steps_only / "environment").mkdir()
+            (env_only / "steps").mkdir()
+            self.assertNotEqual(
+                compute_assembly_fingerprint(steps_only)["context_sha256"],
+                compute_assembly_fingerprint(env_only)["context_sha256"],
+            )
+
+            # Embedded NUL bytes inside one file must never collide with two split files.
+            nul_single = tmp_path / "nul-single"
+            (nul_single / "steps").mkdir(parents=True)
+            (nul_single / "solution").mkdir(parents=True)
+            (nul_single / "steps" / "a").write_bytes(b"x\x00b\x00y")
+
+            nul_split = tmp_path / "nul-split"
+            (nul_split / "steps").mkdir(parents=True)
+            (nul_split / "solution").mkdir(parents=True)
+            (nul_split / "steps" / "a").write_bytes(b"x")
+            (nul_split / "steps" / "b").write_bytes(b"y")
+
+            self.assertNotEqual(
+                compute_assembly_fingerprint(nul_single)["context_sha256"],
+                compute_assembly_fingerprint(nul_split)["context_sha256"],
+            )
+
+            # Verifier tree digest also separates embedded NUL boundaries.
+            (nul_single / "tests").mkdir()
+            (nul_single / "tests" / "a").write_bytes(b"x\x00b\x00y")
+            (nul_split / "tests").mkdir()
+            (nul_split / "tests" / "a").write_bytes(b"x")
+            (nul_split / "tests" / "b").write_bytes(b"y")
+            self.assertNotEqual(
+                compute_verifier_sha256(nul_single),
+                compute_verifier_sha256(nul_split),
+            )
 
     def test_harness_cli_subcommands(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -3,7 +3,8 @@ import { getCollection } from "astro:content";
 
 export async function GET(context: { site: URL }) {
   const posts = (await getCollection("writing", ({ data }) => !data.draft)).sort(
-    (left, right) => right.data.publishedAt.valueOf() - left.data.publishedAt.valueOf(),
+    (left, right) =>
+      right.data.publishedAt.valueOf() - left.data.publishedAt.valueOf() || left.id.localeCompare(right.id),
   );
   const selfUrl = new URL("/rss.xml", context.site).toString();
 

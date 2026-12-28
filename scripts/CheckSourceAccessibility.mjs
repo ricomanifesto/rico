@@ -8,6 +8,7 @@ const failures = [];
 const read = (path) => readFileSync(join(root, path), "utf8");
 const sourceFiles = walk(srcRoot).filter((path) => /\.(astro|tsx)$/.test(path));
 const source = sourceFiles.map((path) => ({ path, content: readFileSync(path, "utf8") }));
+const indexPage = read("src/pages/index.astro");
 const home = read("src/Home.tsx");
 const about = read("src/components/AboutMe.tsx");
 const projects = read("src/components/ProjectsSection.tsx");
@@ -44,9 +45,13 @@ for (const [label, content] of [
   }
 }
 
-for (const required of ["<SkipLink />", "<main id=\"main-content\" tabIndex={-1}", "<Header />"]) {
-  if (!home.includes(required)) {
-    failures.push(`Home is missing semantic shell element: ${required}`);
+for (const [label, content, required] of [
+  ["index page", indexPage, "<SkipLink />"],
+  ["index page", indexPage, "<Header client:idle />"],
+  ["Home", home, "<main id=\"main-content\" tabIndex={-1}"],
+]) {
+  if (!content.includes(required)) {
+    failures.push(`${label} is missing semantic shell element: ${required}`);
   }
 }
 
