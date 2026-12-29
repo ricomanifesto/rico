@@ -20,7 +20,7 @@
     "nav": "node scripts/CheckSourceNavigation.mjs",
     "surfaces": "node scripts/CheckSurfaceContracts.mjs",
     "workflow": "node --test tests/unit/pages.test.mjs && node scripts/CheckSourceWorkflow.mjs",
-    "browser": "node scripts/CleanTestArtifacts.mjs && playwright install chromium && playwright test",
+    "browser": "node scripts/CleanTestArtifacts.mjs && playwright install --only-shell chromium && playwright test",
     "smoke": "node scripts/CheckBuildOutput.mjs",
     "markers": "node --test tests/unit/public-content-markers.test.mjs tests/unit/portfolio-cardinality.test.mjs",
     "content": "node --test tests/unit/content-rendering.test.mjs",
