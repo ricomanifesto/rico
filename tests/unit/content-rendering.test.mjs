@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
-import { cp, mkdir, mkdtemp, readFile, readdir, realpath, rm, symlink, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { cp, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 import { build } from "astro";
@@ -150,7 +149,11 @@ test("writing diagrams resolve from the source article", () => {
 
 test("serializes Writing content through the production Astro pipeline", async (t) => {
   const repoRoot = process.cwd();
-  const tempWorkspace = await realpath(await mkdtemp(join(tmpdir(), "rico-content-build-")));
+  // Astro stages static output in <cwd>/.astro unless outDir is under cwd, then renames it into outDir.
+  // Building under cwd keeps both sides of that rename in this workspace and on one filesystem.
+  const cacheDirectory = join(repoRoot, ".cache");
+  await mkdir(cacheDirectory, { recursive: true });
+  const tempWorkspace = await mkdtemp(join(cacheDirectory, "content-build-"));
   const output = join(tempWorkspace, "dist");
   const fixtureDirectory = join(tempWorkspace, "src/content/writing/formatting-fixture");
   const fixturePath = join(fixtureDirectory, "notes.md");
@@ -218,7 +221,14 @@ Inline <em data-formatting="inline">HTML example</em> stays text.
     await mkdir(fixtureDirectory, { recursive: true });
     await writeFile(fixturePath, fixture, { flag: "wx" });
     await writeFile(draftFixturePath, draftFixture, { flag: "wx" });
+    const repoAstroModifiedAt = () => statSync(join(repoRoot, ".astro"), { throwIfNoEntry: false })?.mtimeMs;
+    const modifiedBeforeBuild = repoAstroModifiedAt();
     await build({ root: tempWorkspace, outDir: output, logLevel: "error" });
+    assert.equal(
+      repoAstroModifiedAt(),
+      modifiedBeforeBuild,
+      "Astro must stage its output inside the isolated workspace, not the live repository's .astro directory",
+    );
     const repoWritingEntries = await readdir(join(repoRoot, "src/content/writing"));
     assert.equal(
       repoWritingEntries.some((entry) => entry.startsWith("formatting-fixture")),
