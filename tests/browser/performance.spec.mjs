@@ -522,6 +522,86 @@ test("leaves a reader in place who scrolls a direct section link before the page
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(startTop + 1000);
 });
 
+// Records the scroll position and the distance to the linked section in every frame.
+async function installScrollRecorder(page) {
+  await page.addInitScript(() => {
+    window.__scrollFrames = [];
+    const record = () => {
+      const section = location.hash && document.getElementById(location.hash.slice(1));
+      if (section) window.__scrollFrames.push({ scrollY: window.scrollY, top: section.getBoundingClientRect().top });
+      requestAnimationFrame(record);
+    };
+    requestAnimationFrame(record);
+  });
+}
+
+// Late fonts and images may nudge the section, but the page must not travel to it from the top.
+async function expectOpenedInPlace(page, label) {
+  const frames = await page.evaluate(() => window.__scrollFrames);
+  const final = frames.at(-1);
+  expect(final.scrollY, `${label} is below the top of the page`).toBeGreaterThan(200);
+  const travelling = frames.filter(({ scrollY, top }) => scrollY > 0 && Math.abs(top - final.top) > 40);
+  expect(travelling, `${label} opens in place`).toEqual([]);
+}
+
+// An instant jump shows at most two positions, so more than two means the page scrolled there.
+async function expectSmoothScrollTo(page, label, id) {
+  await page.evaluate(() => { window.__scrollFrames = []; });
+  await page.locator('nav[aria-label="Primary"]').getByRole("link", { name: label }).click();
+  await expect.poll(() => page.evaluate((id) => {
+    const section = document.getElementById(id);
+    return Math.abs(section.getBoundingClientRect().top - Number.parseFloat(getComputedStyle(section).scrollMarginTop));
+  }, id)).toBeLessThanOrEqual(1);
+  const positions = await page.evaluate(() => new Set(window.__scrollFrames.map(({ scrollY }) => scrollY)).size);
+  expect(positions, `scrolls smoothly to ${label}`).toBeGreaterThan(2);
+}
+
+test("opens a section link from another page in place and still scrolls smoothly within the page", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1280, height: 640 });
+  await installScrollRecorder(page);
+  const followNavLink = (label) => page.locator('nav[aria-label="Primary"]').getByRole("link", { name: label }).click();
+
+  for (const [label, url, open] of [
+    ["Article heading", "/writing/how-one-security-report-can-look-like-five/#writing-newsletter-heading", (url) => page.goto(url)],
+    ["Projects", "/#projects", () => followNavLink("Projects")],
+    ["About", "/#about", () => followNavLink("About")],
+  ]) {
+    await page.goto("/writing/");
+    await open(url);
+    await page.waitForURL(url);
+    await page.waitForLoadState("load");
+    await page.waitForTimeout(1_500);
+    await expectOpenedInPlace(page, label);
+    // Checked before any click, because a click restores smooth scrolling too.
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe("smooth");
+  }
+
+  await expectSmoothScrollTo(page, "Projects", "projects");
+});
+
+test("opens a section link in place while the page is still loading and scrolls smoothly once the reader clicks", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1280, height: 640 });
+  await installScrollRecorder(page);
+  let releaseFonts = () => {};
+  const fontsReleased = new Promise((resolve) => {
+    releaseFonts = resolve;
+  });
+  await page.route("**/*.woff2", async (route) => {
+    await fontsReleased;
+    await route.continue();
+  });
+
+  await page.goto("/#about", { waitUntil: "domcontentloaded" });
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+  await page.waitForTimeout(1_500);
+  await expectOpenedInPlace(page, "About");
+  await expectSmoothScrollTo(page, "Projects", "projects");
+  expect(await page.evaluate(() => document.readyState)).not.toBe("complete");
+  releaseFonts();
+});
+
 test("keeps the server-rendered active link on pages without tracked sections and without JavaScript", async ({ browser, baseURL }) => {
   for (const javaScriptEnabled of [true, false]) {
     const context = await browser.newContext({ baseURL, javaScriptEnabled, viewport: { width: 1280, height: 640 } });
