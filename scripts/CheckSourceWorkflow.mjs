@@ -25,9 +25,9 @@ const failures = [];
 // - Interaction, accessibility, contrast, focus, and layout belong to Playwright.
 const pinnedActions = new Map([
   ["actions/checkout", "3d3c42e5aac5ba805825da76410c181273ba90b1"],
-  ["actions/setup-node", "249970729cb0ef3589644e2896645e5dc5ba9c38"],
-  ["astral-sh/setup-uv", "68559e99cc807c1eb7e9238fd43a15bba460eec2"],
-  ["actions/upload-pages-artifact", "fc324d3547104276b827a68afc52ff2a11cc49c9"],
+  ["actions/setup-node", "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce"],
+  ["astral-sh/setup-uv", "36300bab3f61b84e19f32b6bd26b7897f3c7e951"],
+  ["actions/upload-pages-artifact", "184611a949513b20f61dfa428290541c8711cfdf"],
   ["actions/deploy-pages", "368f82528645a54fb793d4d04e342629a3f51346"],
 ]);
 const mainEvent = "(github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'";
