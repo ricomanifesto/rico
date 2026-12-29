@@ -4,6 +4,36 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    # Updates the current toolchain cannot take yet. Security updates are not held.
+    # Remove an entry when its reason no longer applies.
+    ignore:
+      # @astrojs/check supports TypeScript 5 and 6; @typescript-eslint supports it below 6.1.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # ESLint 10 no longer reads .eslintrc.json.
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      # 0.5 needs ESLint 9 or later. A 0.x step counts as a minor update.
+      - dependency-name: "eslint-plugin-react-refresh"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # Tailwind 4 needs a new PostCSS and CSS setup.
+      - dependency-name: "tailwindcss"
+        update-types: ["version-update:semver-major"]
+      # lucide-react 1 drops the brand icons the site uses.
+      - dependency-name: "lucide-react"
+        update-types: ["version-update:semver-major"]
+      # React and its types move together, in one tested change.
+      - dependency-name: "react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-dom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react-dom"
+        update-types: ["version-update:semver-major"]
+      # The project runs on Node 22.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       npm-dependencies:
         patterns: ["*"]
