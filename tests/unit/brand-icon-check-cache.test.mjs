@@ -244,46 +244,58 @@ test("mutating a single byte of any committed output invalidates cache and fails
     { relativePath: "public/images/writing/causal-state-ledger-dark-640.webp", byteIndex: 0 },
   ];
 
-  await Promise.all(
-    mutatedTargets.map(async ({ relativePath, byteIndex }) => {
-      const workspace = await createTempWorkspace();
-      const cachePath = path.join(workspace, ".cache", "brand-icons-check-v1.json");
+  const workspace = await createTempWorkspace();
+  const cachePath = path.join(workspace, ".cache", "brand-icons-check-v1.json");
+  const fingerprint = () => computeVerificationFingerprint({
+    root: workspace,
+    scriptPath,
+    sharpVersions: sharp.versions,
+  });
+  const mutate = ({ relativePath, byteIndex }) => mutateSingleByte(path.join(workspace, relativePath), byteIndex);
 
-      try {
-        const baselineFingerprint = await seedValidCache(workspace, cachePath);
+  try {
+    const baselineFingerprint = await seedValidCache(workspace, cachePath);
 
-        await mutateSingleByte(path.join(workspace, relativePath), byteIndex);
+    for (const target of mutatedTargets) {
+      await mutate(target);
+      assert.notEqual(
+        fingerprint(),
+        baselineFingerprint,
+        `mutating ${target.relativePath} must change the composite fingerprint`,
+      );
+      await mutate(target);
+      assert.equal(fingerprint(), baselineFingerprint, `${target.relativePath} must be restored`);
+    }
 
-        const mutatedFingerprint = computeVerificationFingerprint({
-          root: workspace,
-          scriptPath,
-          sharpVersions: sharp.versions,
-        });
-        assert.notEqual(
-          mutatedFingerprint,
-          baselineFingerprint,
-          `mutating ${relativePath} must change the composite fingerprint`,
-        );
-
-        const result = await runCliCheck(workspace, { cachePath });
-        assert.equal(result.exitCode, 1, `mutating ${relativePath} must fail --check with exit code 1`);
-        assert.match(
-          result.stderr,
-          new RegExp(`- ${relativePath.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`),
-          `stderr must name drifted file ${relativePath}`,
-        );
-
-        const cacheAfterFailure = JSON.parse(await readFile(cachePath, "utf8"));
-        assert.equal(
-          cacheAfterFailure.verifiedFingerprint,
-          baselineFingerprint,
-          "failed --check must not overwrite cache with mutated fingerprint",
-        );
-      } finally {
-        await rm(workspace, { recursive: true, force: true });
+    // Each failing --check renders every output again, so check the files in two groups that share no file.
+    // The SVG drifts alone, so it cannot hide drift that --check misses in the images.
+    const [svgTarget, ...imageTargets] = mutatedTargets;
+    for (const group of [[svgTarget], imageTargets]) {
+      const drifted = group.map(({ relativePath }) => relativePath);
+      for (const target of group) {
+        await mutate(target);
       }
-    }),
-  );
+
+      const result = await runCliCheck(workspace, { cachePath });
+      assert.equal(result.exitCode, 1, `drift in ${drifted.join(", ")} must fail --check with exit code 1`);
+      const reported = [...result.stderr.matchAll(/^- (.+)$/gm)].map(([, relativePath]) => relativePath);
+      assert.deepEqual(reported.sort(), [...drifted].sort(), "stderr must name exactly the drifted files");
+
+      const cacheAfterFailure = JSON.parse(await readFile(cachePath, "utf8"));
+      assert.equal(
+        cacheAfterFailure.verifiedFingerprint,
+        baselineFingerprint,
+        "failed --check must not overwrite cache with mutated fingerprint",
+      );
+
+      for (const target of group) {
+        await mutate(target);
+      }
+      assert.equal(fingerprint(), baselineFingerprint, `${drifted.join(", ")} must be restored`);
+    }
+  } finally {
+    await rm(workspace, { recursive: true, force: true });
+  }
 });
 
 test("deleting a committed output immediately fails --check without trusting cache", async () => {
