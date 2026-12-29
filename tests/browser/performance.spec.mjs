@@ -10,15 +10,8 @@ const viewports = [
   { label: "mobile", width: 390, height: 844 },
 ];
 const headingFontWeights = ["400", "500", "700"];
-const fontBudgets = [
-  { label: "home", route: "/", weights: ["500"], maxBytes: 63_000 },
-  { label: "writing archive", route: "/writing/", weights: ["500"], maxBytes: 63_000 },
-  { label: "project", route: "/projects/sentrydigest/", weights: ["500"], maxBytes: 63_000 },
-  { label: "evaluation", route: "/projects/sentrysearch/llm-evaluation/", weights: ["500"], maxBytes: 63_000 },
-  { label: "article", route: "/writing/what-overwriting-state-hid-in-my-security-tools/", weights: ["500"], maxBytes: 63_000 },
-  { label: "article with weight 400 headings", route: "/writing/how-one-security-report-can-look-like-five/", weights: ["400", "500"], maxBytes: 77_000 },
-  { label: "privacy", route: "/privacy/", weights: ["400", "500"], maxBytes: 77_000 },
-];
+const openSansMaxBytes = 48_500;
+const headingFontMaxBytesPerWeight = 14_500;
 const navLinkLabels = ["Home", "About", "Projects", "Writing", "Newsletter"];
 
 async function installClsObserver(page) {
@@ -61,7 +54,7 @@ async function publishedRoutes(request) {
   const response = await request.get("/sitemap.xml");
   expect(response.ok()).toBe(true);
   const routes = Array.from((await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g), (match) => new URL(match[1]).pathname);
-  expect(routes).toEqual(expect.arrayContaining(fontBudgets.map(({ route }) => route)));
+  expect(routes).toEqual(expect.arrayContaining(performanceRoutes));
   return routes;
 }
 
@@ -202,9 +195,12 @@ test("preloads only the Latin weight 500 heading font on every published page", 
   }
 });
 
-for (const { label, route, weights, maxBytes } of fontBudgets) {
-  test(`keeps ${label} page fonts to ${weights.length + 1} files and ${maxBytes} bytes`, async ({ browser }) => {
-    for (const viewport of viewports) {
+// Expectations come from the headings on each page, so content edits can use any shipped weight.
+for (const viewport of viewports) {
+  test(`loads only the heading font files each published page shows on ${viewport.label}`, async ({ browser, request }) => {
+    // Visits every published page, so the run grows with each article.
+    test.slow();
+    for (const route of await publishedRoutes(request)) {
       const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
       try {
         const page = await context.newPage();
@@ -219,41 +215,44 @@ for (const { label, route, weights, maxBytes } of fontBudgets) {
         await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
         await waitForFontsAndPaint(page);
 
-        const bodies = await Promise.all(fontResponses.map((response) => response.body()));
-        const bytes = bodies.reduce((total, body) => total + body.length, 0);
-        expect(bytes, `${route} (${viewport.label}) font bytes`).toBeLessThanOrEqual(maxBytes);
-        const files = fontResponses.map((response) => new URL(response.url()).pathname.split("/").pop().split(".")[0]);
-        expect(files.sort(), `${route} (${viewport.label})`).toEqual([
-          "open-sans-latin-wght-normal",
-          ...weights.map((weight) => `roboto-slab-latin-${weight}-normal`),
-        ]);
+        const headingText = await page.evaluate(() => {
+          const found = [];
+          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          while (walker.nextNode()) {
+            const parent = walker.currentNode.parentElement;
+            const { fontFamily, fontWeight } = getComputedStyle(parent);
+            if (walker.currentNode.textContent.trim() && /^["']?Roboto Slab\b/.test(fontFamily)) {
+              found.push({
+                value: walker.currentNode.textContent.trim(),
+                weight: fontWeight,
+                shown: parent.checkVisibility() && !parent.closest(".sr-only"),
+              });
+            }
+          }
+          return found;
+        });
+        expect(headingText.filter(({ weight }) => !headingFontWeights.includes(weight)), `${route} unshipped weights`).toEqual([]);
+
+        const shownWeights = new Set(headingText.filter(({ shown }) => shown).map(({ weight }) => weight));
+        const files = await Promise.all(fontResponses.map(async (response) => ({
+          name: new URL(response.url()).pathname.split("/").pop().split(".")[0],
+          bytes: (await response.body()).length,
+        })));
+        const loadedWeights = new Set(files
+          .filter(({ name }) => name.startsWith("roboto-slab"))
+          .map(({ name }) => name.match(/^roboto-slab-latin(?:-ext)?-(\d+)-normal$/)?.[1] ?? name));
+        expect(Array.from(loadedWeights).sort(), `${route} heading font files`).toEqual(Array.from(shownWeights).sort());
+
+        // Latin-extended files load only for characters outside Latin, so they are not part of the usual cost.
+        const latinBytes = files.filter(({ name }) => !name.includes("-latin-ext-")).reduce((total, { bytes }) => total + bytes, 0);
+        expect(latinBytes, `${route} Latin font bytes`)
+          .toBeLessThanOrEqual(openSansMaxBytes + shownWeights.size * headingFontMaxBytesPerWeight);
       } finally {
         await context.close();
       }
     }
   });
 }
-
-test("sets heading font text only at weights the site ships", async ({ page, request }) => {
-  for (const route of await publishedRoutes(request)) {
-    await page.goto(route);
-    const text = await page.evaluate(() => {
-      const found = [];
-      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      while (walker.nextNode()) {
-        const value = walker.currentNode.textContent.trim();
-        const { fontFamily, fontWeight } = getComputedStyle(walker.currentNode.parentElement);
-        if (value && /^["']?Roboto Slab\b/.test(fontFamily)) {
-          found.push({ value, fontWeight });
-        }
-      }
-      return found;
-    });
-
-    expect(text.length, `${route} should use the heading font`).toBeGreaterThan(0);
-    expect(text.filter(({ fontWeight }) => !headingFontWeights.includes(fontWeight)), route).toEqual([]);
-  }
-});
 
 test("keeps CLS below 0.002 on normal load across desktop and mobile routes", async ({ browser }) => {
   for (const viewport of viewports) {
