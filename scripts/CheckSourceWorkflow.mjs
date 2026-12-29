@@ -160,7 +160,7 @@ if (!makefile.includes("check-all: check-python\n\tnpm run check")) {
   failures.push("Local checks must include both Python and website checks");
 }
 const pythonChecks = makefile.split("check-python:\n")[1]?.split("\n\n")[0] ?? "";
-for (const command of ["ruff format --check scripts", "ruff check scripts", "mypy", "vulture"]) {
+for (const command of ["ruff format --check scripts", "ruff check scripts", "mypy", "vulture", "python scripts/generate-site-fonts.py --check"]) {
   if (!pythonChecks.split("\n").includes(`\tuv run --locked ${command}`)) {
     failures.push(`Python checks must run the locked ${command}`);
   }

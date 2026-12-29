@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
 import { auditArtifacts } from "./AuditArtifacts.mjs";
+import { checkSiteFonts } from "./SiteFonts.mjs";
 
 const root = process.cwd();
 const dist = process.env.BUILD_OUTPUT_DIR || join(root, "dist");
@@ -1541,14 +1542,14 @@ for (const htmlPath of builtHtmlFiles) {
     }))
     .filter(({ href }) => /^\/_astro\/[^"']+\.woff2$/i.test(href));
 
-  const robotoSlabPreload = preloadLinks.find(({ href }) => /roboto-slab.*latin.*\.woff2$/i.test(href));
-  const openSansPreload = preloadLinks.find(({ href }) => /open-sans.*latin.*\.woff2$/i.test(href));
+  const robotoSlabPreload = preloadLinks.find(({ href }) => /roboto-slab-latin-site-500-.*\.woff2$/i.test(href));
+  const openSansPreload = preloadLinks.find(({ href }) => /open-sans-latin-site-.*\.woff2$/i.test(href));
 
   if (!robotoSlabPreload) {
-    failures.push(`${relPath} is missing a self-hosted Roboto Slab Latin WOFF2 preload link in <head>`);
+    failures.push(`${relPath} is missing the small Roboto Slab WOFF2 preload link in <head>`);
   }
   if (!openSansPreload) {
-    failures.push(`${relPath} is missing a self-hosted Open Sans Latin WOFF2 preload link in <head>`);
+    failures.push(`${relPath} is missing the small Open Sans WOFF2 preload link in <head>`);
   }
 
   const metadataIndexes = [
@@ -1610,6 +1611,8 @@ for (const [fileName, contracts] of [
     }
   }
 }
+
+failures.push(...checkSiteFonts(dist, walkFiles(dist)));
 
 const builtCss = walkFiles(dist)
   .filter((filePath) => filePath.toLowerCase().endsWith(".css"))

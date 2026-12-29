@@ -9,6 +9,7 @@ check-python:
 	uv run --locked ruff check scripts
 	uv run --locked mypy
 	uv run --locked vulture
+	uv run --locked python scripts/generate-site-fonts.py --check
 	uv run --locked ruff format --check evals
 	uv run --locked ruff check evals
 	uv run --locked mypy --strict evals/task_harness.py evals/test_task_evals.py
