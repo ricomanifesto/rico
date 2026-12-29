@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { devices, expect, test } from "@playwright/test";
 
 async function expectDecodedSrc(img, pattern) {
   await img.scrollIntoViewIfNeeded();
@@ -1285,6 +1285,44 @@ test("renders the RSS feed as an understandable subscription page", async ({ pag
   expect(rssBox).not.toBeNull();
   expect(rssBox.width).toBeGreaterThanOrEqual(44);
   expect(rssBox.height).toBeGreaterThanOrEqual(44);
+});
+
+test("fits the RSS page to a phone and keeps the chosen theme", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, ...devices["Pixel 7"], colorScheme: "light" });
+  const page = await context.newPage();
+  await page.goto("/rss.xml");
+
+  await expect(page).toHaveTitle("Rico Manifesto Writing | RSS");
+  expect(await page.evaluate(() => window.innerWidth)).toBe(412);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  const root = page.locator(":root");
+  await expect(root).toHaveCSS("background-color", "rgb(243, 239, 229)");
+  await page.getByRole("button", { name: "Toggle color theme" }).click();
+  await expect(root).toHaveCSS("background-color", "rgb(17, 21, 27)");
+
+  await page.addInitScript(() => {
+    document.addEventListener("DOMContentLoaded", () => {
+      window.themeBeforeRender = [document.documentElement.localName, document.documentElement.getAttribute("data-theme")];
+    });
+  });
+  await page.reload();
+  await expect(root).toHaveCSS("background-color", "rgb(17, 21, 27)");
+  expect(await page.evaluate(() => window.themeBeforeRender)).toEqual(["rss", "dark"]);
+  await context.close();
+});
+
+test("keeps the RSS feed readable without JavaScript", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/rss.xml");
+
+  const title = page.locator("channel > title");
+  await expect(title).toBeVisible();
+  await expect(title).toHaveCSS("display", "block");
+  await expect(page.locator("item > link").first()).toBeVisible();
+  await expect(page.locator("item > guid").first()).toBeHidden();
+  await context.close();
 });
 
 test("keeps the repository link and back navigation on project pages", async ({ page }) => {

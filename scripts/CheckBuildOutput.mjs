@@ -284,7 +284,8 @@ requireFile(join(dist, "robots.txt"), "robots policy");
 requireFile(join(dist, "llms.txt"), "LLM context index");
 requireFile(join(dist, "sitemap.xml"), "XML sitemap");
 requireFile(join(dist, "rss.xml"), "writing RSS feed");
-requireFile(join(dist, "rss.xsl"), "writing RSS stylesheet");
+requireFile(join(dist, "rss.css"), "writing RSS stylesheet");
+requireFile(join(dist, "rss.js"), "writing RSS page script");
 requireFile(join(dist, "privacy", "index.html"), "privacy page");
 requireFile(join(dist, "writing", "index.html"), "writing archive");
 requireFile(join(dist, newsletterWritingPost.path), "newsletter announcement writing article");
@@ -991,7 +992,8 @@ if (existsSync(rssPath)) {
 
   for (const expected of [
     "<?xml-stylesheet",
-    'href="/rss.xsl"',
+    'href="/rss.css"',
+    '<script xmlns="http://www.w3.org/1999/xhtml" src="/rss.js"/>',
     newsletterWritingPost.title,
     newsletterWritingPost.url,
     architectureWritingPost.title,
@@ -1577,20 +1579,25 @@ for (const htmlPath of builtHtmlFiles) {
   }
 }
 
-const builtRssStylesheetPath = join(dist, "rss.xsl");
-if (existsSync(builtRssStylesheetPath)) {
-  const rssStylesheet = readFileSync(builtRssStylesheetPath, "utf8");
-  for (const [label, expected] of [
+for (const [fileName, contracts] of [
+  ["rss.js", [
     ["color-scheme meta", 'name="color-scheme" content="light dark"'],
     ["no-flash script", 'localStorage.getItem("theme")'],
     ["toggle button", 'id="theme-toggle"'],
     ["toggle accessible name", 'aria-label="Toggle color theme"'],
     ["persistence script", 'localStorage.setItem("theme"'],
+  ]],
+  ["rss.css", [
     ["dark media query", "prefers-color-scheme: dark"],
     ["light palette background", "#f3efe5"],
-  ]) {
-    if (!rssStylesheet.includes(expected)) {
-      failures.push(`Built rss.xsl is missing ${label}`);
+  ]],
+]) {
+  const builtPath = join(dist, fileName);
+  if (!existsSync(builtPath)) continue;
+  const built = readFileSync(builtPath, "utf8");
+  for (const [label, expected] of contracts) {
+    if (!built.includes(expected)) {
+      failures.push(`Built ${fileName} is missing ${label}`);
     }
   }
 }

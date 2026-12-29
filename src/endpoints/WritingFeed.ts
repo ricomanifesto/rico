@@ -12,12 +12,13 @@ export async function GET(context: { site: URL }) {
     title: "Rico Manifesto Writing",
     description: "Notes on threat hunting, security tooling, and building systems whose outputs you can check.",
     site: context.site,
-    stylesheet: "/rss.xsl",
+    stylesheet: "/rss.css",
     xmlns: {
       atom: "http://www.w3.org/2005/Atom",
       dc: "http://purl.org/dc/elements/1.1/",
     },
-    customData: `<language>en-us</language><atom:link href="${selfUrl}" rel="self" type="application/rss+xml" /><dc:creator>Michael Rico</dc:creator>`,
+    // Browsers no longer support XSLT, so rss.js builds the page people see at this address.
+    customData: `<script xmlns="http://www.w3.org/1999/xhtml" src="/rss.js"></script><language>en-us</language><atom:link href="${selfUrl}" rel="self" type="application/rss+xml" /><dc:creator>Michael Rico</dc:creator>`,
     items: posts.map((post) => ({
       title: post.data.title,
       description: post.data.description,

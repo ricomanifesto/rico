@@ -52,8 +52,10 @@ const localPathPatterns = [
     pattern: /\bPATH=/,
   },
 ];
-const textArtifactExtensions = new Set([".css", ".html", ".js", ".json", ".map", ".md", ".svg", ".txt", ".webmanifest", ".xml", ".xsl"]);
-const emDashArtifactExtensions = new Set([".html", ".json", ".md", ".svg", ".txt", ".webmanifest", ".xml", ".xsl"]);
+const textArtifactExtensions = new Set([".css", ".html", ".js", ".json", ".map", ".md", ".svg", ".txt", ".webmanifest", ".xml"]);
+const emDashArtifactExtensions = new Set([".html", ".json", ".md", ".svg", ".txt", ".webmanifest", ".xml"]);
+// These hold visible text for the RSS page.
+const rssPageFiles = new Set(["rss.css", "rss.js"]);
 
 export function auditArtifacts(dist, files, removedWritingMarkers) {
   const failures = [];
@@ -117,7 +119,7 @@ export function auditArtifacts(dist, files, removedWritingMarkers) {
       }
     }
 
-    if (emDashArtifactExtensions.has(extname(artifactPath).toLowerCase())) {
+    if (emDashArtifactExtensions.has(extname(artifactPath).toLowerCase()) || rssPageFiles.has(relativePath)) {
       for (const { label, pattern } of forbiddenEmDashMarkers) {
         if (pattern.test(artifact)) {
           failures.push(`Public artifact ${relativePath} contains forbidden em-dash marker: ${label}`);
