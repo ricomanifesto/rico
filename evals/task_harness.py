@@ -28,7 +28,13 @@ DEFAULT_VERIFIER_LOGS_DIR = "/logs/verifier"
 
 _PINNED_IMAGE_RE = re.compile(r"^[^@\s]+@sha256:[0-9a-f]{64}$")
 _FORBIDDEN_ROUTE_MODIFIER_RE = re.compile(r"(?::online\b|@preset/)", re.IGNORECASE)
-_HTML_TAG_RE = re.compile(r"<[^>]+>")
+_HTML_COMMENT_RE = re.compile(r"<!--[\s\S]*?-->")
+_HTML_BREAK_TAG_RE = re.compile(
+    r"</?(?:br|hr|p|div|section|article|header|footer|h[1-6]|ul|ol|li|dl|dt|dd|table|tr|td|th"
+    r"|blockquote|pre|figure|figcaption)\b[^>]*>",
+    re.IGNORECASE,
+)
+_HTML_TAG_RE = re.compile(r"<[^>]*>")
 _LOCAL_USER_PATH_RE = re.compile(
     r"(?:/[Uu]sers/[A-Za-z0-9._-]+/|C:\\\\[Uu]sers\\\\[A-Za-z0-9._-]+\\\\)"
 )
@@ -384,10 +390,31 @@ def _iter_string_values(value: Any, prefix: str = "") -> list[tuple[str, str]]:
     return found
 
 
+def _strip_markup(text: str, break_separator: str, tag_separator: str) -> str:
+    without_comments = _HTML_COMMENT_RE.sub("", text)
+    without_breaks = _HTML_BREAK_TAG_RE.sub(break_separator, without_comments)
+    return _HTML_TAG_RE.sub(tag_separator, without_breaks)
+
+
+def _text_representations(text: str) -> list[str]:
+    """Return the raw, decoded, rendered and feed forms of a text.
+
+    The decoded form keeps tags and comments, so an encoded marker inside an attribute is found.
+    The next one replaces its tags with spaces. The rendered and feed forms drop comments and
+    tags, first joined and then spaced only at line and block breaks.
+    scripts/PublicContentMarkers.mjs builds the same forms with a smaller entity list.
+    """
+    decoded = html.unescape(html.unescape(text))
+    forms = [text, decoded, _HTML_TAG_RE.sub(" ", decoded)]
+    for separators in (("", ""), (" ", "")):
+        rendered = html.unescape(_strip_markup(text, *separators))
+        forms += [rendered, html.unescape(_strip_markup(rendered, *separators))]
+    return forms
+
+
 def _contains_excluded_marker(text: str, patterns: Sequence[re.Pattern[str]]) -> bool:
-    unescaped = html.unescape(html.unescape(text))
-    stripped = _HTML_TAG_RE.sub(" ", unescaped)
-    return any(pattern.search(cand) for cand in (text, unescaped, stripped) for pattern in patterns)
+    forms = _text_representations(text)
+    return any(pattern.search(form) for form in forms for pattern in patterns)
 
 
 def _check_boundary_file(
@@ -1072,6 +1099,11 @@ def _aggregate_step_reward(
     return sum(float(item["reward"]) for item in step_results) / total_declared
 
 
+def _below_min_reward(step: Mapping[str, Any], reward_payload: Mapping[str, Any]) -> bool:
+    min_reward = step.get("min_reward")
+    return min_reward is not None and float(reward_payload["reward"]) < float(min_reward)
+
+
 def _run_multi_step_oracle(
     *,
     root: Path,
@@ -1142,8 +1174,7 @@ def _run_multi_step_oracle(
                 "dropped_entries": transfer["dropped_entries"],
             }
         )
-        min_reward = step.get("min_reward")
-        if min_reward is not None and float(reward_payload["reward"]) < float(min_reward):
+        if _below_min_reward(step, reward_payload):
             stopped_early = True
             break
 
@@ -1241,6 +1272,11 @@ def _verify_saved_manifest_files(base_dir: Path, files: Sequence[Mapping[str, An
             )
 
 
+def _load_declared_steps(root: Path) -> list[Mapping[str, Any]]:
+    config = tomllib.loads((root / "task.toml").read_text(encoding="utf-8"))
+    return list(config.get("steps") or [])
+
+
 def _regrade_multi_step(
     *,
     root: Path,
@@ -1250,14 +1286,30 @@ def _regrade_multi_step(
     new_verifier_sha256: str,
 ) -> dict[str, Any]:
     strategy = str(manifest.get("multi_step_reward_strategy", "mean"))
+    declared_steps = _load_declared_steps(root)
+    saved_steps: list[Mapping[str, Any]] = list(manifest.get("steps", []))
+    # A step that never ran still counts against the trial.
+    stopped_early = len(saved_steps) < len(declared_steps)
+    saved_ids = [str(entry["step_id"]) for entry in saved_steps]
+    declared_ids = [str(step["id"]) for step in declared_steps]
+    finished_every_step = original_result.get("stopped_early") is False
+    if (
+        not declared_ids
+        or saved_ids != declared_ids[: len(saved_ids)]
+        or (stopped_early and finished_every_step)
+    ):
+        raise ValueError(f"Saved steps {saved_ids} do not match the declared steps {declared_ids}")
+
+    for step_entry in saved_steps:
+        _verify_saved_manifest_files(
+            artifacts_root / "steps" / str(step_entry["step_id"]), step_entry.get("files", [])
+        )
     step_results: list[dict[str, Any]] = []
-    for step_entry in manifest.get("steps", []):
+    for step, step_entry in zip(declared_steps, saved_steps, strict=False):
         step_id = str(step_entry["step_id"])
-        step_dir = artifacts_root / "steps" / step_id
-        _verify_saved_manifest_files(step_dir, step_entry.get("files", []))
         reward_payload = _grade_saved_artifacts(
             task_dir=root,
-            artifacts_dir=step_dir,
+            artifacts_dir=artifacts_root / "steps" / step_id,
             artifacts=list(step_entry["artifacts"]),
             step_id=step_id,
         )
@@ -1272,7 +1324,9 @@ def _regrade_multi_step(
                 "verifier_details": reward_payload,
             }
         )
-    agg = _aggregate_step_reward(strategy, step_results, max(len(step_results), 1), False)
+        if _below_min_reward(step, reward_payload):
+            stopped_early = True
+            break
     return {
         "schema_version": SCHEMA_VERSION,
         "task_id": original_result["task_id"],
@@ -1282,7 +1336,10 @@ def _regrade_multi_step(
         "regraded_from_verifier_sha256": original_result["verifier_sha256"],
         "assembly": original_result["assembly"],
         "multi_step_reward_strategy": strategy,
-        "reward": agg,
+        "stopped_early": stopped_early,
+        "reward": _aggregate_step_reward(
+            strategy, step_results, len(declared_steps), stopped_early
+        ),
         "reward_valid": True,
         "error_classification": classify_trial_error(),
         "blocking_failures": sum(item["blocking_failures"] for item in step_results),
@@ -1317,6 +1374,8 @@ def regrade_trial(
             new_verifier_sha256=new_verifier_sha256,
         )
     else:
+        if _load_declared_steps(root):
+            raise ValueError("Saved single-step trial does not match the declared steps")
         _verify_saved_manifest_files(artifacts_root, manifest.get("files", []))
         reward_payload = _grade_saved_artifacts(
             task_dir=root, artifacts_dir=artifacts_root, artifacts=list(manifest["artifacts"])
@@ -1409,9 +1468,14 @@ def compare_assembly_ablation(
 
 
 def _extract_blind_payload(trial: Mapping[str, Any]) -> dict[str, Any]:
-    if trial.get("reward_valid") is not True or int(trial.get("blocking_failures", 1)) != 0:
+    if (
+        trial.get("reward_valid") is not True
+        or trial.get("stopped_early")
+        or int(trial.get("blocking_failures", 1)) != 0
+    ):
         raise ValueError(
-            "Blind pairwise comparison requires passing trials with blocking_failures == 0"
+            "Blind pairwise comparison requires passing, complete trials with "
+            "blocking_failures == 0"
         )
     payload: dict[str, Any] = {
         "artifacts": trial.get("artifacts", {}),
