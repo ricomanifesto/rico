@@ -30,86 +30,106 @@ const pinnedActions = new Map([
 ]);
 const mainEvent = "(github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'";
 const trustedBuild = `(github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (${mainEvent})`;
-const { build, deploy } = workflow.jobs;
-const buildSteps = build.steps;
 const readOnly = { contents: "read" };
+const pinned = (action) => `${action}@${pinnedActions.get(action)}`;
+const command = (step) => step.run?.replaceAll("\\\n", " ").trim().replace(/\s+/g, " ");
+const minimumNode = packageJson.engines?.node?.replace(/^>=/, "");
 
-if (!isDeepStrictEqual(Object.keys(workflow.jobs).sort(), ["build", "deploy"])) {
-  failures.push("Only the build and deploy jobs may participate in Pages publication");
+const checkout = { uses: pinned("actions/checkout"), with: { "persist-credentials": false } };
+const nodeSetup = [
+  { uses: pinned("actions/setup-node"), with: { "node-version": minimumNode, cache: "npm" } },
+  { run: "npm ci" },
+];
+const primitivesDrift = ["verifier", "contract"].flatMap((artifact) => {
+  const file = artifact === "verifier" ? "portfolio-primitives-verifier-v1.py" : "portfolio-primitives-v1.json";
+  const output = `"$RUNNER_TEMP/${file}"`;
+  const args = `--artifact ${artifact} --canonical-output ${output}`;
+  return [
+    { run: `if ! python3 -B scripts/verify-portfolio-primitives.py fetch ${args}; then python3 scripts/fetch-portfolio-primitives.py ${args} fi` },
+    { run: `python3 contracts/portfolio-primitives-verifier-v1.py compare --artifact ${artifact} --local-artifact contracts/${file} --canonical-artifact ${output}` },
+  ];
+});
+
+// Every step of every check job, in order. A step with any other key, such as
+// "if" or "continue-on-error", does not match.
+const checkJobs = {
+  build: [
+    checkout,
+    ...primitivesDrift,
+    ...nodeSetup,
+    { run: "npm audit --audit-level=high" },
+    { uses: pinned("astral-sh/setup-uv"), with: { version: "0.12.0", "enable-cache": false } },
+    { run: "uv sync --locked" },
+    { run: "make check-python" },
+    { run: "npm run check:site" },
+    { uses: pinned("actions/upload-pages-artifact"), if: mainEvent, with: { path: "./dist" } },
+  ],
+  browser: [
+    checkout,
+    ...nodeSetup,
+    { run: "npx playwright install --with-deps --only-shell chromium" },
+    { run: "npm run browser -- --fully-parallel --shard=${{ matrix.shard }}" },
+  ],
+};
+const checkJobNames = Object.keys(checkJobs);
+const { deploy } = workflow.jobs;
+
+if (!isDeepStrictEqual(Object.keys(workflow.jobs).sort(), [...checkJobNames, "deploy"].sort())) {
+  failures.push(`Only the ${checkJobNames.join(", ")} and deploy jobs may participate in Pages publication`);
 }
-for (const [name, job] of [["build", build], ["deploy", deploy]]) {
+if (!isDeepStrictEqual(workflow.permissions, readOnly)) {
+  failures.push("The workflow must default to read-only permissions");
+}
+
+for (const [name, expectedSteps] of Object.entries(checkJobs)) {
+  const job = workflow.jobs[name] ?? {};
+  if (job.if !== trustedBuild) {
+    failures.push(`Pages ${name} job must check only same-repository pull requests or trusted main events`);
+  }
+  if (!isDeepStrictEqual(job.permissions, readOnly)) {
+    failures.push(`Pages ${name} job must have read-only permissions`);
+  }
+  if ("continue-on-error" in job || "needs" in job) {
+    failures.push(`Pages ${name} job must block on failure and start without waiting for another job`);
+  }
+  const steps = (job.steps ?? []).map(({ name: _label, ...step }) => (step.run ? { ...step, run: command(step) } : step));
+  for (let index = 0; index < Math.max(steps.length, expectedSteps.length); index += 1) {
+    if (!isDeepStrictEqual(steps[index], expectedSteps[index])) {
+      const expected = expectedSteps[index];
+      failures.push(`Pages ${name} job step ${index + 1} must be exactly the reviewed one: ${expected ? expected.run ?? expected.uses : "none"}`);
+      break;
+    }
+  }
+}
+
+// Each shard runs its own part of the browser tests, so the list must be complete.
+const shards = workflow.jobs.browser?.strategy?.matrix?.shard ?? [];
+if (shards.length === 0 || !isDeepStrictEqual(workflow.jobs.browser.strategy, {
+  "fail-fast": false,
+  matrix: { shard: shards.map((_, index) => `${index + 1}/${shards.length}`) },
+})) {
+  failures.push("Browser shards must cover the whole suite exactly once");
+}
+if (checkJobNames.some((name) => name !== "browser" && workflow.jobs[name]?.strategy) || deploy.strategy) {
+  failures.push("Only the browser job may use a matrix");
+}
+
+if (deploy.if !== mainEvent || !isDeepStrictEqual([deploy.needs].flat().sort(), [...checkJobNames].sort())
+  || deploy.environment?.name !== "github-pages") {
+  failures.push("Pages deployment must require a trusted main event and every successful check job");
+}
+if (!isDeepStrictEqual(deploy.permissions, { ...readOnly, pages: "write", "id-token": "write" })) {
+  failures.push("Only the deployment job may receive Pages and identity write permissions");
+}
+if (deploy.steps.length !== 1 || deploy.steps[0].uses !== pinned("actions/deploy-pages")) {
+  failures.push("The deployment job must only run the reviewed Pages deployment action");
+}
+for (const [name, job] of Object.entries(workflow.jobs)) {
   if (!Number.isInteger(job["timeout-minutes"]) || job["timeout-minutes"] <= 0) {
     failures.push(`Pages ${name} job needs a positive timeout in minutes`);
   }
 }
-if (build.if !== trustedBuild) {
-  failures.push("Pages build must check only same-repository pull requests or trusted main events");
-}
-if (!isDeepStrictEqual(workflow.permissions, readOnly)
-  || !isDeepStrictEqual(build.permissions, readOnly)
-  || !isDeepStrictEqual(deploy.permissions, { ...readOnly, pages: "write", "id-token": "write" })) {
-  failures.push("Only the deployment job may receive Pages and identity write permissions");
-}
 
-const pinned = (action) => `${action}@${pinnedActions.get(action)}`;
-const buildActions = buildSteps.filter((step) => step.uses);
-if (!isDeepStrictEqual(buildActions.map((step) => step.uses), [
-  pinned("actions/checkout"), pinned("actions/setup-node"), pinned("astral-sh/setup-uv"), pinned("actions/upload-pages-artifact"),
-]) || deploy.steps.length !== 1 || deploy.steps[0].uses !== pinned("actions/deploy-pages")) {
-  failures.push("Pages actions must run once in their designated jobs at reviewed revisions");
-}
-const [checkout, setup, setupUv, upload] = buildActions;
-if (!isDeepStrictEqual(setupUv?.with, { version: "0.12.0", "enable-cache": false })) {
-  failures.push("Pages must install the reviewed uv version");
-}
-if (checkout?.with?.["persist-credentials"] !== false) {
-  failures.push("Checkout must not persist workflow credentials");
-}
-if (upload?.if !== mainEvent || deploy.if !== mainEvent || deploy.needs !== "build"
-  || deploy.strategy || build.strategy || deploy.environment?.name !== "github-pages") {
-  failures.push("Pages artifact upload and deployment must require a trusted main event and successful build");
-}
-if (upload !== buildSteps.at(-1) || !isDeepStrictEqual(upload?.with, { path: "./dist" })) {
-  failures.push("Pages must upload only ./dist after all checks");
-}
-
-let previousBuildIndex = -1;
-function requireBuildStep(label, matches) {
-  const index = buildSteps.findIndex(matches);
-  if (index <= previousBuildIndex) {
-    failures.push(`Pages build command is missing or out of order: ${label}`);
-    return;
-  }
-  const step = buildSteps[index];
-  if ("if" in step || "continue-on-error" in step) {
-    failures.push(`Pages build command must block on failure and run unconditionally: ${label}`);
-  }
-  previousBuildIndex = index;
-}
-
-for (const artifact of ["verifier", "contract"]) {
-  const file = artifact === "verifier" ? "portfolio-primitives-verifier-v1.py" : "portfolio-primitives-v1.json";
-  const output = `"$RUNNER_TEMP/${file}"`;
-  const args = `--artifact ${artifact} --canonical-output ${output}`;
-  const fetch = `if ! python3 -B scripts/verify-portfolio-primitives.py fetch ${args}; then python3 scripts/fetch-portfolio-primitives.py ${args} fi`;
-  const compare = `python3 contracts/portfolio-primitives-verifier-v1.py compare --artifact ${artifact} --local-artifact contracts/${file} --canonical-artifact ${output}`;
-  const command = (step) => step.run?.replaceAll("\\\n", " ").trim().replace(/\s+/g, " ");
-  requireBuildStep(`Fetch canonical portfolio primitives ${artifact}`, (step) => command(step) === fetch);
-  requireBuildStep(`Check portfolio primitives ${artifact} drift`, (step) => command(step) === compare);
-}
-for (const command of [
-  "npm ci",
-  "npm audit --audit-level=high",
-  "uv sync --locked",
-  "make check-python",
-  "npx playwright install --with-deps --only-shell chromium",
-  "npm run check",
-]) {
-  if (command === "uv sync --locked") {
-    requireBuildStep("Set up uv", (step) => step.uses === pinned("astral-sh/setup-uv"));
-  }
-  requireBuildStep(command, (step) => step.run === command);
-}
 // Workflow Lint may be skipped only when none of the files it reads changed.
 const lint = parse(read(".github/workflows/workflow-lint.yml"));
 const lintInputs = [".github/**", "**/action.yml", "**/action.yaml"];
@@ -124,12 +144,8 @@ if (!isDeepStrictEqual(lint.on, {
 if (lint.jobs.workflows.steps.at(-1).run.trim().split("\n").at(-1) !== '"$RUNNER_TEMP/actionlint" -color') {
   failures.push("Workflow Lint must check whole workflows; other files need their path in its filter");
 }
-const minimumNode = packageJson.engines?.node?.replace(/^>=/, "");
-if (!minimumNode || setup?.with?.["node-version"] !== minimumNode) {
-  failures.push("Deployment workflow does not use the package minimum Node version");
-}
 
-for (const scriptName of ["markers", "content", "test:lib", "lint", "typecheck", "a11y", "images", "nav", "surfaces", "workflow", "browser", "build", "smoke", "check:release"]) {
+for (const scriptName of ["markers", "content", "test:lib", "lint", "typecheck", "a11y", "images", "nav", "surfaces", "workflow", "browser", "build", "smoke", "check:site", "check:release"]) {
   if (!packageJson.scripts?.[scriptName]) {
     failures.push(`package.json is missing ${scriptName} script`);
   }
@@ -150,12 +166,23 @@ for (const command of ["ruff format --check scripts", "ruff check scripts", "myp
   }
 }
 
-const fullSteps = (packageJson.scripts?.check ?? "").split("&&").map((step) => step.trim());
+const splitSteps = (script) => (script ?? "").split("&&").map((step) => step.trim());
+// CI runs these two commands in separate jobs, so together they must be the whole local check.
+const checkParts = splitSteps(packageJson.scripts?.check);
+if (!isDeepStrictEqual(checkParts, ["npm run check:site", "npm run browser"])) {
+  failures.push("Full check must run exactly the site and browser checks that CI runs");
+}
+const siteSteps = splitSteps(packageJson.scripts?.["check:site"]);
+if (!isDeepStrictEqual(siteSteps.slice(-2), ["npm run build", "npm run smoke"])) {
+  failures.push("Site check must end by building dist and inspecting that build");
+}
+const fullSteps = [...siteSteps, "npm run browser"];
 for (const command of [
   "npm run format:check",
   "npm run unused",
   "npm run duplicates",
   "npm run markers",
+  "npm run brand:icons:test",
   "npm run content",
   "npm run test:lib",
   "npm run lint",
@@ -195,7 +222,7 @@ const releaseCheck = packageJson.scripts?.["check:release"] ?? "";
 if (/\b(?:uv|check-python)\b/.test(releaseCheck)) {
   failures.push("Release builds must run without Python development tools");
 }
-const releaseSteps = releaseCheck.split("&&").map((step) => step.trim()).filter(Boolean);
+const releaseSteps = splitSteps(releaseCheck).filter(Boolean);
 let previousReleaseIndex = -1;
 for (const command of releaseCommands) {
   const index = releaseSteps.indexOf(command);

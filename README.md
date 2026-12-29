@@ -77,7 +77,7 @@ This runs `make check-python` followed by `npm run check`. The Python check runs
 
 The JavaScript and TypeScript checks include Prettier on TypeScript modules under `src/`, Knip for unused files, exports and dependencies, and jscpd with a 1% duplicate-line limit across `src/` and `scripts/`. Run `npm run format` to apply formatting. The formatter leaves JSX whitespace unchanged by excluding `.tsx` files.
 
-It then runs the unit suite, linting, Astro checks (`astro check`), and the TypeScript compiler (`tsc --noEmit`). It also checks accessibility, navigation, workflows, images, icons, and shared portfolio elements, runs Playwright in Chromium, builds the site, and validates `dist/`.
+It then runs the unit suite, linting, Astro checks (`astro check`), and the TypeScript compiler (`tsc --noEmit`). It also checks accessibility, navigation, workflows, images, icons, and shared portfolio elements, builds the site, validates `dist/`, and runs Playwright in Chromium.
 
 The browser tests run headless, so `npm run browser` installs only the Chromium headless shell. To watch the tests in a window, run `npx playwright install chromium` and then `npx playwright test --headed`.
 
@@ -120,7 +120,7 @@ Vulture, and `unittest`.
 
 Vercel builds run `npm run check:release` via `vercel.json`, enforcing content marker, rendering, lint, type, accessibility, navigation, workflow, asset, build, and `dist/` output smoke checks before promoting production releases.
 
-For same-repository pull requests targeting `main`, pushes to `main`, and manual runs on `main`, GitHub Actions runs `npm audit --audit-level=high`, `make check-python` and `npm run check`. High or critical findings fail the build. Fork pull requests receive the separate workflow syntax check. Only a successful push or manual run on `main` uploads `dist/` and deploys the GitHub Pages rollback.
+For same-repository pull requests targeting `main`, pushes to `main`, and manual runs on `main`, GitHub Actions splits the checks into parallel jobs. `build` runs `npm audit --audit-level=high`, `make check-python` and `npm run check:site`, which is `npm run check` without the browser tests. The `dist/` it uploads is the one its smoke check inspected. `browser` runs `npm run browser` in two shards, each against its own build. High or critical findings fail the run, and the deployment waits for every job to pass. Fork pull requests receive the separate workflow syntax check. On `main`, `build` uploads `dist/` once its own checks pass, and the GitHub Pages rollback deploys only after every job succeeds. If a browser test fails there, use "Re-run failed jobs" or start a new manual run. "Re-run all jobs" uploads a second `dist/`, which the deployment does not accept.
 
 Dependabot checks weekly for version updates and groups npm packages separately from GitHub Actions. Review each group manually before merging.
 
