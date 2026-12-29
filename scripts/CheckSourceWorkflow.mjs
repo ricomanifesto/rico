@@ -110,6 +110,20 @@ for (const command of [
   }
   requireBuildStep(command, (step) => step.run === command);
 }
+// Workflow Lint may be skipped only when none of the files it reads changed.
+const lint = parse(read(".github/workflows/workflow-lint.yml"));
+const lintInputs = [".github/**", "**/action.yml", "**/action.yaml"];
+if (!isDeepStrictEqual(lint.on, {
+  pull_request: { paths: lintInputs },
+  push: { branches: ["main"], paths: lintInputs },
+  merge_group: null,
+  workflow_dispatch: null,
+})) {
+  failures.push("Workflow Lint must run for every file it reads, in merge queues and by hand");
+}
+if (lint.jobs.workflows.steps.at(-1).run.trim().split("\n").at(-1) !== '"$RUNNER_TEMP/actionlint" -color') {
+  failures.push("Workflow Lint must check whole workflows; other files need their path in its filter");
+}
 const minimumNode = packageJson.engines?.node?.replace(/^>=/, "");
 if (!minimumNode || setup?.with?.["node-version"] !== minimumNode) {
   failures.push("Deployment workflow does not use the package minimum Node version");
