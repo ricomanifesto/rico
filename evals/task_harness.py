@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
+import fcntl
 import fnmatch
 import hashlib
 import html
@@ -11,6 +13,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import stat
 import subprocess
 import sys
@@ -19,9 +22,11 @@ import tempfile
 import tomllib
 from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Any, Protocol, TypeGuard
+from typing import Any, NoReturn, Protocol, TypeGuard
 
 SCHEMA_VERSION = 1
+SCRIPT_TIMEOUT_SECONDS = 900.0
+STDERR_TAIL_CHARS = 2000
 DEFAULT_WORKSPACE_DIR = "/workspace"
 DEFAULT_TESTS_DIR = "/tests"
 DEFAULT_VERIFIER_LOGS_DIR = "/logs/verifier"
@@ -102,6 +107,36 @@ def _is_strict_int(value: Any) -> TypeGuard[int]:
 
 def _sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def _require_schema_version(record: Any, label: str) -> dict[str, Any]:
+    """Refuse a saved record this harness cannot read before anything acts on it."""
+
+    version = record.get("schema_version") if isinstance(record, Mapping) else None
+    if not _is_strict_int(version) or version != SCHEMA_VERSION:
+        raise ValueError(
+            f"{label} must declare integer schema_version == {SCHEMA_VERSION}, got {version!r}"
+        )
+    return dict(record)
+
+
+def _read_saved_record(path: Path) -> dict[str, Any]:
+    return _require_schema_version(json.loads(path.read_text(encoding="utf-8")), path.name)
+
+
+def _write_saved_record(path: Path, record: Mapping[str, Any]) -> None:
+    """Replace a record in one step, so an interrupted write leaves the last complete one."""
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    partial = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    try:
+        with partial.open("w", encoding="utf-8") as handle:
+            handle.write(json.dumps(record, indent=2, sort_keys=True) + "\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        partial.replace(path)
+    finally:
+        partial.unlink(missing_ok=True)
 
 
 def _find_repo_root(start: Path) -> Path:
@@ -945,19 +980,58 @@ def _stage_directory(
         shutil.copy2(src_file, dst_file)
 
 
-def _run_bash_script(script: Path, *, cwd: Path, env: Mapping[str, str], label: str) -> None:
-    completed = subprocess.run(
-        ["/bin/bash", str(script)],
-        cwd=str(cwd),
-        env=dict(env),
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if completed.returncode != 0:
-        raise RuntimeError(
-            f"{label} failed (exit={completed.returncode}): {completed.stderr.strip()}"
+def _stop_process_group(process: subprocess.Popen[bytes]) -> None:
+    # The group is already gone when the script left nothing running. macOS reports a group
+    # that holds only finished processes as a permission error.
+    with contextlib.suppress(ProcessLookupError, PermissionError):
+        os.killpg(process.pid, signal.SIGKILL)
+    # Popen.wait takes a lock that an interrupted wait may never have released, so a second
+    # call can block forever. Collect the process directly instead.
+    if process.returncode is None:
+        exit_code = -signal.SIGKILL
+        with contextlib.suppress(ChildProcessError):
+            exit_code = os.waitstatus_to_exitcode(os.waitpid(process.pid, 0)[1])
+        process.returncode = exit_code
+
+
+def _run_script(script: Path, *, cwd: Path, env: Mapping[str, str], label: str) -> tuple[int, str]:
+    """Run a task script within the time limit, then stop what is left of its process group.
+
+    A service that a step's setup.sh starts therefore ends with setup.sh. A job that moves to a
+    session or process group of its own is not stopped and can outlive the run.
+    """
+
+    timed_out = False
+    # A file, because a background process can hold a pipe open after its script has ended.
+    with tempfile.TemporaryFile() as stderr_file:
+        process = subprocess.Popen(
+            ["/bin/bash", str(script)],
+            cwd=str(cwd),
+            env=dict(env),
+            stdout=subprocess.DEVNULL,
+            stderr=stderr_file,
+            start_new_session=True,
         )
+        try:
+            process.wait(timeout=SCRIPT_TIMEOUT_SECONDS)
+        except subprocess.TimeoutExpired:
+            timed_out = True
+        finally:
+            _stop_process_group(process)
+        stderr_file.seek(0)
+        stderr = stderr_file.read().decode("utf-8", errors="replace").strip()
+    if timed_out:
+        raise TimeoutError(
+            f"{label} exceeded the {SCRIPT_TIMEOUT_SECONDS:g} second limit: "
+            f"{stderr[-STDERR_TAIL_CHARS:]}"
+        )
+    return process.returncode, stderr
+
+
+def _run_bash_script(script: Path, *, cwd: Path, env: Mapping[str, str], label: str) -> None:
+    exit_code, stderr = _run_script(script, cwd=cwd, env=env, label=label)
+    if exit_code != 0:
+        raise RuntimeError(f"{label} failed (exit={exit_code}): {stderr}")
 
 
 def _run_verifier(
@@ -994,22 +1068,14 @@ def _run_verifier(
         }
         if step_id is not None:
             env["EVAL_STEP_ID"] = step_id
-        completed = subprocess.run(
-            ["/bin/bash", str(staged_tests / "test.sh")],
-            cwd=str(verifier_workspace),
-            env=env,
-            capture_output=True,
-            text=True,
-            check=False,
+        exit_code, stderr = _run_script(
+            staged_tests / "test.sh", cwd=verifier_workspace, env=env, label="tests/test.sh"
         )
 
     if not reward_path.is_file():
-        raise ValueError(
-            f"Verifier did not emit reward.json (exit={completed.returncode}): "
-            f"{completed.stderr.strip()}"
-        )
+        raise ValueError(f"Verifier did not emit reward.json (exit={exit_code}): {stderr}")
     validated = validate_reward_payload(json.loads(reward_path.read_text(encoding="utf-8")))
-    validated["verifier_exit_code"] = completed.returncode
+    validated["verifier_exit_code"] = exit_code
     return validated
 
 
@@ -1064,9 +1130,7 @@ def _run_single_step_oracle(
         "files": transfer["transferred_files"],
         "dropped_entries": transfer["dropped_entries"],
     }
-    (artifacts_out / "manifest.json").write_text(
-        json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
+    _write_saved_record(artifacts_out / "manifest.json", manifest)
     return {
         "schema_version": SCHEMA_VERSION,
         "task_id": task_id,
@@ -1185,9 +1249,7 @@ def _run_multi_step_oracle(
         "multi_step_reward_strategy": strategy,
         "steps": manifest_steps,
     }
-    (artifacts_out / "manifest.json").write_text(
-        json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
+    _write_saved_record(artifacts_out / "manifest.json", manifest)
     return {
         "schema_version": SCHEMA_VERSION,
         "task_id": task_id,
@@ -1230,6 +1292,9 @@ def run_oracle_trial(
 
     out_root = Path(output_dir).resolve()
     artifacts_out = out_root / "artifacts"
+    # Saved results must not outlive the artifacts they describe.
+    for name in ("result.json", "regrade_result.json"):
+        (out_root / name).unlink(missing_ok=True)
     if artifacts_out.exists():
         shutil.rmtree(artifacts_out)
     artifacts_out.mkdir(parents=True, exist_ok=True)
@@ -1251,9 +1316,7 @@ def run_oracle_trial(
             assembly=assembly,
         )
 
-    (out_root / "result.json").write_text(
-        json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
+    _write_saved_record(out_root / "result.json", result)
     return result
 
 
@@ -1350,6 +1413,17 @@ def _regrade_multi_step(
     }
 
 
+def _regrade_target(saved_root: Path, output_dir: Path | str | None) -> Path:
+    """Choose where a regrade goes without replacing the result of an original run."""
+
+    if output_dir is None:
+        return saved_root / "regrade_result.json"
+    target = Path(output_dir).resolve() / "result.json"
+    if target.is_file() and _read_saved_record(target).get("mode") != "regrade":
+        raise ValueError(f"Regrade refused: {target} holds the original trial result")
+    return target
+
+
 def regrade_trial(
     task_dir: Path | str,
     trial_dir: Path | str,
@@ -1360,9 +1434,10 @@ def regrade_trial(
 
     root = Path(task_dir).resolve()
     saved_root = Path(trial_dir).resolve()
-    original_result = json.loads((saved_root / "result.json").read_text(encoding="utf-8"))
+    original_result = _read_saved_record(saved_root / "result.json")
     artifacts_root = saved_root / "artifacts"
-    manifest = json.loads((artifacts_root / "manifest.json").read_text(encoding="utf-8"))
+    manifest = _read_saved_record(artifacts_root / "manifest.json")
+    target_file = _regrade_target(saved_root, output_dir)
     new_verifier_sha256 = compute_verifier_sha256(root)
 
     if manifest.get("multi_step"):
@@ -1399,13 +1474,7 @@ def regrade_trial(
             "steps": [],
         }
 
-    target_file = (
-        (Path(output_dir).resolve() / "result.json")
-        if output_dir is not None
-        else (saved_root / "regrade_result.json")
-    )
-    target_file.parent.mkdir(parents=True, exist_ok=True)
-    target_file.write_text(json.dumps(regraded, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    _write_saved_record(target_file, regraded)
     return regraded
 
 
@@ -1413,8 +1482,8 @@ def _load_trial_result(source: Path | str | Mapping[str, Any]) -> Mapping[str, A
     if isinstance(source, (Path, str)):
         path = Path(source)
         target = path / "result.json" if path.is_dir() else path
-        return dict(json.loads(target.read_text(encoding="utf-8")))
-    return source
+        return _read_saved_record(target)
+    return _require_schema_version(source, "Trial result")
 
 
 def compare_assembly_ablation(
@@ -1518,6 +1587,42 @@ def prepare_pairwise_comparison(
     }
 
 
+def _parse_preferences(path: Path, saved: bytes) -> list[Mapping[str, Any]]:
+    records: list[Mapping[str, Any]] = []
+    for number, line in enumerate(saved.splitlines(), start=1):
+        if not line.strip():
+            continue
+        try:
+            record = json.loads(line)
+        except ValueError as exc:
+            raise ValueError(f"{path} line {number} is not valid JSON: {exc}") from exc
+        if not isinstance(record, dict):
+            raise ValueError(f"{path} line {number} is not a preference record")
+        records.append(record)
+    return records
+
+
+def _append_preference(path: Path, entry: Mapping[str, Any]) -> None:
+    """Add one ledger line, or nothing when the same choice is already the current one."""
+
+    # Unbuffered, so a failed write cannot be retried when the file closes.
+    with path.open("a+b", buffering=0) as ledger:
+        fcntl.flock(ledger, fcntl.LOCK_EX)
+        ledger.seek(0)
+        saved = ledger.read()
+        current = _current_preferences(_parse_preferences(path, saved))
+        if current.get(str(entry["comparison_id"])) == entry:
+            return
+        separator = b"\n" if saved and not saved.endswith(b"\n") else b""
+        line = separator + json.dumps(entry, sort_keys=True).encode("utf-8") + b"\n"
+        try:
+            if ledger.write(line) != len(line):
+                raise OSError(f"Could not write a complete preference to {path}")
+        except BaseException:
+            ledger.truncate(len(saved))
+            raise
+
+
 def record_pairwise_preference(
     ledger_path: Path | str,
     *,
@@ -1526,7 +1631,11 @@ def record_pairwise_preference(
     rationale: str,
     blinding_key: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
-    """Append one blind pairwise human preference record to a JSONL ledger."""
+    """Append one blind pairwise human preference to a JSONL ledger.
+
+    Repeating the current choice adds nothing. A changed choice is a new line, and the latest
+    line for a comparison is the one that counts.
+    """
 
     if choice not in ALLOWED_PREFERENCE_CHOICES:
         raise ValueError(f"Unsupported preference choice {choice!r}")
@@ -1543,9 +1652,24 @@ def record_pairwise_preference(
         entry["preferred_trial_id"] = blinding_key.get(choice)
     path = Path(ledger_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a", encoding="utf-8") as handle:
-        handle.write(json.dumps(entry, sort_keys=True) + "\n")
+    _append_preference(path, entry)
     return entry
+
+
+def _current_preferences(
+    records: Sequence[Mapping[str, Any]],
+) -> dict[str, Mapping[str, Any]]:
+    """Keep the latest preference for each comparison, in the order comparisons first appear."""
+
+    current: dict[str, Mapping[str, Any]] = {}
+    for record in records:
+        # Preference files published with a task carry no version.
+        if "schema_version" in record:
+            _require_schema_version(record, "Preference")
+        if record["choice"] not in ALLOWED_PREFERENCE_CHOICES:
+            raise ValueError(f"Unsupported preference choice {record['choice']!r}")
+        current[str(record["comparison_id"])] = record
+    return current
 
 
 def _score_decisive_pair(
@@ -1570,11 +1694,11 @@ def evaluate_rubric_alignment(
     preferences: Path | str | Sequence[Mapping[str, Any]],
     rubric_scores: Mapping[str, Mapping[str, Mapping[str, bool]]],
 ) -> dict[str, Any]:
-    """Score candidate binary rubric criteria against a pairwise preference ledger."""
+    """Score candidate binary rubric criteria against the current pairwise preferences."""
 
     if isinstance(preferences, (Path, str)):
-        lines = Path(preferences).read_text(encoding="utf-8").splitlines()
-        records: list[Mapping[str, Any]] = [json.loads(line) for line in lines if line.strip()]
+        ledger = Path(preferences)
+        records = _parse_preferences(ledger, ledger.read_bytes())
     else:
         records = list(preferences)
 
@@ -1582,15 +1706,14 @@ def evaluate_rubric_alignment(
     unexplained_ties: list[dict[str, Any]] = []
     grouped_ties: dict[str, list[str]] = {}
 
-    for record in records:
-        cmp_id = str(record["comparison_id"])
+    for cmp_id, record in _current_preferences(records).items():
         choice = str(record["choice"])
         rationale = str(record.get("rationale", "")).strip()
         if choice == "tie":
             counts["human_ties"] += 1
         elif choice == "both_reject":
             counts["both_reject"] += 1
-        elif choice in {"left", "right"}:
+        else:
             counts["decisive"] += 1
             outcome, left_n, right_n = _score_decisive_pair(cmp_id, choice, rubric_scores)
             if outcome == "agreement":
@@ -1608,8 +1731,6 @@ def evaluate_rubric_alignment(
                     }
                 )
                 grouped_ties.setdefault(rationale, []).append(cmp_id)
-        else:
-            raise ValueError(f"Unsupported preference choice {choice!r}")
 
     decisive = counts["decisive"]
     return {
@@ -1748,5 +1869,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     return 0
 
 
+def _exit_on_signal(signum: int, _frame: object) -> NoReturn:
+    raise SystemExit(128 + signum)
+
+
+def _clean_up_on_signals() -> None:
+    """Exit normally on signals that would end the process at once and leave its scripts behind."""
+
+    for signum in (signal.SIGHUP, signal.SIGTERM):
+        # A run started with nohup ignores the hangup and must keep going.
+        if signal.getsignal(signum) is not signal.SIG_IGN:
+            signal.signal(signum, _exit_on_signal)
+
+
 if __name__ == "__main__":
+    _clean_up_on_signals()
     raise SystemExit(main())

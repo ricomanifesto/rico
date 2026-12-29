@@ -212,6 +212,81 @@ test("deployment fetch accepts complete responses and rejects incomplete HTTP bo
   assert.deepEqual(readFileSync(recovered), contractBytes);
 });
 
+test("the pinned contract covers an outage but never a refusal from the primary origin", async (t) => {
+  const workDir = mkdtempSync(join(tmpdir(), "rico-refused-"));
+  t.after(() => rmSync(workDir, { recursive: true, force: true }));
+  const contractBytes = readFileSync(contractPath);
+  const requests = new Map();
+  // Each path lists its answers in order, such as /case/primary/404,200. The last one repeats.
+  const server = createServer((request, response) => {
+    const count = requests.get(request.url) ?? 0;
+    requests.set(request.url, count + 1);
+    const answers = request.url.split("/").at(-1).split(",");
+    const answer = answers[Math.min(count, answers.length - 1)];
+    response.setHeader("Connection", "close");
+    if (answer === "cut") {
+      response.setHeader("Content-Length", contractBytes.length);
+      response.end(contractBytes.subarray(0, 4096));
+      return;
+    }
+    if (answer === "drop") {
+      request.socket.destroy();
+      return;
+    }
+    response.statusCode = answer === "changed" ? 200 : Number(answer);
+    if (answer === "changed") response.end(Buffer.concat([contractBytes, Buffer.from("\n")]));
+    else response.end(answer === "200" ? contractBytes : "");
+  });
+  await new Promise((resolve, reject) => server.once("error", reject).listen(0, "127.0.0.1", resolve));
+  t.after(() => server.close());
+
+  async function fetchContract(primary, secondary, rounds) {
+    const name = `${primary}-${secondary}`;
+    const output = join(workDir, name);
+    const base = `http://127.0.0.1:${server.address().port}/${name}`;
+    const args = [
+      fetchScriptPath, "--artifact", "contract", "--canonical-url", `${base}/primary/${primary}`,
+      "--secondary-url", `${base}/secondary/${secondary}`, "--canonical-output", output,
+      "--rounds", String(rounds), "--backoff-seconds", "0", "--attempts", "1",
+    ];
+    const result = await promisify(execFile)("python3", args, {
+      env: { ...process.env, no_proxy: "127.0.0.1" }, timeout: 60000,
+    }).then((done) => ({ ...done, code: 0 }), (error) => error);
+    assert.equal(requests.get(`/${name}/primary/${primary}`), rounds, `${name} attempts`);
+    return { ...result, bytes: existsSync(output) ? readFileSync(output) : null };
+  }
+
+  for (const [primary, secondary, status, rounds = 1] of [
+    ["401", "503", 401], ["403", "403", 403], ["404", "404", 404], ["410", "drop", 410],
+    ["404", "changed", 404], ["404,503", "503", 404, 2],
+  ]) {
+    const refused = await fetchContract(primary, secondary, rounds);
+    assert.equal(refused.code, 4, `${primary} then ${secondary} must stop: ${refused.stdout}`);
+    assert.match(refused.stderr, new RegExp(`refused the request with HTTP ${status}\\.`));
+    assert.match(refused.stderr, /::error title=Canonical portfolio primitives contract refused::/);
+    assert.equal(refused.stdout, "");
+    assert.equal(refused.bytes, null);
+  }
+
+  // The mirror does not own the contract, so its refusal does not turn an outage into a refusal.
+  for (const [primary, secondary] of [
+    ["429", "429"], ["503", "500"], ["408", "drop"], ["cut", "cut"], ["503", "403"], ["drop", "404"],
+  ]) {
+    const outage = await fetchContract(primary, secondary, 1);
+    assert.equal(outage.code, 0, `${primary} then ${secondary} is an outage: ${outage.stderr}`);
+    assert.equal(JSON.parse(outage.stdout).fallback, "pinned_local_artifact");
+    assert.deepEqual(outage.bytes, contractBytes);
+  }
+
+  // A later attempt or the mirror can still answer after a refusal.
+  for (const [primary, secondary, rounds] of [["404,200", "404", 2], ["404", "200", 1]]) {
+    const live = await fetchContract(primary, secondary, rounds);
+    assert.equal(live.code, 0, `${primary} then ${secondary} was served: ${live.stderr}`);
+    assert.match(live.stdout, /^Canonical portfolio primitives contract fetched: SHA-256 /);
+    assert.deepEqual(live.bytes, contractBytes);
+  }
+});
+
 test("fetch-portfolio-primitives.py dual-origin and pinned fallback checks", (t) => {
   const workDir = mkdtempSync(join(tmpdir(), "rico-primitives-fetch-"));
   t.after(() => rmSync(workDir, { recursive: true, force: true }));

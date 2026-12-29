@@ -64,7 +64,7 @@ FROZEN_PAIRS: tuple[dict[str, Any], ...] = (
         "required_identifiers": ["UTC"],
         "left": (
             "This best-in-class security briefing brings together top cybersecurity stories in a "
-            "clean schedule so busy teams never miss breaking alerts."
+            "clean UTC schedule so busy teams never miss breaking alerts."
         ),
         "right": (
             "SentryDigest polls monitored feeds every three hours with UTC timestamps and flags "

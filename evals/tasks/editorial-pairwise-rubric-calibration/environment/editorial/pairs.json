@@ -25,7 +25,7 @@
       "comparison_id": "pair-4",
       "topic": "sentrydigest-quiet-feeds",
       "required_identifiers": ["UTC"],
-      "left": "This best-in-class security briefing brings together top cybersecurity stories in a clean schedule so busy teams never miss breaking alerts.",
+      "left": "This best-in-class security briefing brings together top cybersecurity stories in a clean UTC schedule so busy teams never miss breaking alerts.",
       "right": "SentryDigest polls monitored feeds every three hours with UTC timestamps and flags quiet sources explicitly, showing what was polled rather than implying silent feeds had no incidents."
     }
   ]
