@@ -79,6 +79,8 @@ The JavaScript and TypeScript checks include Prettier on TypeScript modules unde
 
 It then runs the unit suite, linting, Astro checks (`astro check`), and the TypeScript compiler (`tsc --noEmit`). It also checks accessibility, navigation, workflows, images, icons, and shared portfolio elements, runs Playwright in Chromium, builds the site, and validates `dist/`.
 
+The browser tests run headless, so `npm run browser` installs only the Chromium headless shell. To watch the tests in a window, run `npx playwright install chromium` and then `npx playwright test --headed`.
+
 To reproduce Vercel's build locally, run the release checks. The fetch tests still use `python3` and its standard library. Release checks omit Python development tools, the formatting, unused code and duplication checks, the library coverage suite, the separate TypeScript compiler step, and Playwright.
 
 ```bash

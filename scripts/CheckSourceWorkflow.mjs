@@ -102,7 +102,7 @@ for (const command of [
   "npm audit --audit-level=high",
   "uv sync --locked",
   "make check-python",
-  "npx playwright install --with-deps chromium",
+  "npx playwright install --with-deps --only-shell chromium",
   "npm run check",
 ]) {
   if (command === "uv sync --locked") {
@@ -236,6 +236,10 @@ if (!existsSync(vercelConfigPath)) {
 if (!packageJson.scripts.browser.includes("CleanTestArtifacts.mjs")
   || !packageJson.scripts.browser.includes("playwright test")) {
   failures.push("Browser script does not clean stale artifacts and run Playwright");
+}
+// CI installs the browser first, so both installs must ask for the same build.
+if (!packageJson.scripts.browser.split("&&").some((step) => step.trim() === "playwright install --only-shell chromium")) {
+  failures.push("Browser script must install only the Chromium headless shell");
 }
 
 for (const directory of ["test-results", "playwright-report", "blob-report"]) {

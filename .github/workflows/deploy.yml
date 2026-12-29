@@ -86,7 +86,7 @@ jobs:
         run: make check-python
 
       - name: Install browser dependencies
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps --only-shell chromium
 
       - name: Check website
         run: npm run check
