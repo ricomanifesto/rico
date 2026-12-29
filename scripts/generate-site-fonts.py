@@ -27,6 +27,9 @@ COMMAND = "uv run --locked python scripts/generate-site-fonts.py"
 PRINTABLE_ASCII = "".join(map(chr, range(0x20, 0x7F)))
 SITE_CHARACTERS = PRINTABLE_ASCII + "\u00a0©·×–‘’“”…"
 OPEN_SANS_WEIGHTS = (400, 700)
+# Kerning, joined characters, fractions and digit widths. The site does not use others,
+# such as old-style digits.
+LAYOUT_FEATURES = ["ccmp", "dnom", "frac", "kern", "liga", "locl", "numr", "pnum", "tnum"]
 
 OPEN_SANS = PACKAGES / "@fontsource-variable/open-sans/files/open-sans-latin-wght-normal.woff2"
 ROBOTO_SLAB = PACKAGES / "@fontsource/roboto-slab/files"
@@ -38,15 +41,18 @@ SOURCES = {
 
 
 def write_font(source: Path, target: Path) -> None:
-    # Without glyph names, Chrome hints Open Sans differently on 1x screens and text pixels change.
     options = subset.Options(
         flavor="woff2",
         glyph_names=True,
-        layout_features=["*"],
+        layout_features=LAYOUT_FEATURES,
         name_IDs=["*"],
         notdef_outline=True,
     )
     font = subset.load_font(source, options)
+    # Without glyph names, Chrome hints Open Sans differently on 1x screens and text pixels change.
+    # The packages leave the names out, so store the ones fontTools works out from the characters.
+    font.getGlyphOrder()
+    vars(font["post"]).update(formatType=2.0, extraNames=[], mapping={})
     subsetter = subset.Subsetter(options)
     subsetter.populate(text=SITE_CHARACTERS)
     subsetter.subset(font)
