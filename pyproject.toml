@@ -6,6 +6,8 @@ dependencies = []
 
 [dependency-groups]
 dev = [
+    "brotli==1.2.1",
+    "fonttools==4.69.1",
     "mypy==2.4.1",
     "ruff==0.17.7",
     "vulture==2.16",
@@ -29,6 +31,10 @@ max-complexity = 10
 [tool.mypy]
 strict = true
 files = ["scripts"]
+
+[[tool.mypy.overrides]]
+module = "fontTools.*"
+ignore_missing_imports = true
 
 [tool.vulture]
 paths = ["scripts", "contracts"]

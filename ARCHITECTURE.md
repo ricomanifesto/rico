@@ -53,6 +53,26 @@ It also updates dark diagram sources when the reader changes themes.
 On the home page, `src/pages/index.astro` renders the static sections and article summaries at build time.
 Only `<Header client:idle />` hydrates when the browser is idle.
 
+## Fonts
+
+Every page preloads small Open Sans and Roboto Slab files from `src/assets/fonts/`.
+`scripts/generate-site-fonts.py` makes them from the installed font packages. They hold only the characters listed
+in that script, and Open Sans keeps weights 400 to 700. The files are committed, so a build does not need Python.
+Their licences are in `public/fonts/`.
+The full Latin files stay declared in `src/index.css`. A browser downloads one only when a page uses a character or
+heading weight the small files lack.
+
+`npm run smoke` names a page whose text needs another character. The browser tests also cover characters written as
+named entities, such as `&eacute;`, and heading weights. Headings have small files for weights 400 and 500 only,
+so a bold word inside a heading needs a weight 700 file added to the script and to `src/index.css`.
+
+After changing the script or updating a font package, run the command below and copy the `unicode-range` it prints
+into `src/index.css`. `make check-python` fails when the files or ranges are out of date.
+
+```bash
+uv run --locked python scripts/generate-site-fonts.py
+```
+
 ## Checking a change
 
 Run `npm run surfaces` to check that the expected components declare the identifiers in
