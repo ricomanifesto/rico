@@ -2,6 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./tests/browser",
+  // Share out single tests. home.spec.mjs is most of the suite, so per-file workers leave one idle.
+  fullyParallel: true,
   timeout: 30_000,
   expect: {
     timeout: 5_000,
