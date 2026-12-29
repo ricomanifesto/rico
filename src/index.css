@@ -1608,6 +1608,10 @@ html[data-theme="dark"] .theme-icon-moon {
   animation: eval-wire-flow 1.2s linear infinite;
 }
 
+.eval-figure[data-offscreen][data-mode="focused"] [data-fig-wire][data-target-state="active"] {
+  animation-play-state: paused;
+}
+
 @keyframes eval-wire-flow {
   to {
     stroke-dashoffset: -20;
