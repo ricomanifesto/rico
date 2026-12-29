@@ -47,7 +47,7 @@ const primitivesDrift = ["verifier", "contract"].flatMap((artifact) => {
   const output = `"$RUNNER_TEMP/${file}"`;
   const args = `--artifact ${artifact} --canonical-output ${output}`;
   return [
-    { run: `if ! python3 -B scripts/verify-portfolio-primitives.py fetch ${args}; then python3 scripts/fetch-portfolio-primitives.py ${args} fi` },
+    { run: `python3 scripts/fetch-portfolio-primitives.py ${args}` },
     { run: `python3 contracts/portfolio-primitives-verifier-v1.py compare --artifact ${artifact} --local-artifact contracts/${file} --canonical-artifact ${output}` },
   ];
 });
