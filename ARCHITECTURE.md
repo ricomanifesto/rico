@@ -49,6 +49,7 @@ Both the HTML processor and the Markdown formatter convert these paths to `/imag
 
 `src/layouts/SiteLayout.astro` supplies canonical URLs, social metadata, and links to alternate formats.
 Its inline script reads the saved theme from local storage and falls back to the system preference.
+The same script turns smooth scrolling off until the page has loaded or the reader clicks, so a link to a section opens the page at that section.
 It also updates dark diagram sources when the reader changes themes.
 While the page is scrolled, it adds a shadow to the header.
 On the home page, `src/pages/index.astro` renders the static sections and article summaries at build time.

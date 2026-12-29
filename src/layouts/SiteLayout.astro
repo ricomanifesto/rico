@@ -59,6 +59,16 @@ const imageType = imagePath.toLowerCase().match(/\.jpe?g$/) ? "image/jpeg" : "im
           : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
         const meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute("content", effective === "light" ? "#f3efe5" : "#11151b");
+
+        // Open a section link in place instead of scrolling to it from the top of the new page.
+        // Smooth scrolling returns two frames after the page loads, or as soon as the reader clicks something.
+        const { style } = document.documentElement;
+        const restoreSmoothScrolling = () => { style.scrollBehavior = ""; };
+        style.scrollBehavior = "auto";
+        addEventListener("click", restoreSmoothScrolling, { once: true, capture: true });
+        addEventListener("load", () => {
+          requestAnimationFrame(() => requestAnimationFrame(restoreSmoothScrolling));
+        }, { once: true });
       })();
     </script>
     <link rel="preload" href={robotoSlabWoff2} as="font" type="font/woff2" crossorigin />

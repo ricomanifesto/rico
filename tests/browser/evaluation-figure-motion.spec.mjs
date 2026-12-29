@@ -33,7 +33,8 @@ for (const { label, width, height } of viewports) {
 
     for (const route of figureRoutes) {
       await page.goto(route);
-      await page.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; });
+      // A style rule, because the page clears the inline value when it restores smooth scrolling.
+      await page.addStyleTag({ content: "html { scroll-behavior: auto !important; }" });
       const figures = page.locator("figure[data-eval-figure]");
 
       for (let index = 0; index < await figures.count(); index += 1) {
