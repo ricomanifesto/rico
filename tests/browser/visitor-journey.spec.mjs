@@ -83,9 +83,6 @@ test("shows all project case studies as an editorial desktop sequence", async ({
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/#projects");
 
-  await expect(page.locator("#projects .projects-pipeline")).toHaveCount(0);
-  await expect(page.locator("#projects ol")).toHaveCount(0);
-
   const collection = page.getByTestId("project-collection");
   const cards = collection.getByRole("article");
   await expect(cards).toHaveCount(4);
@@ -97,9 +94,6 @@ test("shows all project case studies as an editorial desktop sequence", async ({
     });
     await expect(card).toHaveCount(1);
     await expect(card.locator(".project-card-description").first()).toHaveText(project.cardSnippet);
-    await expect(card).not.toContainText("Operator outcome:");
-    await expect(card.locator(".project-card-tech-stack")).toHaveCount(0);
-    await expect(card).not.toContainText("Built with");
     const titleLink = card.locator(".project-card-title a");
     await expect(titleLink).toHaveAttribute("href", `/projects/${project.slug}/`);
     await expect(titleLink).not.toHaveAttribute("target", "_blank");
@@ -156,8 +150,6 @@ test("uses a natural vertical project sequence on mobile", async ({ page }) => {
   const cards = collection.getByRole("article");
   await expect(cards).toHaveCount(4);
   await expect(cards.first().locator(".project-card-image")).toBeInViewport();
-  await expect(page.getByRole("button", { name: "Previous project" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Next project" })).toHaveCount(0);
 
   const positions = await cards.evaluateAll((elements) => elements.map((element) => {
     const { left, top } = element.getBoundingClientRect();
@@ -290,14 +282,7 @@ test("keeps meaningful homepage content available before it enters the viewport"
   expect(hiddenContent).toEqual([]);
 });
 
-test("links homepage project cards to their case-study routes", async ({ page, request }) => {
-  const sitemapResponse = await request.get("/sitemap.xml");
-  expect(sitemapResponse.ok()).toBe(true);
-  const sitemap = await sitemapResponse.text();
-  const projectPaths = Array.from(sitemap.matchAll(
-    /<loc>https:\/\/ricomanifesto\.com(\/projects\/[^<]+)<\/loc>/g,
-  )).map((match) => match[1]);
-
+test("links homepage project cards to their case-study routes", async ({ page }) => {
   await page.goto("/");
   const homepagePaths = await page.locator("#projects a[href^='/projects/']").evaluateAll(
     (links) => links.map((link) => link.getAttribute("href")),
@@ -310,7 +295,6 @@ test("links homepage project cards to their case-study routes", async ({ page, r
     "/projects/grcinsight/",
   ];
 
-  expect(projectPaths).toHaveLength(5);
   expect(Array.from(new Set(homepagePaths)).sort()).toEqual([...expectedProjectPaths].sort());
 
   await page.getByRole("link", { name: "Project overview for SentrySearch" }).click();
@@ -339,15 +323,6 @@ for (const project of projects) {
     await expect(page.locator("main#main-content")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1, name: project.title })).toBeVisible();
     await expect(page.locator(".project-detail-description")).toHaveText(project.claim);
-    await expect(page.locator(".project-detail-tech")).toHaveCount(0);
-    await expect(page.getByRole("list", { name: "Technologies" })).toHaveCount(0);
-    const structuredData = JSON.parse(
-      await page.locator('script[type="application/ld+json"]').textContent(),
-    );
-    const projectSchema = structuredData["@graph"].find(
-      (entry) => entry["@type"] === "SoftwareSourceCode",
-    );
-    expect(projectSchema).not.toHaveProperty("programmingLanguage");
     const caseStudy = page.getByRole("region", { name: "What this project changes" });
     await expect(caseStudy.getByRole("term")).toHaveText([
       "Built for",

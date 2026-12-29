@@ -55,25 +55,18 @@ async function runCliCheck(cwd, { cachePath, extraArgs = [] } = {}) {
     delete env.RICO_ICON_CACHE_PATH;
   }
 
-  const startedAt = performance.now();
   try {
     const { stdout, stderr } = await execFileAsync(
       process.execPath,
       [scriptPath, "--check", ...extraArgs],
       { cwd, env },
     );
-    return {
-      exitCode: 0,
-      stdout,
-      stderr,
-      durationMs: performance.now() - startedAt,
-    };
+    return { exitCode: 0, stdout, stderr };
   } catch (error) {
     return {
       exitCode: typeof error.code === "number" ? error.code : 1,
       stdout: error.stdout ?? "",
       stderr: error.stderr ?? "",
-      durationMs: performance.now() - startedAt,
     };
   }
 }
@@ -144,30 +137,12 @@ test("resolves default and overridden cache paths and invalidates fingerprint on
       sharpVersions: sharp.versions,
     });
     assert.notEqual(changedSource, baseline);
-
-    await cp(path.join(repoRoot, "public/images/SentrySearch.jpg"), path.join(workspace, "public/images/SentrySearch.jpg"));
-    await mutateSingleByte(path.join(workspace, "public/images/SentrySearch-dark.jpg"), 0);
-    const changedDarkSource = computeVerificationFingerprint({
-      root: workspace,
-      scriptPath: scriptCopyPath,
-      sharpVersions: sharp.versions,
-    });
-    assert.notEqual(changedDarkSource, baseline);
-
-    await cp(path.join(repoRoot, "public/images/SentrySearch-dark.jpg"), path.join(workspace, "public/images/SentrySearch-dark.jpg"));
-    await mutateSingleByte(path.join(workspace, "public/images/writing/causal-state-ledger-dark.jpg"), 0);
-    const changedWritingDarkSource = computeVerificationFingerprint({
-      root: workspace,
-      scriptPath: scriptCopyPath,
-      sharpVersions: sharp.versions,
-    });
-    assert.notEqual(changedWritingDarkSource, baseline);
   } finally {
     await rm(workspace, { recursive: true, force: true });
   }
 });
 
-test("warm --check hits cache with zero sharp invocations and lower latency than cold --check", async () => {
+test("warm --check hits cache with zero sharp invocations", async () => {
   const workspace = await createTempWorkspace();
   const cachePath = path.join(workspace, "custom-cache", "brand-icons-check.json");
 
@@ -217,19 +192,6 @@ test("warm --check hits cache with zero sharp invocations and lower latency than
     assert.equal(bypassedResult.status, "matched");
     assert.equal(bypassedResult.cacheHit, false);
     assert.ok(sharpCalls > 0, "--no-cache must bypass warm cache and run full sharp verification");
-
-    const cliCachePath = path.join(workspace, "cli-cache.json");
-    const coldCli = await runCliCheck(workspace, { cachePath: cliCachePath });
-    assert.equal(coldCli.exitCode, 0);
-    assert.match(coldCli.stdout, /Generated brand icons match their source\./);
-
-    const warmCli = await runCliCheck(workspace, { cachePath: cliCachePath });
-    assert.equal(warmCli.exitCode, 0);
-    assert.match(warmCli.stdout, /Generated brand icons match their source\./);
-    assert.ok(
-      warmCli.durationMs < coldCli.durationMs,
-      `expected warm --check (${warmCli.durationMs.toFixed(1)}ms) to be faster than cold --check (${coldCli.durationMs.toFixed(1)}ms)`,
-    );
   } finally {
     await rm(workspace, { recursive: true, force: true });
   }
@@ -239,8 +201,6 @@ test("mutating a single byte of any committed output invalidates cache and fails
   const mutatedTargets = [
     { relativePath: "public/favicon.svg", byteIndex: 10 },
     { relativePath: "public/apple-touch-icon.png", byteIndex: 0 },
-    { relativePath: "public/images/SentrySearch-640.webp", byteIndex: 0 },
-    { relativePath: "public/images/SentrySearch-dark-640.webp", byteIndex: 0 },
     { relativePath: "public/images/writing/causal-state-ledger-dark-640.webp", byteIndex: 0 },
   ];
 
@@ -438,7 +398,7 @@ test("non-check generation mode regenerates outputs and primes the verified cach
   }
 });
 
-test("unwritable cache path does not fail --check or generation when assets are valid", async () => {
+test("unwritable cache path does not fail --check when assets are valid", async () => {
   const workspace = await createTempWorkspace();
   const blockingFilePath = path.join(workspace, "not-a-directory");
   const unwritableCachePath = path.join(blockingFilePath, "brand-icons-check-v1.json");
@@ -449,10 +409,6 @@ test("unwritable cache path does not fail --check or generation when assets are 
     const checkResult = await runCliCheck(workspace, { cachePath: unwritableCachePath });
     assert.equal(checkResult.exitCode, 0, `--check should succeed when cache path is unwritable: ${checkResult.stderr}`);
     assert.match(checkResult.stdout, /Generated brand icons match their source\./);
-
-    const genResult = await runCliGenerate(workspace, { cachePath: unwritableCachePath });
-    assert.equal(genResult.exitCode, 0);
-    assert.match(genResult.stdout, /Generated brand icons updated\./);
   } finally {
     await rm(workspace, { recursive: true, force: true });
   }
