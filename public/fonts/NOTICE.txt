@@ -1,0 +1,4 @@
+The font files with "latin-site" in their names, served from /_astro/, are modified copies of the Latin files in @fontsource-variable/open-sans and @fontsource/roboto-slab. They keep fewer characters, and Open Sans keeps fewer weights.
+
+Open Sans is licensed under the SIL Open Font License 1.1. See /fonts/LICENSE-open-sans.txt.
+Roboto Slab is licensed under the Apache License 2.0. See /fonts/LICENSE-roboto-slab.txt.

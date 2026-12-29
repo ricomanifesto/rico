@@ -1,24 +1,7 @@
-import { useState, useEffect } from "react";
 import HeaderNavLink from "@/components/HeaderNavLink";
 import SocialLink from "@/components/SocialLink";
 import ThemeToggle from "@/components/ThemeToggle";
 import { headerNavItems, headerNavigationBehavior, siteBrand, socialLinks } from "@/content/navigation";
-
-interface HeaderShellViewState {
-  readonly shadowClass: string;
-}
-
-const getHeaderShellViewState = (isScrolled: boolean): HeaderShellViewState => ({
-  shadowClass: isScrolled ? "header-shell-scrolled" : "",
-});
-
-function getSectionElement(hash: string) {
-  if (!hash.startsWith("#")) {
-    return null;
-  }
-
-  return document.getElementById(hash.slice(1));
-}
 
 const SITE_ORIGIN = "https://ricomanifesto.com";
 
@@ -27,10 +10,6 @@ function normalizePathname(pathname: string) {
 }
 
 function getItemLocation(href: string, origin: string) {
-  if (href.startsWith("mailto:")) {
-    return null;
-  }
-
   const url = new URL(href, origin);
   if (url.origin !== origin) {
     return null;
@@ -58,65 +37,10 @@ interface HeaderProps {
 }
 
 export default function Header({ currentPath = "/", currentNavHref }: HeaderProps) {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [activeHref, setActiveHref] = useState(() => currentNavHref ?? getInitialActiveHref(currentPath));
-  const shellViewState = getHeaderShellViewState(isScrolled);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > headerNavigationBehavior.scrolledShadowThresholdPx);
-
-      const currentOrigin = window.location.origin;
-      const currentPathname = normalizePathname(window.location.pathname);
-      const sectionLinks = headerNavItems.filter((item) => {
-        const itemLocation = getItemLocation(item.href, currentOrigin);
-        return itemLocation !== null && itemLocation.pathname === currentPathname && Boolean(itemLocation.hash);
-      });
-
-      if (sectionLinks.length === 0) {
-        setActiveHref(currentNavHref ?? getInitialActiveHref(currentPathname));
-        return;
-      }
-
-      const activeSection = sectionLinks.reduce((current, item) => {
-        const itemLocation = getItemLocation(item.href, currentOrigin);
-        const section = itemLocation ? getSectionElement(itemLocation.hash) : null;
-
-        if (!section) {
-          return current;
-        }
-
-        const { top } = section.getBoundingClientRect();
-
-        return top <= headerNavigationBehavior.activeSectionOffsetPx ? item.href : current;
-      }, sectionLinks[0]?.href ?? headerNavigationBehavior.defaultActiveHref);
-
-      setActiveHref(activeSection);
-    };
-
-    handleScroll();
-    const alignInitialHash = window.requestAnimationFrame(() => {
-      if (!window.location.hash) {
-        return;
-      }
-
-      const target = getSectionElement(window.location.hash);
-
-      if (target) {
-        target.scrollIntoView();
-        handleScroll();
-      }
-    });
-
-    window.addEventListener("scroll", handleScroll, headerNavigationBehavior.scrollListenerOptions);
-    return () => {
-      window.cancelAnimationFrame(alignInitialHash);
-      window.removeEventListener("scroll", handleScroll, headerNavigationBehavior.scrollListenerOptions);
-    };
-  }, [currentNavHref]);
+  const activeHref = currentNavHref ?? getInitialActiveHref(currentPath);
 
   return (
-    <header className={`header-shell ${shellViewState.shadowClass}`}>
+    <header className="header-shell">
       <div className="header-container">
         <div className="header-brand-group">
           <a

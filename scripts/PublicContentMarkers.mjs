@@ -33,8 +33,15 @@ const namedEntities = {
   quot: '"',
   apos: "'",
   nbsp: " ",
+  ensp: "\u2002",
+  emsp: "\u2003",
+  thinsp: "\u2009",
+  tab: "\t",
+  newline: "\n",
   lbrack: "[",
   rbrack: "]",
+  lsqb: "[",
+  rsqb: "]",
 };
 
 function decodeCodePoint(value, radix, fallback) {
@@ -60,20 +67,31 @@ export function decodeEntities(text) {
   );
 }
 
-function stripMarkup(text) {
-  // Inline tags join without a separator, so a marker split across inline
-  // elements is still detected.
-  return text.replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]*>/g, "");
+const breakTagPattern =
+  /<\/?(?:br|hr|p|div|section|article|header|footer|h[1-6]|ul|ol|li|dl|dt|dd|table|tr|td|th|blockquote|pre|figure|figcaption)\b[^>]*>/gi;
+
+function stripMarkup(text, breakSeparator, tagSeparator) {
+  return text
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(breakTagPattern, breakSeparator)
+    .replace(/<[^>]*>/g, tagSeparator);
 }
 
-// Representations a published artifact can take: raw text, rendered HTML text,
-// and feed payloads whose HTML is entity-encoded once more. Checking the decoded
-// feed form errs toward rejection when an escaped code sample happens to form
-// the marker.
+// Representations a published artifact can take: raw text, decoded text that
+// keeps its tags and comments, so an encoded marker inside an attribute is
+// found, the same text with spaces for tags, rendered HTML text, and feed
+// payloads whose HTML is entity-encoded once more. The last two drop comments
+// and tags, first joined and then spaced only at line and block breaks.
+// Checking the decoded feed form errs toward rejection when an escaped code
+// sample happens to form the marker.
 function textRepresentations(artifact) {
-  const rendered = decodeEntities(stripMarkup(artifact));
-  const feedPayload = decodeEntities(stripMarkup(rendered));
-  return [artifact, rendered, feedPayload].map((text) => text.replace(/\s+/g, " "));
+  const decoded = decodeEntities(decodeEntities(artifact));
+  const forms = [artifact, decoded, decoded.replace(/<[^>]*>/g, " ")];
+  for (const separators of [["", ""], [" ", ""]]) {
+    const rendered = decodeEntities(stripMarkup(artifact, ...separators));
+    forms.push(rendered, decodeEntities(stripMarkup(rendered, ...separators)));
+  }
+  return forms.map((text) => text.replace(/\s+/g, " "));
 }
 
 export function findExcludedMarkers(artifact) {

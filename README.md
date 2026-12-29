@@ -22,9 +22,9 @@ Astro builds article pages, the RSS feed, sitemap entries, and structured metada
 | Directory | What lives here |
 | --- | --- |
 | `src/` | Astro routes and layouts, React components, content, styles, and formatters |
-| `public/` | Files served from the site root, including images, icons, and the RSS page stylesheet and script |
+| `public/` | Files served from the site root, including images, icons, font licences, and the RSS page stylesheet and script |
 | `contracts/` | Shared definitions for portfolio elements and the Python verifier that checks for changes |
-| `scripts/` | Icon generation, source checks, and validation of the built site |
+| `scripts/` | Icon and font generation, source checks, and validation of the built site |
 | `evals/` | First-party agentic evaluation harness and offline comprehension/rubric task packages |
 | `tests/` | Node unit tests in `unit/` and Playwright tests in `browser/` |
 | `.github/workflows/` | Workflow validation, site checks, and GitHub Pages deployment |
@@ -51,7 +51,7 @@ Astro prints the local URL when the development server starts.
 ## Stack
 
 - Astro 7 for static pages, content collections, RSS, and sitemap generation.
-- React 18 for the interactive portfolio sections.
+- React 18 for the header and portfolio sections, rendered to HTML at build time.
 - TypeScript 6 and Tailwind CSS 3.
 - Playwright for desktop and mobile browser checks.
 
@@ -73,7 +73,7 @@ Run `npm test` for the unit suite. It covers library helpers, public content, pr
 make check-all
 ```
 
-This runs `make check-python` followed by `npm run check`. The Python check runs Ruff for Python formatting, naming, imports and complexity. Strict mypy checks the deployment scripts and Vulture looks for dead code. Use `uv run --locked ruff format scripts` to apply Python formatting. The shared verifier in `contracts/` must match its published digest, so the format and lint commands target the scripts maintained here.
+This runs `make check-python` followed by `npm run check`. The Python check runs Ruff for Python formatting, naming, imports and complexity. Strict mypy checks the deployment scripts and Vulture looks for dead code. The last script check generates the small font files again and compares them with the committed ones. Use `uv run --locked ruff format scripts` to apply Python formatting. The shared verifier in `contracts/` must match its published digest, so the format and lint commands target the scripts maintained here.
 
 The JavaScript and TypeScript checks include Prettier on TypeScript modules under `src/`, Knip for unused files, exports and dependencies, and jscpd with a 1% duplicate-line limit across `src/` and `scripts/`. Run `npm run format` to apply formatting. The formatter leaves JSX whitespace unchanged by excluding `.tsx` files.
 

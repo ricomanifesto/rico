@@ -15,6 +15,12 @@ export interface HeaderNavigationBehavior {
   readonly scrollListenerOptions: AddEventListenerOptions;
 }
 
+export interface HeaderStateClasses {
+  readonly scrolled: string;
+  readonly activeLink: string;
+  readonly idleLink: string;
+}
+
 export type SocialLinkKind = "email" | "github" | "linkedin";
 
 export interface SocialLinkBehavior {
@@ -47,6 +53,12 @@ export const headerNavigationBehavior: HeaderNavigationBehavior = {
   activeSectionOffsetPx: 160,
   scrolledShadowThresholdPx: 10,
   scrollListenerOptions: { passive: true },
+};
+
+export const headerStateClasses: HeaderStateClasses = {
+  scrolled: "header-shell-scrolled",
+  activeLink: "header-nav-link-active",
+  idleLink: "header-nav-link-idle",
 };
 
 export const contactLink: SocialLink = {

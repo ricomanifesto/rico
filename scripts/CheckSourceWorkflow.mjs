@@ -18,6 +18,8 @@ const failures = [];
 // Classification:
 // - This script owns workflow wiring, canonical source ownership, and migration
 //   boundaries.
+// - tests/unit/pages.test.mjs owns whether the split checks are complete and
+//   which results allow a deployment.
 // - Image files and budgets belong to CheckSourceImages.mjs.
 // - Route/metadata/public-file outcomes belong to CheckBuildOutput.mjs.
 // - Interaction, accessibility, contrast, focus, and layout belong to Playwright.
@@ -102,14 +104,6 @@ for (const [name, expectedSteps] of Object.entries(checkJobs)) {
   }
 }
 
-// Each shard runs its own part of the browser tests, so the list must be complete.
-const shards = workflow.jobs.browser?.strategy?.matrix?.shard ?? [];
-if (shards.length === 0 || !isDeepStrictEqual(workflow.jobs.browser.strategy, {
-  "fail-fast": false,
-  matrix: { shard: shards.map((_, index) => `${index + 1}/${shards.length}`) },
-})) {
-  failures.push("Browser shards must cover the whole suite exactly once");
-}
 if (checkJobNames.some((name) => name !== "browser" && workflow.jobs[name]?.strategy) || deploy.strategy) {
   failures.push("Only the browser job may use a matrix");
 }
@@ -130,21 +124,6 @@ for (const [name, job] of Object.entries(workflow.jobs)) {
   }
 }
 
-// Workflow Lint may be skipped only when none of the files it reads changed.
-const lint = parse(read(".github/workflows/workflow-lint.yml"));
-const lintInputs = [".github/**", "**/action.yml", "**/action.yaml"];
-if (!isDeepStrictEqual(lint.on, {
-  pull_request: { paths: lintInputs },
-  push: { branches: ["main"], paths: lintInputs },
-  merge_group: null,
-  workflow_dispatch: null,
-})) {
-  failures.push("Workflow Lint must run for every file it reads, in merge queues and by hand");
-}
-if (lint.jobs.workflows.steps.at(-1).run.trim().split("\n").at(-1) !== '"$RUNNER_TEMP/actionlint" -color') {
-  failures.push("Workflow Lint must check whole workflows; other files need their path in its filter");
-}
-
 for (const scriptName of ["markers", "content", "test:lib", "lint", "typecheck", "a11y", "images", "nav", "surfaces", "workflow", "browser", "build", "smoke", "check:site", "check:release"]) {
   if (!packageJson.scripts?.[scriptName]) {
     failures.push(`package.json is missing ${scriptName} script`);
@@ -160,18 +139,13 @@ if (!makefile.includes("check-all: check-python\n\tnpm run check")) {
   failures.push("Local checks must include both Python and website checks");
 }
 const pythonChecks = makefile.split("check-python:\n")[1]?.split("\n\n")[0] ?? "";
-for (const command of ["ruff format --check scripts", "ruff check scripts", "mypy", "vulture"]) {
+for (const command of ["ruff format --check scripts", "ruff check scripts", "mypy", "vulture", "python scripts/generate-site-fonts.py --check"]) {
   if (!pythonChecks.split("\n").includes(`\tuv run --locked ${command}`)) {
     failures.push(`Python checks must run the locked ${command}`);
   }
 }
 
 const splitSteps = (script) => (script ?? "").split("&&").map((step) => step.trim());
-// CI runs these two commands in separate jobs, so together they must be the whole local check.
-const checkParts = splitSteps(packageJson.scripts?.check);
-if (!isDeepStrictEqual(checkParts, ["npm run check:site", "npm run browser"])) {
-  failures.push("Full check must run exactly the site and browser checks that CI runs");
-}
 const siteSteps = splitSteps(packageJson.scripts?.["check:site"]);
 if (!isDeepStrictEqual(siteSteps.slice(-2), ["npm run build", "npm run smoke"])) {
   failures.push("Site check must end by building dist and inspecting that build");

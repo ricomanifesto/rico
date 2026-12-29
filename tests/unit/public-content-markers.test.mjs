@@ -27,29 +27,14 @@ const fetchScriptPath = fileURLToPath(
 const contract = JSON.parse(readFileSync(contractPath, "utf8"));
 const boundary = contract.public_artifact_boundary;
 
-const excluded = [
-  ["line break inside marker", "<p>[Virtual\nEvent]</p>"],
-  ["split by inline markup", "<p>[Vir<strong>tual</strong> Event]</p>"],
-  ["split by a comment", "<p>[Virtual<!-- x --> Event]</p>"],
-  ["numeric entities", "<p>&#91;Virtual Event&#93; webinar</p>"],
-  ["hex entities", "<p>&#x5B;Virtual Event&#x5D;</p>"],
-  ["double-encoded entity without semicolons", "<title>&amp#91Virtual Event&amp#93</title>"],
-  ["attribute text", '<meta property="og:title" content="[Virtual Event] Summit">'],
-];
+// The Python boundary check in evals/task_harness.py runs these same cases.
+const sharedCases = JSON.parse(
+  readFileSync(new URL("../fixtures/content-marker-cases.json", import.meta.url), "utf8"),
+);
 
-const eligible = [
-  ["different bracketed tag", "<p>[Event] Patch Tuesday</p>"],
-];
-
-for (const [name, artifact] of excluded) {
-  test(`rejects ${name}`, () => {
-    assert.deepEqual(findExcludedMarkers(artifact), ["virtual-event promotion"]);
-  });
-}
-
-for (const [name, artifact] of eligible) {
-  test(`accepts ${name}`, () => {
-    assert.deepEqual(findExcludedMarkers(artifact), []);
+for (const { name, input, excluded } of sharedCases) {
+  test(`${excluded ? "rejects" : "accepts"} ${name}`, () => {
+    assert.deepEqual(findExcludedMarkers(input), excluded ? ["virtual-event promotion"] : []);
   });
 }
 

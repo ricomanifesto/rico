@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 const root = process.cwd();
@@ -8,6 +8,7 @@ const header = read("src/components/Header.tsx");
 const headerNavLink = read("src/components/HeaderNavLink.tsx");
 const socialLink = read("src/components/SocialLink.tsx");
 const indexPage = read("src/pages/index.astro");
+const siteLayout = read("src/layouts/SiteLayout.astro");
 const failures = [];
 
 // Navigation checks own route/data integrity and semantic composition. Layout,
@@ -64,10 +65,38 @@ for (const required of [
   '<ul role="list"',
   '<li key={link.href} role="listitem"',
   "url.origin !== origin",
-  'window.addEventListener("scroll", handleScroll, headerNavigationBehavior.scrollListenerOptions)',
 ]) {
   if (!header.includes(required)) {
     failures.push(`Header is missing semantic navigation behavior: ${required}`);
+  }
+}
+
+if (/\buse[A-Z]\w*\(|\bwindow\.|\bdocument\./.test(header)) {
+  failures.push("Header must stay a server-rendered component without hooks or browser globals");
+}
+
+for (const [label, source, required] of [
+  ["Site layout", siteLayout, "} = headerNavigationBehavior;"],
+  ["Site layout", siteLayout, "window.scrollY > scrolledShadowThresholdPx"],
+  ["Site layout", siteLayout, 'window.addEventListener("scroll", syncHeaderScroll, scrollListenerOptions)'],
+  ["Homepage", indexPage, "} = headerNavigationBehavior;"],
+  ["Homepage", indexPage, "getBoundingClientRect().top <= activeSectionOffsetPx"],
+  ["Homepage", indexPage, "requestAnimationFrame(syncActiveLink)"],
+  ["Homepage", indexPage, 'window.addEventListener("scroll", requestSync, scrollListenerOptions)'],
+]) {
+  if (!source.includes(required)) {
+    failures.push(`${label} is missing header scroll behavior: ${required}`);
+  }
+}
+
+for (const [label, source] of [
+  ["Site layout", siteLayout],
+  ["Homepage", indexPage],
+  ["Header", header],
+  ["HeaderNavLink", headerNavLink],
+]) {
+  if (/header-shell-scrolled|header-nav-link-(?:active|idle)/.test(source)) {
+    failures.push(`${label} repeats a header state class instead of reading it from navigation data`);
   }
 }
 
@@ -75,8 +104,14 @@ if (!navigation.includes("scrollListenerOptions: { passive: true }")) {
   failures.push("Header scroll behavior is not passive");
 }
 
-if (!indexPage.includes("<Header client:idle />")) {
-  failures.push("Homepage does not render the shared Header island");
+if (!indexPage.includes("<Header />")) {
+  failures.push("Homepage does not render the shared static Header");
+}
+
+for (const path of readdirSync(join(root, "src"), { recursive: true }).filter((path) => path.endsWith(".astro"))) {
+  if (/\sclient:(?:load|idle|visible|media|only)\b/.test(read(join("src", path)))) {
+    failures.push(`src/${path} hydrates a component in the browser`);
+  }
 }
 
 if (!headerNavLink.includes("export default function HeaderNavLink")) {

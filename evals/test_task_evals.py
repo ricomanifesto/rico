@@ -16,6 +16,8 @@ from pathlib import Path
 from types import ModuleType
 
 from evals.task_harness import (
+    _contains_excluded_marker,
+    _load_boundary_policy,
     classify_trial_error,
     compare_assembly_ablation,
     compute_assembly_fingerprint,
@@ -37,6 +39,8 @@ TASKS_ROOT = REPO_ROOT / "evals" / "tasks"
 PROOF_TASK = TASKS_ROOT / "portfolio-proof-boundaries"
 EDITORIAL_TASK = TASKS_ROOT / "editorial-pairwise-rubric-calibration"
 EVIDENCE_MESH_TASK = TASKS_ROOT / "cross-portfolio-evidence-mesh"
+CONTRACT_PATH = REPO_ROOT / "contracts" / "portfolio-primitives-v1.json"
+MARKER_CASES_PATH = REPO_ROOT / "tests" / "fixtures" / "content-marker-cases.json"
 
 
 def _load_module(path: Path, name: str) -> ModuleType:
@@ -50,6 +54,61 @@ def _load_module(path: Path, name: str) -> ModuleType:
         return module
     finally:
         sys.dont_write_bytecode = previous
+
+
+def _create_two_step_task(root: Path, *, strategy: str = "mean") -> Path:
+    """Build a task whose first step must pass before the second may run."""
+    task = root / "two-step-task"
+    shutil.copytree(PROOF_TASK, task)
+    (task / "task.toml").write_text(
+        f"""
+schema_version = 1
+artifacts = ["output/step.txt"]
+multi_step_reward_strategy = "{strategy}"
+
+[metadata]
+id = "two-step-task"
+
+[metadata.lint]
+strict_public_boundary = true
+
+[agent]
+user = "agent"
+network_mode = "no-network"
+
+[verifier]
+environment_mode = "separate"
+network_mode = "no-network"
+
+[[steps]]
+id = "first"
+min_reward = 1
+
+[[steps]]
+id = "second"
+""".strip()
+        + "\n",
+        encoding="utf-8",
+    )
+    for step_id in ("first", "second"):
+        (task / "steps" / step_id).mkdir(parents=True)
+        (task / "steps" / step_id / "instruction.md").write_text("Write a file.\n", "utf-8")
+    (task / "solution" / "solve.sh").write_text(
+        'mkdir -p "$EVAL_WORKSPACE_DIR/output"\n'
+        'echo "$EVAL_STEP_ID" > "$EVAL_WORKSPACE_DIR/output/step.txt"\n',
+        encoding="utf-8",
+    )
+    _set_failing_step(task, None)
+    return task
+
+
+def _set_failing_step(task: Path, step_id: str | None) -> None:
+    (task / "tests" / "test.sh").write_text(
+        f'if [ "$EVAL_STEP_ID" = "{step_id}" ]; then reward=0; else reward=1; fi\n'
+        'printf \'{"schema_version": 1, "reward": %d, "blocking_failures": %d}\' '
+        '"$reward" "$((1 - reward))" > "$EVAL_VERIFIER_LOGS_DIR/reward.json"\n',
+        encoding="utf-8",
+    )
 
 
 class TaskEvalHarnessTests(unittest.TestCase):
@@ -105,6 +164,24 @@ network_mode = "host"
             self.assertIn("/logs/agent", joined)
             self.assertIn(".evalignore is restricted", joined)
             self.assertIn("excluded content marker", joined)
+
+    def test_boundary_markers_match_the_shared_cases(self) -> None:
+        patterns = _load_boundary_policy(PROOF_TASK, CONTRACT_PATH)[3]
+        contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
+        contract_cases = contract["public_artifact_boundary"]["content_marker_cases"]
+        shared_cases = json.loads(MARKER_CASES_PATH.read_text(encoding="utf-8"))
+        for cases in (contract_cases, shared_cases):
+            self.assertEqual({case["excluded"] for case in cases}, {True, False})
+            for case in cases:
+                with self.subTest(case=case.get("id", case.get("name"))):
+                    self.assertEqual(
+                        _contains_excluded_marker(case["input"], patterns), case["excluded"]
+                    )
+
+    def test_default_boundary_policy_matches_the_contract(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            default = _load_boundary_policy(PROOF_TASK, Path(tmp) / "missing.json")
+        self.assertEqual(default, _load_boundary_policy(PROOF_TASK, CONTRACT_PATH))
 
     def test_artifact_transfer_sanitizes_escaping_symlinks_fifos_and_setuid(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -184,6 +261,107 @@ network_mode = "host"
                 self.assertEqual(regraded["mode"], "regrade")
                 self.assertEqual(regraded["reward"], 1)
                 self.assertEqual(regraded["blocking_failures"], 0)
+
+    def test_regrade_keeps_the_steps_an_early_stop_never_ran(self) -> None:
+        for strategy, regraded_reward in (("mean", 0.5), ("final", 0.0)):
+            with self.subTest(strategy=strategy), tempfile.TemporaryDirectory() as tmp:
+                task = _create_two_step_task(Path(tmp), strategy=strategy)
+                trial_dir = Path(tmp) / "trial"
+                _set_failing_step(task, "first")
+                stopped = run_oracle_trial(task, trial_dir)
+                self.assertTrue(stopped["stopped_early"])
+                self.assertEqual([step["step_id"] for step in stopped["steps"]], ["first"])
+                self.assertEqual(stopped["reward"], 0.0)
+
+                # A corrected grader now passes step one. Step two still never ran.
+                _set_failing_step(task, None)
+                regraded = regrade_trial(task, trial_dir)
+                self.assertTrue(regraded["stopped_early"])
+                self.assertEqual(regraded["reward"], regraded_reward)
+                self.assertEqual(harness_main(["regrade", str(task), str(trial_dir)]), 1)
+
+    def test_regrade_scores_a_complete_trial_and_applies_the_step_minimum(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            task = _create_two_step_task(Path(tmp))
+            trial_dir = Path(tmp) / "trial"
+            complete = run_oracle_trial(task, trial_dir)
+            self.assertFalse(complete["stopped_early"])
+            self.assertEqual(complete["reward"], 1.0)
+
+            regraded = regrade_trial(task, trial_dir)
+            self.assertFalse(regraded["stopped_early"])
+            self.assertEqual(regraded["reward"], 1.0)
+
+            # A stricter grader fails step one, so step two no longer counts.
+            _set_failing_step(task, "first")
+            stricter = regrade_trial(task, trial_dir)
+            self.assertTrue(stricter["stopped_early"])
+            self.assertEqual([step["step_id"] for step in stricter["steps"]], ["first"])
+            self.assertEqual(stricter["reward"], 0.0)
+
+    def test_regrade_rejects_a_trial_whose_steps_differ_from_the_task(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            task = _create_two_step_task(Path(tmp))
+            config = (task / "task.toml").read_text(encoding="utf-8")
+            trial_dir = Path(tmp) / "trial"
+            single_dir = Path(tmp) / "single"
+            run_oracle_trial(task, trial_dir)
+            run_oracle_trial(PROOF_TASK, single_dir)
+            for change, changed_config in (
+                ("renamed", config.replace('"second"', '"renamed"')),
+                ("added", config + '\n[[steps]]\nid = "third"\n'),
+                ("removed", config.split("[[steps]]")[0]),
+            ):
+                with self.subTest(change=change):
+                    (task / "task.toml").write_text(changed_config, encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, "do not match the declared steps"):
+                        regrade_trial(task, trial_dir)
+
+            # The task still declares no steps here, and now the trial saved none either.
+            manifest_path = trial_dir / "artifacts" / "manifest.json"
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            manifest_path.write_text(json.dumps({**manifest, "steps": []}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "do not match the declared steps"):
+                regrade_trial(task, trial_dir)
+
+            (task / "task.toml").write_text(config, encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "does not match the declared steps"):
+                regrade_trial(task, single_dir)
+
+    def test_blind_comparison_rejects_a_trial_that_stopped_early(self) -> None:
+        complete = {"reward_valid": True, "blocking_failures": 0, "stopped_early": False}
+        packet = prepare_pairwise_comparison(complete, complete, seed="seed")
+        self.assertEqual(set(packet["blinding_key"]), {"left", "right"})
+        with self.assertRaisesRegex(ValueError, "complete trials"):
+            prepare_pairwise_comparison(complete, {**complete, "stopped_early": True}, seed="seed")
+
+    def test_regrade_rejects_changed_or_missing_saved_artifacts(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            two_step = _create_two_step_task(tmp_path)
+            for task, saved in (
+                (PROOF_TASK, "artifacts/output/due-diligence.json"),
+                (two_step, "artifacts/steps/second/output/step.txt"),
+            ):
+                with self.subTest(task=task.name):
+                    trial_dir = tmp_path / f"trial-{task.name}"
+                    run_oracle_trial(task, trial_dir)
+                    artifact = trial_dir / saved
+                    original = artifact.read_bytes()
+                    artifact.write_bytes(original + b"\n")
+                    with self.assertRaisesRegex(ValueError, "digest mismatch"):
+                        regrade_trial(task, trial_dir)
+                    if task == two_step:
+                        # A failing first step must not hide a changed second step.
+                        _set_failing_step(task, "first")
+                        with self.assertRaisesRegex(ValueError, "digest mismatch"):
+                            regrade_trial(task, trial_dir)
+                        _set_failing_step(task, None)
+                    artifact.unlink()
+                    with self.assertRaisesRegex(ValueError, "missing from manifest"):
+                        regrade_trial(task, trial_dir)
+                    artifact.write_bytes(original)
+                    self.assertEqual(regrade_trial(task, trial_dir)["reward"], 1)
 
     def test_editorial_rubric_oracle_and_alignment(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
