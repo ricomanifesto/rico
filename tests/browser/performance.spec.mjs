@@ -377,6 +377,168 @@ test("toggles header scrolled state on static non-hydrated routes", async ({ pag
   }
 });
 
+test("adds the homepage header shadow only past the 10 px scroll threshold", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 640 });
+  await page.goto("/");
+  const header = page.locator("header.header-shell");
+
+  for (const [scrollTop, isScrolled] of [[10, false], [11, true], [10, false]]) {
+    await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), scrollTop);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrollTop);
+    await expect.poll(
+      () => header.evaluate((element) => element.classList.contains("header-shell-scrolled")),
+      { message: `at ${scrollTop} px` },
+    ).toBe(isScrolled);
+  }
+});
+
+test("tracks homepage sections in both navigations and writes only when the active section changes", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 640 });
+  await page.goto("/", { waitUntil: "networkidle" });
+  await waitForFontsAndPaint(page);
+
+  const readNavigation = () => page.evaluate(() => (
+    ["Primary", "Mobile primary"].map((label) => (
+      Array.from(document.querySelectorAll(`nav[aria-label="${label}"] a`), (link) => ({
+        label: link.textContent,
+        current: link.getAttribute("aria-current"),
+        active: link.classList.contains("header-nav-link-active"),
+        idle: link.classList.contains("header-nav-link-idle"),
+      }))
+    ))
+  ));
+  const expectActive = async (activeLabel) => {
+    const expected = navLinkLabels.map((label) => ({
+      label,
+      current: label === activeLabel ? "location" : null,
+      active: label === activeLabel,
+      idle: label !== activeLabel,
+    }));
+    await expect.poll(readNavigation, { message: `Active section should be ${activeLabel}` }).toEqual([expected, expected]);
+  };
+  // Leaves the top edge of the section the given distance below the top of the viewport.
+  const placeSection = (id, top) => page.evaluate(({ id, top }) => {
+    const sectionTop = document.getElementById(id).getBoundingClientRect().top;
+    window.scrollBy({ top: Math.ceil(sectionTop - top), behavior: "instant" });
+  }, { id, top });
+
+  await expectActive("Home");
+  await page.evaluate(() => {
+    window.__navigationWrites = 0;
+    new MutationObserver((records) => {
+      window.__navigationWrites += records.length;
+    }).observe(document.querySelector("header.header-shell"), {
+      attributes: true,
+      attributeFilter: ["aria-current"],
+      childList: true,
+      subtree: true,
+    });
+  });
+
+  await placeSection("about", 162);
+  await expectActive("Home");
+  await placeSection("about", 160);
+  await expectActive("About");
+  for (const top of [120, 80, 40, 0]) {
+    await placeSection("about", top);
+    await waitForFontsAndPaint(page);
+  }
+  await expectActive("About");
+  await placeSection("projects", 160);
+  await expectActive("Projects");
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  await waitForFontsAndPaint(page);
+  await expectActive("Projects");
+  await placeSection("projects", 162);
+  await expectActive("About");
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expectActive("Home");
+
+  // Four section changes, each moving aria-current off one link and onto another in both navigations.
+  expect(await page.evaluate(() => window.__navigationWrites)).toBe(16);
+});
+
+test("aligns a direct section link once and then leaves scrolling to the reader", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1280, height: 640 });
+  await page.addInitScript(() => {
+    window.__alignedTargets = [];
+    const scrollIntoView = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (...options) {
+      window.__alignedTargets.push(this.id);
+      return scrollIntoView.apply(this, options);
+    };
+  });
+  await page.goto("/#about");
+  await expect.poll(() => page.evaluate(() => window.__alignedTargets)).toEqual(["about"]);
+  const alignment = () => page.evaluate(() => {
+    const about = document.getElementById("about");
+    return Math.abs(about.getBoundingClientRect().top - Number.parseFloat(getComputedStyle(about).scrollMarginTop));
+  });
+  await expect.poll(alignment).toBeLessThanOrEqual(1);
+
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await waitForFontsAndPaint(page);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  expect(await page.evaluate(() => window.__alignedTargets)).toEqual(["about"]);
+  await expect(page.locator('nav[aria-label="Primary"] a[aria-current="location"]')).toHaveText("Home");
+});
+
+test("leaves a reader in place who scrolls a direct section link before the page finishes loading", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1280, height: 640 });
+  let releaseFonts = () => {};
+  const fontsReleased = new Promise((resolve) => {
+    releaseFonts = resolve;
+  });
+  await page.route("**/*.woff2", async (route) => {
+    await fontsReleased;
+    await route.continue();
+  });
+
+  await page.goto("/#about", { waitUntil: "domcontentloaded" });
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  const startTop = await page.evaluate(() => window.scrollY);
+  await page.mouse.move(640, 400);
+  await page.mouse.wheel(0, 1200);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(startTop + 1000);
+  expect(await page.evaluate(() => document.readyState)).not.toBe("complete");
+
+  releaseFonts();
+  await page.waitForLoadState("load");
+  await waitForFontsAndPaint(page);
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(startTop + 1000);
+});
+
+test("keeps the server-rendered active link on pages without tracked sections and without JavaScript", async ({ browser, baseURL }) => {
+  for (const javaScriptEnabled of [true, false]) {
+    const context = await browser.newContext({ baseURL, javaScriptEnabled, viewport: { width: 1280, height: 640 } });
+    const page = await context.newPage();
+    try {
+      for (const [route, activeLabel] of [
+        ["/projects/sentrysearch/", "Projects"],
+        ["/writing/", "Writing"],
+        ["/privacy/", "Home"],
+        ...(javaScriptEnabled ? [] : [["/", "Home"]]),
+      ]) {
+        await page.goto(route);
+        await page.mouse.move(640, 400);
+        await page.mouse.wheel(0, 200);
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(10);
+        await page.waitForTimeout(100);
+        for (const label of ["Primary", "Mobile primary"]) {
+          const currentLink = page.locator(`nav[aria-label="${label}"] a[aria-current]`);
+          await expect(currentLink, `${route} ${label}`).toHaveText([activeLabel]);
+          await expect(currentLink).toHaveClass(/\bheader-nav-link-active\b/);
+        }
+      }
+    } finally {
+      await context.close();
+    }
+  }
+});
+
 test("prefetches internal navigation routes on hover and focus without hydrating static destinations", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const prefetchedWritingRequests = [];

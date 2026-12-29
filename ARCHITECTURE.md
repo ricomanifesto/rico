@@ -50,8 +50,12 @@ Both the HTML processor and the Markdown formatter convert these paths to `/imag
 `src/layouts/SiteLayout.astro` supplies canonical URLs, social metadata, and links to alternate formats.
 Its inline script reads the saved theme from local storage and falls back to the system preference.
 It also updates dark diagram sources when the reader changes themes.
+While the page is scrolled, it adds a shadow to the header.
 On the home page, `src/pages/index.astro` renders the static sections and article summaries at build time.
-Only `<Header client:idle />` hydrates when the browser is idle.
+No React component hydrates in the browser. React only renders HTML during the build.
+An inline script on that page marks the navigation link for the section in view.
+The thresholds and class names for both scripts come from `src/content/navigation.ts`.
+Without these scripts, the header keeps the active link from the build and every link still works.
 
 ## Checking a change
 

@@ -51,7 +51,7 @@ Astro prints the local URL when the development server starts.
 ## Stack
 
 - Astro 7 for static pages, content collections, RSS, and sitemap generation.
-- React 18 for the interactive portfolio sections.
+- React 18 for the header and portfolio sections, rendered to HTML at build time.
 - TypeScript 6 and Tailwind CSS 3.
 - Playwright for desktop and mobile browser checks.
 

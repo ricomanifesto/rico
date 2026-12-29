@@ -4,6 +4,7 @@ import SkipLink from "@/components/SkipLink";
 import Home from "@/Home";
 import { projects } from "@/content/portfolio";
 import { getWritingIndex } from "@/content/FeaturedWriting";
+import { headerNavigationBehavior, headerStateClasses } from "@/content/navigation";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import {
   PUBLIC_PROFILE_URLS,
@@ -14,6 +15,8 @@ import {
   SITE_TITLE,
 } from "@/lib/PublicMarkdown";
 
+const { activeSectionOffsetPx, scrollListenerOptions } = headerNavigationBehavior;
+const { activeLink: activeClass, idleLink: idleClass } = headerStateClasses;
 const allPublishedPosts = await getWritingIndex();
 const posts = allPublishedPosts.slice(0, 3);
 const hasMoreWriting = allPublishedPosts.length > posts.length;
@@ -104,7 +107,53 @@ const structuredData = {
 >
   <div class="min-h-screen flex flex-col overflow-x-hidden">
     <SkipLink />
-    <Header client:idle />
+    <Header />
     <Home latestWriting={latestWriting} hasMoreWriting={hasMoreWriting} />
   </div>
+  <script is:inline define:vars={{ activeClass, idleClass, activeSectionOffsetPx, scrollListenerOptions }}>
+    const navLinks = document.querySelectorAll("a.header-nav-link");
+    const sections = new Map();
+    for (const link of navLinks) {
+      const isSectionLink = link.hash && link.origin === location.origin && link.pathname === location.pathname;
+      if (isSectionLink) sections.set(link.getAttribute("href"), document.getElementById(link.hash.slice(1)));
+    }
+    let activeHref = document.querySelector("a.header-nav-link[aria-current]")?.getAttribute("href");
+    let isSyncRequested = false;
+
+    const syncActiveLink = () => {
+      isSyncRequested = false;
+      let [nextHref = activeHref] = sections.keys();
+      for (const [href, section] of sections) {
+        if (section?.getBoundingClientRect().top <= activeSectionOffsetPx) nextHref = href;
+      }
+      if (nextHref === activeHref) return;
+
+      activeHref = nextHref;
+      for (const link of navLinks) {
+        const isActive = link.getAttribute("href") === activeHref;
+        link.classList.toggle(activeClass, isActive);
+        link.classList.toggle(idleClass, !isActive);
+        if (isActive) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+    };
+    const requestSync = () => {
+      if (isSyncRequested) return;
+      isSyncRequested = true;
+      requestAnimationFrame(syncActiveLink);
+    };
+
+    requestSync();
+    window.addEventListener("scroll", requestSync, scrollListenerOptions);
+    let hasReaderActed = false;
+    for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+      window.addEventListener(type, () => { hasReaderActed = true; }, { once: true, passive: true });
+    }
+    // Images and fonts can move a linked section while the page loads, so align it once more afterwards.
+    // A reader who has already started moving stays where they are.
+    window.addEventListener("load", () => {
+      if (!hasReaderActed) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+      requestSync();
+    }, { once: true });
+  </script>
 </SiteLayout>
