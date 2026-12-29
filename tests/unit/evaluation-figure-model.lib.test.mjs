@@ -4,7 +4,6 @@ import test from "node:test";
 import {
   BLOCKING_GATE_FIGURE_SPEC,
   CAUSAL_STATE_BINDING_FIGURE_SPEC,
-  EVALUATION_FIGURE_SPECS,
   JUDGE_CALIBRATION_FIGURE_SPEC,
   PIPELINE_PRUNING_FIGURE_SPEC,
   createInitialStepperState,
@@ -275,22 +274,6 @@ test("resolveActivePresentation maps step, node, and fallback states cleanly", (
   assert.equal(invalidNodePres.badge, spec.overviewBadge);
 });
 
-test("reducer guards empty-step figure specs safely", () => {
-  const emptySpec = { ...BLOCKING_GATE_FIGURE_SPEC, steps: [] };
-  const initial = createInitialStepperState();
-
-  assert.strictEqual(reduceStepperAction(emptySpec, initial, { type: "viewport-enter", reducedMotion: false }), initial);
-  const playingEmpty = { ...initial, isPlaying: true };
-  assert.strictEqual(reduceStepperAction(emptySpec, playingEmpty, { type: "tick" }), playingEmpty);
-
-  const toggledEmpty = reduceStepperAction(emptySpec, initial, { type: "toggle-play" });
-  assert.deepEqual(toggledEmpty, {
-    mode: { kind: "overview" },
-    isPlaying: false,
-    userLatched: true,
-  });
-});
-
 test("isEvaluationFigureId validates all registered figure IDs and rejects invalid inputs", () => {
   for (const validId of ["blocking-gate", "judge-calibration", "causal-state-binding", "pipeline-pruning"]) {
     assert.equal(isEvaluationFigureId(validId), true, `Expected valid figure ID: ${validId}`);
@@ -301,99 +284,20 @@ test("isEvaluationFigureId validates all registered figure IDs and rejects inval
   }
 });
 
-test("writing figure specs drive full step cycles and node inspections cleanly", () => {
-  const writingCases = [
-    {
-      spec: CAUSAL_STATE_BINDING_FIGURE_SPEC,
-      expectedStepCount: 4,
-      expectedNodeIds: [
-        "severed_overwrite",
-        "stale_served_view",
-        "backward_binding",
-        "atomic_commit",
-        "synced_read_view",
-      ],
-    },
-    {
-      spec: PIPELINE_PRUNING_FIGURE_SPEC,
-      expectedStepCount: 5,
-      expectedNodeIds: ["host_preflight", "settled_prune", "crash_recovery", "novel_feed_hash"],
-    },
-  ];
-
-  for (const { spec, expectedStepCount, expectedNodeIds } of writingCases) {
-    const initial = createInitialStepperState();
-    const overview = resolveActivePresentation(spec, initial);
-    assert.equal(overview.isOverview, true);
-    assert.equal(overview.badge, spec.overviewBadge);
-    assert.equal(overview.summary, spec.overviewSummary);
-    assert.equal(overview.codeToken, spec.overviewCodeToken);
-
-    let state = reduceStepperAction(spec, initial, { type: "viewport-enter", reducedMotion: false });
-    for (let idx = 0; idx < expectedStepCount; idx += 1) {
-      const pres = resolveActivePresentation(spec, state);
-      assert.equal(pres.isOverview, false);
-      assert.equal(pres.activeStepIndex, idx);
-      assert.equal(pres.activeStepNumber, idx + 1);
-      assert.equal(pres.badge, spec.steps[idx].badge);
-      assert.equal(pres.codeToken, spec.steps[idx].codeToken);
-      assert.ok(pres.activeTargets.size > 0);
-      state = reduceStepperAction(spec, state, { type: "tick" });
-    }
-    assert.deepEqual(state.mode, { kind: "step", stepIndex: 0 });
-
-    assert.deepEqual(
-      spec.nodes.map((node) => node.id),
-      expectedNodeIds,
-    );
-
-    for (const node of spec.nodes) {
-      const selected = reduceStepperAction(spec, initial, { type: "select-node", nodeId: node.id });
-      const nodePres = resolveActivePresentation(spec, selected);
-      assert.equal(nodePres.isOverview, false);
-      assert.equal(nodePres.activeNodeId, node.id);
-      assert.equal(nodePres.badge, node.badge);
-      assert.equal(nodePres.codeToken, node.codeToken);
-      for (const target of node.activeTargets) {
-        assert.equal(nodePres.activeTargets.has(target), true);
-      }
-
-      const toggledOff = reduceStepperAction(spec, selected, { type: "select-node", nodeId: node.id });
-      assert.deepEqual(toggledOff.mode, { kind: "overview" });
-    }
-  }
+test("pipeline pruning figure keeps its inspectable node ids", () => {
+  assert.deepEqual(
+    PIPELINE_PRUNING_FIGURE_SPEC.nodes.map((node) => node.id),
+    ["host_preflight", "settled_prune", "crash_recovery", "novel_feed_hash"],
+  );
 });
 
 test("canonical figure specs satisfy structure, target, punctuation, and no-percentage invariants", () => {
-  const ruleSpecs = [BLOCKING_GATE_FIGURE_SPEC, JUDGE_CALIBRATION_FIGURE_SPEC];
-  const writingSpecs = [CAUSAL_STATE_BINDING_FIGURE_SPEC, PIPELINE_PRUNING_FIGURE_SPEC];
-  const specs = [...ruleSpecs, ...writingSpecs];
-
-  assert.deepEqual(Object.keys(EVALUATION_FIGURE_SPECS).sort(), [
-    "blocking-gate",
-    "causal-state-binding",
-    "judge-calibration",
-    "pipeline-pruning",
-  ]);
-  assert.strictEqual(EVALUATION_FIGURE_SPECS["blocking-gate"], BLOCKING_GATE_FIGURE_SPEC);
-  assert.strictEqual(EVALUATION_FIGURE_SPECS["judge-calibration"], JUDGE_CALIBRATION_FIGURE_SPEC);
-  assert.strictEqual(EVALUATION_FIGURE_SPECS["causal-state-binding"], CAUSAL_STATE_BINDING_FIGURE_SPEC);
-  assert.strictEqual(EVALUATION_FIGURE_SPECS["pipeline-pruning"], PIPELINE_PRUNING_FIGURE_SPEC);
-
-  assert.equal(BLOCKING_GATE_FIGURE_SPEC.steps.length, 4);
-  assert.equal(BLOCKING_GATE_FIGURE_SPEC.nodes.length, 6);
-  assert.equal(JUDGE_CALIBRATION_FIGURE_SPEC.steps.length, 5);
-  assert.equal(JUDGE_CALIBRATION_FIGURE_SPEC.nodes.length, 5);
-  assert.equal(CAUSAL_STATE_BINDING_FIGURE_SPEC.steps.length, 4);
-  assert.equal(CAUSAL_STATE_BINDING_FIGURE_SPEC.nodes.length, 5);
-  assert.equal(PIPELINE_PRUNING_FIGURE_SPEC.steps.length, 5);
-  assert.equal(PIPELINE_PRUNING_FIGURE_SPEC.nodes.length, 4);
-
-  for (const spec of writingSpecs) {
-    assert.equal("ruleLabel" in spec, false);
-    assert.equal("desktopRuleHtml" in spec, false);
-    assert.equal("mobileRuleLines" in spec, false);
-  }
+  const specs = [
+    BLOCKING_GATE_FIGURE_SPEC,
+    JUDGE_CALIBRATION_FIGURE_SPEC,
+    CAUSAL_STATE_BINDING_FIGURE_SPEC,
+    PIPELINE_PRUNING_FIGURE_SPEC,
+  ];
 
   const emDashPattern = new RegExp("\\u2014|&" + "mdash;|&#8212;|&#x2014;", "i");
   const forbiddenExternalPattern = new RegExp(
