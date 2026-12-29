@@ -1914,7 +1914,6 @@ test("switches project illustration <picture> WebP sources across dark system pr
 
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await expect(page.locator("astro-island:not([ssr])")).toHaveCount(1);
   await homeImg.scrollIntoViewIfNeeded();
   await expect.poll(() => homeImg.evaluate((el) => ({
     complete: el.complete,

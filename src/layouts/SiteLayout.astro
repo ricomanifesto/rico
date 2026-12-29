@@ -1,5 +1,6 @@
 ---
 import "@/index.css";
+import { headerNavigationBehavior, headerStateClasses } from "@/content/navigation";
 import { getMarkdownTwinPath, X_HANDLE } from "@/lib/PublicMarkdown";
 import openSansLatinWoff2 from "@fontsource-variable/open-sans/files/open-sans-latin-wght-normal.woff2?url";
 import robotoSlabLatinWoff2 from "@fontsource/roboto-slab/files/roboto-slab-latin-500-normal.woff2?url";
@@ -31,6 +32,7 @@ const {
   articleTopics = [],
   structuredData,
 } = Astro.props;
+const { scrolledShadowThresholdPx, scrollListenerOptions } = headerNavigationBehavior;
 const canonicalUrl = new URL(canonicalPath, Astro.site);
 const markdownTwinPath = getMarkdownTwinPath(canonicalPath);
 const imageUrl = new URL(imagePath, Astro.site);
@@ -107,7 +109,7 @@ const imageType = imagePath.toLowerCase().match(/\.jpe?g$/) ? "image/jpeg" : "im
   </head>
   <body>
     <slot />
-    <script is:inline>
+    <script is:inline define:vars={{ scrolledClass: headerStateClasses.scrolled, scrolledShadowThresholdPx, scrollListenerOptions }}>
       (() => {
         const syncThemeMedia = () => {
           const theme = document.documentElement.dataset.theme;
@@ -123,7 +125,6 @@ const imageType = imagePath.toLowerCase().match(/\.jpe?g$/) ? "image/jpeg" : "im
         };
 
         syncThemeMedia();
-        document.addEventListener("astro:hydrate", syncThemeMedia, true);
 
         document.addEventListener("click", (event) => {
           const target = event.target instanceof Element ? event.target.closest("#theme-toggle") : null;
@@ -138,15 +139,13 @@ const imageType = imagePath.toLowerCase().match(/\.jpe?g$/) ? "image/jpeg" : "im
           if (meta) meta.setAttribute("content", next === "light" ? "#f3efe5" : "#11151b");
         });
 
-        if (!document.querySelector("astro-island")) {
-          const header = document.querySelector("header.header-shell");
-          if (header) {
-            const syncHeaderScroll = () => {
-              header.classList.toggle("header-shell-scrolled", window.scrollY > 10);
-            };
-            syncHeaderScroll();
-            window.addEventListener("scroll", syncHeaderScroll, { passive: true });
-          }
+        const header = document.querySelector("header.header-shell");
+        if (header) {
+          const syncHeaderScroll = () => {
+            header.classList.toggle(scrolledClass, window.scrollY > scrolledShadowThresholdPx);
+          };
+          syncHeaderScroll();
+          window.addEventListener("scroll", syncHeaderScroll, scrollListenerOptions);
         }
       })();
     </script>

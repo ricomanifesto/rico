@@ -47,7 +47,7 @@ for (const [label, content] of [
 
 for (const [label, content, required] of [
   ["index page", indexPage, "<SkipLink />"],
-  ["index page", indexPage, "<Header client:idle />"],
+  ["index page", indexPage, "<Header />"],
   ["Home", home, "<main id=\"main-content\" tabIndex={-1}"],
 ]) {
   if (!content.includes(required)) {

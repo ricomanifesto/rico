@@ -357,16 +357,8 @@ if (existsSync(indexPath)) {
     requireFile(join(dist, assetPath.replace(/^\//, "")), `referenced asset ${assetPath}`);
   }
 
-  if (!index.includes("<astro-island") || !index.includes(">Writing</h2>")) {
-    failures.push("Built index is missing the server-rendered portfolio island and writing preview");
-  }
-
-  if (!/<astro-island\b[^>]*\bclient="idle"/.test(index)) {
-    failures.push("Built index does not defer portfolio island hydration with client=\"idle\"");
-  }
-
-  if (/<astro-island\b[^>]*\bclient="load"/.test(index)) {
-    failures.push("Built index still eagerly hydrates an astro-island with client=\"load\"");
+  if (!index.includes('<header class="header-shell') || !index.includes(">Writing</h2>")) {
+    failures.push("Built index is missing the server-rendered header and writing preview");
   }
 
   const htmlMetadataChecks = [
@@ -479,8 +471,8 @@ if (existsSync(indexPath)) {
       pattern: /<meta\s+name="theme-color"\s+content="[^"]+"\s*\/?>/,
     },
     {
-      label: "module entry",
-      pattern: /component-url="\/_astro\/Header\.[^"]+\.js"/,
+      label: "link prefetch module",
+      pattern: /<script\s+type="module"\s+src="\/_astro\/page\.[^"]+\.js"><\/script>/,
     },
   ];
 
@@ -490,48 +482,62 @@ if (existsSync(indexPath)) {
     }
   }
 
-  const indexIslandTags = Array.from(index.matchAll(/<astro-island\b[^>]*>/g), (match) => match[0]);
-  if (indexIslandTags.length !== 1) {
-    failures.push(`Built index must render exactly one <astro-island> (Header), found ${indexIslandTags.length}`);
+  if (index.includes("latestWriting")) {
+    failures.push("Built index serializes latestWriting props for the client");
   }
-  const inspectedChunks = new Set();
+
+  // Follow every script the homepage can load, so a hydrated component cannot return through an import.
+  const homepageChunkUrls = new Set();
+  const pendingChunks = Array.from(
+    index.matchAll(/\b(?:src|href|component-url|renderer-url)="(\/[^"]+\.js)"/g),
+    (match) => match[1],
+  );
+  const homepageScripts = Array.from(
+    index.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*\btype="application\/ld\+json")[^>]*>([\s\S]*?)<\/script>/g),
+    (match) => ({ label: "inline script", code: match[1] }),
+  );
+  while (pendingChunks.length > 0) {
+    const chunkUrl = pendingChunks.pop();
+    if (homepageChunkUrls.has(chunkUrl)) {
+      continue;
+    }
+    homepageChunkUrls.add(chunkUrl);
+    const chunkPath = join(dist, chunkUrl.replace(/^\//, ""));
+    if (!existsSync(chunkPath)) {
+      failures.push(`Built index references missing script ${chunkUrl}`);
+      continue;
+    }
+    const code = readFileSync(chunkPath, "utf8");
+    homepageScripts.push({ label: chunkUrl, code });
+    for (const importMatch of code.matchAll(/\b(?:from|import)\s*\(?\s*["'`]\.\/([^"'`]+\.js)["'`]/g)) {
+      pendingChunks.push(`/_astro/${importMatch[1]}`);
+    }
+  }
+
+  const homepageScriptBytes = homepageScripts.reduce((total, { code }) => total + Buffer.byteLength(code), 0);
+  const homepageScriptByteBudget = 8 * 1024;
+  if (homepageScriptBytes > homepageScriptByteBudget) {
+    failures.push(
+      `Homepage JavaScript is ${homepageScriptBytes} bytes before compression, over the ${homepageScriptByteBudget} byte budget`,
+    );
+  }
+  for (const { label, code } of homepageScripts) {
+    if (/hydrateRoot|Symbol\.for\(["'`]react\./.test(code)) {
+      failures.push(`Homepage ${label} includes the React runtime`);
+    }
+  }
+
   const coldCaseStudySnippets = [
     "Notes on malware, attack tools, and exposed software end up scattered",
     "Each report keeps its source links attached, shows which automated checks passed or failed",
     "Security analysts who want one place to check recent security reporting",
   ];
-  for (const islandTag of indexIslandTags) {
-    if (!/component-url="\/_astro\/Header\.[^"]+\.js"/.test(islandTag)) {
-      failures.push("Built index hydrates a non-Header client bundle instead of isolating Header");
-    }
-    if (/props="[^"]*latestWriting/.test(islandTag)) {
-      failures.push("Built index serializes latestWriting props into the client island");
-    }
-    const islandChunkUrls = Array.from(
-      islandTag.matchAll(/\b(?:component-url|renderer-url)="(\/_astro\/[^"]+\.js)"/g),
-      (match) => match[1],
-    );
-    const pendingChunks = [...islandChunkUrls];
-    while (pendingChunks.length > 0) {
-      const chunkUrl = pendingChunks.pop();
-      if (!chunkUrl || inspectedChunks.has(chunkUrl)) {
-        continue;
-      }
-      inspectedChunks.add(chunkUrl);
-      const chunkPath = join(dist, chunkUrl.replace(/^\//, ""));
-      if (!existsSync(chunkPath)) {
-        failures.push(`Built index references missing island chunk ${chunkUrl}`);
-        continue;
-      }
-      const chunkCode = readFileSync(chunkPath, "utf8");
-      for (const snippet of coldCaseStudySnippets) {
-        if (chunkCode.includes(snippet)) {
-          failures.push(`Homepage client bundle ${chunkUrl} leaks cold portfolio case-study prose`);
-        }
-      }
-      for (const importMatch of chunkCode.matchAll(/from\s*["']\.\/([^"']+\.js)["']/g)) {
-        pendingChunks.push(`/_astro/${importMatch[1]}`);
-      }
+  const clientChunks = walkFiles(join(dist, "_astro"))
+    .filter((path) => path.endsWith(".js"))
+    .map((path) => ({ label: relative(dist, path), code: readFileSync(path, "utf8") }));
+  for (const { label, code } of [...homepageScripts, ...clientChunks]) {
+    if (coldCaseStudySnippets.some((snippet) => code.includes(snippet))) {
+      failures.push(`Client script ${label} leaks cold portfolio case-study prose`);
     }
   }
 
@@ -1504,6 +1510,9 @@ for (const htmlPath of builtHtmlFiles) {
   }
   if (!/<button\b(?=[^>]*\bid="theme-toggle")(?=[^>]*\btype="button")(?=[^>]*\baria-label="Toggle color theme")[^>]*>/.test(html)) {
     failures.push(`${relPath} is missing the accessible #theme-toggle button`);
+  }
+  if (html.includes("<astro-island")) {
+    failures.push(`${relPath} contains an <astro-island>; every page must render without client hydration`);
   }
   if (!html.includes('localStorage.setItem("theme"')) {
     failures.push(`${relPath} is missing the theme toggle persistence script`);

@@ -1,23 +1,10 @@
-import type { HeaderNavItem } from "@/content/navigation";
+import { headerStateClasses, type HeaderNavItem } from "@/content/navigation";
 
 type HeaderNavLinkVariant = "desktop" | "mobile";
 
-interface HeaderNavLinkClassContract {
-  readonly getLayoutClass: (isLast: boolean) => string;
-  readonly inactiveClass: string;
-}
-
-const activeHeaderNavLinkClass = "header-nav-link-active";
-
-const headerNavLinkClassContract: Record<HeaderNavLinkVariant, HeaderNavLinkClassContract> = {
-  desktop: {
-    getLayoutClass: (isLast) => (isLast ? "" : "header-nav-link-desktop-spaced"),
-    inactiveClass: "header-nav-link-idle",
-  },
-  mobile: {
-    getLayoutClass: () => "header-nav-link-mobile",
-    inactiveClass: "header-nav-link-idle",
-  },
+const headerNavLinkLayoutClass: Record<HeaderNavLinkVariant, (isLast: boolean) => string> = {
+  desktop: (isLast) => (isLast ? "" : "header-nav-link-desktop-spaced"),
+  mobile: () => "header-nav-link-mobile",
 };
 
 interface HeaderNavLinkProps {
@@ -28,16 +15,15 @@ interface HeaderNavLinkProps {
 }
 
 export default function HeaderNavLink({ item, isActive, isLast = false, variant = "desktop" }: HeaderNavLinkProps) {
-  const { getLayoutClass, inactiveClass } = headerNavLinkClassContract[variant];
-  const layoutClass = getLayoutClass(isLast);
-  const activeClass = isActive ? activeHeaderNavLinkClass : inactiveClass;
+  const layoutClass = headerNavLinkLayoutClass[variant](isLast);
+  const stateClass = isActive ? headerStateClasses.activeLink : headerStateClasses.idleLink;
 
   return (
     <a
       href={item.href}
       aria-current={isActive ? "location" : undefined}
       data-label={item.label}
-      className={`${layoutClass} header-nav-link ${activeClass}`}
+      className={`${layoutClass} header-nav-link ${stateClass}`}
     >
       {item.label}
     </a>
