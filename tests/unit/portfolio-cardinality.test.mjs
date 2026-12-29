@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import * as lucideReact from "lucide-react";
@@ -175,4 +177,39 @@ test("renders the approved homepage hero introduction and links", () => {
   assert.match(introMarkup, /<a href="#projects">Selected work<\/a>/);
   assert.match(introMarkup, /<a href="\/writing\/">Writing<\/a>/);
   assert.match(introMarkup, /<a href="mailto:michaelrico124@gmail\.com">Email me<\/a>/);
+});
+
+test("Selected work declares the supported contract version and the check refuses any other", (t) => {
+  const { default: ProjectsSection } = loadTranspiledModule("src/components/ProjectsSection.tsx", {
+    "../content/portfolio": loadTranspiledModule("src/content/portfolio.ts"),
+  });
+  const markup = renderToStaticMarkup(React.createElement(ProjectsSection));
+  const [, marker] = markup.match(/<section id="projects"[^>]* data-contract="([^"]*)"/) ?? [];
+  assert.equal(marker, "Portfolio.SelectedWork.v1", "the rendered section must declare version 1");
+
+  const workDir = mkdtempSync(join(tmpdir(), "rico-surface-"));
+  t.after(() => rmSync(workDir, { recursive: true, force: true }));
+  cpSync(join(root, "src"), join(workDir, "src"), { recursive: true });
+  mkdirSync(join(workDir, "contracts"));
+  for (const name of ["portfolio-primitives-v1.json", "portfolio-primitives-verifier-v1.py"]) {
+    cpSync(join(root, "contracts", name), join(workDir, "contracts", name));
+  }
+  const component = join(workDir, "src/components/ProjectsSection.tsx");
+  const source = readFileSync(component, "utf8");
+  const checkWith = (declared) => {
+    writeFileSync(component, source.replace(`data-contract="${marker}"`, declared));
+    return spawnSync(process.execPath, [join(root, "scripts/CheckSurfaceContracts.mjs")], {
+      cwd: workDir,
+      encoding: "utf8",
+    });
+  };
+
+  const supported = checkWith(`data-contract="${marker}"`);
+  assert.equal(supported.status, 0, supported.stderr);
+  for (const version of ["v2", "v0", "v-1", "v1.0", "v01", "v", "1", "true", ""]) {
+    const refused = checkWith(`data-contract="Portfolio.SelectedWork.${version}"`);
+    assert.equal(refused.status, 1, `version "${version}" must be refused`);
+    assert.match(refused.stderr, /missing epistemic surface contract: Portfolio\.SelectedWork\.v1/);
+  }
+  assert.equal(checkWith("").status, 1, "a section without a contract must be refused");
 });

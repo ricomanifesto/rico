@@ -29,13 +29,9 @@ jobs:
 
       - name: Fetch canonical portfolio primitives verifier
         run: |
-          if ! python3 -B scripts/verify-portfolio-primitives.py fetch \
+          python3 scripts/fetch-portfolio-primitives.py \
             --artifact verifier \
-            --canonical-output "$RUNNER_TEMP/portfolio-primitives-verifier-v1.py"; then
-            python3 scripts/fetch-portfolio-primitives.py \
-              --artifact verifier \
-              --canonical-output "$RUNNER_TEMP/portfolio-primitives-verifier-v1.py"
-          fi
+            --canonical-output "$RUNNER_TEMP/portfolio-primitives-verifier-v1.py"
 
       - name: Check portfolio primitives verifier drift
         run: |
@@ -46,13 +42,9 @@ jobs:
 
       - name: Fetch canonical portfolio primitives contract
         run: |
-          if ! python3 -B scripts/verify-portfolio-primitives.py fetch \
+          python3 scripts/fetch-portfolio-primitives.py \
             --artifact contract \
-            --canonical-output "$RUNNER_TEMP/portfolio-primitives-v1.json"; then
-            python3 scripts/fetch-portfolio-primitives.py \
-              --artifact contract \
-              --canonical-output "$RUNNER_TEMP/portfolio-primitives-v1.json"
-          fi
+            --canonical-output "$RUNNER_TEMP/portfolio-primitives-v1.json"
 
       - name: Check portfolio primitives contract drift
         run: |

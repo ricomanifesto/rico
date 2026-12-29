@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Fetch canonical portfolio primitive artifacts with dual-origin and pinned fallback."""
+"""Fetch canonical portfolio primitive artifacts with dual-origin and pinned fallback.
+
+The primary origin owns each artifact and the secondary origin mirrors it. The pinned copy stands
+in for a primary outage only, whatever the mirror answers. Once the primary refuses the request,
+only a later success from the primary or the expected bytes from the mirror can complete the fetch.
+"""
 
 from __future__ import annotations
 
@@ -15,6 +20,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VERIFIER = REPO_ROOT / "scripts" / "verify-portfolio-primitives.py"
 UNAVAILABLE_EXIT_CODE = 2
 DRIFT_EXIT_CODE = 3
+REFUSED_EXIT_CODE = 4
 
 PINNED_ARTIFACTS: dict[str, tuple[Path, str]] = {
     "verifier": (
@@ -85,11 +91,23 @@ def check_secondary(
                 sys.stdout.write(secondary_result.stdout)
             return 0
         canonical_output.unlink(missing_ok=True)
-    elif secondary_result.returncode != UNAVAILABLE_EXIT_CODE:
+    elif secondary_result.returncode not in (UNAVAILABLE_EXIT_CODE, REFUSED_EXIT_CODE):
         if secondary_result.stderr:
             sys.stderr.write(secondary_result.stderr)
         return secondary_result.returncode
     return None
+
+
+def report_refused(artifact: str, refusal: subprocess.CompletedProcess[str]) -> int:
+    label = ARTIFACT_LABELS[artifact]
+    sys.stderr.write(refusal.stderr)
+    print(
+        f"::error title=Canonical {label} refused::"
+        f"The primary origin refused the {label} and no origin served the expected copy. The "
+        "pinned copy only covers outages; release remains blocked.",
+        file=sys.stderr,
+    )
+    return REFUSED_EXIT_CODE
 
 
 def recover_pinned(
@@ -148,6 +166,37 @@ def recover_pinned(
     return 0
 
 
+def fetch_primary(
+    *,
+    verifier: Path,
+    artifact: str,
+    canonical_output: Path,
+    canonical_url: str | None,
+    rounds: int,
+    backoff_seconds: float,
+    attempts: int,
+    timeout_seconds: float,
+) -> subprocess.CompletedProcess[str]:
+    """Use every round before giving up. A refusal still counts if a later round finds an outage."""
+    refusal: subprocess.CompletedProcess[str] | None = None
+    for round_index in range(rounds):
+        result = run_verifier_fetch(
+            verifier=verifier,
+            artifact=artifact,
+            canonical_output=canonical_output,
+            canonical_url=canonical_url,
+            attempts=attempts,
+            timeout_seconds=timeout_seconds,
+        )
+        if result.returncode == REFUSED_EXIT_CODE:
+            refusal = result
+        elif result.returncode != UNAVAILABLE_EXIT_CODE:
+            return result
+        if round_index + 1 < rounds and backoff_seconds > 0:
+            time.sleep(backoff_seconds)
+    return refusal or result
+
+
 def fetch_with_fallback(
     *,
     artifact: str,
@@ -161,25 +210,22 @@ def fetch_with_fallback(
     attempts: int = 4,
     timeout_seconds: float = 15.0,
 ) -> int:
-    for round_index in range(rounds):
-        result = run_verifier_fetch(
-            verifier=verifier,
-            artifact=artifact,
-            canonical_output=canonical_output,
-            canonical_url=canonical_url,
-            attempts=attempts,
-            timeout_seconds=timeout_seconds,
-        )
-        if result.returncode == 0:
-            if result.stdout:
-                sys.stdout.write(result.stdout)
-            return 0
-        if result.returncode != UNAVAILABLE_EXIT_CODE:
-            if result.stderr:
-                sys.stderr.write(result.stderr)
-            return result.returncode
-        if round_index + 1 < rounds and backoff_seconds > 0:
-            time.sleep(backoff_seconds)
+    result = fetch_primary(
+        verifier=verifier,
+        artifact=artifact,
+        canonical_output=canonical_output,
+        canonical_url=canonical_url,
+        rounds=rounds,
+        backoff_seconds=backoff_seconds,
+        attempts=attempts,
+        timeout_seconds=timeout_seconds,
+    )
+    if result.returncode == 0:
+        sys.stdout.write(result.stdout)
+        return 0
+    if result.returncode not in (UNAVAILABLE_EXIT_CODE, REFUSED_EXIT_CODE):
+        sys.stderr.write(result.stderr)
+        return result.returncode
 
     default_pinned_path, expected_digest = PINNED_ARTIFACTS[artifact]
 
@@ -200,6 +246,9 @@ def fetch_with_fallback(
         status = check_secondary(secondary_result, canonical_output, expected_digest)
         if status is not None:
             return status
+
+    if result.returncode == REFUSED_EXIT_CODE:
+        return report_refused(artifact, result)
 
     pinned_path = pinned_artifact if pinned_artifact is not None else default_pinned_path
     return recover_pinned(artifact, pinned_path, expected_digest, canonical_output)
