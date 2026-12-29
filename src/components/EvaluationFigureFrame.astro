@@ -332,6 +332,12 @@ const { spec, alt } = Astro.props;
         { threshold: 0.45 },
       );
       observer.observe(figure);
+
+      // Fires at the first and last visible pixel, so the flowing wires only rest while nothing shows.
+      const visibilityObserver = new IntersectionObserver((entries) => {
+        figure.toggleAttribute("data-offscreen", entries.at(-1)?.isIntersecting === false);
+      });
+      visibilityObserver.observe(figure);
     }
 
     document.addEventListener("visibilitychange", () => {
