@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { devices, expect, test } from "@playwright/test";
 
 async function expectDecodedSrc(img, pattern) {
   await img.scrollIntoViewIfNeeded();
@@ -1573,7 +1573,9 @@ test("publishes the newsletter article in the writing RSS feed", async ({ reques
   expect(response.status()).toBe(200);
   expect(response.headers()["content-type"]).toContain("xml");
   const body = await response.text();
-  expect(body).toMatch(/<\?xml-stylesheet (?=[^?]*href="\/rss\.xsl")(?=[^?]*type="text\/xsl")[^?]*\?>/);
+  expect(body).toMatch(/<\?xml-stylesheet (?=[^?]*href="\/rss\.css")[^?]*\?>/);
+  expect(body).not.toContain("xsl");
+  expect(body).toContain('<script xmlns="http://www.w3.org/1999/xhtml" src="/rss.js"/>');
   expect(body).toContain('xmlns:atom="http://www.w3.org/2005/Atom"');
   expect(body).toContain('xmlns:dc="http://purl.org/dc/elements/1.1/"');
   expect(body).toContain("<language>en-us</language>");
@@ -1586,11 +1588,9 @@ test("publishes the newsletter article in the writing RSS feed", async ({ reques
   expect(body).not.toContain("The Deploy Wasn’t the Proof");
   expect(body).not.toContain("https://ricomanifesto.com/writing/the-deploy-wasnt-the-proof/");
 
-  const stylesheetResponse = await request.get("/rss.xsl");
-  expect(stylesheetResponse.status()).toBe(200);
-  const stylesheet = await stylesheetResponse.text();
-  expect(stylesheet).toContain("<h1>Subscribe to");
-  expect(stylesheet).toContain('select="rss/channel/title"');
+  for (const path of ["/rss.css", "/rss.js"]) {
+    expect((await request.get(path)).status()).toBe(200);
+  }
 });
 
 for (const width of [390]) {
@@ -1643,6 +1643,44 @@ test("renders the RSS feed as an understandable subscription page", async ({ pag
   expect(rssBox).not.toBeNull();
   expect(rssBox.width).toBeGreaterThanOrEqual(44);
   expect(rssBox.height).toBeGreaterThanOrEqual(44);
+});
+
+test("fits the RSS page to a phone and keeps the chosen theme", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, ...devices["Pixel 7"], colorScheme: "light" });
+  const page = await context.newPage();
+  await page.goto("/rss.xml");
+
+  await expect(page).toHaveTitle("Rico Manifesto Writing | RSS");
+  expect(await page.evaluate(() => window.innerWidth)).toBe(412);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  const root = page.locator(":root");
+  await expect(root).toHaveCSS("background-color", "rgb(243, 239, 229)");
+  await page.getByRole("button", { name: "Toggle color theme" }).click();
+  await expect(root).toHaveCSS("background-color", "rgb(17, 21, 27)");
+
+  await page.addInitScript(() => {
+    document.addEventListener("DOMContentLoaded", () => {
+      window.themeBeforeRender = [document.documentElement.localName, document.documentElement.getAttribute("data-theme")];
+    });
+  });
+  await page.reload();
+  await expect(root).toHaveCSS("background-color", "rgb(17, 21, 27)");
+  expect(await page.evaluate(() => window.themeBeforeRender)).toEqual(["rss", "dark"]);
+  await context.close();
+});
+
+test("keeps the RSS feed readable without JavaScript", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/rss.xml");
+
+  const title = page.locator("channel > title");
+  await expect(title).toBeVisible();
+  await expect(title).toHaveCSS("display", "block");
+  await expect(page.locator("item > link").first()).toBeVisible();
+  await expect(page.locator("item > guid").first()).toBeHidden();
+  await context.close();
 });
 
 for (const { slug, heading, pageTitle, repository } of [

@@ -1,0 +1,85 @@
+:root {
+  color-scheme: light dark;
+  font-family: "Open Sans", system-ui, sans-serif;
+  --rss-bg: #f3efe5;
+  --rss-ink: #1a2637;
+  --rss-copy: #3c495b;
+  --rss-muted: #546072;
+  --rss-accent: #075caa;
+  --rss-accent-strong: #03457f;
+  --rss-rule: #d1c9bc;
+  --rss-sep: #7a8494;
+  --rss-focus: #075caa;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --rss-bg: #11151b;
+    --rss-ink: #f1eee7;
+    --rss-copy: #bac2cc;
+    --rss-muted: #8f99a6;
+    --rss-accent: #8db7df;
+    --rss-accent-strong: #c0dbf2;
+    --rss-rule: #303741;
+    --rss-sep: #68727e;
+    --rss-focus: #b9d9f5;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --rss-bg: #11151b;
+  --rss-ink: #f1eee7;
+  --rss-copy: #bac2cc;
+  --rss-muted: #8f99a6;
+  --rss-accent: #8db7df;
+  --rss-accent-strong: #c0dbf2;
+  --rss-rule: #303741;
+  --rss-sep: #68727e;
+  --rss-focus: #b9d9f5;
+}
+:root[data-theme="light"] { color-scheme: light; }
+* { box-sizing: border-box; }
+:root { min-width: 320px; background: var(--rss-bg); color: var(--rss-ink); }
+body { margin: 0; }
+a { color: var(--rss-accent); text-underline-offset: .22em; }
+a:hover { color: var(--rss-accent-strong); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--rss-focus); outline-offset: 4px; border-radius: .15rem; }
+.shell { width: min(100% - 2rem, 56rem); margin: 0 auto; padding: 2.5rem 0 5rem; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.brand { display: inline-flex; min-height: 44px; align-items: center; color: var(--rss-ink); font: 600 1rem/1.4 Georgia, serif; text-decoration: none; }
+.theme-toggle { display: inline-flex; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; padding: 0; border: 0; background: transparent; color: var(--rss-copy); cursor: pointer; }
+.theme-toggle:hover { color: var(--rss-accent-strong); }
+.theme-icon-sun { display: none; }
+.theme-icon-moon { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-icon-sun { display: block; }
+  :root:not([data-theme="light"]) .theme-icon-moon { display: none; }
+}
+:root[data-theme="dark"] .theme-icon-sun { display: block; }
+:root[data-theme="dark"] .theme-icon-moon { display: none; }
+.eyebrow { margin: 3.5rem 0 .75rem; color: var(--rss-accent); font-size: .85rem; font-weight: 700; }
+h1 { max-width: 44rem; margin: 0; font: 500 clamp(2.4rem, 8vw, 4.75rem)/1.04 Georgia, serif; letter-spacing: -.035em; }
+.intro { max-width: 42rem; color: var(--rss-copy); font-size: 1.1rem; line-height: 1.75; }
+.feed-url { display: block; width: fit-content; max-width: 100%; overflow-wrap: anywhere; margin: 1.5rem 0 0; color: var(--rss-copy); font: .85rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.archive { margin-top: 3rem; border-top: 1px solid var(--rss-rule); }
+article { padding: 2.25rem 0; border-bottom: 1px solid var(--rss-rule); }
+article h2 { margin: 0; font: 500 clamp(1.6rem, 5vw, 2.35rem)/1.2 Georgia, serif; }
+article p { max-width: 44rem; margin: .85rem 0 0; color: var(--rss-copy); font-size: 1rem; line-height: 1.7; }
+.meta { color: var(--rss-muted); font-size: .78rem; line-height: 1.5; }
+.topics { margin-top: 1rem; color: var(--rss-accent); font-size: .78rem; line-height: 1.5; }
+.topics span + span::before { margin: 0 .5rem; color: var(--rss-sep); content: "·"; }
+.article-link { display: inline-flex; min-height: 44px; align-items: center; margin-top: .5rem; font-weight: 700; }
+footer { margin-top: 3rem; color: var(--rss-muted); font-size: .85rem; }
+
+/* Plain feed, shown when rss.js has not run. */
+rss { display: block; width: min(100% - 2rem, 56rem); margin: 0 auto; padding: 2.5rem 0 5rem; }
+channel, item, channel > title, channel > description, item > * { display: block; }
+channel > title { font: 500 clamp(2.4rem, 8vw, 4.75rem)/1.04 Georgia, serif; letter-spacing: -.035em; }
+channel > title::before { content: "Subscribe to "; }
+channel > description { margin: 1.5rem 0 3rem; color: var(--rss-copy); font-size: 1.1rem; line-height: 1.75; }
+channel > description::after { display: block; content: "Paste this page's address into an RSS reader, or browse recent posts below."; }
+channel > link, channel > language, creator, guid { display: none; }
+item { padding: 2.25rem 0; border-top: 1px solid var(--rss-rule); }
+item > title { font: 500 clamp(1.6rem, 5vw, 2.35rem)/1.2 Georgia, serif; }
+item > description { margin: .85rem 0; color: var(--rss-copy); line-height: 1.7; }
+item > link { overflow-wrap: anywhere; color: var(--rss-copy); font-size: .85rem; }
+item > pubDate, item > category { color: var(--rss-muted); font-size: .78rem; line-height: 1.5; }

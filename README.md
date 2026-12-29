@@ -22,7 +22,7 @@ Astro builds article pages, the RSS feed, sitemap entries, and structured metada
 | Directory | What lives here |
 | --- | --- |
 | `src/` | Astro routes and layouts, React components, content, styles, and formatters |
-| `public/` | Files served from the site root, including images, icons, and the RSS stylesheet |
+| `public/` | Files served from the site root, including images, icons, and the RSS page stylesheet and script |
 | `contracts/` | Shared definitions for portfolio elements and the Python verifier that checks for changes |
 | `scripts/` | Icon generation, source checks, and validation of the built site |
 | `evals/` | First-party agentic evaluation harness and offline comprehension/rubric task packages |
