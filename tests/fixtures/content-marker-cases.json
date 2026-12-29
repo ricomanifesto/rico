@@ -1,0 +1,66 @@
+[
+  { "name": "line break inside marker", "input": "<p>[Virtual\nEvent]</p>", "excluded": true },
+  { "name": "split by inline markup", "input": "<p>[Vir<strong>tual</strong> Event]</p>", "excluded": true },
+  { "name": "split by a comment", "input": "<p>[Virtual<!-- x --> Event]</p>", "excluded": true },
+  {
+    "name": "split by a comment that holds markup",
+    "input": "<p>[Virtual<!-- <b>x</b> --> Event]</p>",
+    "excluded": true
+  },
+  { "name": "split by a line break element", "input": "<p>[Virtual<br>Event]</p>", "excluded": true },
+  {
+    "name": "split by markup inside a comment",
+    "input": "<!-- <p>[Virtual <b>Event</b>]</p> -->",
+    "excluded": true
+  },
+  { "name": "word split by a line break element", "input": "<p>[Vir<br>tual Event]</p>", "excluded": true },
+  {
+    "name": "split by inline markup and a line break element",
+    "input": "<p>[Vir<strong>tual</strong><br>Event]</p>",
+    "excluded": true
+  },
+  {
+    "name": "spaced by adjacent inline elements",
+    "input": "<span>[Virtual</span><span>Event]</span>",
+    "excluded": true
+  },
+  { "name": "numeric entities", "input": "<p>&#91;Virtual Event&#93; webinar</p>", "excluded": true },
+  { "name": "hex entities", "input": "<p>&#x5B;Virtual Event&#x5D;</p>", "excluded": true },
+  {
+    "name": "double-encoded entity without semicolons",
+    "input": "<title>&amp#91Virtual Event&amp#93</title>",
+    "excluded": true
+  },
+  {
+    "name": "encoded markup inside a feed payload",
+    "input": "<description>&lt;p&gt;[Vir&lt;b&gt;tual&lt;/b&gt; Event]&lt;/p&gt;</description>",
+    "excluded": true
+  },
+  {
+    "name": "attribute text",
+    "input": "<meta property=\"og:title\" content=\"[Virtual Event] Summit\">",
+    "excluded": true
+  },
+  {
+    "name": "encoded attribute text",
+    "input": "<meta property=\"og:title\" content=\"&#91;Virtual Event&#93; Summit\">",
+    "excluded": true
+  },
+  {
+    "name": "double-encoded attribute text",
+    "input": "<a title=\"&amp;#91;Virtual Event&amp;#93;\">Summit</a>",
+    "excluded": true
+  },
+  {
+    "name": "encoded marker between comparison signs",
+    "input": "latency < 5 ms\n\n&#91;Virtual Event&#93; join\n\n> quote",
+    "excluded": true
+  },
+  {
+    "name": "named bracket and space entities",
+    "input": "<p>&lsqb;Virtual&ensp;Event&rsqb;</p>",
+    "excluded": true
+  },
+  { "name": "different bracketed tag", "input": "<p>[Event] Patch Tuesday</p>", "excluded": false },
+  { "name": "unbracketed words", "input": "<p>A virtual<br>event log</p>", "excluded": false }
+]
