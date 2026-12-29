@@ -38,7 +38,6 @@ SOURCES = {
 
 
 def write_font(source: Path, target: Path) -> None:
-    # Without glyph names, Chrome hints Open Sans differently on 1x screens and text pixels change.
     options = subset.Options(
         flavor="woff2",
         glyph_names=True,
@@ -47,6 +46,10 @@ def write_font(source: Path, target: Path) -> None:
         notdef_outline=True,
     )
     font = subset.load_font(source, options)
+    # Without glyph names, Chrome hints Open Sans differently on 1x screens and text pixels change.
+    # The packages leave the names out, so store the ones fontTools works out from the characters.
+    font.getGlyphOrder()
+    vars(font["post"]).update(formatType=2.0, extraNames=[], mapping={})
     subsetter = subset.Subsetter(options)
     subsetter.populate(text=SITE_CHARACTERS)
     subsetter.subset(font)
