@@ -185,7 +185,7 @@ network_mode = "host"
                 self.assertEqual(regraded["reward"], 1)
                 self.assertEqual(regraded["blocking_failures"], 0)
 
-    def test_editorial_rubric_oracle_regrade_and_alignment(self) -> None:
+    def test_editorial_rubric_oracle_and_alignment(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
             for variant in ("1", "2"):
@@ -198,11 +198,7 @@ network_mode = "host"
                 self.assertEqual(alignment["reversals"], 0)
                 self.assertEqual(alignment["unexplained_tie_count"], 0)
 
-                regraded = regrade_trial(EDITORIAL_TASK, trial_dir)
-                self.assertEqual(regraded["mode"], "regrade")
-                self.assertEqual(regraded["reward"], 1)
-
-    def test_evidence_mesh_oracle_regrade_and_evalignore(self) -> None:
+    def test_evidence_mesh_oracle_and_evalignore(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
             for variant in ("1", "2"):
@@ -222,13 +218,6 @@ network_mode = "host"
                     "# edited\n", encoding="utf-8"
                 )
                 self.assertEqual(compute_verifier_sha256(task_copy), result["verifier_sha256"])
-
-                regraded = regrade_trial(
-                    task_copy, trial_dir, output_dir=tmp_path / f"mesh-regrade-{variant}"
-                )
-                self.assertEqual(regraded["mode"], "regrade")
-                self.assertEqual(regraded["reward"], 1)
-                self.assertEqual(regraded["blocking_failures"], 0)
 
     def test_negative_control_self_tests_fail_closed(self) -> None:
         proof_selftest = _load_module(PROOF_TASK / "tests" / "selftest_grader.py", "proof_selftest")

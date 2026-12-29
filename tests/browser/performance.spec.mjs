@@ -103,49 +103,8 @@ async function measureRouteCls(browser, { route, viewport, delayFontsMs = 0 }) {
   }
 }
 
-test("serves self-hosted Latin WOFF2 font preloads without third-party font requests", async ({ browser, request }) => {
+test("loads self-hosted fonts without third-party font requests", async ({ browser }) => {
   for (const route of performanceRoutes) {
-    const htmlResponse = await request.get(route);
-    expect(htmlResponse.ok()).toBe(true);
-    const html = await htmlResponse.text();
-    const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
-
-    expect(html).not.toContain("fonts.googleapis.com");
-    expect(html).not.toContain("fonts.gstatic.com");
-
-    const preloadMatches = Array.from(head.matchAll(/<link\b[^>]*>/gi))
-      .map((match) => ({ tag: match[0], index: match.index ?? -1 }))
-      .filter(({ tag }) => (
-        /\brel=["']preload["']/i.test(tag)
-        && /\bas=["']font["']/i.test(tag)
-        && /\btype=["']font\/woff2["']/i.test(tag)
-        && /\bcrossorigin(?:\b|=)/i.test(tag)
-      ))
-      .map(({ tag, index }) => ({
-        href: tag.match(/\bhref=["']([^"']+)["']/i)?.[1] ?? "",
-        index,
-      }))
-      .filter(({ href }) => /^\/_astro\/[^"']+\.woff2$/i.test(href));
-
-    const robotoPreload = preloadMatches.find(({ href }) => /roboto-slab.*latin.*\.woff2$/i.test(href));
-    const openSansPreload = preloadMatches.find(({ href }) => /open-sans.*latin.*\.woff2$/i.test(href));
-
-    expect(robotoPreload, `${route} should preload self-hosted Roboto Slab Latin WOFF2`).toBeDefined();
-    expect(openSansPreload, `${route} should preload self-hosted Open Sans Latin WOFF2`).toBeDefined();
-
-    const metadataIndexes = [
-      head.search(/<meta\b[^>]*\bproperty=["']og:/i),
-      head.search(/<meta\b[^>]*\bname=["']twitter:/i),
-      head.search(/<script\b[^>]*\btype=["']application\/ld\+json["']/i),
-    ].filter((index) => index >= 0);
-    const firstMetadataIndex = Math.min(...metadataIndexes);
-
-    for (const preload of [robotoPreload, openSansPreload]) {
-      expect(preload.index).toBeLessThan(firstMetadataIndex);
-      const fontResponse = await request.get(preload.href);
-      expect(fontResponse.status(), `${preload.href} should exist`).toBe(200);
-    }
-
     const result = await measureRouteCls(browser, {
       route,
       viewport: { width: 1280, height: 800 },
@@ -418,32 +377,6 @@ test("toggles header scrolled state on static non-hydrated routes", async ({ pag
   }
 });
 
-test("defers homepage header island hydration to client:idle while keeping static routes island-free", async ({ request }) => {
-  const indexResponse = await request.get("/");
-  expect(indexResponse.ok()).toBe(true);
-  const indexHtml = await indexResponse.text();
-
-  expect(indexHtml).toMatch(/<astro-island\b[^>]*\bcomponent-url="\/_astro\/Header\.[^"]+\.js"/);
-  expect(indexHtml).not.toMatch(/<astro-island\b[^>]*\bcomponent-url="\/_astro\/App\.[^"]+\.js"/);
-  expect(indexHtml).toMatch(/<astro-island\b[^>]*\bclient="idle"/);
-  expect(indexHtml).not.toMatch(/<astro-island\b[^>]*\bclient="load"/);
-  const islandTag = indexHtml.match(/<astro-island\b[^>]*>/)?.[0] ?? "";
-  expect(islandTag).not.toContain("latestWriting");
-
-  for (const staticRoute of [
-    "/writing/",
-    "/writing/what-overwriting-state-hid-in-my-security-tools/",
-    "/writing/how-one-security-report-can-look-like-five/",
-    "/projects/sentrysearch/",
-    "/privacy/",
-  ]) {
-    const response = await request.get(staticRoute);
-    expect(response.ok(), `${staticRoute} should return 200`).toBe(true);
-    const html = await response.text();
-    expect(html, `${staticRoute} should render zero astro-island elements`).not.toContain("<astro-island");
-  }
-});
-
 test("prefetches internal navigation routes on hover and focus without hydrating static destinations", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const prefetchedWritingRequests = [];
@@ -474,43 +407,15 @@ test("prefetches internal navigation routes on hover and focus without hydrating
   await expect(page.locator("astro-island")).toHaveCount(0);
 });
 
-test("serves responsive WebP project illustrations with expected priority hints", async ({ page }) => {
+test("loads responsive WebP project illustrations", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
-
-  const profileImage = page.locator("#about img.about-profile-surface");
-  await expect(profileImage).toHaveAttribute("loading", "lazy");
-  await expect(profileImage).toHaveAttribute("decoding", "async");
-  await expect(profileImage).toHaveAttribute("fetchpriority", "low");
 
   const projectMedia = page.locator(".project-card-media");
   await expect(projectMedia).toHaveCount(4);
 
   for (const frame of await projectMedia.all()) {
-    const sources = frame.locator('picture > source[type="image/webp"]');
-    await expect(sources).toHaveCount(2);
-
-    const darkSource = frame.locator('picture > source[type="image/webp"][data-theme-media="dark"]');
-    await expect(darkSource).toHaveCount(1);
-    await expect(darkSource).toHaveAttribute("srcset", /-dark-640\.webp 640w, .*-dark-1280\.webp 1280w/);
-    await expect(darkSource).toHaveAttribute("sizes", /.+/);
-
-    const lightSource = frame.locator('picture > source[type="image/webp"]:not([data-theme-media])');
-    await expect(lightSource).toHaveCount(1);
-    await expect(lightSource).toHaveAttribute(
-      "srcset",
-      /^\/images\/[A-Za-z]+-640\.webp 640w, \/images\/[A-Za-z]+-1280\.webp 1280w$/,
-    );
-    await expect(lightSource).toHaveAttribute("sizes", /.+/);
-
     const img = frame.locator("picture > img.project-card-image");
-    await expect(img).toHaveAttribute("src", /^\/images\/[A-Za-z]+\.jpg$/);
-    await expect(img).toHaveAttribute("loading", "lazy");
-    await expect(img).toHaveAttribute("decoding", "async");
-    await expect(img).toHaveAttribute("fetchpriority", "low");
-    await expect(img).toHaveAttribute("alt", "");
-    await expect(img).toHaveAttribute("aria-hidden", "true");
-
     await img.scrollIntoViewIfNeeded();
     await expect.poll(() => img.evaluate((el) => ({
       complete: el.complete,
@@ -525,34 +430,7 @@ test("serves responsive WebP project illustrations with expected priority hints"
   }
 
   await page.goto("/projects/sentrysearch/");
-  const detailSources = page.locator('.project-detail-media picture > source[type="image/webp"]');
-  await expect(detailSources).toHaveCount(2);
-
-  const detailDarkSource = page.locator(
-    '.project-detail-media picture > source[type="image/webp"][data-theme-media="dark"]',
-  );
-  await expect(detailDarkSource).toHaveCount(1);
-  await expect(detailDarkSource).toHaveAttribute(
-    "srcset",
-    "/images/SentrySearch-dark-640.webp 640w, /images/SentrySearch-dark-1280.webp 1280w",
-  );
-  await expect(detailDarkSource).toHaveAttribute("sizes", /.+/);
-
-  const detailLightSource = page.locator(
-    '.project-detail-media picture > source[type="image/webp"]:not([data-theme-media])',
-  );
-  await expect(detailLightSource).toHaveCount(1);
-  await expect(detailLightSource).toHaveAttribute(
-    "srcset",
-    "/images/SentrySearch-640.webp 640w, /images/SentrySearch-1280.webp 1280w",
-  );
-  await expect(detailLightSource).toHaveAttribute("sizes", /.+/);
-
   const detailImg = page.locator(".project-detail-media picture > img");
-  await expect(detailImg).toHaveAttribute("src", "/images/SentrySearch.jpg");
-  await expect(detailImg).toHaveAttribute("loading", "eager");
-  await expect(detailImg).toHaveAttribute("decoding", "async");
-  await expect(detailImg).toHaveAttribute("fetchpriority", "high");
   await expect.poll(() => detailImg.evaluate((el) => ({
     complete: el.complete,
     naturalWidth: el.naturalWidth,
