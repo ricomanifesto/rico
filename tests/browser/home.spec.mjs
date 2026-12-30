@@ -736,7 +736,7 @@ test("keeps Writing content below the tablet header", async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 900 });
 
   for (const { href, selector } of [
-    { href: "/writing/", selector: ".writing-eyebrow" },
+    { href: "/writing/", selector: ".writing-breadcrumbs" },
     {
       href: "/writing/what-overwriting-state-hid-in-my-security-tools/",
       selector: ".writing-article",
@@ -2405,4 +2405,174 @@ test("uses sentence-case micro-headers, de-chromed tabular figure counts, and su
       }
     }
   }
+});
+
+test("keeps display headings within calibrated scale and card titles strictly below section headings", async ({ page }) => {
+  for (const viewport of [
+    { width: 320, height: 740 },
+    { width: 390, height: 844 },
+    { width: 1280, height: 900 },
+    { width: 1440, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+
+    const homeSizes = await page.evaluate(() => {
+      const fontSize = (el) => (el ? parseFloat(getComputedStyle(el).fontSize) : null);
+      return {
+        hero: fontSize(document.querySelector(".hero-headline")),
+        sectionTitles: Array.from(document.querySelectorAll(".section-title"), fontSize),
+        projectCardTitles: Array.from(document.querySelectorAll(".project-card-title"), fontSize),
+        writingCardTitles: Array.from(document.querySelectorAll(".writing-preview-card h3"), fontSize),
+      };
+    });
+
+    expect(homeSizes.hero).not.toBeNull();
+    expect(homeSizes.hero).toBeLessThanOrEqual(70);
+    expect(homeSizes.sectionTitles.length).toBeGreaterThanOrEqual(3);
+    const minSectionTitle = Math.min(...homeSizes.sectionTitles);
+    expect(homeSizes.projectCardTitles.length).toBe(4);
+    for (const cardSize of homeSizes.projectCardTitles) {
+      expect(cardSize, `project card title at ${viewport.width}px`).toBeLessThan(minSectionTitle);
+    }
+    expect(homeSizes.writingCardTitles.length).toBeGreaterThanOrEqual(1);
+    for (const entrySize of homeSizes.writingCardTitles) {
+      expect(entrySize, `writing preview title at ${viewport.width}px`).toBeLessThan(minSectionTitle);
+    }
+
+    await page.goto("/writing/");
+    await page.evaluate(() => document.fonts.ready);
+    const writingSizes = await page.evaluate(() => ({
+      h1: parseFloat(getComputedStyle(document.querySelector(".writing-index-intro h1")).fontSize),
+      archiveTitles: Array.from(
+        document.querySelectorAll(".writing-archive-item h2"),
+        (el) => parseFloat(getComputedStyle(el).fontSize),
+      ),
+    }));
+    expect(writingSizes.h1).toBeLessThanOrEqual(70);
+    expect(writingSizes.archiveTitles.length).toBeGreaterThanOrEqual(1);
+    for (const archiveSize of writingSizes.archiveTitles) {
+      expect(archiveSize, `writing archive title at ${viewport.width}px`).toBeLessThan(minSectionTitle);
+      expect(archiveSize).toBeLessThan(writingSizes.h1);
+    }
+  }
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const route of [
+    "/writing/",
+    "/writing/what-overwriting-state-hid-in-my-security-tools/",
+    "/projects/sentrysearch/",
+    "/projects/sentrysearch/llm-evaluation/",
+    "/privacy/",
+  ]) {
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+    const h1Size = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector("h1")).fontSize));
+    expect(h1Size, `${route} h1 size at 1440px`).toBeLessThanOrEqual(70);
+  }
+});
+
+test("omits redundant header eyebrows beneath page breadcrumbs while keeping non-breadcrumb eyebrows", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+
+  for (const route of [
+    "/writing/",
+    "/writing/what-overwriting-state-hid-in-my-security-tools/",
+    "/projects/sentrysearch/",
+    "/projects/sentrydigest/",
+    "/projects/sentryinsight/",
+    "/projects/grcinsight/",
+    "/projects/sentrysearch/llm-evaluation/",
+  ]) {
+    await page.goto(route);
+    await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toBeVisible();
+    await expect(page.locator(".writing-eyebrow, .project-detail-eyebrow")).toHaveCount(0);
+    const h1MarginTop = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector("h1")).marginTop));
+    expect(h1MarginTop, `${route} h1 margin-top`).toBe(0);
+  }
+
+  await page.goto("/privacy/");
+  await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toHaveCount(0);
+  await expect(page.locator(".writing-eyebrow")).toHaveCount(1);
+});
+
+test("makes homepage project media frames clickable without duplicate tab stops, axis drift, or CLS", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__clsScore = 0;
+    const observer = new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        if (!entry.hadRecentInput) {
+          window.__clsScore += entry.value;
+        }
+      }
+    });
+    observer.observe({ type: "layout-shift", buffered: true });
+  });
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+
+  const expectedHrefs = [
+    "/projects/sentrysearch/",
+    "/projects/sentrydigest/",
+    "/projects/sentryinsight/",
+    "/projects/grcinsight/",
+  ];
+
+  const mediaLinks = page.locator("#projects .project-card-media .project-card-media-link");
+  await expect(mediaLinks).toHaveCount(4);
+
+  const attrs = await mediaLinks.evaluateAll((nodes) =>
+    nodes.map((node) => ({
+      href: node.getAttribute("href"),
+      tabindex: node.getAttribute("tabindex"),
+      ariaHidden: node.getAttribute("aria-hidden"),
+      display: getComputedStyle(node).display,
+      hasPictureImg: Boolean(node.querySelector("picture > img.project-card-image")),
+    })),
+  );
+  expect(attrs).toEqual(
+    expectedHrefs.map((href) => ({
+      href,
+      tabindex: "-1",
+      ariaHidden: "true",
+      display: "block",
+      hasPictureImg: true,
+    })),
+  );
+
+  // Axis alignment at 1440px remains exact and CLS stays 0.
+  const axisAndCls = await page.evaluate(() => ({
+    brandLeft: document.querySelector(".header-brand-link")?.getBoundingClientRect().left ?? null,
+    projectsLeft: document.querySelector(".projects-content")?.getBoundingClientRect().left ?? null,
+    cls: window.__clsScore ?? 0,
+  }));
+  expect(Math.abs(axisAndCls.brandLeft - axisAndCls.projectsLeft)).toBe(0);
+  expect(axisAndCls.cls).toBe(0);
+
+  // Hovering the media frame transitions border color and gently scales the image when motion is allowed.
+  const firstFrame = page.locator("#projects .project-card-media").first();
+  const firstImg = firstFrame.locator("img.project-card-image");
+  await firstFrame.scrollIntoViewIfNeeded();
+  const restBorder = await firstFrame.evaluate((el) => getComputedStyle(el).borderTopColor);
+  await firstFrame.hover();
+  await expect.poll(() => firstFrame.evaluate((el) => getComputedStyle(el).borderTopColor)).not.toBe(restBorder);
+  await expect.poll(() => firstImg.evaluate((el) => getComputedStyle(el).transform)).toMatch(/^matrix\(1\.01,/);
+
+  // Under reduced motion, hovering does not scale the image.
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await firstFrame.hover();
+  await expect.poll(() => firstImg.evaluate((el) => getComputedStyle(el).transform)).toBe("none");
+
+  // Keyboard focus skips the media frame and lands directly on the card title link.
+  await page.locator("#about .about-profile-link").focus();
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#projects .project-card-title a").first()).toBeFocused();
+
+  // Pointer click on the media frame navigates to the project case study.
+  await firstFrame.locator(".project-card-media-link").click();
+  await expect(page).toHaveURL(/\/projects\/sentrysearch\/$/);
 });
