@@ -64,6 +64,7 @@ async function measureRouteCls(browser, { route, viewport, delayFontsMs = 0, fal
   const context = await browser.newContext({ viewport });
   const page = await context.newPage();
   let delayedFontRequests = 0;
+  let patchedStylesheets = 0;
   const thirdPartyFontRequests = [];
 
   try {
@@ -75,13 +76,15 @@ async function measureRouteCls(browser, { route, viewport, delayFontsMs = 0, fal
     });
 
     if (fallbackCss) {
-      await page.addInitScript((css) => {
-        document.addEventListener("DOMContentLoaded", () => {
-          const style = document.createElement("style");
-          style.textContent = css;
-          document.head.appendChild(style);
+      await page.route(/\/_astro\/.*\.css$/, async (routeHandler) => {
+        const response = await routeHandler.fetch();
+        const body = await response.text();
+        patchedStylesheets += 1;
+        await routeHandler.fulfill({
+          response,
+          body: `${body}\n${fallbackCss}`,
         });
-      }, fallbackCss);
+      });
     }
 
     if (delayFontsMs > 0) {
@@ -108,6 +111,7 @@ async function measureRouteCls(browser, { route, viewport, delayFontsMs = 0, fal
     return {
       ...metrics,
       delayedFontRequests,
+      patchedStylesheets,
       thirdPartyFontRequests,
     };
   } finally {
@@ -275,8 +279,20 @@ test("keeps CLS below 0.005 when self-hosted fonts are delayed by 200ms", async 
 
 test("keeps delayed-font CLS below 0.005 across perturbed fallback font metrics", async ({ browser }) => {
   const fallbackProfiles = [
-    { label: "wider fallback (+2% body, +2% heading)", osAdjust: 107.2, rsAdjust: 122 },
-    { label: "narrower fallback (-2.5% body, -3% heading)", osAdjust: 102.5, rsAdjust: 116 },
+    {
+      label: "wider fallback (+1.8% body, +2% heading)",
+      osRegular: 107.0,
+      osBold: 105.4,
+      rsRegular: 121.9,
+      rsBold: 117.3,
+    },
+    {
+      label: "narrower fallback (-1.2% body, -1.5% heading)",
+      osRegular: 103.8,
+      osBold: 102.2,
+      rsRegular: 117.7,
+      rsBold: 113.3,
+    },
   ];
 
   for (const profile of fallbackProfiles) {
@@ -286,9 +302,19 @@ test("keeps delayed-font CLS below 0.005 across perturbed fallback font metrics"
         font-style: normal;
         font-weight: 300 500;
         src: local("Arial"), local("Liberation Sans"), local("Helvetica Neue");
-        size-adjust: ${profile.osAdjust}%;
+        size-adjust: ${profile.osRegular}%;
         ascent-override: 101.7%;
         descent-override: 27.9%;
+        line-gap-override: 0%;
+      }
+      @font-face {
+        font-family: "Open Sans Fallback";
+        font-style: normal;
+        font-weight: 600 800;
+        src: local("Arial Bold"), local("Liberation Sans Bold"), local("Helvetica Neue Bold"), local("Arial"), local("Liberation Sans");
+        size-adjust: ${profile.osBold}%;
+        ascent-override: 103.3%;
+        descent-override: 28.3%;
         line-gap-override: 0%;
       }
       @font-face {
@@ -296,9 +322,19 @@ test("keeps delayed-font CLS below 0.005 across perturbed fallback font metrics"
         font-style: normal;
         font-weight: 100 600;
         src: local("Times New Roman"), local("Liberation Serif");
-        size-adjust: ${profile.rsAdjust}%;
+        size-adjust: ${profile.rsRegular}%;
         ascent-override: 87.7%;
         descent-override: 22.7%;
+        line-gap-override: 0%;
+      }
+      @font-face {
+        font-family: "Roboto Slab Fallback";
+        font-style: normal;
+        font-weight: 700 900;
+        src: local("Times New Roman Bold"), local("Liberation Serif Bold"), local("Times New Roman"), local("Liberation Serif");
+        size-adjust: ${profile.rsBold}%;
+        ascent-override: 91.1%;
+        descent-override: 23.6%;
         line-gap-override: 0%;
       }
     `;
@@ -312,6 +348,10 @@ test("keeps delayed-font CLS below 0.005 across perturbed fallback font metrics"
           fallbackCss,
         });
 
+        expect(
+          result.patchedStylesheets,
+          `Expected to patch at least 1 stylesheet on ${route} (${viewport.label}, ${profile.label})`,
+        ).toBeGreaterThanOrEqual(1);
         expect(
           result.cls,
           `Delayed font CLS on ${route} (${viewport.label}, ${profile.label}) was ${result.cls}: ${JSON.stringify(result.entries)}`,
