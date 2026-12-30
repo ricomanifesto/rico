@@ -398,7 +398,7 @@
 }
 
 .hero-body {
-  max-width: 41rem;
+  max-width: 42rem;
   margin-top: 0.7rem;
   color: var(--portfolio-copy);
   font-size: clamp(1rem, 1.4vw, 1.125rem);
@@ -532,7 +532,7 @@
 
 .about-copy {
   grid-area: copy;
-  max-width: 43rem;
+  max-width: 40rem;
 }
 
 .about-body-copy {
@@ -758,7 +758,7 @@
 }
 
 .writing-preview-card {
-  max-width: 50rem;
+  max-width: 54rem;
   padding: 2rem 0;
   border-bottom: 1px solid var(--portfolio-rule);
 }
@@ -1177,7 +1177,7 @@ html[data-theme="dark"] .theme-icon-moon {
 }
 
 .writing-archive-item {
-  max-width: 50rem;
+  max-width: 54rem;
   padding: 2rem 0 2.75rem;
   border-bottom: 1px solid var(--portfolio-rule);
 }
@@ -2067,7 +2067,7 @@ html[data-theme="dark"] .theme-icon-moon {
 
 @media (min-width: 640px) {
   .about-layout {
-    grid-template-columns: minmax(0, 43rem) auto;
+    grid-template-columns: minmax(0, 40rem) auto;
     grid-template-rows: auto 1fr;
     grid-template-areas:
       "title portrait"
@@ -2143,6 +2143,7 @@ html[data-theme="dark"] .theme-icon-moon {
   }
 
   .header-brand-link {
+    min-width: 10.25rem;
     font-size: 1.08rem;
   }
 
@@ -2153,7 +2154,7 @@ html[data-theme="dark"] .theme-icon-moon {
 
   .header-primary-nav {
     display: flex;
-    margin-left: 1.85rem;
+    margin-left: 1.4rem;
   }
 
   .header-primary-nav .header-nav-link {
