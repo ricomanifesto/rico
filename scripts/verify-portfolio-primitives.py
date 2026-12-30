@@ -3,7 +3,12 @@
 
 from __future__ import annotations
 
+import calendar
+import json
+import os
+import time
 from collections.abc import Callable
+from dataclasses import dataclass
 from http.client import HTTPException
 from importlib.util import module_from_spec, spec_from_file_location
 from io import BytesIO
@@ -18,6 +23,54 @@ REFUSED_EXIT_CODE = 4
 # A timeout or a request to slow down is an outage. Every other 4xx is the origin's answer.
 OUTAGE_CLIENT_STATUSES = frozenset({408, 425, 429})
 refused_statuses: list[int] = []
+# An origin that asks for more than this gets no further requests, which counts as an outage.
+MAX_WAIT_SECONDS = 60
+MAX_TOTAL_WAIT_SECONDS = 120
+# Names a file that carries the requested waits from one run to the next one for the same origin.
+WAIT_STATE_VARIABLE = "PORTFOLIO_FETCH_WAIT_STATE"
+HTTP_DATE_FORMATS = (
+    "%a, %d %b %Y %H:%M:%S GMT",
+    "%A, %d-%b-%y %H:%M:%S GMT",
+    "%a %b %d %H:%M:%S %Y",
+)
+
+
+def parse_retry_after(value: str) -> float:
+    """Return the requested wait in seconds, or 0 for an empty, invalid or past value."""
+    text = value.strip()
+    if text.isascii() and text.isdigit():
+        return float(text)
+    for date_format in HTTP_DATE_FORMATS:
+        try:
+            moment = calendar.timegm(time.strptime(text, date_format))
+        except ValueError:
+            continue
+        return max(0.0, moment - time.time())
+    return 0.0
+
+
+@dataclass
+class RequestedWaits:
+    """What one origin asked for with Retry-After."""
+
+    total: float = 0.0
+    ready_at: float = 0.0
+    stopped: bool = False
+
+    def record(self, seconds: float) -> None:
+        self.total += seconds
+        self.ready_at = time.monotonic() + seconds
+        self.stopped = seconds > MAX_WAIT_SECONDS or self.total > MAX_TOTAL_WAIT_SECONDS
+
+    def remaining(self) -> float:
+        return max(0.0, self.ready_at - time.monotonic())
+
+    def save(self, path: Path) -> None:
+        state = {"total": self.total, "wait": self.remaining(), "stopped": self.stopped}
+        path.write_text(json.dumps(state), encoding="utf-8")
+
+
+waits = RequestedWaits()
 
 
 @runtime_checkable
@@ -29,7 +82,19 @@ class PortfolioVerifier(Protocol):
     def main(self) -> int: ...
 
 
+def note_error_answer(error: HTTPError) -> None:
+    """Remember a refusal and the requested wait. End the requests when the wait is too long."""
+    if 400 <= error.code < 500 and error.code not in OUTAGE_CLIENT_STATUSES:
+        refused_statuses.append(error.code)
+    waits.record(max(map(parse_retry_after, error.headers.get_all("Retry-After", [""]))))
+    if waits.stopped:
+        raise verifier.CanonicalArtifactUnavailable from error
+
+
 def open_complete(request: Request, *, timeout: float) -> BytesIO:
+    # The verifier has already slept for its own backoff, so only the rest is left to wait.
+    if waits.remaining() > 0:
+        time.sleep(waits.remaining())
     try:
         with urlopen(request, timeout=timeout) as response:
             if response.status not in (None, 200) or "Content-Range" in response.headers:
@@ -48,8 +113,7 @@ def open_complete(request: Request, *, timeout: float) -> BytesIO:
             if lengths and len(content) != int(lengths[0]):
                 raise OSError("Incomplete artifact")
     except HTTPError as error:
-        if 400 <= error.code < 500 and error.code not in OUTAGE_CLIENT_STATUSES:
-            refused_statuses.append(error.code)
+        note_error_answer(error)
         raise
     except HTTPException as error:
         raise OSError("Invalid HTTP response") from error
@@ -76,7 +140,12 @@ verifier.urlopen = open_complete
 
 def main() -> int:
     """Tell a refusal apart from an outage. The published verifier reports both the same way."""
+    state_path = os.environ.get(WAIT_STATE_VARIABLE)
+    if state_path and Path(state_path).is_file():
+        waits.total = json.loads(Path(state_path).read_text(encoding="utf-8"))["total"]
     status = verifier.main()
+    if state_path:
+        waits.save(Path(state_path))
     if status == UNAVAILABLE_EXIT_CODE and refused_statuses:
         print(f"The origin refused the request with HTTP {refused_statuses[-1]}.", file=stderr)
         return REFUSED_EXIT_CODE
