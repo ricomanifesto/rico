@@ -109,11 +109,17 @@ linted, executed, and regraded by [`evals/task_harness.py`](evals/task_harness.p
   technical-writing rubric calibration task requiring 100% decisive agreement,
   zero reversals, and zero unexplained ties across binary editorial criteria.
 
-Each task package uses digest-pinned Dockerfiles, a non-root `agent` user, a
-separate `no-network` verifier sandbox, `tarfile.data_filter` artifact
-sanitization, 3-axis assembly fingerprints, offline `regrade` over saved
-`artifacts/manifest.json`, and `tests/.evalignore` negative-control verifier
-self-tests. `make check-python` validates `evals/` with Ruff, strict mypy,
+Each task package declares digest-pinned Dockerfiles, a non-root `agent` user
+and a separate `no-network` verifier for a container runtime. `lint` checks
+those declarations, but the harness never builds or starts a container. `oracle`
+and `regrade` run the package's own scripts directly on your machine, as your
+user and with its network access. The agent and the verifier get separate
+temporary directories, and only artifacts that pass `tarfile.data_filter` move
+between them. Run only packages you trust.
+
+The harness also records 3-axis assembly fingerprints, regrades saved
+`artifacts/manifest.json` without rerunning the agent, and supports
+`tests/.evalignore` negative-control verifier self-tests. `make check-python` validates `evals/` with Ruff, strict mypy,
 Vulture, and `unittest`.
 
 ## Deployment
