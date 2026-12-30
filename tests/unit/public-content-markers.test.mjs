@@ -310,12 +310,12 @@ test("a download gives up on an origin that stops answering and treats it as an 
   for (const answer of ["nothing", "half"]) {
     const output = join(workDir, answer);
     const base = `http://127.0.0.1:${server.address().port}/${answer}`;
-    // Two requests at the default limit of 15 seconds would run into the time limit of this test.
+    // One request at the default limit of 15 seconds already runs into the time limit of this test.
     const result = await promisify(execFile)("python3", [
       "-B", fetchScriptPath, "--artifact", "contract", "--canonical-url", `${base}/primary`,
       "--secondary-url", `${base}/mirror`, "--canonical-output", output, "--rounds", "1",
       "--attempts", "1", "--timeout-seconds", "0.2",
-    ], { env: { ...process.env, no_proxy: "127.0.0.1" }, timeout: 20000 })
+    ], { env: { ...process.env, no_proxy: "127.0.0.1", TMPDIR: workDir }, timeout: 12000 })
       .then((done) => ({ ...done, code: 0 }), (error) => error);
     assert.ok(!result.killed, `the download still waited for an origin that sent ${answer}`);
     assert.equal(result.code, 0, result.stderr);
