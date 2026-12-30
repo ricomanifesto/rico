@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { execFile, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 
@@ -287,6 +288,46 @@ test("the pinned contract covers an outage but never a refusal from the primary 
   }
 });
 
+test("a download gives up on an origin that stops answering and treats it as an outage", async (t) => {
+  const workDir = mkdtempSync(join(tmpdir(), "rico-silent-"));
+  t.after(() => rmSync(workDir, { recursive: true, force: true }));
+  const contractBytes = readFileSync(contractPath);
+  const requests = [];
+  const server = createServer((request, response) => {
+    requests.push(request.url);
+    if (request.url.startsWith("/half/")) {
+      response.setHeader("Content-Length", contractBytes.length);
+      response.write(contractBytes.subarray(0, 4096));
+    }
+  });
+  await new Promise((resolve, reject) => server.once("error", reject).listen(0, "127.0.0.1", resolve));
+  // Closing the open connections also ends a download that would still be waiting.
+  t.after(() => {
+    server.close();
+    server.closeAllConnections();
+  });
+
+  for (const answer of ["nothing", "half"]) {
+    const output = join(workDir, answer);
+    const base = `http://127.0.0.1:${server.address().port}/${answer}`;
+    // One request at the default limit of 15 seconds already runs into the time limit of this test.
+    const result = await promisify(execFile)("python3", [
+      "-B", fetchScriptPath, "--artifact", "contract", "--canonical-url", `${base}/primary`,
+      "--secondary-url", `${base}/mirror`, "--canonical-output", output, "--rounds", "1",
+      "--attempts", "1", "--timeout-seconds", "0.2",
+    ], { env: { ...process.env, no_proxy: "127.0.0.1", TMPDIR: workDir }, timeout: 12000 })
+      .then((done) => ({ ...done, code: 0 }), (error) => error);
+    assert.ok(!result.killed, `the download still waited for an origin that sent ${answer}`);
+    assert.equal(result.code, 0, result.stderr);
+    assert.equal(JSON.parse(result.stdout).fallback, "pinned_local_artifact");
+    assert.deepEqual(readFileSync(output), contractBytes);
+    // The download can end before a busy server has read its last request.
+    const expected = [`/${answer}/mirror`, `/${answer}/primary`];
+    for (let tries = 0; requests.length < expected.length && tries < 1000; tries += 1) await delay(20);
+    assert.deepEqual(requests.splice(0).sort(), expected);
+  }
+});
+
 // Python loads this at startup. Sleeping only moves the clock, which starts at a fixed date.
 const fakeClock = `
 import os, time
@@ -313,9 +354,11 @@ async function startDownloads(t) {
   const output = join(workDir, "contract.json");
   const contractBytes = readFileSync(contractPath);
   let answers;
+  let onRequest;
   const server = createServer((request, response) => {
     const origin = request.url.slice(1);
     appendFileSync(timeline, `${origin}\n`);
+    onRequest(origin);
     const [status, retryAfter] = answers[origin].length > 1 ? answers[origin].shift() : answers[origin][0];
     response.writeHead(status, { Connection: "close", ...(retryAfter === undefined ? {} : { "Retry-After": retryAfter }) });
     response.end(status === 200 ? contractBytes : "");
@@ -324,7 +367,8 @@ async function startDownloads(t) {
   t.after(() => server.close());
 
   // Returns the requests in order, with the seconds slept between them.
-  return async ({ primary, mirror = [[503]], rounds = 1, attempts = 1, env = {} }) => {
+  return async ({ primary, mirror = [[503]], rounds = 1, attempts = 1, env = {}, watch = () => {} }) => {
+    onRequest = watch;
     answers = { primary: [...primary], mirror: [...mirror] };
     writeFileSync(timeline, "");
     rmSync(output, { force: true });
@@ -440,6 +484,29 @@ test("a download neither reads nor changes the wait state of another run", async
       );
       assert.equal(readFileSync(outer, "utf8"), saved, "the outer state must stay as it was");
     }
+  }
+});
+
+test("a download removes the folder with its requested waits after a success and after a failure", async (t) => {
+  const download = await startDownloads(t);
+  const tempDir = mkdtempSync(join(tmpdir(), "rico-temp-"));
+  t.after(() => rmSync(tempDir, { recursive: true, force: true }));
+  const waitFolders = () => readdirSync(tempDir)
+    .filter((name) => name.startsWith("portfolio-fetch-"))
+    .map((name) => readdirSync(join(tempDir, name)));
+  for (const [last, steps, source] of [
+    [200, ["primary", 30, "primary"], "live"],
+    [503, ["primary", 30, "primary", "mirror"], "pinned"],
+    [404, ["primary", 30, "primary", "mirror"], "exit 4"],
+  ]) {
+    const seen = [];
+    const result = await download({
+      primary: [[503, "30"], [last]], rounds: 2, env: { TMPDIR: tempDir },
+      watch: (origin) => origin === "primary" && seen.push(waitFolders()),
+    });
+    assert.deepEqual(result, { steps, source }, `${last} as the last answer`);
+    assert.deepEqual(seen, [[[]], [["waits.json"]]], `the folder must exist during the download that ends with ${last}`);
+    assert.deepEqual(waitFolders(), [], `the folder must be gone after ${last}`);
   }
 });
 
