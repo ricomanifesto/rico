@@ -32,31 +32,38 @@ export default function ProjectsSection() {
             return (
               <article key={project.page.slug} className="project-card">
                 <div className="project-card-media">
-                  <picture>
-                    <source
-                      data-theme-media="dark"
-                      media="(prefers-color-scheme: dark)"
-                      type="image/webp"
-                      srcSet={project.image.darkWebpSrcSet}
-                      sizes="(min-width: 1160px) 476px, (min-width: 640px) 42vw, calc(100vw - 2.5rem)"
-                    />
-                    <source
-                      type="image/webp"
-                      srcSet={project.image.webpSrcSet}
-                      sizes="(min-width: 1160px) 476px, (min-width: 640px) 42vw, calc(100vw - 2.5rem)"
-                    />
-                    <img
-                      src={project.image.src}
-                      width={project.image.width}
-                      height={project.image.height}
-                      alt=""
-                      aria-hidden="true"
-                      loading="lazy"
-                      decoding="async"
-                      fetchPriority="low"
-                      className="project-card-image"
-                    />
-                  </picture>
+                  <a
+                    href={caseStudyHref}
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    className="project-card-media-link"
+                  >
+                    <picture>
+                      <source
+                        data-theme-media="dark"
+                        media="(prefers-color-scheme: dark)"
+                        type="image/webp"
+                        srcSet={project.image.darkWebpSrcSet}
+                        sizes="(min-width: 1160px) 476px, (min-width: 640px) 42vw, calc(100vw - 2.5rem)"
+                      />
+                      <source
+                        type="image/webp"
+                        srcSet={project.image.webpSrcSet}
+                        sizes="(min-width: 1160px) 476px, (min-width: 640px) 42vw, calc(100vw - 2.5rem)"
+                      />
+                      <img
+                        src={project.image.src}
+                        width={project.image.width}
+                        height={project.image.height}
+                        alt=""
+                        aria-hidden="true"
+                        loading="lazy"
+                        decoding="async"
+                        fetchPriority="low"
+                        className="project-card-image"
+                      />
+                    </picture>
+                  </a>
                 </div>
 
                 <div className="project-card-content">
