@@ -14,7 +14,7 @@ interface SvgTextLine {
   readonly size: number;
   readonly fill: string;
   readonly weight?: number;
-  readonly anchor?: "start" | "middle";
+  readonly anchor?: "start" | "middle" | "end";
   readonly letterSpacing?: string;
 }
 
@@ -29,8 +29,7 @@ interface SvgBox {
 interface PanelChrome {
   readonly frame: SvgBox;
   readonly title: SvgTextLine;
-  readonly pill: SvgBox;
-  readonly pillText: SvgTextLine;
+  readonly metaText: SvgTextLine;
   readonly subtitle?: SvgTextLine;
   readonly ruleY: number;
   readonly ruleX1: number;
@@ -162,15 +161,14 @@ const VIEWPORTS: readonly CalibrationViewport[] = [
     panel1: {
       frame: { x: 24, y: 58, width: 472, height: 394, rx: 8 },
       title: { x: 40, y: 82, text: "1. Dual-Stream Routing", font: "sans", size: 16, weight: 700, fill: "var(--ef-ink)" },
-      pill: { x: 348, y: 66, width: 132, height: 22, rx: 11 },
-      pillText: {
-        x: 414,
-        y: 80.5,
-        text: "SEPARATE LEDGERS",
-        font: "mono",
-        size: 11,
-        weight: 700,
-        anchor: "middle",
+      metaText: {
+        x: 480,
+        y: 82,
+        text: "Separate ledgers",
+        font: "sans",
+        size: 11.5,
+        weight: 600,
+        anchor: "end",
         fill: "var(--ef-cobalt-ink)",
       },
       subtitle: {
@@ -619,15 +617,14 @@ const VIEWPORTS: readonly CalibrationViewport[] = [
     panel2: {
       frame: { x: 516, y: 58, width: 380, height: 394, rx: 8 },
       title: { x: 532, y: 82, text: "2. Calibration Matrix", font: "sans", size: 16, weight: 700, fill: "var(--ef-ink)" },
-      pill: { x: 718, y: 66, width: 162, height: 22, rx: 11 },
-      pillText: {
-        x: 799,
-        y: 80.5,
+      metaText: {
+        x: 880,
+        y: 82,
         text: "build_judge_calibration",
         font: "mono",
         size: 11,
-        weight: 700,
-        anchor: "middle",
+        weight: 600,
+        anchor: "end",
         letterSpacing: "-0.2",
         fill: "var(--ef-cobalt-ink)",
       },
@@ -646,12 +643,11 @@ const VIEWPORTS: readonly CalibrationViewport[] = [
     columnSuperHeading: {
       x: 706,
       y: 127,
-      text: "ANALYST DISPOSITION",
-      font: "mono",
-      size: 11,
-      weight: 700,
+      text: "Analyst disposition",
+      font: "sans",
+      size: 11.5,
+      weight: 600,
       anchor: "middle",
-      letterSpacing: "0.3",
       fill: "var(--ef-muted)",
     },
     columnPills: [
@@ -677,8 +673,8 @@ const VIEWPORTS: readonly CalibrationViewport[] = [
       },
     ],
     rowHeaders: [
-      { x: 532, y: 170, size: 11, prefix: "GATE STATUS: ", value: "reviewable", valueFill: "var(--ef-cobalt-accent)" },
-      { x: 532, y: 268, size: 11, prefix: "GATE STATUS: ", value: "needs_attention", valueFill: "var(--ef-copy)" },
+      { x: 532, y: 170, size: 11, prefix: "Gate status: ", value: "reviewable", valueFill: "var(--ef-cobalt-accent)" },
+      { x: 532, y: 268, size: 11, prefix: "Gate status: ", value: "needs_attention", valueFill: "var(--ef-copy)" },
     ],
     matrixCells: [
       {
@@ -822,16 +818,14 @@ const VIEWPORTS: readonly CalibrationViewport[] = [
     panel1: {
       frame: { x: 12, y: 52, width: 356, height: 318, rx: 8 },
       title: { x: 20, y: 75, text: "1. Dual-Stream Routing", font: "sans", size: 15, weight: 700, fill: "var(--ef-ink)" },
-      pill: { x: 274, y: 59, width: 86, height: 22, rx: 11 },
-      pillText: {
-        x: 317,
-        y: 74.5,
-        text: "SEPARATE",
-        font: "mono",
+      metaText: {
+        x: 360,
+        y: 75,
+        text: "Separate",
+        font: "sans",
         size: 12,
-        weight: 700,
-        anchor: "middle",
-        letterSpacing: "-0.3",
+        weight: 600,
+        anchor: "end",
         fill: "var(--ef-cobalt-ink)",
       },
       ruleX1: 20,
@@ -1195,16 +1189,14 @@ const VIEWPORTS: readonly CalibrationViewport[] = [
     panel2: {
       frame: { x: 12, y: 386, width: 356, height: 300, rx: 8 },
       title: { x: 20, y: 409, text: "2. 2×2 Calibration Matrix", font: "sans", size: 15, weight: 700, fill: "var(--ef-ink)" },
-      pill: { x: 278, y: 393, width: 82, height: 22, rx: 11 },
-      pillText: {
-        x: 319,
-        y: 408.5,
-        text: "4 BUCKETS",
-        font: "mono",
+      metaText: {
+        x: 360,
+        y: 409,
+        text: "4 buckets",
+        font: "sans",
         size: 12,
-        weight: 700,
-        anchor: "middle",
-        letterSpacing: "-0.45",
+        weight: 600,
+        anchor: "end",
         fill: "var(--ef-cobalt-ink)",
       },
       ruleX1: 20,
@@ -1234,8 +1226,8 @@ const VIEWPORTS: readonly CalibrationViewport[] = [
       },
     ],
     rowHeaders: [
-      { x: 20, y: 465, size: 12, prefix: "GATE: ", value: "reviewable", valueFill: "var(--ef-cobalt-accent)" },
-      { x: 20, y: 564, size: 12, prefix: "GATE: ", value: "needs_attention", valueFill: "var(--ef-copy)" },
+      { x: 20, y: 465, size: 12, prefix: "Gate: ", value: "reviewable", valueFill: "var(--ef-cobalt-accent)" },
+      { x: 20, y: 564, size: 12, prefix: "Gate: ", value: "needs_attention", valueFill: "var(--ef-copy)" },
     ],
     matrixCells: [
       {
@@ -1476,8 +1468,7 @@ function boxAttrs(box: SvgBox, offset = 0) {
           <g>
             <rect {...boxAttrs(panel.frame)} fill="var(--ef-panel-bg)" stroke="var(--ef-panel-border)" stroke-width="1.3" />
             <text {...textAttrs(panel.title)}>{panel.title.text}</text>
-            <rect {...boxAttrs(panel.pill)} fill="var(--ef-cobalt-bg)" stroke="var(--ef-cobalt-border)" stroke-width="1.1" />
-            <text {...textAttrs(panel.pillText)}>{panel.pillText.text}</text>
+            <text {...textAttrs(panel.metaText)} style="font-variant-numeric: tabular-nums;">{panel.metaText.text}</text>
             {panel.subtitle && <text {...textAttrs(panel.subtitle)}>{panel.subtitle.text}</text>}
             <line
               x1={panel.ruleX1}
@@ -1630,7 +1621,7 @@ function boxAttrs(box: SvgBox, offset = 0) {
             </g>
           ))}
           {view.rowHeaders.map((row) => (
-            <text x={row.x} y={row.y} font-family={FONT_MONO} font-size={row.size} font-weight="700" fill="var(--ef-muted)">
+            <text x={row.x} y={row.y} font-family={FONT_SANS} font-size={row.size} font-weight="600" fill="var(--ef-muted)">
               {row.prefix}
               <tspan font-family={FONT_MONO} font-size={row.size} font-weight="700" fill={row.valueFill}>
                 {row.value}
@@ -1790,7 +1781,7 @@ function boxAttrs(box: SvgBox, offset = 0) {
                 font-weight="700"
                 fill="var(--ef-cobalt-accent)"
               >
-                CALIBRATION RULE
+                {JUDGE_CALIBRATION_FIGURE_SPEC.ruleLabel}
               </text>
               <text x="186" y="496" font-family={FONT_SANS} font-size="12.5" font-weight="600" fill="var(--ef-ink)">
                 Exclude{" "}

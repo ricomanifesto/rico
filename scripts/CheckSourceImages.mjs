@@ -376,6 +376,46 @@ for (const diagram of requiredEditorialDiagrams) {
     }
   }
 
+  if (/<rect\b[^>]*\brx="(?:11|12)"/i.test(diagramSource)) {
+    failures.push(`${diagram.src}: excludes passive rounded pill <rect rx="11"|"12"> header chrome`);
+  }
+
+  if (
+    diagram.src.startsWith("images/writing/causal-state-binding")
+    && /<rect\b(?=[^>]*\bheight="18")(?=[^>]*\brx="4")[^>]*>/i.test(diagramSource)
+  ) {
+    failures.push(`${diagram.src}: excludes passive commit-label <rect rx="4" height="18"> background box`);
+  }
+
+  const forbiddenAllCapsHeaders = [
+    "FIGURE 1 ·",
+    "FIGURE 2 ·",
+    "FORENSIC ARTIFACTS",
+    "6 CHECKS",
+    "2×2 MATRIX",
+    "1 COMMIT",
+    "0-TOKEN PREFLIGHT",
+    "BLOCKING CHECKS",
+    "ADVISORY CHECKS",
+    "SEPARATE LEDGERS",
+    "4 BUCKETS",
+    "ANALYST DISPOSITION",
+    "GATE STATUS:",
+    ">GATE: ",
+    "CALIBRATION RULE",
+    "GATE RULE",
+    "1 GIT CAS OR SQL COMMIT",
+    "PRUNED · 0 TOKENS",
+    ">0 TOKENS<",
+    "4 / 6 PASSED",
+    "3 / 6 PASSED",
+  ];
+  for (const forbiddenHeader of forbiddenAllCapsHeaders) {
+    if (diagramSource.includes(forbiddenHeader)) {
+      failures.push(`${diagram.src}: excludes all-caps micro-header "${forbiddenHeader}"`);
+    }
+  }
+
   if (diagram.src.startsWith("images/projects/sentrysearch-blocking-gate")) {
     const canonicalLabels = [
       "Concrete forensic artifacts",

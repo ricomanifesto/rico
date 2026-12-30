@@ -253,7 +253,7 @@ test("resolveActivePresentation maps step, node, and fallback states cleanly", (
   assert.equal(nodePres.activeStepIndex, null);
   assert.equal(nodePres.activeStepNumber, null);
   assert.equal(nodePres.activeNodeId, "true_pass");
-  assert.equal(nodePres.badge, "MATRIX CELL · CALIBRATED AGREEMENT");
+  assert.equal(nodePres.badge, "Matrix cell · Calibrated agreement");
   assert.equal(nodePres.activeTargets.has("cell-true-pass"), true);
 
   // Defensive fallback when state carries an unresolvable step or node
@@ -357,6 +357,21 @@ test("canonical figure specs satisfy structure, target, punctuation, and no-perc
       assert.equal(emDashPattern.test(value), false, `Forbidden em-dash in: ${value}`);
       assert.equal(/\d+(?:\.\d+)?%/.test(value), false, `Forbidden percentage in: ${value}`);
       assert.equal(forbiddenExternalPattern.test(value), false, `Forbidden external reference in: ${value}`);
+    }
+
+    const labelFields = [
+      spec.desktopHeading,
+      spec.mobileHeading,
+      spec.domainChip,
+      spec.mobileChip,
+      spec.overviewBadge,
+      ...("ruleLabel" in spec ? [spec.ruleLabel] : []),
+      ...spec.steps.map((step) => step.badge),
+      ...spec.nodes.map((node) => node.badge),
+    ];
+
+    for (const label of labelFields) {
+      assert.match(label, /[a-z]/, `Expected sentence-case micro-header label instead of all-caps: ${label}`);
     }
   }
 });

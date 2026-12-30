@@ -87,11 +87,11 @@ const { spec, alt } = Astro.props;
   </div>
 
   <div class="eval-figure-readout">
+    <p class="eval-figure-readout-summary" data-eval-summary>{spec.overviewSummary}</p>
     <div class="eval-figure-readout-meta">
       <span class="eval-figure-readout-badge" data-eval-badge>{spec.overviewBadge}</span>
       <code class="eval-figure-readout-code" data-eval-code>{spec.overviewCodeToken}</code>
     </div>
-    <p class="eval-figure-readout-summary" data-eval-summary>{spec.overviewSummary}</p>
     <span class="sr-only" aria-live="polite" data-eval-announcer></span>
   </div>
 

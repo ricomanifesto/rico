@@ -1639,7 +1639,7 @@ test("renders the SentrySearch LLM evaluation diagrams, opening hook, mobile evi
     "data-target-state",
     "dim",
   );
-  await expect(fig1.locator("[data-eval-badge]")).toContainText("STEP 3 OF 4");
+  await expect(fig1.locator("[data-eval-badge]")).toContainText("Step 3 of 4");
 
   expect(await fig1.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(24, 30, 38)");
   await page.locator("#theme-toggle").click();
@@ -1667,7 +1667,7 @@ test("renders the SentrySearch LLM evaluation diagrams, opening hook, mobile evi
     "data-target-state",
     "dim",
   );
-  await expect(fig2.locator("[data-eval-badge]")).toHaveText("MATRIX CELL · INSPECT FIRST");
+  await expect(fig2.locator("[data-eval-badge]")).toHaveText("Matrix cell · Inspect first");
 
   await falsePassCell.click();
   await expect(fig2).toHaveAttribute("data-mode", "overview");
@@ -2084,6 +2084,325 @@ test("exposes X profile in footer, Person.sameAs, and Twitter card metadata acro
       expect(Math.abs(gapBeforeX - gapAfterX)).toBeLessThanOrEqual(4);
       expect(gapBeforeX).toBeGreaterThanOrEqual(14);
       expect(gapBeforeX).toBeLessThanOrEqual(32);
+    }
+  }
+});
+
+test("aligns header brand axis with the 70rem content rail across viewports and stays overflow-free", async ({ page }) => {
+  for (const viewport of [
+    { width: 320, height: 740 },
+    { width: 375, height: 812 },
+    { width: 1150, height: 800 },
+    { width: 1280, height: 800 },
+    { width: 1440, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+
+    const alignment = await page.evaluate(() => {
+      const brandLeft = document.querySelector(".header-brand-link")?.getBoundingClientRect().left ?? null;
+      const heroLeft = document.querySelector(".hero-content")?.getBoundingClientRect().left ?? null;
+      const aboutLeft = document.querySelector(".about-content")?.getBoundingClientRect().left ?? null;
+      const projectsLeft = document.querySelector(".projects-content")?.getBoundingClientRect().left ?? null;
+      const writingLeft = document.querySelector(".writing-preview-content")?.getBoundingClientRect().left ?? null;
+      const footerLeft = document.querySelector(".footer-content")?.getBoundingClientRect().left ?? null;
+      const projectsSection = document.querySelector("#projects");
+      const sectionPaddingTop = projectsSection ? parseFloat(getComputedStyle(projectsSection).paddingTop) : null;
+      const sectionPaddingBottom = projectsSection ? parseFloat(getComputedStyle(projectsSection).paddingBottom) : null;
+      const aboutSection = document.querySelector("#about");
+      const aboutPaddingBottom = aboutSection ? parseFloat(getComputedStyle(aboutSection).paddingBottom) : null;
+      return {
+        brandLeft,
+        heroLeft,
+        aboutLeft,
+        projectsLeft,
+        writingLeft,
+        footerLeft,
+        interSectionGap:
+          aboutPaddingBottom !== null && sectionPaddingTop !== null ? aboutPaddingBottom + sectionPaddingTop : null,
+        sectionPaddingBottom,
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    });
+
+    expect(alignment.overflow).toBe(0);
+    expect(alignment.brandLeft).not.toBeNull();
+    expect(Math.abs(alignment.brandLeft - alignment.heroLeft)).toBeLessThanOrEqual(1);
+    expect(Math.abs(alignment.brandLeft - alignment.aboutLeft)).toBeLessThanOrEqual(1);
+    expect(Math.abs(alignment.brandLeft - alignment.projectsLeft)).toBeLessThanOrEqual(1);
+    expect(Math.abs(alignment.brandLeft - alignment.writingLeft)).toBeLessThanOrEqual(1);
+    expect(Math.abs(alignment.brandLeft - alignment.footerLeft)).toBeLessThanOrEqual(1);
+    if (viewport.width >= 1280) {
+      expect(alignment.interSectionGap).toBeGreaterThanOrEqual(96);
+      expect(alignment.interSectionGap).toBeLessThanOrEqual(160);
+      expect(alignment.sectionPaddingBottom).toBeLessThanOrEqual(80);
+    }
+
+    await page.goto("/writing/");
+    await page.evaluate(() => document.fonts.ready);
+    const writingAxis = await page.evaluate(() => ({
+      brandLeft: document.querySelector(".header-brand-link")?.getBoundingClientRect().left ?? null,
+      introLeft: document.querySelector(".writing-index-intro")?.getBoundingClientRect().left ?? null,
+      footerLeft: document.querySelector(".footer-content")?.getBoundingClientRect().left ?? null,
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    }));
+
+    expect(writingAxis.overflow).toBe(0);
+    expect(Math.abs(writingAxis.brandLeft - writingAxis.introLeft)).toBeLessThanOrEqual(1);
+    expect(Math.abs(writingAxis.brandLeft - writingAxis.footerLeft)).toBeLessThanOrEqual(1);
+  }
+
+  // Verify secondary detail/article/privacy routes also share the 16px left axis at 320px.
+  await page.setViewportSize({ width: 320, height: 740 });
+  for (const [route, contentSelector] of [
+    ["/projects/sentrysearch/", ".project-detail"],
+    ["/writing/what-overwriting-state-hid-in-my-security-tools/", ".writing-article"],
+    ["/privacy/", ".writing-article"],
+  ]) {
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+    const narrowAxis = await page.evaluate((selector) => ({
+      brandLeft: document.querySelector(".header-brand-link")?.getBoundingClientRect().left ?? null,
+      contentLeft: document.querySelector(selector)?.getBoundingClientRect().left ?? null,
+      footerLeft: document.querySelector(".footer-content")?.getBoundingClientRect().left ?? null,
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    }), contentSelector);
+
+    expect(narrowAxis.overflow).toBe(0);
+    expect(Math.abs(narrowAxis.brandLeft - narrowAxis.contentLeft)).toBeLessThanOrEqual(1);
+    expect(Math.abs(narrowAxis.brandLeft - narrowAxis.footerLeft)).toBeLessThanOrEqual(1);
+  }
+});
+
+test("applies concentric 1px hairline media framing without diffuse blur shadows across themes", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+
+  for (const colorScheme of ["light", "dark"]) {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await page.goto("/");
+
+    const homeMedia = await page.evaluate(() => {
+      const frame = document.querySelector(".project-card-media");
+      const img = document.querySelector(".project-card-media img");
+      const frameStyle = frame ? getComputedStyle(frame) : null;
+      const imgStyle = img ? getComputedStyle(img) : null;
+      return {
+        frameRadius: frameStyle ? parseFloat(frameStyle.borderTopLeftRadius) : null,
+        framePadding: frameStyle ? parseFloat(frameStyle.paddingTop) : null,
+        frameBorderWidth: frameStyle ? parseFloat(frameStyle.borderTopWidth) : null,
+        frameShadow: frameStyle?.boxShadow ?? null,
+        imgRadius: imgStyle ? parseFloat(imgStyle.borderTopLeftRadius) : null,
+      };
+    });
+
+    expect(homeMedia.frameRadius).toBeCloseTo(8, 1);
+    expect(homeMedia.framePadding).toBeCloseTo(6, 1);
+    expect(homeMedia.imgRadius).toBeCloseTo(2, 1);
+    expect(homeMedia.frameBorderWidth).toBeCloseTo(1, 1);
+    expect(homeMedia.frameShadow).toBe("none");
+
+    await page.goto("/projects/sentrysearch/");
+    const detailMedia = await page.evaluate(() => {
+      const frame = document.querySelector(".project-detail-media");
+      const img = document.querySelector(".project-detail-media img");
+      const frameStyle = frame ? getComputedStyle(frame) : null;
+      const imgStyle = img ? getComputedStyle(img) : null;
+      return {
+        frameRadius: frameStyle ? parseFloat(frameStyle.borderTopLeftRadius) : null,
+        framePadding: frameStyle ? parseFloat(frameStyle.paddingTop) : null,
+        frameBorderWidth: frameStyle ? parseFloat(frameStyle.borderTopWidth) : null,
+        frameShadow: frameStyle?.boxShadow ?? null,
+        imgRadius: imgStyle ? parseFloat(imgStyle.borderTopLeftRadius) : null,
+      };
+    });
+
+    expect(detailMedia.frameRadius).toBeCloseTo(8, 1);
+    expect(detailMedia.framePadding).toBeCloseTo(6, 1);
+    expect(detailMedia.imgRadius).toBeCloseTo(2, 1);
+    expect(detailMedia.frameBorderWidth).toBeCloseTo(1, 1);
+    expect(detailMedia.frameShadow).toBe("none");
+
+    await page.goto("/writing/what-overwriting-state-hid-in-my-security-tools/");
+    const writingSurface = await page.evaluate(() => {
+      const article = document.querySelector(".writing-article");
+      const media = document.querySelector(".writing-article-media");
+      const img = document.querySelector(".writing-article-media img");
+      const articleStyle = article ? getComputedStyle(article) : null;
+      const mediaStyle = media ? getComputedStyle(media) : null;
+      const imgStyle = img ? getComputedStyle(img) : null;
+      return {
+        articleRadius: articleStyle ? parseFloat(articleStyle.borderTopLeftRadius) : null,
+        articleBorderWidth: articleStyle ? parseFloat(articleStyle.borderTopWidth) : null,
+        articleShadow: articleStyle?.boxShadow ?? null,
+        mediaRadius: mediaStyle ? parseFloat(mediaStyle.borderTopLeftRadius) : null,
+        mediaPadding: mediaStyle ? parseFloat(mediaStyle.paddingTop) : null,
+        mediaBorderWidth: mediaStyle ? parseFloat(mediaStyle.borderTopWidth) : null,
+        mediaShadow: mediaStyle?.boxShadow ?? null,
+        imgRadius: imgStyle ? parseFloat(imgStyle.borderTopLeftRadius) : null,
+      };
+    });
+
+    expect(writingSurface.articleRadius).toBeCloseTo(8, 1);
+    expect(writingSurface.articleBorderWidth).toBeCloseTo(1, 1);
+    expect(writingSurface.articleShadow).toBe("none");
+    expect(writingSurface.mediaRadius).toBeCloseTo(8, 1);
+    expect(writingSurface.mediaPadding).toBeCloseTo(6, 1);
+    expect(writingSurface.mediaBorderWidth).toBeCloseTo(1, 1);
+    expect(writingSurface.mediaShadow).toBe("none");
+    expect(writingSurface.imgRadius).toBeCloseTo(2, 1);
+  }
+});
+
+test("uses sentence-case micro-headers, de-chromed tabular figure counts, and summary-first figure readouts", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+
+  await page.goto("/projects/sentrysearch/");
+  const storyTerms = await page.locator(".project-story-item dt").evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const style = getComputedStyle(node);
+      return {
+        text: node.textContent?.trim() ?? "",
+        textTransform: style.textTransform,
+        fontWeight: Number(style.fontWeight),
+      };
+    }),
+  );
+  expect(storyTerms.length).toBeGreaterThanOrEqual(4);
+  for (const term of storyTerms) {
+    expect(term.textTransform).toBe("none");
+    expect(term.fontWeight).toBeGreaterThanOrEqual(600);
+    expect(term.fontWeight).toBeLessThanOrEqual(650);
+  }
+
+  for (const route of [
+    "/projects/sentrysearch/llm-evaluation/",
+    "/writing/what-overwriting-state-hid-in-my-security-tools/",
+  ]) {
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+
+    if (route.startsWith("/writing/")) {
+      const eyebrow = await page.locator(".writing-newsletter-eyebrow").evaluate((el) => {
+        const style = getComputedStyle(el);
+        return {
+          textTransform: style.textTransform,
+          fontWeight: Number(style.fontWeight),
+        };
+      });
+      expect(eyebrow.textTransform).toBe("none");
+      expect(eyebrow.fontWeight).toBeGreaterThanOrEqual(600);
+      expect(eyebrow.fontWeight).toBeLessThanOrEqual(650);
+    }
+
+    const figureMetrics = await page.locator("figure[data-eval-figure]").evaluateAll((figures) =>
+      figures.map((figure) => {
+        const heading = figure.querySelector(".eval-figure-heading-desktop");
+        const chip = figure.querySelector(".eval-figure-chip-desktop");
+        const summary = figure.querySelector("[data-eval-summary]");
+        const badge = figure.querySelector("[data-eval-badge]");
+        const code = figure.querySelector("[data-eval-code]");
+        const headingStyle = heading ? getComputedStyle(heading) : null;
+        const chipStyle = chip ? getComputedStyle(chip) : null;
+        const badgeStyle = badge ? getComputedStyle(badge) : null;
+        const codeStyle = code ? getComputedStyle(code) : null;
+        const summaryRect = summary?.getBoundingClientRect() ?? null;
+        const codeRect = code?.getBoundingClientRect() ?? null;
+        return {
+          id: figure.getAttribute("data-eval-figure"),
+          headingText: heading?.textContent?.trim() ?? "",
+          headingTransform: headingStyle?.textTransform ?? null,
+          chipText: chip?.textContent?.trim() ?? "",
+          chipBorderWidth: chipStyle ? parseFloat(chipStyle.borderTopWidth) : null,
+          chipRadius: chipStyle ? parseFloat(chipStyle.borderTopLeftRadius) : null,
+          chipBg: chipStyle?.backgroundColor ?? null,
+          chipTabular: chipStyle?.fontVariantNumeric ?? null,
+          badgeText: badge?.textContent?.trim() ?? "",
+          badgeTransform: badgeStyle?.textTransform ?? null,
+          codeBorderWidth: codeStyle ? parseFloat(codeStyle.borderTopWidth) : null,
+          codeBg: codeStyle?.backgroundColor ?? null,
+          summaryBeforeCodeDom:
+            summary && code ? Boolean(summary.compareDocumentPosition(code) & Node.DOCUMENT_POSITION_FOLLOWING) : false,
+          summaryAboveCodeVisual:
+            summaryRect && codeRect ? summaryRect.bottom <= codeRect.top + 2 : false,
+        };
+      }),
+    );
+
+    expect(figureMetrics.length).toBe(2);
+    for (const fig of figureMetrics) {
+      expect(fig.headingText).toMatch(/[a-z]/);
+      expect(fig.headingTransform).toBe("none");
+      expect(fig.chipText).toMatch(/[a-z]/);
+      expect(fig.chipBorderWidth).toBe(0);
+      expect(fig.chipRadius).toBe(0);
+      expect(fig.chipBg).toBe("rgba(0, 0, 0, 0)");
+      expect(fig.chipTabular).toContain("tabular-nums");
+      expect(fig.badgeText).toMatch(/[a-z]/);
+      expect(fig.badgeTransform).toBe("none");
+      expect(fig.codeBorderWidth).toBe(0);
+      expect(fig.codeBg).toBe("rgba(0, 0, 0, 0)");
+      expect(fig.summaryBeforeCodeDom).toBe(true);
+      expect(fig.summaryAboveCodeVisual).toBe(true);
+    }
+
+    const svgAudit = await page.locator("figure[data-eval-figure]").evaluateAll((figures) =>
+      figures.map((figure) => {
+        const id = figure.getAttribute("data-eval-figure");
+        const desktopTexts = Array.from(figure.querySelectorAll(".eval-fig-svg-desktop text"), (node) =>
+          node.textContent?.trim() ?? "",
+        );
+        const mobileTexts = Array.from(figure.querySelectorAll(".eval-fig-svg-mobile text"), (node) =>
+          node.textContent?.trim() ?? "",
+        );
+        const passiveHeaderPillRects = figure.querySelectorAll('svg rect[rx="11"], svg rect[rx="12"]').length;
+        const commitBoxLabelRects = figure.querySelectorAll('svg [data-fig-target="atomic-commit-box"] rect').length;
+        return { id, desktopTexts, mobileTexts, passiveHeaderPillRects, commitBoxLabelRects };
+      }),
+    );
+
+    const forbiddenCaps = [
+      "BLOCKING CHECKS",
+      "ADVISORY CHECKS",
+      "4 / 6 PASSED",
+      "3 / 6 PASSED",
+      "SEPARATE LEDGERS",
+      "4 BUCKETS",
+      "ANALYST DISPOSITION",
+      "GATE STATUS:",
+      "GATE:",
+      "CALIBRATION RULE",
+      "GATE RULE",
+      "1 GIT CAS OR SQL COMMIT",
+      "PRUNED · 0 TOKENS",
+      "0 TOKENS",
+    ];
+    for (const fig of svgAudit) {
+      expect(fig.passiveHeaderPillRects).toBe(0);
+      const combined = [...fig.desktopTexts, ...fig.mobileTexts];
+      for (const bad of forbiddenCaps) {
+        expect(combined.some((text) => text.includes(bad)), `${fig.id} should not render all-caps "${bad}"`).toBe(false);
+      }
+      if (fig.id === "blocking-gate") {
+        expect(fig.desktopTexts).toContain("Blocking checks");
+        expect(fig.desktopTexts).toContain("Advisory checks");
+        expect(fig.desktopTexts).toContain("4 / 6 passed");
+      } else if (fig.id === "judge-calibration") {
+        expect(fig.desktopTexts).toContain("Separate ledgers");
+        expect(fig.desktopTexts).toContain("Analyst disposition");
+        expect(fig.desktopTexts.some((text) => text.startsWith("Gate status: "))).toBe(true);
+        expect(fig.mobileTexts).toContain("4 buckets");
+        expect(fig.mobileTexts.some((text) => text.startsWith("Gate: "))).toBe(true);
+      } else if (fig.id === "causal-state-binding") {
+        expect(fig.desktopTexts).toContain("1 Git CAS or SQL commit");
+        expect(fig.mobileTexts).toContain("1 Git CAS or SQL commit");
+        expect(fig.commitBoxLabelRects).toBe(0);
+      } else if (fig.id === "pipeline-pruning") {
+        expect(fig.desktopTexts).toContain("Pruned · 0 tokens");
+        expect(fig.mobileTexts).toContain("Pruned");
+        expect(fig.mobileTexts).toContain("0 tokens");
+      }
     }
   }
 });

@@ -152,7 +152,7 @@ interface VariantLayout {
     readonly textY: number;
     readonly fontFamily: string;
     readonly fontSize: number;
-    readonly letterSpacing: string;
+    readonly letterSpacing?: string;
   };
   readonly spineX: number;
   readonly spine1Y: readonly [number, number];
@@ -413,9 +413,8 @@ const VARIANTS: readonly VariantLayout[] = [
       box: { x: 656, y: 248, w: 178, h: 18 },
       textX: 830,
       textY: 261,
-      fontFamily: MONO_STACK,
-      fontSize: 10.5,
-      letterSpacing: "0.4",
+      fontFamily: SANS_STACK,
+      fontSize: 11.5,
     },
     spineX: 622,
     spine1Y: [124, 198],
@@ -652,7 +651,6 @@ const VARIANTS: readonly VariantLayout[] = [
       textY: 562.5,
       fontFamily: SANS_STACK,
       fontSize: 12,
-      letterSpacing: "-0.25",
     },
     spineX: 194,
     spine1Y: [430, 504],
@@ -1268,25 +1266,18 @@ const VARIANTS: readonly VariantLayout[] = [
             pointer-events="all"
           />
           <g data-fig-target="atomic-commit-box">
-            <rect
-              x={v.commitPill.box.x}
-              y={v.commitPill.box.y}
-              width={v.commitPill.box.w}
-              height={v.commitPill.box.h}
-              rx="4"
-              fill="var(--ef-cobalt-bg)"
-            />
             <text
               x={v.commitPill.textX}
               y={v.commitPill.textY}
               text-anchor="end"
               font-family={v.commitPill.fontFamily}
               font-size={v.commitPill.fontSize}
-              font-weight="700"
+              font-weight="600"
               letter-spacing={v.commitPill.letterSpacing}
+              style="font-variant-numeric: tabular-nums;"
               fill="var(--ef-cobalt-accent)"
             >
-              1 GIT CAS OR SQL COMMIT
+              1 Git CAS or SQL commit
             </text>
           </g>
           <g data-fig-target="right-step3">

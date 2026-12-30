@@ -25,9 +25,8 @@
   <!-- Top figure bar (42px) -->
   <path d="M11 1 H909 Q919 1 919 11 V43 H1 V11 Q1 1 11 1 Z" fill="#f3efe5" />
   <line x1="1" y1="43" x2="919" y2="43" stroke="#d1c9bc" stroke-width="1.2" />
-  <text x="24" y="26.5" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="0.4" fill="#546072">FIGURE 2 · CAUSAL PIPELINE PRUNING</text>
-  <rect x="738" y="11" width="158" height="22" rx="11" fill="#faf8f3" stroke="#d1c9bc" stroke-width="1" />
-  <text x="817" y="25.5" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#1a2637">0-TOKEN PREFLIGHT</text>
+  <text x="24" y="26.5" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#546072">Figure 2 · Causal pipeline pruning</text>
+  <text x="896" y="25.5" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="600" style="font-variant-numeric: tabular-nums;" fill="#1a2637">0-token preflight</text>
 
   <!-- Header -->
   <g font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif">
@@ -96,7 +95,7 @@
   <!-- Column 1: Pruned container & LLM -->
   <rect x="84" y="351" width="216" height="42" rx="6" fill="#f3efe5" stroke="#b8b09f" stroke-width="1.3" stroke-dasharray="4 3" />
   <text x="192" y="369" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#3c495b">Container + LLM synthesis</text>
-  <text x="192" y="385" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#1f6a52">PRUNED · 0 TOKENS</text>
+  <text x="192" y="385" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" style="font-variant-numeric: tabular-nums;" fill="#1f6a52">Pruned · 0 tokens</text>
   <path d="M192 393 L192 445" stroke="#1f6a52" stroke-width="1.7" stroke-dasharray="3.5 3" marker-end="url(#pa-prune)" />
 
   <!-- Column 2: Crash recovery -->
