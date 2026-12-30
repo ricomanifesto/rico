@@ -15,6 +15,14 @@ const PERIMETER_SAMPLE_WIDTH = 640;
 const PERIMETER_SAMPLE_HEIGHT = 400;
 const PERIMETER_MIN_HIGH_FREQ_TEXTURE = 1.1;
 const PERIMETER_MIN_ADJACENT_DIFF = 1.5;
+const CROSS_THEME_SAMPLE_WIDTH = 320;
+const CROSS_THEME_SAMPLE_HEIGHT = 200;
+const CROSS_THEME_MIN_EDGE_CORRELATION = 0.65;
+const EDITORIAL_PERIMETER_DARK_MIN_LUMA = 22;
+const EDITORIAL_PERIMETER_DARK_MAX_LUMA = 56;
+const EDITORIAL_PERIMETER_DARK_MIN_COOL_OFFSET = 5.0;
+const EDITORIAL_PERIMETER_LIGHT_MIN_LUMA = 175;
+const EDITORIAL_PERIMETER_LIGHT_MIN_WARM_OFFSET = 10.0;
 
 async function runSourceImageChecks() {
 const root = process.cwd();
@@ -305,11 +313,11 @@ const allEditorialIllustrationAssets = [
   ...writingIllustrationAssets,
 ];
 
-const editorialIllustrationWebpVariants = allEditorialIllustrationAssets.flatMap(({ src }) => {
+const editorialIllustrationWebpVariants = allEditorialIllustrationAssets.flatMap(({ src, theme }) => {
   const baseSrc = src.replace(/\.jpg$/i, "");
   return [
-    { src: `${baseSrc}-640.webp`, width: 640, height: 400, type: "webp", maxBytes: 35 * 1024 },
-    { src: `${baseSrc}-1280.webp`, width: 1280, height: 800, type: "webp", maxBytes: 85 * 1024 },
+    { src: `${baseSrc}-640.webp`, width: 640, height: 400, type: "webp", maxBytes: 35 * 1024, theme },
+    { src: `${baseSrc}-1280.webp`, width: 1280, height: 800, type: "webp", maxBytes: 85 * 1024, theme },
   ];
 });
 
@@ -643,19 +651,45 @@ for (const relativeSrc of letterboxCheckedAssets) {
 }
 
 const perimeterGroundedAssets = [
-  ...allEditorialIllustrationAssets.map(({ src }) => src),
-  ...editorialIllustrationWebpVariants.map(({ src }) => src),
+  ...allEditorialIllustrationAssets.map(({ src, theme }) => ({ src, theme })),
+  ...editorialIllustrationWebpVariants.map(({ src, theme }) => ({ src, theme })),
 ];
 
-for (const relativeSrc of perimeterGroundedAssets) {
+for (const { src: relativeSrc, theme } of perimeterGroundedAssets) {
   const assetPath = path.join(root, "public", relativeSrc);
   if (!fs.existsSync(assetPath)) {
     continue;
   }
 
-  const inspection = await detectFloatingVoidPerimeter(assetPath);
-  if (inspection.detected) {
-    failures.push(`${relativeSrc}: ${inspection.reason}`);
+  const voidInspection = await detectFloatingVoidPerimeter(assetPath);
+  if (voidInspection.detected) {
+    failures.push(`${relativeSrc}: ${voidInspection.reason}`);
+  }
+
+  const toneInspection = await detectMismatchedEditorialPerimeterTone(assetPath, theme);
+  if (toneInspection.detected) {
+    failures.push(`${relativeSrc}: ${toneInspection.reason}`);
+  }
+}
+
+const lightEditorialStems = allEditorialIllustrationAssets
+  .filter(({ theme }) => theme === "light")
+  .map(({ src }) => src.replace(/\.jpg$/i, ""));
+
+for (const stem of lightEditorialStems) {
+  for (const suffix of [".jpg", "-1280.webp", "-640.webp"]) {
+    const lightSrc = `${stem}${suffix}`;
+    const darkSrc = `${stem}-dark${suffix}`;
+    const lightPath = path.join(root, "public", lightSrc);
+    const darkPath = path.join(root, "public", darkSrc);
+    if (!fs.existsSync(lightPath) || !fs.existsSync(darkPath)) {
+      continue;
+    }
+
+    const driftInspection = await detectCrossThemeStructuralDrift(lightPath, darkPath);
+    if (driftInspection.detected) {
+      failures.push(`${lightSrc} <-> ${darkSrc}: ${driftInspection.reason}`);
+    }
   }
 }
 
@@ -980,6 +1014,7 @@ function isBakedLetterboxEdge(edge, center) {
 
 export async function detectBakedLetterboxBars(imageInput) {
   const { data, info } = await sharp(imageInput, { failOn: "error" })
+    .toColourspace("srgb")
     .removeAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
@@ -1018,6 +1053,7 @@ export async function detectBakedLetterboxBars(imageInput) {
 export async function detectFloatingVoidPerimeter(imageInput) {
   const { data, info } = await sharp(imageInput, { failOn: "error" })
     .resize(PERIMETER_SAMPLE_WIDTH, PERIMETER_SAMPLE_HEIGHT, { fit: "fill" })
+    .toColourspace("srgb")
     .removeAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
@@ -1067,6 +1103,152 @@ export async function detectFloatingVoidPerimeter(imageInput) {
   }
 
   const reason = `featureless studio-void perimeter detected along outer 8% border ring (highFreqTexture=${highFreqTexture.toFixed(2)} < ${PERIMETER_MIN_HIGH_FREQ_TEXTURE} or adjacentDiff=${adjacentDiff.toFixed(2)} < ${PERIMETER_MIN_ADJACENT_DIFF})`;
+  return { detected: true, reason, metrics };
+}
+
+async function computeNormalizedGradientMap(imageInput) {
+  const { data, info } = await sharp(imageInput, { failOn: "error" })
+    .resize(CROSS_THEME_SAMPLE_WIDTH, CROSS_THEME_SAMPLE_HEIGHT, { fit: "fill" })
+    .toColourspace("srgb")
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const { width, height, channels } = info;
+
+  const luma = new Float32Array(width * height);
+  for (let i = 0; i < width * height; i += 1) {
+    const offset = i * channels;
+    luma[i] = 0.2126 * data[offset] + 0.7152 * data[offset + 1] + 0.0722 * data[offset + 2];
+  }
+
+  const interiorCount = (width - 2) * (height - 2);
+  const gradients = new Float32Array(interiorCount);
+  let sum = 0;
+  let cursor = 0;
+
+  for (let y = 1; y < height - 1; y += 1) {
+    for (let x = 1; x < width - 1; x += 1) {
+      const idx = y * width + x;
+      const gx = luma[idx + 1] - luma[idx - 1];
+      const gy = luma[idx + width] - luma[idx - width];
+      const magnitude = Math.hypot(gx, gy);
+      gradients[cursor] = magnitude;
+      sum += magnitude;
+      cursor += 1;
+    }
+  }
+
+  const mean = sum / interiorCount;
+  let normSq = 0;
+  for (let i = 0; i < interiorCount; i += 1) {
+    gradients[i] -= mean;
+    normSq += gradients[i] * gradients[i];
+  }
+
+  const norm = Math.sqrt(normSq);
+  if (norm < 1e-6) {
+    return null;
+  }
+
+  for (let i = 0; i < interiorCount; i += 1) {
+    gradients[i] /= norm;
+  }
+
+  return gradients;
+}
+
+export async function detectCrossThemeStructuralDrift(lightInput, darkInput) {
+  const [lightGradients, darkGradients] = await Promise.all([
+    computeNormalizedGradientMap(lightInput),
+    computeNormalizedGradientMap(darkInput),
+  ]);
+
+  if (!lightGradients || !darkGradients) {
+    return {
+      detected: true,
+      reason: `cross-theme structural registration failed because one variant has a near-zero gradient field (edgeCorrelation=0.000 < ${CROSS_THEME_MIN_EDGE_CORRELATION})`,
+      metrics: { edgeCorrelation: 0 },
+    };
+  }
+
+  let edgeCorrelation = 0;
+  for (let i = 0; i < lightGradients.length; i += 1) {
+    edgeCorrelation += lightGradients[i] * darkGradients[i];
+  }
+
+  const metrics = { edgeCorrelation };
+  if (edgeCorrelation >= CROSS_THEME_MIN_EDGE_CORRELATION) {
+    return { detected: false, reason: null, metrics };
+  }
+
+  const reason = `cross-theme structural drift detected between light and dark variants (edgeCorrelation=${edgeCorrelation.toFixed(3)} < ${CROSS_THEME_MIN_EDGE_CORRELATION})`;
+  return { detected: true, reason, metrics };
+}
+
+export async function detectMismatchedEditorialPerimeterTone(imageInput, theme) {
+  if (theme !== "dark" && theme !== "light") {
+    throw new Error(`Unsupported editorial illustration theme "${theme}"`);
+  }
+
+  const { data, info } = await sharp(imageInput, { failOn: "error" })
+    .resize(PERIMETER_SAMPLE_WIDTH, PERIMETER_SAMPLE_HEIGHT, { fit: "fill" })
+    .toColourspace("srgb")
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const { width, height, channels } = info;
+  const ringX = Math.max(2, Math.floor(width * PERIMETER_RING_RATIO));
+  const ringY = Math.max(2, Math.floor(height * PERIMETER_RING_RATIO));
+
+  let redSum = 0;
+  let greenSum = 0;
+  let blueSum = 0;
+  let lumaSum = 0;
+  let count = 0;
+
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      if (x >= ringX && x < width - ringX && y >= ringY && y < height - ringY) {
+        continue;
+      }
+      const offset = (y * width + x) * channels;
+      const r = data[offset];
+      const g = data[offset + 1];
+      const b = data[offset + 2];
+      redSum += r;
+      greenSum += g;
+      blueSum += b;
+      lumaSum += 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      count += 1;
+    }
+  }
+
+  const meanRed = redSum / count;
+  const meanGreen = greenSum / count;
+  const meanBlue = blueSum / count;
+  const meanLuma = lumaSum / count;
+  const coolOffset = meanBlue - meanRed;
+  const warmOffset = meanRed - meanBlue;
+  const metrics = { meanRed, meanGreen, meanBlue, meanLuma, coolOffset, warmOffset };
+
+  if (theme === "dark") {
+    const lumaInRange = meanLuma >= EDITORIAL_PERIMETER_DARK_MIN_LUMA
+      && meanLuma <= EDITORIAL_PERIMETER_DARK_MAX_LUMA;
+    const coolEnough = coolOffset >= EDITORIAL_PERIMETER_DARK_MIN_COOL_OFFSET;
+    if (lumaInRange && coolEnough) {
+      return { detected: false, reason: null, metrics };
+    }
+    const reason = `mismatched dark editorial perimeter tone along outer 8% border ring (meanLuma=${meanLuma.toFixed(1)}, expected ${EDITORIAL_PERIMETER_DARK_MIN_LUMA}..${EDITORIAL_PERIMETER_DARK_MAX_LUMA}; coolOffset=${coolOffset.toFixed(1)}, expected >= ${EDITORIAL_PERIMETER_DARK_MIN_COOL_OFFSET.toFixed(1)})`;
+    return { detected: true, reason, metrics };
+  }
+
+  const lightLumaOk = meanLuma >= EDITORIAL_PERIMETER_LIGHT_MIN_LUMA;
+  const warmEnough = warmOffset >= EDITORIAL_PERIMETER_LIGHT_MIN_WARM_OFFSET;
+  if (lightLumaOk && warmEnough) {
+    return { detected: false, reason: null, metrics };
+  }
+
+  const reason = `mismatched light editorial perimeter tone along outer 8% border ring (meanLuma=${meanLuma.toFixed(1)}, expected >= ${EDITORIAL_PERIMETER_LIGHT_MIN_LUMA}; warmOffset=${warmOffset.toFixed(1)}, expected >= ${EDITORIAL_PERIMETER_LIGHT_MIN_WARM_OFFSET.toFixed(1)})`;
   return { detected: true, reason, metrics };
 }
 

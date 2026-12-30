@@ -4,7 +4,9 @@ import sharp from "sharp";
 
 import {
   detectBakedLetterboxBars,
+  detectCrossThemeStructuralDrift,
   detectFloatingVoidPerimeter,
+  detectMismatchedEditorialPerimeterTone,
 } from "../../scripts/CheckSourceImages.mjs";
 
 function createSyntheticRawImage(width, height, pixelFn) {
@@ -180,4 +182,170 @@ test("passes textured full-bleed surface perimeter across light and dark editori
   assert.equal(lightResult.reason, null);
   assert.ok(lightResult.metrics.highFreqTexture >= 1.1);
   assert.ok(lightResult.metrics.adjacentDiff >= 1.5);
+});
+
+test("passes structurally registered light and dark editorial pairs with matching geometry", async () => {
+  const width = 320;
+  const height = 200;
+
+  const renderScene = (palette) => createSyntheticRawImage(width, height, (x, y) => {
+    const inBlockA = x >= 50 && x <= 140 && y >= 45 && y <= 145;
+    const inBlockB = x >= 175 && x <= 265 && y >= 65 && y <= 155;
+    const onSeam = Math.abs(x - 160) <= 1 || Math.abs(y - 100) <= 1;
+    if (inBlockA) {
+      return palette.blockA;
+    }
+    if (inBlockB) {
+      return palette.blockB;
+    }
+    if (onSeam) {
+      return palette.seam;
+    }
+    return palette.slab;
+  });
+
+  const lightBuffer = await renderScene({
+    slab: [216, 206, 192],
+    seam: [148, 138, 124],
+    blockA: [110, 126, 150],
+    blockB: [176, 118, 92],
+  })
+    .png()
+    .toBuffer();
+
+  const darkBuffer = await renderScene({
+    slab: [38, 44, 52],
+    seam: [18, 22, 28],
+    blockA: [78, 112, 158],
+    blockB: [164, 96, 68],
+  })
+    .png()
+    .toBuffer();
+
+  const result = await detectCrossThemeStructuralDrift(lightBuffer, darkBuffer);
+  assert.equal(result.detected, false);
+  assert.equal(result.reason, null);
+  assert.ok(result.metrics.edgeCorrelation >= 0.65);
+});
+
+test("detects cross-theme structural drift when light and dark silhouettes diverge or flatten", async () => {
+  const width = 320;
+  const height = 200;
+
+  const lightBuffer = await createSyntheticRawImage(width, height, (x, y) => {
+    const inLeftBlock = x >= 40 && x <= 130 && y >= 40 && y <= 150;
+    return inLeftBlock ? [72, 98, 132] : [214, 204, 190];
+  })
+    .png()
+    .toBuffer();
+
+  const driftedDarkBuffer = await createSyntheticRawImage(width, height, (x, y) => {
+    const inRightBlock = x >= 190 && x <= 285 && y >= 35 && y <= 165;
+    return inRightBlock ? [168, 114, 86] : [36, 42, 50];
+  })
+    .png()
+    .toBuffer();
+
+  const driftResult = await detectCrossThemeStructuralDrift(lightBuffer, driftedDarkBuffer);
+  assert.equal(driftResult.detected, true);
+  assert.match(driftResult.reason ?? "", /structural drift/i);
+  assert.ok(driftResult.metrics.edgeCorrelation < 0.65);
+
+  const flatDarkBuffer = await createSyntheticRawImage(width, height, () => [36, 42, 50])
+    .png()
+    .toBuffer();
+
+  const flatResult = await detectCrossThemeStructuralDrift(lightBuffer, flatDarkBuffer);
+  assert.equal(flatResult.detected, true);
+  assert.equal(flatResult.metrics.edgeCorrelation, 0);
+  assert.match(flatResult.reason ?? "", /near-zero gradient/i);
+});
+
+test("passes editorial perimeter tone checks for cool slate-basalt dark and warm travertine light surfaces", async () => {
+  const width = 320;
+  const height = 200;
+
+  const darkSlateBuffer = await createSyntheticRawImage(width, height, (x, y) => {
+    const inCenter = x > 60 && x < 260 && y > 40 && y < 160;
+    if (inCenter) {
+      return [176, 98, 72];
+    }
+    const grain = ((x * 11 + y * 17) % 7) - 3;
+    return [38 + grain, 44 + grain, 51 + grain];
+  })
+    .png()
+    .toBuffer();
+
+  const darkResult = await detectMismatchedEditorialPerimeterTone(darkSlateBuffer, "dark");
+  assert.equal(darkResult.detected, false);
+  assert.equal(darkResult.reason, null);
+  assert.ok(darkResult.metrics.meanLuma >= 22 && darkResult.metrics.meanLuma <= 56);
+  assert.ok(darkResult.metrics.coolOffset >= 5.0);
+
+  const lightTravertineBuffer = await createSyntheticRawImage(width, height, (x, y) => {
+    const inCenter = x > 60 && x < 260 && y > 40 && y < 160;
+    if (inCenter) {
+      return [48, 88, 128];
+    }
+    const grain = ((x * 7 + y * 13) % 7) - 3;
+    return [214 + grain, 204 + grain, 192 + grain];
+  })
+    .png()
+    .toBuffer();
+
+  const lightResult = await detectMismatchedEditorialPerimeterTone(lightTravertineBuffer, "light");
+  assert.equal(lightResult.detected, false);
+  assert.equal(lightResult.reason, null);
+  assert.ok(lightResult.metrics.meanLuma >= 175);
+  assert.ok(lightResult.metrics.warmOffset >= 10.0);
+});
+
+test("detects each mismatched editorial perimeter tone threshold in isolation across dark and light slabs", async () => {
+  const width = 320;
+  const height = 200;
+
+  const brightCoolDark = await createSyntheticRawImage(width, height, () => [62, 68, 76])
+    .png()
+    .toBuffer();
+  const brightCoolResult = await detectMismatchedEditorialPerimeterTone(brightCoolDark, "dark");
+  assert.equal(brightCoolResult.detected, true);
+  assert.match(brightCoolResult.reason ?? "", /mismatched dark editorial perimeter tone/i);
+  assert.ok(brightCoolResult.metrics.meanLuma > 56);
+  assert.ok(brightCoolResult.metrics.coolOffset >= 5.0);
+
+  const nearBlackCoolDark = await createSyntheticRawImage(width, height, () => [10, 14, 20])
+    .png()
+    .toBuffer();
+  const nearBlackCoolResult = await detectMismatchedEditorialPerimeterTone(nearBlackCoolDark, "dark");
+  assert.equal(nearBlackCoolResult.detected, true);
+  assert.match(nearBlackCoolResult.reason ?? "", /mismatched dark editorial perimeter tone/i);
+  assert.ok(nearBlackCoolResult.metrics.meanLuma < 22);
+  assert.ok(nearBlackCoolResult.metrics.coolOffset >= 5.0);
+
+  const neutralDark = await createSyntheticRawImage(width, height, () => [44, 44, 46])
+    .png()
+    .toBuffer();
+  const neutralDarkResult = await detectMismatchedEditorialPerimeterTone(neutralDark, "dark");
+  assert.equal(neutralDarkResult.detected, true);
+  assert.match(neutralDarkResult.reason ?? "", /mismatched dark editorial perimeter tone/i);
+  assert.ok(neutralDarkResult.metrics.meanLuma >= 22 && neutralDarkResult.metrics.meanLuma <= 56);
+  assert.ok(neutralDarkResult.metrics.coolOffset < 5.0);
+
+  const dimWarmLight = await createSyntheticRawImage(width, height, () => [168, 158, 146])
+    .png()
+    .toBuffer();
+  const dimWarmResult = await detectMismatchedEditorialPerimeterTone(dimWarmLight, "light");
+  assert.equal(dimWarmResult.detected, true);
+  assert.match(dimWarmResult.reason ?? "", /mismatched light editorial perimeter tone/i);
+  assert.ok(dimWarmResult.metrics.meanLuma < 175);
+  assert.ok(dimWarmResult.metrics.warmOffset >= 10.0);
+
+  const coolBrightLight = await createSyntheticRawImage(width, height, () => [192, 192, 190])
+    .png()
+    .toBuffer();
+  const coolBrightResult = await detectMismatchedEditorialPerimeterTone(coolBrightLight, "light");
+  assert.equal(coolBrightResult.detected, true);
+  assert.match(coolBrightResult.reason ?? "", /mismatched light editorial perimeter tone/i);
+  assert.ok(coolBrightResult.metrics.meanLuma >= 175);
+  assert.ok(coolBrightResult.metrics.warmOffset < 10.0);
 });
