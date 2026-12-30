@@ -48,8 +48,8 @@ export default function AboutMe() {
               <source srcSet="/images/profile-384.webp" type="image/webp" />
               <img
                 src="/images/profile.jpg"
-                width="369"
-                height="800"
+                width="384"
+                height="480"
                 alt="Michael Rico Profile"
                 loading="lazy"
                 decoding="async"

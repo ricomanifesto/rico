@@ -16,7 +16,7 @@ heroImage:
   darkWebpSrcSet: /images/writing/causal-state-ledger-dark-640.webp 640w, /images/writing/causal-state-ledger-dark-1280.webp 1280w
   width: 2048
   height: 1280
-  alt: Isometric stone model contrasting an isolated travertine block fractured by in-place mutation against three stepped sequence blocks pinned by a cobalt spine and coupled across an interlocking bridge to a read-view capstone.
+  alt: Tabletop stone model carved into a jointed drafting slab contrasting an isolated block fractured by in-place mutation inside a sunken moat against three ascending sequence blocks bound by an inlaid lapis-cobalt spine and bridged to a raised travertine read-view capstone.
 draft: false
 ---
 
