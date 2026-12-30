@@ -16,15 +16,13 @@
   <!-- Top figure bar (42px) -->
   <path d="M11 1 H909 Q919 1 919 11 V43 H1 V11 Q1 1 11 1 Z" fill="#141921" />
   <line x1="1" y1="43" x2="919" y2="43" stroke="#303741" stroke-width="1.2" />
-  <text x="24" y="26.5" font-family="Menlo, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="0.4" fill="#8f99a6">FIGURE 2 · EVALUATOR-ANALYST CALIBRATION</text>
-  <rect x="764" y="11" width="132" height="22" rx="11" fill="#181e26" stroke="#303741" stroke-width="1" />
-  <text x="830" y="25.5" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#f1eee7">JUDGE × ANALYST</text>
+  <text x="24" y="26.5" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#8f99a6">Figure 2 · Evaluator-analyst calibration</text>
+  <text x="896" y="25.5" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="600" style="font-variant-numeric: tabular-nums;" fill="#f1eee7">Judge × analyst</text>
 
   <!-- LEFT PANEL: 1. DUAL-STREAM ROUTING -->
   <rect x="24" y="58" width="472" height="394" rx="8" fill="#1b222c" stroke="#323b48" stroke-width="1.3" />
   <text x="40" y="82" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#f1eee7">1. Dual-Stream Routing</text>
-  <rect x="348" y="66" width="132" height="22" rx="11" fill="#162638" stroke="#5c97cf" stroke-width="1.1" />
-  <text x="414" y="80.5" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#c0dbf2">SEPARATE LEDGERS</text>
+  <text x="480" y="82" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="600" style="font-variant-numeric: tabular-nums;" fill="#c0dbf2">Separate ledgers</text>
   <text x="40" y="102" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#bac2cc">Automated gate and analyst review stay separate until compared.</text>
   <line x1="40" y1="112" x2="480" y2="112" stroke="#323b48" stroke-width="1" />
 
@@ -137,20 +135,19 @@
   <!-- RIGHT PANEL: 2. CALIBRATION MATRIX -->
   <rect x="516" y="58" width="380" height="394" rx="8" fill="#1b222c" stroke="#323b48" stroke-width="1.3" />
   <text x="532" y="82" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#f1eee7">2. Calibration Matrix</text>
-  <rect x="718" y="66" width="162" height="22" rx="11" fill="#162638" stroke="#5c97cf" stroke-width="1.1" />
-  <text x="799" y="80.5" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="-0.2" fill="#c0dbf2">build_judge_calibration</text>
+  <text x="880" y="82" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="-0.2" style="font-variant-numeric: tabular-nums;" fill="#c0dbf2">build_judge_calibration</text>
   <text x="532" y="102" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#bac2cc">2×2 comparison over calibrated_count reports.</text>
   <line x1="532" y1="112" x2="880" y2="112" stroke="#323b48" stroke-width="1" />
 
   <!-- Column Headers -->
-  <text x="706" y="127" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="0.3" fill="#8f99a6">ANALYST DISPOSITION</text>
+  <text x="706" y="127" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#8f99a6">Analyst disposition</text>
   <rect x="532" y="134" width="166" height="22" rx="5" fill="#161c25" stroke="#2d3745" stroke-width="1" />
   <text x="615" y="149" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#c5ced9">accepted</text>
   <rect x="706" y="134" width="174" height="22" rx="5" fill="#161c25" stroke="#7d483b" stroke-width="1" />
   <text x="793" y="149" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="-0.35" fill="#f0afa0">needs_revision / rejected</text>
 
   <!-- Row 1: reviewable -->
-  <text x="532" y="170" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#8f99a6">GATE STATUS: <tspan font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#8db7df">reviewable</tspan></text>
+  <text x="532" y="170" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#8f99a6">Gate status: <tspan font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#8db7df">reviewable</tspan></text>
 
   <!-- Cell (1,1): true_pass (recessed neutral baseline) -->
   <rect x="532" y="176" width="166" height="72" rx="7" fill="#161c25" stroke="#2d3745" stroke-width="1.1" />
@@ -170,7 +167,7 @@
   <text x="717" y="236" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#f0afa0">false_pass_rate</text>
 
   <!-- Row 2: needs_attention -->
-  <text x="532" y="268" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#8f99a6">GATE STATUS: <tspan font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#c5ced9">needs_attention</tspan></text>
+  <text x="532" y="268" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#8f99a6">Gate status: <tspan font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#c5ced9">needs_attention</tspan></text>
 
   <!-- Cell (2,1): false_flag (recessed dashed baseline) -->
   <rect x="532" y="274" width="166" height="68" rx="7" fill="#161c25" stroke="#2b3441" stroke-width="1.1" stroke-dasharray="3 2" />
@@ -206,6 +203,6 @@
   <!-- Bottom calibration invariant bar -->
   <rect x="24" y="468" width="872" height="48" rx="8" fill="#141921" stroke="#303741" stroke-width="1.2" />
   <rect x="38" y="480" width="134" height="24" rx="5" fill="#162638" stroke="#5c97cf" stroke-width="1.1" />
-  <text x="105" y="496" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#8db7df">CALIBRATION RULE</text>
+  <text x="105" y="496" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#8db7df">Calibration rule</text>
   <text x="186" y="496" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#f1eee7">Exclude <tspan font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#8db7df">unreviewed</tspan> reports from rates; inspect <tspan font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#f0afa0">false_pass</tspan> (cleared, then flagged) first.</text>
 </svg>

@@ -173,15 +173,15 @@ const PRUNING_NOVEL_TAIL = [
 export const BLOCKING_GATE_FIGURE_SPEC: EvaluationRuleFigureSpec = {
   id: "blocking-gate",
   figureNumber: 1,
-  desktopHeading: "FIGURE 1 · BLOCKING VS. ADVISORY GATE",
-  mobileHeading: "FIGURE 1 · BLOCKING GATE",
-  domainChip: "FORENSIC ARTIFACTS",
-  mobileChip: "6 CHECKS",
-  overviewBadge: "ALL 6 CHECKS · FULL COMPARISON",
+  desktopHeading: "Figure 1 · Blocking vs. advisory gate",
+  mobileHeading: "Figure 1 · Blocking gate",
+  domainChip: "Forensic artifacts",
+  mobileChip: "6 checks",
+  overviewBadge: "All 6 checks · Full comparison",
   overviewSummary:
     "Why would I keep the version that passed three checks when the rewrite passed four? Select a row to see what changed.",
   overviewCodeToken: "forensicArtifacts · 2 blocking + 4 advisory checks",
-  ruleLabel: "GATE RULE",
+  ruleLabel: "Gate rule",
   desktopRuleHtml:
     "Rewrite replaces original only when <code>checks_passed</code> increases without any new <code>blocking</code> failure.",
   mobileRuleLines: ["Accept rewrite only if more checks pass", "without any new blocking failure."],
@@ -190,7 +190,7 @@ export const BLOCKING_GATE_FIGURE_SPEC: EvaluationRuleFigureSpec = {
       number: 1,
       key: "deterministic",
       shortLabel: "1. Deterministic",
-      badge: "STEP 1 OF 4 · DETERMINISTIC CHECKS",
+      badge: "Step 1 of 4 · Deterministic checks",
       summary: "I can check for missing fields and placeholder text without calling a model.",
       codeToken: "DET · required_fields_populated (FAIL -> PASS) · no_placeholder_filler",
       activeTargets: ["orig-header", "cand-header", "advisory-tier-header", "row-required-fields", "row-no-filler"],
@@ -199,7 +199,7 @@ export const BLOCKING_GATE_FIGURE_SPEC: EvaluationRuleFigureSpec = {
       number: 2,
       key: "advisory-llm",
       shortLabel: "2. Advisory LLM",
-      badge: "STEP 2 OF 4 · ADVISORY MODEL CHECKS",
+      badge: "Step 2 of 4 · Advisory model checks",
       summary: "The rewrite explains what finding that registry key would tell me.",
       codeToken: "LLM · advisory · investigative_meaning (FAIL -> PASS) · 4/6 passed",
       activeTargets: [
@@ -214,7 +214,7 @@ export const BLOCKING_GATE_FIGURE_SPEC: EvaluationRuleFigureSpec = {
       number: 3,
       key: "blocking-regression",
       shortLabel: "3. Blocking break",
-      badge: "STEP 3 OF 4 · BLOCKING ARTIFACT REGRESSION",
+      badge: "Step 3 of 4 · Blocking artifact regression",
       summary: "But I can’t find the path in the rewrite anywhere in the original research.",
       codeToken: "LLM · blocking · concrete_artifacts (PASS -> FAIL) · blocking 0 -> 1",
       activeTargets: [
@@ -230,7 +230,7 @@ export const BLOCKING_GATE_FIGURE_SPEC: EvaluationRuleFigureSpec = {
       number: 4,
       key: "gate-verdict",
       shortLabel: "4. Gate verdict",
-      badge: "STEP 4 OF 4 · MONOTONIC GATE VERDICT",
+      badge: "Step 4 of 4 · Monotonic gate verdict",
       summary: "That new blocking failure is why SentrySearch keeps the original.",
       codeToken: "checks_passed (3 -> 4) AND blocking_failures (0 -> 1) -> KEPT ORIGINAL",
       activeTargets: [
@@ -248,7 +248,7 @@ export const BLOCKING_GATE_FIGURE_SPEC: EvaluationRuleFigureSpec = {
     {
       id: "concrete-artifacts",
       label: "Inspect Concrete forensic artifacts check",
-      badge: "BLOCKING CHECK · LLM EVALUATOR",
+      badge: "Blocking check · LLM evaluator",
       summary:
         "I can find the original registry path in the research. If I search for the one in the rewrite and come up empty, what have I ruled out?",
       codeToken: "blocking · LLM · PASS -> FAIL (rejects rewrite)",
@@ -264,7 +264,7 @@ export const BLOCKING_GATE_FIGURE_SPEC: EvaluationRuleFigureSpec = {
     {
       id: "admissible-sourcing",
       label: "Inspect Admissible artifact sourcing check",
-      badge: "BLOCKING CHECK · LLM EVALUATOR",
+      badge: "Blocking check · LLM evaluator",
       summary:
         "Both versions cite a source I can use. I still have to check whether that source actually mentions the registry path.",
       codeToken: "blocking · LLM · PASS -> PASS (0 failures)",
@@ -273,7 +273,7 @@ export const BLOCKING_GATE_FIGURE_SPEC: EvaluationRuleFigureSpec = {
     {
       id: "investigative-meaning",
       label: "Inspect Investigative meaning explained check",
-      badge: "ADVISORY CHECK · LLM EVALUATOR",
+      badge: "Advisory check · LLM evaluator",
       summary:
         "Say I find the key on a machine. What have I learned? The rewrite answers that question, which is why it picks up an advisory check.",
       codeToken: "advisory · LLM · FAIL -> PASS (+1 check passed)",
@@ -282,7 +282,7 @@ export const BLOCKING_GATE_FIGURE_SPEC: EvaluationRuleFigureSpec = {
     {
       id: "required-fields",
       label: "Inspect Required fields populated check",
-      badge: "ADVISORY CHECK · DETERMINISTIC",
+      badge: "Advisory check · Deterministic",
       summary:
         "The original leaves required fields blank. I don’t need a language model to tell me the rewrite filled them in.",
       codeToken: "advisory · DET · required_fields_populated (FAIL -> PASS)",
@@ -291,7 +291,7 @@ export const BLOCKING_GATE_FIGURE_SPEC: EvaluationRuleFigureSpec = {
     {
       id: "no-filler",
       label: "Inspect No placeholder filler check",
-      badge: "ADVISORY CHECK · DETERMINISTIC",
+      badge: "Advisory check · Deterministic",
       summary: "I can also check for leftover template text before I call a model. Both versions pass.",
       codeToken: "advisory · DET · no_placeholder_filler (PASS -> PASS)",
       activeTargets: ["advisory-tier-header", "row-no-filler"],
@@ -299,7 +299,7 @@ export const BLOCKING_GATE_FIGURE_SPEC: EvaluationRuleFigureSpec = {
     {
       id: "multi-surface",
       label: "Inspect Multi-surface artifact coverage check",
-      badge: "ADVISORY CHECK · LLM EVALUATOR",
+      badge: "Advisory check · LLM evaluator",
       summary:
         "If the research gives me something to look for on a host and on the network, I’d like to see both. Neither version passes this check.",
       codeToken: "advisory · LLM · FAIL -> FAIL (unchanged)",
@@ -311,15 +311,15 @@ export const BLOCKING_GATE_FIGURE_SPEC: EvaluationRuleFigureSpec = {
 export const JUDGE_CALIBRATION_FIGURE_SPEC: EvaluationRuleFigureSpec = {
   id: "judge-calibration",
   figureNumber: 2,
-  desktopHeading: "FIGURE 2 · EVALUATOR-ANALYST CALIBRATION",
-  mobileHeading: "FIGURE 2 · CALIBRATION",
-  domainChip: "JUDGE × ANALYST",
-  mobileChip: "2×2 MATRIX",
-  overviewBadge: "DUAL-STREAM ROUTING & 2×2 MATRIX",
+  desktopHeading: "Figure 2 · Evaluator-analyst calibration",
+  mobileHeading: "Figure 2 · Calibration",
+  domainChip: "Judge × analyst",
+  mobileChip: "2×2 matrix",
+  overviewBadge: "Dual-stream routing & 2×2 matrix",
   overviewSummary:
     "How often does an analyst disagree with the evaluator? Select a cell to see how I count each outcome.",
   overviewCodeToken: "build_judge_calibration · calibrated_count vs uncalibrated_evaluated_count",
-  ruleLabel: "CALIBRATION RULE",
+  ruleLabel: "Calibration rule",
   desktopRuleHtml:
     "Exclude <code>unreviewed</code> reports from rates; inspect <code>false_pass</code> (cleared, then flagged) first.",
   mobileRuleLines: ["Exclude unreviewed reports from rates;", "inspect false_pass findings first."],
@@ -328,7 +328,7 @@ export const JUDGE_CALIBRATION_FIGURE_SPEC: EvaluationRuleFigureSpec = {
       number: 1,
       key: "separate-ledgers",
       shortLabel: "1. Ledgers",
-      badge: "STEP 1 OF 5 · SEPARATE RECORD LEDGERS",
+      badge: "Step 1 of 5 · Separate record ledgers",
       summary: "I record the automated checks and the analyst’s decision separately.",
       codeToken: "ReportAnalyticsRecord · automated checks != analyst review",
       activeTargets: ["record-automated", "record-analyst"],
@@ -337,7 +337,7 @@ export const JUDGE_CALIBRATION_FIGURE_SPEC: EvaluationRuleFigureSpec = {
       number: 2,
       key: "automated-stream",
       shortLabel: "2. Gate stream",
-      badge: "STEP 2 OF 5 · AUTOMATED GATE STREAM",
+      badge: "Step 2 of 5 · Automated gate stream",
       summary: "I also run four checks to see whether the sections agree with each other.",
       codeToken: "DET + LLM + 4 consistency checks -> reviewable | needs_attention",
       activeTargets: [...CALIBRATION_AUTOMATED_PATH],
@@ -346,7 +346,7 @@ export const JUDGE_CALIBRATION_FIGURE_SPEC: EvaluationRuleFigureSpec = {
       number: 3,
       key: "exclusion-barrier",
       shortLabel: "3. Exclusion",
-      badge: "STEP 3 OF 5 · UNREVIEWED EXCLUSION BARRIER",
+      badge: "Step 3 of 5 · Unreviewed exclusion barrier",
       summary: "If nobody’s reviewed a report, I leave it out of both rates.",
       codeToken: "unreviewed -> uncalibrated_evaluated_count (excluded from rates)",
       activeTargets: [...CALIBRATION_UNREVIEWED_PATH],
@@ -355,7 +355,7 @@ export const JUDGE_CALIBRATION_FIGURE_SPEC: EvaluationRuleFigureSpec = {
       number: 4,
       key: "calibrated-agreement",
       shortLabel: "4. Agreement",
-      badge: "STEP 4 OF 5 · CALIBRATED AGREEMENT MATRIX",
+      badge: "Step 4 of 5 · Calibrated agreement matrix",
       summary: "How often do the analyst and the evaluator reach the same conclusion?",
       codeToken: "agreement_rate = (true_pass + true_flag) / calibrated_count",
       activeTargets: [
@@ -374,9 +374,9 @@ export const JUDGE_CALIBRATION_FIGURE_SPEC: EvaluationRuleFigureSpec = {
       number: 5,
       key: "false-pass-triage",
       shortLabel: "5. False pass",
-      badge: "STEP 5 OF 5 · PRIORITY FALSE-PASS INSPECTION",
+      badge: "Step 5 of 5 · Priority false-pass inspection",
       summary: "I’d start with the reports the evaluator cleared and an analyst flagged.",
-      codeToken: "false_pass_rate = false_pass / calibrated_count · INSPECT FIRST",
+      codeToken: "false_pass_rate = false_pass / calibrated_count · inspect first",
       activeTargets: [
         "node-automated-status",
         "wire-gate-port",
@@ -391,7 +391,7 @@ export const JUDGE_CALIBRATION_FIGURE_SPEC: EvaluationRuleFigureSpec = {
     {
       id: "false_pass",
       label: "Inspect false_pass calibration cell",
-      badge: "MATRIX CELL · INSPECT FIRST",
+      badge: "Matrix cell · Inspect first",
       summary:
         "SentrySearch cleared this report for review. The analyst wanted changes or rejected it. What did the evaluator miss?",
       codeToken: "reviewable + (needs_revision | rejected) -> false_pass_rate",
@@ -400,7 +400,7 @@ export const JUDGE_CALIBRATION_FIGURE_SPEC: EvaluationRuleFigureSpec = {
     {
       id: "true_pass",
       label: "Inspect true_pass calibration cell",
-      badge: "MATRIX CELL · CALIBRATED AGREEMENT",
+      badge: "Matrix cell · Calibrated agreement",
       summary: "SentrySearch marked the report ready for review and the analyst accepted it. That counts as agreement.",
       codeToken: "reviewable + accepted -> true_pass (agreement_rate)",
       activeTargets: [
@@ -414,7 +414,7 @@ export const JUDGE_CALIBRATION_FIGURE_SPEC: EvaluationRuleFigureSpec = {
     {
       id: "false_flag",
       label: "Inspect false_flag calibration cell",
-      badge: "MATRIX CELL · CONSERVATIVE GATE FLAG",
+      badge: "Matrix cell · Conservative gate flag",
       summary:
         "SentrySearch flagged the report, but the analyst accepted it. That’s a disagreement I’d want to look into.",
       codeToken: "needs_attention + accepted -> false_flag (conservative flag)",
@@ -431,7 +431,7 @@ export const JUDGE_CALIBRATION_FIGURE_SPEC: EvaluationRuleFigureSpec = {
     {
       id: "true_flag",
       label: "Inspect true_flag calibration cell",
-      badge: "MATRIX CELL · CALIBRATED AGREEMENT",
+      badge: "Matrix cell · Calibrated agreement",
       summary:
         "SentrySearch flagged the report and the analyst sent it back or rejected it. I count that as agreement.",
       codeToken: "needs_attention + (needs_revision | rejected) -> true_flag (agreement_rate)",
@@ -446,7 +446,7 @@ export const JUDGE_CALIBRATION_FIGURE_SPEC: EvaluationRuleFigureSpec = {
     {
       id: "unreviewed",
       label: "Inspect unreviewed exclusion barrier",
-      badge: "EXCLUSION BARRIER · UNCALIBRATED",
+      badge: "Exclusion barrier · Uncalibrated",
       summary:
         "I still count how many reports are waiting for review. Including them in either rate would mean guessing what the analyst would have decided.",
       codeToken: "unreviewed -> uncalibrated_evaluated_count (outside calibrated_count)",
@@ -458,11 +458,11 @@ export const JUDGE_CALIBRATION_FIGURE_SPEC: EvaluationRuleFigureSpec = {
 export const CAUSAL_STATE_BINDING_FIGURE_SPEC: EvaluationFigureSpec = {
   id: "causal-state-binding",
   figureNumber: 1,
-  desktopHeading: "FIGURE 1 · CAUSAL STATE BINDING",
-  mobileHeading: "FIGURE 1 · CAUSAL STATE BINDING",
-  domainChip: "GIT CAS & SQL",
-  mobileChip: "1 COMMIT",
-  overviewBadge: "ALL 4 STAGES · CAUSAL STATE COMPARISON",
+  desktopHeading: "Figure 1 · Causal state binding",
+  mobileHeading: "Figure 1 · Causal state binding",
+  domainChip: "Git CAS & SQL",
+  mobileChip: "1 commit",
+  overviewBadge: "All 4 stages · Causal state comparison",
   overviewCodeToken: "mutable row overwrite vs. atomic event + read view",
   overviewSummary:
     "Say an analyst signs off on a report and I run the evaluation again. Select a stage to see which version looks approved.",
@@ -471,7 +471,7 @@ export const CAUSAL_STATE_BINDING_FIGURE_SPEC: EvaluationFigureSpec = {
       number: 1,
       key: "initial-run",
       shortLabel: "1. Initial run",
-      badge: "STAGE 1 OF 4 · INITIAL EVALUATION",
+      badge: "Stage 1 of 4 · Initial evaluation",
       codeToken: "attempt: 1 | pending  vs.  seq 1 · eval #1 -> view @ seq 1",
       summary: "When I pull up Run #1, both versions show it’s waiting for review.",
       activeTargets: [...CAUSAL_COL_HEADERS, "step-axis-1", "left-step1", "right-step1"],
@@ -480,7 +480,7 @@ export const CAUSAL_STATE_BINDING_FIGURE_SPEC: EvaluationFigureSpec = {
       number: 2,
       key: "human-signoff",
       shortLabel: "2. Human sign-off",
-      badge: "STAGE 2 OF 4 · HUMAN APPROVAL BINDING",
+      badge: "Stage 2 of 4 · Human approval binding",
       codeToken: "attempt: 1 | accepted  vs.  seq 2 · ok (#1) [binds #1]",
       summary: "An analyst signs off. I record which run they approved in the log.",
       activeTargets: [
@@ -497,8 +497,8 @@ export const CAUSAL_STATE_BINDING_FIGURE_SPEC: EvaluationFigureSpec = {
       number: 3,
       key: "reevaluation-commit",
       shortLabel: "3. Re-evaluation",
-      badge: "STAGE 3 OF 4 · SEVERED OVERWRITE VS. ATOMIC COMMIT",
-      codeToken: "attempt:=2 | accepted (severed)  vs.  1 GIT CAS OR SQL COMMIT",
+      badge: "Stage 3 of 4 · Severed overwrite vs. atomic commit",
+      codeToken: "attempt:=2 | accepted (severed)  vs.  1 Git CAS or SQL commit",
       summary: "If I just change the run number, Run #2 still says “accepted.”",
       activeTargets: [
         ...CAUSAL_COL_HEADERS,
@@ -516,7 +516,7 @@ export const CAUSAL_STATE_BINDING_FIGURE_SPEC: EvaluationFigureSpec = {
       number: 4,
       key: "served-read-view",
       shortLabel: "4. Served view",
-      badge: "STAGE 4 OF 4 · SERVED READ STATE",
+      badge: "Stage 4 of 4 · Served read state",
       codeToken: "attempt: 2 | accepted !  vs.  #2: review | #1: ok",
       summary: "With the log, Run #1 stays approved and Run #2 still needs review.",
       activeTargets: [
@@ -534,7 +534,7 @@ export const CAUSAL_STATE_BINDING_FIGURE_SPEC: EvaluationFigureSpec = {
     {
       id: "severed_overwrite",
       label: "Inspect in-place overwrite and severed approval binding",
-      badge: "FAILURE MODE · SEVERED APPROVAL BINDING",
+      badge: "Failure mode · Severed approval binding",
       codeToken: "UPDATE reports SET attempt = 2 -- leaves accepted attached",
       summary:
         "If I leave “accepted” in the row, it looks like someone approved Run #2. If I clear it, how do I know anyone approved Run #1?",
@@ -543,7 +543,7 @@ export const CAUSAL_STATE_BINDING_FIGURE_SPEC: EvaluationFigureSpec = {
     {
       id: "stale_served_view",
       label: "Inspect corrupted mutable served state",
-      badge: "SERVED DEFECT · STALE SIGN-OFF BLEED",
+      badge: "Served defect · Stale sign-off bleed",
       codeToken: "attempt: 2 | accepted ! (unreviewed attempt served as approved)",
       summary:
         "I pull up the report and see “accepted” next to Run #2. There’s no way to tell from that row that the analyst reviewed Run #1.",
@@ -552,7 +552,7 @@ export const CAUSAL_STATE_BINDING_FIGURE_SPEC: EvaluationFigureSpec = {
     {
       id: "backward_binding",
       label: "Inspect seq 2 causal binding to attempt 1",
-      badge: "CAUSAL SPINE · EXPLICIT ATTEMPT BINDING",
+      badge: "Causal spine · Explicit attempt binding",
       codeToken: "seq 2 · ok (#1) -> binds #1 (view @ seq 2 sealed)",
       summary:
         "The first entry tells me Run #1 finished. The second records the analyst’s approval of that run without changing the first entry.",
@@ -561,7 +561,7 @@ export const CAUSAL_STATE_BINDING_FIGURE_SPEC: EvaluationFigureSpec = {
     {
       id: "atomic_commit",
       label: "Inspect same-commit event log and read view transaction",
-      badge: "ATOMIC BOUNDARY · 1 GIT CAS OR SQL COMMIT",
+      badge: "Atomic boundary · 1 Git CAS or SQL commit",
       codeToken: "SentrySearch SQL tx (reports + transition) | SentryDigest Git CAS",
       summary:
         "I save the new entry and the current status together, in one SQL transaction in SentrySearch or one compare-and-set push in SentryDigest.",
@@ -577,7 +577,7 @@ export const CAUSAL_STATE_BINDING_FIGURE_SPEC: EvaluationFigureSpec = {
     {
       id: "synced_read_view",
       label: "Inspect synced read view projection",
-      badge: "SERVED PROJECTION · FAST CAUSAL READ VIEW",
+      badge: "Served projection · Fast causal read view",
       codeToken: "#2: review | #1: ok (0-token preflight & single-row SQL reads)",
       summary:
         "I can still get the current status with one query. Run #2 needs review, and I haven’t lost the approval for Run #1.",
@@ -597,11 +597,11 @@ export const CAUSAL_STATE_BINDING_FIGURE_SPEC: EvaluationFigureSpec = {
 export const PIPELINE_PRUNING_FIGURE_SPEC: EvaluationFigureSpec = {
   id: "pipeline-pruning",
   figureNumber: 2,
-  desktopHeading: "FIGURE 2 · CAUSAL PIPELINE PRUNING",
-  mobileHeading: "FIGURE 2 · CAUSAL PIPELINE PRUNING",
-  domainChip: "0-TOKEN PREFLIGHT",
-  mobileChip: "0-TOKEN PREFLIGHT",
-  overviewBadge: "ALL 3 ROUTES · PREFLIGHT & HASH GATES",
+  desktopHeading: "Figure 2 · Causal pipeline pruning",
+  mobileHeading: "Figure 2 · Causal pipeline pruning",
+  domainChip: "0-token preflight",
+  mobileChip: "0-token preflight",
+  overviewBadge: "All 3 routes · Preflight & hash gates",
   overviewCodeToken: "descriptor.json + Git CAS log -> check_schedule_preflight.mjs",
   overviewSummary:
     "If a job dies halfway through publishing a digest, do I have to pay to generate it again? Select a path to see what the backup job does.",
@@ -610,7 +610,7 @@ export const PIPELINE_PRUNING_FIGURE_SPEC: EvaluationFigureSpec = {
       number: 1,
       key: "upstream-preflight",
       shortLabel: "1. Preflight",
-      badge: "STAGE 1 OF 5 · UPSTREAM STATE & HOST PREFLIGHT",
+      badge: "Stage 1 of 5 · Upstream state & host preflight",
       codeToken: "_release/descriptor.json + Git CAS state.json -> check_schedule_preflight.mjs",
       summary: "I compare what’s live on the CDN with the release recorded in Git.",
       activeTargets: ["pruning-header", "rail-inputs", "rail-gate1", ...PRUNING_PREFLIGHT_INPUTS],
@@ -619,8 +619,8 @@ export const PIPELINE_PRUNING_FIGURE_SPEC: EvaluationFigureSpec = {
       number: 2,
       key: "settled-prune",
       shortLabel: "2. 0-token skip",
-      badge: "STAGE 2 OF 5 · SETTLED DIGEST PRUNING",
-      codeToken: "digest == completed -> PRUNED · 0 TOKENS -> Skip cycle",
+      badge: "Stage 2 of 5 · Settled digest pruning",
+      codeToken: "digest == completed -> pruned · 0 tokens -> Skip cycle",
       summary: "Git shows the live digest is complete, so I skip the model call.",
       activeTargets: [...PRUNING_BRANCH_RAILS, ...PRUNING_SETTLED_TAIL],
     },
@@ -628,7 +628,7 @@ export const PIPELINE_PRUNING_FIGURE_SPEC: EvaluationFigureSpec = {
       number: 3,
       key: "crash-recovery",
       shortLabel: "3. Recovery",
-      badge: "STAGE 3 OF 5 · INTERRUPTED BUILD RECOVERY",
+      badge: "Stage 3 of 5 · Interrupted build recovery",
       codeToken: "invoked (unfinished) -> resume-publication -> Seal live (0 new tokens)",
       summary: "I can finish publishing a saved build without calling the model again.",
       activeTargets: [...PRUNING_BRANCH_RAILS, ...PRUNING_RECOVER_TAIL],
@@ -637,7 +637,7 @@ export const PIPELINE_PRUNING_FIGURE_SPEC: EvaluationFigureSpec = {
       number: 4,
       key: "novel-feed-hash",
       shortLabel: "4. SHA-256",
-      badge: "STAGE 4 OF 5 · NOVEL FEED & PLAIN HASH DEDUP",
+      badge: "Stage 4 of 5 · Novel feed & plain hash dedup",
       codeToken: "new release_key -> pretriage / manifest SHA-256 -> Synthesize + CAS commit",
       summary: "If the hashes match, I don’t need to generate the same content again.",
       activeTargets: [...PRUNING_BRANCH_RAILS, ...PRUNING_NOVEL_TAIL],
@@ -646,7 +646,7 @@ export const PIPELINE_PRUNING_FIGURE_SPEC: EvaluationFigureSpec = {
       number: 5,
       key: "event-log-boundary",
       shortLabel: "5. Boundary",
-      badge: "STAGE 5 OF 5 · WHERE EVENT SOURCING STOPS",
+      badge: "Stage 5 of 5 · Where event sourcing stops",
       codeToken: "Event log: admission & crash recovery  |  Plain SHA-256: synthesis dedup",
       summary: "I use the log for recovery and hashes to check what changed.",
       activeTargets: [
@@ -669,7 +669,7 @@ export const PIPELINE_PRUNING_FIGURE_SPEC: EvaluationFigureSpec = {
     {
       id: "host_preflight",
       label: "Inspect check_schedule_preflight.mjs host gate",
-      badge: "GATE 1 · HOST PREFLIGHT ADMISSION",
+      badge: "Gate 1 · Host preflight admission",
       codeToken: "scripts/check_schedule_preflight.mjs (CDN descriptor vs. Git CAS)",
       summary:
         "If we’ve already processed the digest that’s live, I can skip generation before I start a container or need a model key.",
@@ -685,7 +685,7 @@ export const PIPELINE_PRUNING_FIGURE_SPEC: EvaluationFigureSpec = {
     {
       id: "settled_prune",
       label: "Inspect settled digest zero-token pruning path",
-      badge: "PATH 1 · ZERO-TOKEN SETTLED PRUNE",
+      badge: "Path 1 · Zero-token settled prune",
       codeToken: "digest == completed -> Skip cycle · 0 tokens",
       summary:
         "A successful push doesn’t tell me what’s live. I check that the CDN is serving the same digest Git shows as complete before I skip the run.",
@@ -694,7 +694,7 @@ export const PIPELINE_PRUNING_FIGURE_SPEC: EvaluationFigureSpec = {
     {
       id: "crash_recovery",
       label: "Inspect interrupted run resume-publication path",
-      badge: "PATH 2 · ZERO-TOKEN CRASH RECOVERY",
+      badge: "Path 2 · Zero-token crash recovery",
       codeToken: "invoked (unfinished) -> resume-publication -> Seal live",
       summary:
         "If I already have the build in Git, I can reuse it. I mark the release complete once I’ve verified the CDN is serving it.",
@@ -703,7 +703,7 @@ export const PIPELINE_PRUNING_FIGURE_SPEC: EvaluationFigureSpec = {
     {
       id: "novel_feed_hash",
       label: "Inspect novel feed SHA-256 fingerprint gate and CAS synthesis",
-      badge: "PATH 3 · PLAIN SHA-256 FINGERPRINT GATE",
+      badge: "Path 3 · Plain SHA-256 fingerprint gate",
       codeToken: "new release_key -> pretriage / manifest SHA-256 -> Synthesize + CAS",
       summary:
         "I compare SHA-256 hashes of the candidates and manifest. When the inputs change, the job calls the model and records the new release in Git.",

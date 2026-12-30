@@ -22,9 +22,8 @@
   <!-- Top figure bar (42px) -->
   <path d="M11 1 H369 Q379 1 379 11 V43 H1 V11 Q1 1 11 1 Z" fill="#141921" />
   <line x1="1" y1="43" x2="379" y2="43" stroke="#303741" stroke-width="1.2" />
-  <text x="10" y="26" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="-0.2" fill="#8f99a6">FIGURE 2 · CAUSAL PIPELINE PRUNING</text>
-  <rect x="244" y="11" width="126" height="22" rx="11" fill="#181e26" stroke="#303741" stroke-width="1" />
-  <text x="307" y="26" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" letter-spacing="-0.2" fill="#f1eee7">0-TOKEN PREFLIGHT</text>
+  <text x="10" y="26" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" letter-spacing="-0.2" fill="#8f99a6">Figure 2 · Causal pipeline pruning</text>
+  <text x="370" y="26" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" style="font-variant-numeric: tabular-nums;" fill="#f1eee7">0-token preflight</text>
 
   <!-- Header -->
   <g font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif">
@@ -60,8 +59,8 @@
   <text x="56" y="257" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#7fd4b6">1. digest == completed</text>
   <rect x="56" y="268" width="150" height="76" rx="5" fill="#202733" stroke="#495463" stroke-width="1.2" stroke-dasharray="4 3" />
   <text x="131" y="290" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#bac2cc">Container + LLM</text>
-  <text x="131" y="310" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#7fd4b6">PRUNED</text>
-  <text x="131" y="328" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#7fd4b6">0 TOKENS</text>
+  <text x="131" y="310" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#7fd4b6">Pruned</text>
+  <text x="131" y="328" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Open Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" style="font-variant-numeric: tabular-nums;" fill="#7fd4b6">0 tokens</text>
   <path d="M206 306 L221 306" stroke="#2f8f6f" stroke-width="1.6" stroke-dasharray="3 3" marker-end="url(#pm-prune)" />
   <rect x="225" y="268" width="129" height="76" rx="5" fill="#142923" stroke="#2f8f6f" stroke-width="1.6" />
   <text x="289.5" y="298" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#7fd4b6">Skip cycle</text>

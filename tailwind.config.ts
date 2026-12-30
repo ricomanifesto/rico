@@ -13,8 +13,6 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       colors: {
-        "light-bg": "#f4f7f6",
-        "dark-text": "#333",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         card: {

@@ -135,11 +135,6 @@ interface RenderedPanel {
   readonly titleFontSize: number;
   readonly scoreText: string;
   readonly scoreTone: VerdictToneStyle;
-  readonly scoreX: number;
-  readonly scoreY: number;
-  readonly scoreW: number;
-  readonly scoreH: number;
-  readonly scoreRx: number;
   readonly scoreTextX: number;
   readonly scoreTextY: number;
   readonly scoreFontSize: number;
@@ -730,20 +725,15 @@ function buildPanel(kind: VariantKind, isCandidate: boolean): RenderedPanel {
     titleFontSize: isDesktop ? 16.5 : 15.5,
     scoreText: isDesktop
       ? isCandidate
-        ? "4 / 6 PASSED"
-        : "3 / 6 PASSED"
+        ? "4 / 6 passed"
+        : "3 / 6 passed"
       : isCandidate
-        ? "4/6 PASS"
-        : "3/6 PASS",
+        ? "4/6 pass"
+        : "3/6 pass",
     scoreTone: tone,
-    scoreX: (isDesktop ? 330 : 270) + dx,
-    scoreY: (isDesktop ? 67 : 59) + dy,
-    scoreW: isDesktop ? 98 : 90,
-    scoreH: isDesktop ? 24 : 22,
-    scoreRx: isDesktop ? 12 : 11,
-    scoreTextX: (isDesktop ? 379 : 315) + dx,
-    scoreTextY: (isDesktop ? 83 : 74.5) + dy,
-    scoreFontSize: isDesktop ? 11 : 12,
+    scoreTextX: (isDesktop ? 428 : 360) + dx,
+    scoreTextY: (isDesktop ? 83 : 75) + dy,
+    scoreFontSize: isDesktop ? 11.5 : 12,
     subtitle: isDesktop
       ? isCandidate
         ? "Better significance prose, but registry path changed."
@@ -760,40 +750,38 @@ function buildPanel(kind: VariantKind, isCandidate: boolean): RenderedPanel {
     tiers: [
       {
         targetId: "blocking-tier-header",
-        heading: isDesktop ? "BLOCKING CHECKS" : "BLOCKING",
+        heading: isDesktop ? "Blocking checks" : "Blocking",
         countText: isDesktop
           ? isCandidate
-            ? "1 FAILURE (0 -> 1)"
-            : "0 FAILURES"
+            ? "1 failure (0 -> 1)"
+            : "0 failures"
           : isCandidate
-            ? "1 FAIL (0->1)"
-            : "0 FAIL",
+            ? "1 fail (0->1)"
+            : "0 fail",
         countInk: isCandidate ? "var(--ef-fail-ink)" : "var(--ef-pass-ink)",
         headingX: (isDesktop ? 40 : 20) + dx,
         countX: (isDesktop ? 428 : 360) + dx,
         y: (isDesktop ? 139 : 116) + dy,
-        headingFont: isDesktop ? FONT_MONO : FONT_SANS,
-        fontSize: isDesktop ? 11 : 12,
-        letterSpacing: isDesktop ? "0.3" : undefined,
+        headingFont: FONT_SANS,
+        fontSize: isDesktop ? 11.5 : 12,
         rows: blockingRows,
       },
       {
         targetId: "advisory-tier-header",
-        heading: isDesktop ? "ADVISORY CHECKS" : "ADVISORY",
+        heading: isDesktop ? "Advisory checks" : "Advisory",
         countText: isDesktop
           ? isCandidate
-            ? "3 PASSED · 1 FAILED (3 -> 1)"
-            : "1 PASSED · 3 FAILED"
+            ? "3 passed · 1 failed (3 -> 1)"
+            : "1 passed · 3 failed"
           : isCandidate
-            ? "3 PASS · 1 FAIL"
-            : "1 PASS · 3 FAIL",
+            ? "3 pass · 1 fail"
+            : "1 pass · 3 fail",
         countInk: isCandidate ? "var(--ef-pass-ink)" : "var(--ef-amber-ink)",
         headingX: (isDesktop ? 40 : 20) + dx,
         countX: (isDesktop ? 428 : 360) + dx,
         y: (isDesktop ? 256 : 206) + dy,
-        headingFont: isDesktop ? FONT_MONO : FONT_SANS,
-        fontSize: isDesktop ? 11 : 12,
-        letterSpacing: isDesktop ? "0.3" : undefined,
+        headingFont: FONT_SANS,
+        fontSize: isDesktop ? 11.5 : 12,
         rows: advisoryRows,
       },
     ],
@@ -806,9 +794,9 @@ function buildPanel(kind: VariantKind, isCandidate: boolean): RenderedPanel {
     outcomeStrokeWidth: isDesktop ? 1.6 : 1.5,
     outcomeTitle: isCandidate
       ? isDesktop
-        ? "REJECTED · BLOCKING REGRESSION"
-        : "REJECTED · BLOCKING +1"
-      : "KEPT · ORIGINAL RETAINED",
+        ? "Rejected · Blocking regression"
+        : "Rejected · Blocking +1"
+      : "Kept · Original retained",
     outcomeSub: isDesktop
       ? isCandidate
         ? "4 > 3 passed, but blocking rose 0 -> 1"
@@ -920,23 +908,14 @@ const VARIANTS: readonly FigureVariant[] = [
               >
                 {panel.title}
               </text>
-              <rect
-                x={panel.scoreX}
-                y={panel.scoreY}
-                width={panel.scoreW}
-                height={panel.scoreH}
-                rx={panel.scoreRx}
-                fill={panel.scoreTone.bg}
-                stroke={panel.scoreTone.border}
-                stroke-width="1.1"
-              />
               <text
                 x={panel.scoreTextX}
                 y={panel.scoreTextY}
-                text-anchor="middle"
-                font-family={FONT_MONO}
+                text-anchor="end"
+                font-family={FONT_SANS}
                 font-size={panel.scoreFontSize}
-                font-weight="700"
+                font-weight="600"
+                style="font-variant-numeric: tabular-nums;"
                 fill={panel.scoreTone.headingInk}
               >
                 {panel.scoreText}
@@ -968,7 +947,7 @@ const VARIANTS: readonly FigureVariant[] = [
                     y={tier.y}
                     font-family={tier.headingFont}
                     font-size={tier.fontSize}
-                    font-weight="700"
+                    font-weight="600"
                     letter-spacing={tier.letterSpacing}
                     fill="var(--ef-muted)"
                   >
