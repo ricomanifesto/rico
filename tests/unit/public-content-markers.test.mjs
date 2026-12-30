@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFile, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -284,6 +284,207 @@ test("the pinned contract covers an outage but never a refusal from the primary 
     assert.equal(live.code, 0, `${primary} then ${secondary} was served: ${live.stderr}`);
     assert.match(live.stdout, /^Canonical portfolio primitives contract fetched: SHA-256 /);
     assert.deepEqual(live.bytes, contractBytes);
+  }
+});
+
+// Python loads this at startup. Sleeping only moves the clock, which starts at a fixed date.
+const fakeClock = `
+import os, time
+
+def slept():
+    with open(os.environ["TIMELINE"], encoding="utf-8") as timeline:
+        return sum(float(line[6:]) for line in timeline if line.startswith("sleep "))
+
+def sleep(seconds):
+    with open(os.environ["TIMELINE"], "a", encoding="utf-8") as timeline:
+        timeline.write(f"sleep {seconds}\\n")
+
+time.sleep = sleep
+time.monotonic = slept
+time.time = lambda: 1893456000 + slept()  # 2030-01-01T00:00:00Z
+`;
+
+// Each origin gives its answers in order, as a status and an optional Retry-After. The last one repeats.
+async function startDownloads(t) {
+  const workDir = mkdtempSync(join(tmpdir(), "rico-waits-"));
+  t.after(() => rmSync(workDir, { recursive: true, force: true }));
+  writeFileSync(join(workDir, "sitecustomize.py"), fakeClock);
+  const timeline = join(workDir, "timeline");
+  const output = join(workDir, "contract.json");
+  const contractBytes = readFileSync(contractPath);
+  let answers;
+  const server = createServer((request, response) => {
+    const origin = request.url.slice(1);
+    appendFileSync(timeline, `${origin}\n`);
+    const [status, retryAfter] = answers[origin].length > 1 ? answers[origin].shift() : answers[origin][0];
+    response.writeHead(status, { Connection: "close", ...(retryAfter === undefined ? {} : { "Retry-After": retryAfter }) });
+    response.end(status === 200 ? contractBytes : "");
+  });
+  await new Promise((resolve, reject) => server.once("error", reject).listen(0, "127.0.0.1", resolve));
+  t.after(() => server.close());
+
+  // Returns the requests in order, with the seconds slept between them.
+  return async ({ primary, mirror = [[503]], rounds = 1, attempts = 1, env = {} }) => {
+    answers = { primary: [...primary], mirror: [...mirror] };
+    writeFileSync(timeline, "");
+    rmSync(output, { force: true });
+    const base = `http://127.0.0.1:${server.address().port}`;
+    const result = await promisify(execFile)("python3", [
+      "-B", fetchScriptPath, "--artifact", "contract", "--canonical-url", `${base}/primary`,
+      "--secondary-url", `${base}/mirror`, "--canonical-output", output,
+      "--rounds", String(rounds), "--attempts", String(attempts),
+    ], {
+      env: { ...process.env, no_proxy: "127.0.0.1", PYTHONPATH: workDir, TIMELINE: timeline, ...env }, timeout: 60000,
+    }).then((done) => ({ ...done, code: 0 }), (error) => error);
+    const steps = [];
+    for (const line of readFileSync(timeline, "utf8").trim().split("\n")) {
+      if (!line.startsWith("sleep ")) steps.push(line);
+      else if (typeof steps.at(-1) === "number") steps[steps.length - 1] += Number(line.slice(6));
+      else steps.push(Number(line.slice(6)));
+    }
+    const source = result.code !== 0 ? `exit ${result.code}`
+      : result.stdout.includes("canonical_primitives_fetch_fallback") ? "pinned" : "live";
+    assert.deepEqual(existsSync(output) ? readFileSync(output) : null, result.code === 0 ? contractBytes : null);
+    return { steps, source };
+  };
+}
+
+test("a download waits as long as an origin asks before the next request", async (t) => {
+  const download = await startDownloads(t);
+  for (const [status, retryAfter, seconds] of [
+    [503, "30", 30], [429, "60", 60], [403, "30", 30],
+    [503, "Tue, 01 Jan 2030 00:00:45 GMT", 45],
+    [503, "Tuesday, 01-Jan-30 00:00:45 GMT", 45],
+    [503, "Tue Jan  1 00:00:45 2030", 45],
+  ]) {
+    for (const [place, tries] of [["within a round", { attempts: 2 }], ["between rounds", { rounds: 2 }]]) {
+      assert.deepEqual(
+        await download({ primary: [[status, retryAfter], [200]], ...tries }),
+        { steps: ["primary", seconds, "primary"], source: "live" },
+        `${status} with Retry-After ${retryAfter} ${place}`,
+      );
+    }
+  }
+});
+
+test("a download keeps its own waits and number of tries when an origin asks for less or nothing valid", async (t) => {
+  const download = await startDownloads(t);
+  const past = "Mon, 31 Dec 2029 23:59:00 GMT";
+  for (const retryAfter of [undefined, "", "0", "1", "-90", "1.5", "+90", "soon", past, "Tue, 41 Jan 2030 00:00:45 GMT"]) {
+    assert.deepEqual(
+      await download({ primary: [[503, retryAfter]], rounds: 2, attempts: 3 }),
+      { steps: ["primary", 1, "primary", 2, "primary", 5, "primary", 1, "primary", 2, "primary", "mirror", 1, "mirror", 2, "mirror"], source: "pinned" },
+      `Retry-After ${retryAfter}`,
+    );
+  }
+  assert.deepEqual(
+    await download({ primary: [[503, "10"]], rounds: 2, attempts: 2 }),
+    { steps: ["primary", 10, "primary", 10, "primary", 10, "primary", "mirror", 1, "mirror"], source: "pinned" },
+    "a requested wait must not add tries",
+  );
+});
+
+test("a download stops asking an origin that wants too long a wait and treats it as an outage", async (t) => {
+  const download = await startDownloads(t);
+  for (const tooLong of ["61", "9".repeat(5000), "Tue, 01 Jan 2030 00:01:01 GMT"]) {
+    assert.deepEqual(
+      await download({ primary: [[503, tooLong]], mirror: [[200]], rounds: 3, attempts: 4 }),
+      { steps: ["primary", "mirror"], source: "live" },
+      `Retry-After ${tooLong.slice(0, 40)}`,
+    );
+  }
+  for (const [place, tries] of [["within a round", { attempts: 4 }], ["between rounds", { rounds: 4 }]]) {
+    assert.deepEqual(
+      await download({ primary: [[503, "60"], [503, "60"], [200]], ...tries }),
+      { steps: ["primary", 60, "primary", 60, "primary"], source: "live" },
+      `120 seconds in total ${place}`,
+    );
+    assert.deepEqual(
+      await download({ primary: [[503, "60"], [503, "60"], [503, "1"], [200]], mirror: [[503, "61"]], ...tries }),
+      { steps: ["primary", 60, "primary", 60, "primary", "mirror"], source: "pinned" },
+      `121 seconds in total ${place}`,
+    );
+  }
+});
+
+test("a download waits for the longest valid request when an origin sends several", async (t) => {
+  const download = await startDownloads(t);
+  for (const [retryAfter, seconds] of [
+    [["10", "30", "20"], 30], [["soon", "30"], 30], [["10", "Tue, 01 Jan 2030 00:00:45 GMT"], 45], [["soon", "-90"], 1],
+  ]) {
+    assert.deepEqual(
+      await download({ primary: [[503, retryAfter], [200]], attempts: 2 }),
+      { steps: ["primary", seconds, "primary"], source: "live" },
+      `Retry-After ${retryAfter.join(" and ")}`,
+    );
+  }
+  assert.deepEqual(
+    await download({ primary: [[503, ["10", "61"]]], attempts: 2 }),
+    { steps: ["primary", "mirror", 1, "mirror"], source: "pinned" },
+    "the longest request is above the limit",
+  );
+});
+
+test("a download neither reads nor changes the wait state of another run", async (t) => {
+  const download = await startDownloads(t);
+  const outerDir = mkdtempSync(join(tmpdir(), "rico-outer-"));
+  t.after(() => rmSync(outerDir, { recursive: true, force: true }));
+  const outer = join(outerDir, "waits.json");
+  for (const saved of ["{", '{"total": 119, "wait": 50, "stopped": true}']) {
+    for (const [mirror, source] of [[[[503, "20"], [200]], "live"], [[[503, "20"], [503]], "pinned"]]) {
+      writeFileSync(outer, saved);
+      assert.deepEqual(
+        await download({ primary: [[503, "30"]], mirror, attempts: 2, env: { PORTFOLIO_FETCH_WAIT_STATE: outer } }),
+        { steps: ["primary", 30, "primary", "mirror", 20, "mirror"], source },
+        `outer state ${saved}`,
+      );
+      assert.equal(readFileSync(outer, "utf8"), saved, "the outer state must stay as it was");
+    }
+  }
+});
+
+test("the download command refuses waits and time limits that are not usable numbers", (t) => {
+  const workDir = mkdtempSync(join(tmpdir(), "rico-limits-"));
+  t.after(() => rmSync(workDir, { recursive: true, force: true }));
+  const output = join(workDir, "contract.json");
+  const fetch = (option, value) => spawnSync("python3", [
+    fetchScriptPath, "--artifact", "contract", "--canonical-url", pathToFileURL(contractPath).href,
+    "--canonical-output", output, `${option}=${value}`,
+  ], { encoding: "utf8" });
+  for (const [option, rule, allowed, refused] of [
+    ["--backoff-seconds", ">= 0", ["0", "2.5"], ["nan", "inf", "-1"]],
+    ["--timeout-seconds", "> 0", ["2.5"], ["nan", "inf", "0", "-1"]],
+  ]) {
+    for (const value of refused) {
+      const result = fetch(option, value);
+      assert.equal(result.status, 2, `${option} ${value}`);
+      assert.ok(result.stderr.endsWith(`error: ${option} must be ${rule}\n`), `${option} ${value}: ${result.stderr}`);
+      assert.equal(existsSync(output), false);
+    }
+    for (const value of allowed) {
+      const result = fetch(option, value);
+      assert.equal(result.status, 0, result.stderr);
+      rmSync(output);
+    }
+  }
+});
+
+test("the mirror follows its own requested waits and not those of the primary", async (t) => {
+  const download = await startDownloads(t);
+  assert.deepEqual(
+    await download({ primary: [[503, "40"]], mirror: [[503, "30"], [503, "50"], [200]], attempts: 3 }),
+    { steps: ["primary", 40, "primary", 40, "primary", "mirror", 30, "mirror", 50, "mirror"], source: "live" },
+  );
+});
+
+test("a requested wait never turns a refusal by the primary into an outage", async (t) => {
+  const download = await startDownloads(t);
+  for (const [primary, steps] of [
+    [[[404], [503, "30"]], ["primary", 5, "primary", 30, "primary", "mirror"]],
+    [[[404], [429, "3600"]], ["primary", 5, "primary", "mirror"]],
+    [[[404, "3600"]], ["primary", "mirror"]],
+  ]) {
+    assert.deepEqual(await download({ primary, rounds: 3 }), { steps, source: "exit 4" }, JSON.stringify(primary));
   }
 });
 

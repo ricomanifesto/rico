@@ -4,6 +4,10 @@
 The primary origin owns each artifact and the secondary origin mirrors it. The pinned copy stands
 in for a primary outage only, whatever the mirror answers. Once the primary refuses the request,
 only a later success from the primary or the expected bytes from the mirror can complete the fetch.
+
+A wait that an origin requests with Retry-After is kept for every later request to that origin in
+the same run. Each artifact is fetched by its own run, so a wait requested for one artifact does not
+delay the next artifact.
 """
 
 from __future__ import annotations
@@ -11,8 +15,11 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
+import os
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -21,6 +28,7 @@ DEFAULT_VERIFIER = REPO_ROOT / "scripts" / "verify-portfolio-primitives.py"
 UNAVAILABLE_EXIT_CODE = 2
 DRIFT_EXIT_CODE = 3
 REFUSED_EXIT_CODE = 4
+WAIT_STATE_VARIABLE = "PORTFOLIO_FETCH_WAIT_STATE"
 
 PINNED_ARTIFACTS: dict[str, tuple[Path, str]] = {
     "verifier": (
@@ -55,7 +63,12 @@ def run_verifier_fetch(
     canonical_url: str | None,
     attempts: int,
     timeout_seconds: float,
+    wait_state: Path | None = None,
 ) -> subprocess.CompletedProcess[str]:
+    # A state file named by the caller's environment belongs to another run.
+    env = {name: value for name, value in os.environ.items() if name != WAIT_STATE_VARIABLE}
+    if wait_state is not None:
+        env[WAIT_STATE_VARIABLE] = str(wait_state)
     command = [
         sys.executable,
         "-B",
@@ -72,7 +85,7 @@ def run_verifier_fetch(
     ]
     if canonical_url is not None:
         command.extend(["--canonical-url", canonical_url])
-    return subprocess.run(command, capture_output=True, text=True, check=False)
+    return subprocess.run(command, capture_output=True, text=True, check=False, env=env)
 
 
 def check_secondary(
@@ -166,6 +179,14 @@ def recover_pinned(
     return 0
 
 
+def next_round_wait(wait_state: Path, backoff_seconds: float) -> float | None:
+    """Return the longer of the backoff and the requested wait, or None to stop asking."""
+    if not wait_state.is_file():
+        return backoff_seconds
+    state = json.loads(wait_state.read_text(encoding="utf-8"))
+    return None if state["stopped"] else max(backoff_seconds, state["wait"])
+
+
 def fetch_primary(
     *,
     verifier: Path,
@@ -179,21 +200,27 @@ def fetch_primary(
 ) -> subprocess.CompletedProcess[str]:
     """Use every round before giving up. A refusal still counts if a later round finds an outage."""
     refusal: subprocess.CompletedProcess[str] | None = None
-    for round_index in range(rounds):
-        result = run_verifier_fetch(
-            verifier=verifier,
-            artifact=artifact,
-            canonical_output=canonical_output,
-            canonical_url=canonical_url,
-            attempts=attempts,
-            timeout_seconds=timeout_seconds,
-        )
-        if result.returncode == REFUSED_EXIT_CODE:
-            refusal = result
-        elif result.returncode != UNAVAILABLE_EXIT_CODE:
-            return result
-        if round_index + 1 < rounds and backoff_seconds > 0:
-            time.sleep(backoff_seconds)
+    with tempfile.TemporaryDirectory(prefix="portfolio-fetch-") as state_dir:
+        wait_state = Path(state_dir) / "waits.json"
+        for round_index in range(rounds):
+            result = run_verifier_fetch(
+                verifier=verifier,
+                artifact=artifact,
+                canonical_output=canonical_output,
+                canonical_url=canonical_url,
+                attempts=attempts,
+                timeout_seconds=timeout_seconds,
+                wait_state=wait_state,
+            )
+            if result.returncode == REFUSED_EXIT_CODE:
+                refusal = result
+            elif result.returncode != UNAVAILABLE_EXIT_CODE:
+                return result
+            if round_index + 1 < rounds:
+                wait = next_round_wait(wait_state, backoff_seconds)
+                if wait is None:
+                    break
+                time.sleep(wait)
     return refusal or result
 
 
@@ -274,9 +301,9 @@ def main() -> int:
     args = parser.parse_args()
     if args.rounds < 1:
         parser.error("--rounds must be >= 1")
-    if args.backoff_seconds < 0:
+    if not (math.isfinite(args.backoff_seconds) and args.backoff_seconds >= 0):
         parser.error("--backoff-seconds must be >= 0")
-    if args.timeout_seconds <= 0:
+    if not (math.isfinite(args.timeout_seconds) and args.timeout_seconds > 0):
         parser.error("--timeout-seconds must be > 0")
 
     return fetch_with_fallback(

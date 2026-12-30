@@ -938,6 +938,24 @@ except KeyboardInterrupt:
                 manifest = (trial_dir / "artifacts" / "manifest.json").read_text(encoding="utf-8")
                 self.assertEqual(json.loads(manifest)["task_id"], "n" * 200_000)
 
+    def test_interrupted_result_write_leaves_no_result(self) -> None:
+        for name, create in (("one", _create_one_step_task), ("two", _create_two_step_task)):
+            with self.subTest(steps=name), tempfile.TemporaryDirectory() as tmp:
+                task = create(Path(tmp))
+                trial_dir = Path(tmp) / "trial"
+                # Only the result carries the route, so only that write passes the limit.
+                route = "r" * 200_000
+                with _file_size_limit(100_000), self.assertRaises(OSError):
+                    run_oracle_trial(task, trial_dir, model_route=route)
+                left = [path.name for path in trial_dir.iterdir()]
+                self.assertEqual(left, ["artifacts"], "a cut-off result was left in place")
+                self.assertTrue((trial_dir / "artifacts" / "manifest.json").is_file())
+
+                result = run_oracle_trial(task, trial_dir, model_route=route)
+                saved = json.loads((trial_dir / "result.json").read_text(encoding="utf-8"))
+                self.assertEqual(saved, result)
+                self.assertEqual(saved["assembly"]["model_route"], route)
+
     def test_interrupted_regrade_write_keeps_the_last_complete_record(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             task = _create_one_step_task(Path(tmp))
