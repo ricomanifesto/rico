@@ -637,7 +637,7 @@ test("links the homepage to the first-party article", async ({ page }) => {
 
   const writingSection = page.getByRole("region", { name: "Writing" });
   await expect(writingSection).toBeVisible();
-  await expect(writingSection.getByRole("link", { name: "All writing" })).toHaveAttribute("href", "/writing/");
+  await expect(writingSection.getByRole("link", { name: "All writing" })).toHaveCount(0);
   await expect(writingSection.getByRole("link", { name: "Subscribe by email" })).toHaveAttribute(
     "href",
     "https://newsletter.ricomanifesto.com/",
@@ -649,11 +649,11 @@ test("links the homepage to the first-party article", async ({ page }) => {
     writingSection.getByRole("link", { name: "Read What Overwriting State Hid in My Security Tools" }),
   ).toHaveAttribute("href", "/writing/what-overwriting-state-hid-in-my-security-tools/");
   await expect(
-    writingSection.getByRole("heading", { level: 3, name: "Where MCP and LangGraph Fit in Threat Intelligence" }),
+    writingSection.getByRole("heading", { level: 3, name: "How One Security Report Can Look Like Five" }),
   ).toBeVisible();
   await expect(
-    writingSection.getByRole("link", { name: "Read Where MCP and LangGraph Fit in Threat Intelligence" }),
-  ).toHaveAttribute("href", "/writing/where-mcp-and-langgraph-fit-in-threat-intelligence/");
+    writingSection.getByRole("link", { name: "Read How One Security Report Can Look Like Five" }),
+  ).toHaveAttribute("href", "/writing/how-one-security-report-can-look-like-five/");
 
   const structuredData = JSON.parse(
     await page.locator('script[type="application/ld+json"]').textContent(),
@@ -667,14 +667,15 @@ test("links the homepage to the first-party article", async ({ page }) => {
     image: "https://ricomanifesto.com/images/writing/what-overwriting-state-hid-in-my-security-tools.png",
     datePublished: "2026-12-06",
   });
-  const threatIntelligenceBlogPosting = structuredData["@graph"].find(
-    (entry) => entry["@id"] === "https://ricomanifesto.com/writing/where-mcp-and-langgraph-fit-in-threat-intelligence/#article",
+  const newsletterBlogPosting = structuredData["@graph"].find(
+    (entry) => entry["@id"] === "https://ricomanifesto.com/writing/how-one-security-report-can-look-like-five/#article",
   );
-  expect(threatIntelligenceBlogPosting).toMatchObject({
-    url: "https://ricomanifesto.com/writing/where-mcp-and-langgraph-fit-in-threat-intelligence/",
-    headline: "Where MCP and LangGraph Fit in Threat Intelligence",
-    image: "https://ricomanifesto.com/images/social-card.png",
-    datePublished: "2026-12-30",
+  expect(newsletterBlogPosting).toMatchObject({
+    url: "https://ricomanifesto.com/writing/how-one-security-report-can-look-like-five/",
+    headline: "How One Security Report Can Look Like Five",
+    image: "https://ricomanifesto.com/images/writing/how-one-security-report-can-look-like-five.png",
+    datePublished: "2026-11-23",
+    dateModified: "2026-12-14",
   });
 });
 
@@ -1260,8 +1261,7 @@ test("publishes a content-backed modification date for the Writing archive", asy
   expect(response.headers()["content-type"]).toContain("xml");
   const body = await response.text();
   for (const [url, lastModified] of [
-    ["https://ricomanifesto.com/writing/", "2026-12-30"],
-    ["https://ricomanifesto.com/writing/where-mcp-and-langgraph-fit-in-threat-intelligence/", "2026-12-30"],
+    ["https://ricomanifesto.com/writing/", "2026-12-14"],
   ]) {
     const entry = Array.from(body.matchAll(/<url>[\s\S]*?<\/url>/g), ([match]) => match)
       .find((candidate) => candidate.includes(`<loc>${url}</loc>`));
