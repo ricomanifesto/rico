@@ -1,8 +1,22 @@
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import ts from "typescript";
 
+const LETTERBOX_EDGE_RATIO = 0.04;
+const LETTERBOX_MAX_EDGE_RGB = 8;
+const LETTERBOX_MAX_EDGE_STD_LUMA = 2.5;
+const LETTERBOX_MAX_EDGE_SPREAD = 18;
+const LETTERBOX_MIN_CENTER_CONTRAST = 12;
+const LETTERBOX_MIN_CENTER_STD_LUMA = 8;
+const PERIMETER_RING_RATIO = 0.08;
+const PERIMETER_SAMPLE_WIDTH = 640;
+const PERIMETER_SAMPLE_HEIGHT = 400;
+const PERIMETER_MIN_HIGH_FREQ_TEXTURE = 1.1;
+const PERIMETER_MIN_ADJACENT_DIFF = 1.5;
+
+async function runSourceImageChecks() {
 const root = process.cwd();
 const componentsRoot = path.join(root, "src/components");
 const portfolioPath = path.join(root, "src/content/portfolio.ts");
@@ -235,7 +249,8 @@ const requiredBrandImages = [
   ...writingOgImages.map(({ src, width, height }) => ({ src, width, height })),
   ...projectOgImages.map(({ src, width, height }) => ({ src, width, height })),
   ...caseStudyOgImages.map(({ src, width, height }) => ({ src, width, height })),
-  { src: "images/profile-384.webp", width: 384, height: 833 },
+  { src: "images/profile.jpg", width: 384, height: 480 },
+  { src: "images/profile-384.webp", width: 384, height: 480 },
 ];
 
 const requiredEditorialDiagrams = [
@@ -608,12 +623,52 @@ for (const budget of rasterAssetBudgets) {
   }
 }
 
+const letterboxCheckedAssets = [
+  "images/profile.jpg",
+  "images/profile-384.webp",
+  ...allEditorialIllustrationAssets.map(({ src }) => src),
+  ...editorialIllustrationWebpVariants.map(({ src }) => src),
+];
+
+for (const relativeSrc of letterboxCheckedAssets) {
+  const assetPath = path.join(root, "public", relativeSrc);
+  if (!fs.existsSync(assetPath)) {
+    continue;
+  }
+
+  const inspection = await detectBakedLetterboxBars(assetPath);
+  if (inspection.detected) {
+    failures.push(`${relativeSrc}: ${inspection.reason}`);
+  }
+}
+
+const perimeterGroundedAssets = [
+  ...allEditorialIllustrationAssets.map(({ src }) => src),
+  ...editorialIllustrationWebpVariants.map(({ src }) => src),
+];
+
+for (const relativeSrc of perimeterGroundedAssets) {
+  const assetPath = path.join(root, "public", relativeSrc);
+  if (!fs.existsSync(assetPath)) {
+    continue;
+  }
+
+  const inspection = await detectFloatingVoidPerimeter(assetPath);
+  if (inspection.detected) {
+    failures.push(`${relativeSrc}: ${inspection.reason}`);
+  }
+}
+
 if (!/<picture>[\s\S]*<source srcSet="\/images\/profile-384\.webp" type="image\/webp" \/>[\s\S]*<img[\s\S]*src="\/images\/profile\.jpg"/.test(aboutMeSource)) {
   failures.push("About profile prefers the optimized WebP with a JPEG fallback");
 }
 
 if (!/<img[\s\S]*src="\/images\/profile\.jpg"[\s\S]*fetchPriority="low"[\s\S]*\/>/.test(aboutMeSource)) {
   failures.push("About profile sets fetchPriority=\"low\" on its below-the-fold lazy image");
+}
+
+if (!/<img(?=[\s\S]*src="\/images\/profile\.jpg")(?=[\s\S]*width="384")(?=[\s\S]*height="480")[\s\S]*\/>/.test(aboutMeSource)) {
+  failures.push('About profile declares clean 4:5 intrinsic dimensions width="384" height="480"');
 }
 
 const projectImageInterfaceBlock = portfolioSource.match(/export interface ProjectImage \{([\s\S]*?)\}/)?.[1] ?? "";
@@ -724,7 +779,7 @@ if (!/\{post\.data\.heroImage && \([\s\S]*<div class="writing-article-media">[\s
   failures.push("writing article pages render optional post.data.heroImage inside .writing-article-media with dark and light WebP <source>, eager JPEG fallback, and fetchpriority=\"high\"");
 }
 
-const projectImages = findProjectImages(portfolioSource);
+const projectImages = findProjectImages(portfolioPath, portfolioSource);
 if (projectImages.length !== projectIllustrationAssets.length) {
   failures.push(
     `portfolio project image metadata count (${projectImages.length}) does not match expected illustrations (${projectIllustrationAssets.length})`,
@@ -870,8 +925,152 @@ if (failures.length > 0) {
 }
 
 console.log("Source image check passed.");
+}
 
-function findProjectImages(source) {
+function measureRegionTone(data, width, channels, x0, y0, x1, y1) {
+  let sumRgb = 0;
+  let sumLuma = 0;
+  let sumLumaSq = 0;
+  let minLuma = 255;
+  let maxLuma = 0;
+  let count = 0;
+
+  for (let y = y0; y < y1; y += 1) {
+    for (let x = x0; x < x1; x += 1) {
+      const offset = (y * width + x) * channels;
+      const r = data[offset];
+      const g = data[offset + 1];
+      const b = data[offset + 2];
+      const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      sumRgb += (r + g + b) / 3;
+      sumLuma += luma;
+      sumLumaSq += luma * luma;
+      if (luma < minLuma) {
+        minLuma = luma;
+      }
+      if (luma > maxLuma) {
+        maxLuma = luma;
+      }
+      count += 1;
+    }
+  }
+
+  const meanLuma = sumLuma / count;
+  const variance = Math.max(0, sumLumaSq / count - meanLuma * meanLuma);
+
+  return {
+    meanRgb: sumRgb / count,
+    meanLuma,
+    stdLuma: Math.sqrt(variance),
+    spread: maxLuma - minLuma,
+  };
+}
+
+function isBakedLetterboxEdge(edge, center) {
+  const isNearBlackUniform = edge.meanRgb < LETTERBOX_MAX_EDGE_RGB
+    && edge.stdLuma < LETTERBOX_MAX_EDGE_STD_LUMA
+    && edge.spread < LETTERBOX_MAX_EDGE_SPREAD;
+  if (!isNearBlackUniform) {
+    return false;
+  }
+
+  return center.meanRgb - edge.meanRgb >= LETTERBOX_MIN_CENTER_CONTRAST
+    || center.stdLuma >= LETTERBOX_MIN_CENTER_STD_LUMA;
+}
+
+export async function detectBakedLetterboxBars(imageInput) {
+  const { data, info } = await sharp(imageInput, { failOn: "error" })
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const { width, height, channels } = info;
+  const stripY = Math.max(1, Math.floor(height * LETTERBOX_EDGE_RATIO));
+  const stripX = Math.max(1, Math.floor(width * LETTERBOX_EDGE_RATIO));
+  const cx0 = Math.floor(width * 0.2);
+  const cx1 = Math.max(cx0 + 1, Math.ceil(width * 0.8));
+  const cy0 = Math.floor(height * 0.2);
+  const cy1 = Math.max(cy0 + 1, Math.ceil(height * 0.8));
+
+  const stats = {
+    top: measureRegionTone(data, width, channels, 0, 0, width, stripY),
+    bottom: measureRegionTone(data, width, channels, 0, height - stripY, width, height),
+    left: measureRegionTone(data, width, channels, 0, 0, stripX, height),
+    right: measureRegionTone(data, width, channels, width - stripX, 0, width, height),
+    center: measureRegionTone(data, width, channels, cx0, cy0, cx1, cy1),
+  };
+
+  const edges = ["top", "bottom", "left", "right"].filter((edgeName) =>
+    isBakedLetterboxEdge(stats[edgeName], stats.center),
+  );
+
+  if (edges.length === 0) {
+    return { detected: false, edges: [], reason: null, stats };
+  }
+
+  const edgeDetails = edges
+    .map((edgeName) => `${edgeName} meanRGB=${stats[edgeName].meanRgb.toFixed(1)} std=${stats[edgeName].stdLuma.toFixed(1)}`)
+    .join(", ");
+  const reason = `baked letterbox/pillarbox border bar detected along ${edges.join(", ")} edge(s) (${edgeDetails}; center meanRGB=${stats.center.meanRgb.toFixed(1)} std=${stats.center.stdLuma.toFixed(1)})`;
+
+  return { detected: true, edges, reason, stats };
+}
+
+export async function detectFloatingVoidPerimeter(imageInput) {
+  const { data, info } = await sharp(imageInput, { failOn: "error" })
+    .resize(PERIMETER_SAMPLE_WIDTH, PERIMETER_SAMPLE_HEIGHT, { fit: "fill" })
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const { width, height, channels } = info;
+  const ringX = Math.max(2, Math.floor(width * PERIMETER_RING_RATIO));
+  const ringY = Math.max(2, Math.floor(height * PERIMETER_RING_RATIO));
+
+  const luma = new Float32Array(width * height);
+  for (let i = 0; i < width * height; i += 1) {
+    const offset = i * channels;
+    luma[i] = 0.2126 * data[offset] + 0.7152 * data[offset + 1] + 0.0722 * data[offset + 2];
+  }
+
+  let adjacentDiffSum = 0;
+  let highFreqSum = 0;
+  let count = 0;
+
+  for (let y = 1; y < height - 1; y += 1) {
+    for (let x = 1; x < width - 1; x += 1) {
+      if (x >= ringX && x < width - ringX && y >= ringY && y < height - ringY) {
+        continue;
+      }
+      const idx = y * width + x;
+      const value = luma[idx];
+      const dx = Math.abs(value - luma[idx + 1]);
+      const dy = Math.abs(value - luma[idx + width]);
+      adjacentDiffSum += 0.5 * (dx + dy);
+      const neighborMean = 0.25 * (
+        luma[idx - 1]
+        + luma[idx + 1]
+        + luma[idx - width]
+        + luma[idx + width]
+      );
+      highFreqSum += Math.abs(value - neighborMean);
+      count += 1;
+    }
+  }
+
+  const adjacentDiff = adjacentDiffSum / count;
+  const highFreqTexture = highFreqSum / count;
+  const detected = highFreqTexture < PERIMETER_MIN_HIGH_FREQ_TEXTURE
+    || adjacentDiff < PERIMETER_MIN_ADJACENT_DIFF;
+
+  const metrics = { highFreqTexture, adjacentDiff };
+  if (!detected) {
+    return { detected: false, reason: null, metrics };
+  }
+
+  const reason = `featureless studio-void perimeter detected along outer 8% border ring (highFreqTexture=${highFreqTexture.toFixed(2)} < ${PERIMETER_MIN_HIGH_FREQ_TEXTURE} or adjacentDiff=${adjacentDiff.toFixed(2)} < ${PERIMETER_MIN_ADJACENT_DIFF})`;
+  return { detected: true, reason, metrics };
+}
+
+function findProjectImages(portfolioPath, source) {
   const sourceFile = ts.createSourceFile(portfolioPath, source, ts.ScriptTarget.Latest, true);
   const images = [];
 
@@ -1015,4 +1214,18 @@ async function readImageInfo(imagePath) {
   } catch {
     return null;
   }
+}
+
+const currentScriptPath = fileURLToPath(import.meta.url);
+
+function resolveCanonicalPath(targetPath) {
+  try {
+    return fs.realpathSync(targetPath);
+  } catch {
+    return path.resolve(targetPath);
+  }
+}
+
+if (process.argv[1] && resolveCanonicalPath(process.argv[1]) === resolveCanonicalPath(currentScriptPath)) {
+  await runSourceImageChecks();
 }

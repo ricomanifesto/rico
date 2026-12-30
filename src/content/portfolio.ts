@@ -218,7 +218,7 @@ export const projects: readonly PortfolioProject[] = [
         "Editorial card for SentrySearch illustrating three linked source channels feeding a threat profile card and binary pass or fail rubric gate.",
       width: 2048,
       height: 1280,
-      alt: "Architectural stone model of dark-slate fragments feeding along datum-grooved tracks into a stepped cobalt-and-travertine monolith linked by a causal channel to an isolated verification cube with a cobalt inlay, representing SentrySearch's linked-source threat profiles and binary section checks.",
+      alt: "Tabletop stone model carved into a jointed drafting slab where dark-slate fragments in a recessed intake trough feed along three scribed tracks into a stepped stone-and-cobalt monolith linked to a cobalt-inlaid verification cube, representing SentrySearch's linked-source threat profiles and binary section checks.",
       decorative: true,
     },
     page: {
@@ -300,7 +300,7 @@ export const projects: readonly PortfolioProject[] = [
         "Editorial card for SentryDigest illustrating monitored RSS feed lanes and a quiet-source flag routed through a three-bay sluice into three deduplicated briefings.",
       width: 2048,
       height: 1280,
-      alt: "Architectural stone model of scattered raw fragments passing a dark quiet-source check-bar inside a three-bay sluice gate to output three aligned mineral-jade slabs, representing SentryDigest's scheduled three-hour security briefings and feed health checks.",
+      alt: "Tabletop stone model recessed into a jointed drafting slab where raw stone fragments in an intake basin pass an oxidized-iron quiet-source check-bar inside a three-bay sluice gate to seat three veined mineral-jade slabs in a scribed tray, representing SentryDigest's scheduled three-hour security briefings and feed health checks.",
       decorative: true,
     },
     page: {
@@ -370,7 +370,7 @@ export const projects: readonly PortfolioProject[] = [
         "Editorial card for SentryInsight illustrating a lowered fail-closed validation bar halting an invalid run while keeping the last verified CVE exploitation report live.",
       width: 2048,
       height: 1280,
-      alt: "Architectural stone model of a bolted fail-closed gate bar protecting an intact datum-trimmed travertine plinth while a fractured terracotta block is halted outside, representing SentryInsight keeping the last verified CVE exploitation report when a new run fails validation.",
+      alt: "Tabletop stone model recessed into a jointed drafting slab where a bolted dark-steel fail-closed gate bar across mortised stone posts protects an intact cobalt-banded travertine plinth while halting a shear-cracked terracotta block in the outer well, representing SentryInsight keeping the last verified CVE exploitation report when a new run fails validation.",
       decorative: true,
     },
     page: {
@@ -440,7 +440,7 @@ export const projects: readonly PortfolioProject[] = [
         "Editorial card for GRCInsight illustrating a regulatory notice routing grid leading into published, kept, and refused outcome lanes.",
       width: 2048,
       height: 1280,
-      alt: "Architectural stone model of flat tablets routed across a control-mapping grid into forest-emerald published, ochre retained, and charcoal-terracotta refused outcome blocks, representing GRCInsight's control-framework mapping and public run outcome journal.",
+      alt: "Tabletop stone model carved into a jointed drafting slab where five flat intake tablets route across a scribed steel-guided control matrix into forest-emerald published, raw-ochre retained, and terracotta-chamfered slate refused terminal bays, representing GRCInsight's control-framework mapping and public run outcome journal.",
       decorative: true,
     },
     page: {

@@ -17,7 +17,7 @@ heroImage:
   darkWebpSrcSet: /images/writing/evening-notes-dark-640.webp 640w, /images/writing/evening-notes-dark-1280.webp 1280w
   width: 2048
   height: 1280
-  alt: Isometric stone model where one origin block splits into five echoed channels that reconverge through a sluice gate into a stone envelope holding jade, terracotta, ochre, and slate-cobalt notes.
+  alt: Tabletop stone model carved into a jointed drafting slab where one dowel-pinned origin block branches across five scribed echo channels that reconverge beneath a four-pillar sluice gate along a slate conduit into a diamond tray holding jade, terracotta, ochre, and slate-cobalt note tablets.
 draft: false
 ---
 

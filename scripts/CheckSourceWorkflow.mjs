@@ -124,7 +124,7 @@ for (const [name, job] of Object.entries(workflow.jobs)) {
   }
 }
 
-for (const scriptName of ["markers", "content", "test:lib", "lint", "typecheck", "a11y", "images", "nav", "surfaces", "workflow", "browser", "build", "smoke", "check:site", "check:release"]) {
+for (const scriptName of ["markers", "images:test", "content", "test:lib", "lint", "typecheck", "a11y", "images", "nav", "surfaces", "workflow", "browser", "build", "smoke", "check:site", "check:release"]) {
   if (!packageJson.scripts?.[scriptName]) {
     failures.push(`package.json is missing ${scriptName} script`);
   }
@@ -157,6 +157,7 @@ for (const command of [
   "npm run duplicates",
   "npm run markers",
   "npm run brand:icons:test",
+  "npm run images:test",
   "npm run content",
   "npm run test:lib",
   "npm run lint",
@@ -178,9 +179,13 @@ for (const command of [
 if (fullSteps.includes("tsc --noEmit") && fullSteps.indexOf("tsc --noEmit") < fullSteps.indexOf("npm run typecheck")) {
   failures.push("Run Astro type checking before tsc so generated types are current");
 }
+if (!splitSteps(packageJson.scripts?.test).includes("npm run images:test")) {
+  failures.push("Test script does not include npm run images:test");
+}
 
 const releaseCommands = [
   "npm run markers",
+  "npm run images:test",
   "npm run content",
   "npm run lint",
   "npm run typecheck",
