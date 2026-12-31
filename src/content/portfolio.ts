@@ -182,26 +182,14 @@ export const projects: readonly PortfolioProject[] = [
         ],
       ],
       links: [
-        {
-          label: "Read the sample report",
-          href: sentrySearchSample.href,
-          external: sentrySearchSample.external,
-        },
-        {
-          label: sentrySearchEvidence.label,
-          href: sentrySearchEvidence.href,
-          external: sentrySearchEvidence.external,
-        },
+        { ...sentrySearchSample, label: "Read the sample report" },
+        sentrySearchEvidence,
         {
           label: "Project overview",
           href: "/projects/sentrysearch/",
           external: false,
         },
-        {
-          label: "Code",
-          href: sentrySearchRepo.href,
-          external: sentrySearchRepo.external,
-        },
+        { label: "Code", ...sentrySearchRepo },
       ],
     },
     links: {
@@ -269,21 +257,13 @@ export const projects: readonly PortfolioProject[] = [
         ],
       ],
       links: [
-        {
-          label: sentryDigestEvidence.label,
-          href: sentryDigestEvidence.href,
-          external: sentryDigestEvidence.external,
-        },
+        sentryDigestEvidence,
         {
           label: "How it works",
           href: "/projects/sentrydigest/",
           external: false,
         },
-        {
-          label: "Code",
-          href: sentryDigestRepo.href,
-          external: sentryDigestRepo.external,
-        },
+        { label: "Code", ...sentryDigestRepo },
       ],
     },
     links: {
@@ -339,21 +319,13 @@ export const projects: readonly PortfolioProject[] = [
         ],
       ],
       links: [
-        {
-          label: sentryInsightEvidence.label,
-          href: sentryInsightEvidence.href,
-          external: sentryInsightEvidence.external,
-        },
+        sentryInsightEvidence,
         {
           label: "How it works",
           href: "/projects/sentryinsight/",
           external: false,
         },
-        {
-          label: "Code",
-          href: sentryInsightRepo.href,
-          external: sentryInsightRepo.external,
-        },
+        { label: "Code", ...sentryInsightRepo },
       ],
     },
     links: {
@@ -409,21 +381,13 @@ export const projects: readonly PortfolioProject[] = [
         ],
       ],
       links: [
-        {
-          label: grcInsightEvidence.label,
-          href: grcInsightEvidence.href,
-          external: grcInsightEvidence.external,
-        },
+        grcInsightEvidence,
         {
           label: "How it works",
           href: "/projects/grcinsight/",
           external: false,
         },
-        {
-          label: "Code",
-          href: grcInsightRepo.href,
-          external: grcInsightRepo.external,
-        },
+        { label: "Code", ...grcInsightRepo },
       ],
     },
     links: {

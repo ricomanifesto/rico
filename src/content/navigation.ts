@@ -3,18 +3,6 @@ export interface HeaderNavItem {
   readonly href: string;
 }
 
-export interface SiteBrand {
-  readonly label: string;
-  readonly href: string;
-}
-
-export interface HeaderNavigationBehavior {
-  readonly defaultActiveHref: string;
-  readonly activeSectionOffsetPx: number;
-  readonly scrolledShadowThresholdPx: number;
-  readonly scrollListenerOptions: AddEventListenerOptions;
-}
-
 export interface HeaderStateClasses {
   readonly scrolled: string;
   readonly activeLink: string;
@@ -43,12 +31,12 @@ export const headerNavItems: readonly HeaderNavItem[] = [
   { label: "Newsletter", href: "https://newsletter.ricomanifesto.com/" },
 ];
 
-export const siteBrand: SiteBrand = {
+export const siteBrand = {
   label: "Rico Manifesto",
   href: "/",
 };
 
-export const headerNavigationBehavior: HeaderNavigationBehavior = {
+export const headerNavigationBehavior = {
   defaultActiveHref: "/#intro",
   activeSectionOffsetPx: 160,
   scrolledShadowThresholdPx: 10,

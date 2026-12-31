@@ -11,8 +11,6 @@ export async function GET() {
       title: post.data.title,
       description: post.data.description,
       publishedAt: post.data.publishedAt,
-      updatedAt: post.data.updatedAt,
-      topics: post.data.topics,
     })),
   );
 
