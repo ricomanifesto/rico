@@ -75,9 +75,11 @@
       "css-what": "8.1.0"
     },
     "test-exclude": {
-      "glob": "14.0.9"
+      "glob": "15.0.14"
     },
-    "minimatch@10": "11.0.22"
+    "minimatch@10": "11.0.25",
+    "minimatch@11": "11.0.25",
+    "@isaacs/nonrecursive-glob-match": ">=1.1.11"
   },
   "c8": {
     "all": true,

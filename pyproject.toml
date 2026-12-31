@@ -9,6 +9,7 @@ dev = [
     "brotli==1.2.1",
     "fonttools==4.69.1",
     "mypy==2.4.1",
+    "pip-audit==2.10.1",
     "ruff==0.17.7",
     "vulture==2.16",
 ]

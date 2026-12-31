@@ -2,6 +2,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { parse } from "yaml";
+import { checkTestReachability, collectTestFiles, reportLargeFileGrowth } from "./SourceWorkflowGuards.mjs";
 
 const root = process.cwd();
 const read = (path) => readFileSync(join(root, path), "utf8");
@@ -139,7 +140,7 @@ if (!makefile.includes("check-all: check-python\n\tnpm run check")) {
   failures.push("Local checks must include both Python and website checks");
 }
 const pythonChecks = makefile.split("check-python:\n")[1]?.split("\n\n")[0] ?? "";
-for (const command of ["ruff format --check scripts", "ruff check scripts", "mypy", "vulture", "python scripts/generate-site-fonts.py --check"]) {
+for (const command of ["ruff format --check scripts", "ruff check scripts", "mypy", "vulture", "pip-audit", "python scripts/generate-site-fonts.py --check"]) {
   if (!pythonChecks.split("\n").includes(`\tuv run --locked ${command}`)) {
     failures.push(`Python checks must run the locked ${command}`);
   }
@@ -330,6 +331,16 @@ for (const script of [
     failures.push(`${script} pins cosmetic source literals`);
   }
 }
+
+failures.push(
+  ...checkTestReachability({
+    packageJson,
+    playwrightConfig: playwright,
+    testFiles: collectTestFiles(root),
+  }),
+);
+
+reportLargeFileGrowth({ root });
 
 if (failures.length > 0) {
   console.error("Source workflow check failed:");
