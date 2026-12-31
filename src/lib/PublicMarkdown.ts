@@ -5,7 +5,17 @@ const GITHUB_PROFILE_URL = "https://github.com/ricomanifesto";
 const LINKEDIN_PROFILE_URL = "https://www.linkedin.com/in/ricomanifesto";
 export const X_PROFILE_URL = "https://x.com/ricomanifesto";
 export const X_HANDLE = "@ricomanifesto";
-export const PUBLIC_PROFILE_URLS: readonly string[] = [GITHUB_PROFILE_URL, LINKEDIN_PROFILE_URL, X_PROFILE_URL];
+export const PUBLIC_PROFILE_URLS: readonly string[] = [
+  GITHUB_PROFILE_URL,
+  LINKEDIN_PROFILE_URL,
+  X_PROFILE_URL,
+  "https://peerlist.io/ricomanifesto",
+  "https://www.crunchbase.com/person/michael-rico-6eb2",
+  "https://gravatar.com/ricomanifesto",
+  "https://dev.to/ricomanifesto",
+  "https://bsky.app/profile/ricomanifesto.bsky.social",
+  "https://infosec.exchange/@ricomanifesto",
+];
 
 export const SITE_TITLE = "Michael Rico | Threat Intelligence & Detection Engineering";
 

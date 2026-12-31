@@ -2026,6 +2026,12 @@ test("exposes X profile in footer, Person.sameAs, and Twitter card metadata acro
     "https://github.com/ricomanifesto",
     "https://www.linkedin.com/in/ricomanifesto",
     "https://x.com/ricomanifesto",
+    "https://peerlist.io/ricomanifesto",
+    "https://www.crunchbase.com/person/michael-rico-6eb2",
+    "https://gravatar.com/ricomanifesto",
+    "https://dev.to/ricomanifesto",
+    "https://bsky.app/profile/ricomanifesto.bsky.social",
+    "https://infosec.exchange/@ricomanifesto",
   ]);
 
   const footerRoutes = ["/", "/writing/", "/privacy/", "/projects/sentrysearch/"];
