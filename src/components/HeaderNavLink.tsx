@@ -2,11 +2,6 @@ import { headerStateClasses, type HeaderNavItem } from "@/content/navigation";
 
 type HeaderNavLinkVariant = "desktop" | "mobile";
 
-const headerNavLinkLayoutClass: Record<HeaderNavLinkVariant, (isLast: boolean) => string> = {
-  desktop: (isLast) => (isLast ? "" : "header-nav-link-desktop-spaced"),
-  mobile: () => "header-nav-link-mobile",
-};
-
 interface HeaderNavLinkProps {
   item: HeaderNavItem;
   isActive: boolean;
@@ -15,7 +10,7 @@ interface HeaderNavLinkProps {
 }
 
 export default function HeaderNavLink({ item, isActive, isLast = false, variant = "desktop" }: HeaderNavLinkProps) {
-  const layoutClass = headerNavLinkLayoutClass[variant](isLast);
+  const layoutClass = variant === "mobile" ? "header-nav-link-mobile" : isLast ? "" : "header-nav-link-desktop-spaced";
   const stateClass = isActive ? headerStateClasses.activeLink : headerStateClasses.idleLink;
 
   return (

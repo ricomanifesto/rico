@@ -2,12 +2,8 @@ import { socialLinkBehavior } from "@/content/navigation";
 import { X_PROFILE_URL } from "@/lib/PublicMarkdown";
 import { getCopyrightYear } from "@/lib/writing";
 
-interface FooterProps {
-  readonly now?: Date;
-}
-
-export default function Footer({ now }: FooterProps = {}) {
-  const currentYear = getCopyrightYear(now);
+export default function Footer() {
+  const currentYear = getCopyrightYear();
 
   return (
     <footer className="footer-shell">
