@@ -38,7 +38,6 @@ interface VerdictToneStyle {
 interface CriterionMeta {
   readonly nodeId: string;
   readonly targetId: string;
-  readonly tier: "blocking" | "advisory";
   readonly evaluator: "LLM" | "DET";
   readonly label: string;
   readonly origStatus: "PASS" | "FAIL";
@@ -53,62 +52,6 @@ interface CriterionMeta {
   readonly mobileDelta?: string;
 }
 
-interface RenderedRow {
-  readonly targetId: string;
-  readonly nodeId: string;
-  readonly inspectLabel: string;
-  readonly evaluator: "LLM" | "DET";
-  readonly label: string;
-  readonly subtext?: string;
-  readonly status: "PASS" | "FAIL";
-  readonly tone: RowToneStyle;
-  readonly x: number;
-  readonly y: number;
-  readonly width: number;
-  readonly height: number;
-  readonly rx: number;
-  readonly strokeWidth: number;
-  readonly tagX: number;
-  readonly tagY: number;
-  readonly tagW: number;
-  readonly tagH: number;
-  readonly tagRx: number;
-  readonly tagStrokeWidth: number;
-  readonly tagTextX: number;
-  readonly textY: number;
-  readonly tagFontSize: number;
-  readonly tagLetterSpacing?: string;
-  readonly labelX: number;
-  readonly labelFontSize: number;
-  readonly labelWeight: number;
-  readonly labelLetterSpacing?: string;
-  readonly subY?: number;
-  readonly subFontSize?: number;
-  readonly subLetterSpacing?: string;
-  readonly delta?: {
-    readonly text: string;
-    readonly x: number;
-    readonly y: number;
-    readonly width: number;
-    readonly height: number;
-    readonly rx: number;
-    readonly textX: number;
-    readonly textY: number;
-    readonly fontSize: number;
-    readonly letterSpacing: string;
-  };
-  readonly statusX: number;
-  readonly statusY: number;
-  readonly statusW: number;
-  readonly statusH: number;
-  readonly statusRx: number;
-  readonly statusStrokeWidth: number;
-  readonly statusTextX: number;
-  readonly statusTextY: number;
-  readonly statusFontSize: number;
-  readonly statusLetterSpacing?: string;
-}
-
 interface RenderedTier {
   readonly targetId: "blocking-tier-header" | "advisory-tier-header";
   readonly heading: string;
@@ -119,55 +62,7 @@ interface RenderedTier {
   readonly y: number;
   readonly headingFont: string;
   readonly fontSize: number;
-  readonly letterSpacing?: string;
-  readonly rows: readonly RenderedRow[];
-}
-
-interface RenderedPanel {
-  readonly boxX: number;
-  readonly boxY: number;
-  readonly boxW: number;
-  readonly boxH: number;
-  readonly headerTarget: "orig-header" | "cand-header";
-  readonly title: string;
-  readonly titleX: number;
-  readonly titleY: number;
-  readonly titleFontSize: number;
-  readonly scoreText: string;
-  readonly scoreTone: VerdictToneStyle;
-  readonly scoreTextX: number;
-  readonly scoreTextY: number;
-  readonly scoreFontSize: number;
-  readonly subtitle: string;
-  readonly subtitleX: number;
-  readonly subtitleY: number;
-  readonly subtitleFontSize: number;
-  readonly dividerX1: number;
-  readonly dividerX2: number;
-  readonly dividerY: number;
-  readonly tiers: readonly RenderedTier[];
-  readonly outcomeTarget: "orig-outcome" | "cand-outcome";
-  readonly outcomeTone: VerdictToneStyle;
-  readonly outcomeX: number;
-  readonly outcomeY: number;
-  readonly outcomeW: number;
-  readonly outcomeH: number;
-  readonly outcomeStrokeWidth: number;
-  readonly outcomeTitle: string;
-  readonly outcomeSub: string;
-  readonly outcomeTextX: number;
-  readonly outcomeTitleY: number;
-  readonly outcomeSubY: number;
-  readonly outcomeFontSize: number;
-  readonly verdictText: string;
-  readonly verdictX: number;
-  readonly verdictY: number;
-  readonly verdictW: number;
-  readonly verdictH: number;
-  readonly verdictRx: number;
-  readonly verdictTextX: number;
-  readonly verdictTextY: number;
-  readonly verdictFontSize: number;
+  readonly rows: ReturnType<typeof buildRows>;
 }
 
 interface FigureVariant {
@@ -179,7 +74,7 @@ interface FigureVariant {
   readonly titleId: string;
   readonly descId: string;
   readonly descText: string;
-  readonly panels: readonly RenderedPanel[];
+  readonly panels: readonly ReturnType<typeof buildPanel>[];
 }
 
 const ROW_TONES: Readonly<Record<RowToneKey, RowToneStyle>> = {
@@ -284,7 +179,6 @@ const CRITERIA: readonly CriterionMeta[] = [
   {
     nodeId: "concrete-artifacts",
     targetId: "row-concrete-artifacts",
-    tier: "blocking",
     evaluator: "LLM",
     label: "Concrete forensic artifacts",
     origStatus: "PASS",
@@ -301,7 +195,6 @@ const CRITERIA: readonly CriterionMeta[] = [
   {
     nodeId: "admissible-sourcing",
     targetId: "row-admissible-sourcing",
-    tier: "blocking",
     evaluator: "LLM",
     label: "Admissible artifact sourcing",
     origStatus: "PASS",
@@ -312,7 +205,6 @@ const CRITERIA: readonly CriterionMeta[] = [
   {
     nodeId: "investigative-meaning",
     targetId: "row-investigative-meaning",
-    tier: "advisory",
     evaluator: "LLM",
     label: "Investigative meaning explained",
     origStatus: "FAIL",
@@ -325,7 +217,6 @@ const CRITERIA: readonly CriterionMeta[] = [
   {
     nodeId: "required-fields",
     targetId: "row-required-fields",
-    tier: "advisory",
     evaluator: "DET",
     label: "Required fields populated",
     origStatus: "FAIL",
@@ -338,7 +229,6 @@ const CRITERIA: readonly CriterionMeta[] = [
   {
     nodeId: "no-filler",
     targetId: "row-no-filler",
-    tier: "advisory",
     evaluator: "DET",
     label: "No placeholder filler",
     origStatus: "PASS",
@@ -349,7 +239,6 @@ const CRITERIA: readonly CriterionMeta[] = [
   {
     nodeId: "multi-surface",
     targetId: "row-multi-surface",
-    tier: "advisory",
     evaluator: "LLM",
     label: "Multi-surface artifact coverage",
     origStatus: "FAIL",
@@ -377,7 +266,6 @@ interface RowSlotGeometry {
   readonly candStatusStroke: number;
   readonly deltaX?: number;
   readonly deltaW?: number;
-  readonly deltaRx?: number;
   readonly deltaSpacing?: string;
   readonly origLabelSpacing?: string;
   readonly candLabelSpacing?: string;
@@ -402,8 +290,6 @@ const DESKTOP_ROW_SLOTS: readonly RowSlotGeometry[] = [
     candStatusStroke: 1.3,
     deltaX: 278,
     deltaW: 86,
-    deltaRx: 5,
-    deltaSpacing: "-0.3",
   },
   {
     y: 202,
@@ -438,8 +324,6 @@ const DESKTOP_ROW_SLOTS: readonly RowSlotGeometry[] = [
     candStatusStroke: 1.2,
     deltaX: 278,
     deltaW: 86,
-    deltaRx: 4,
-    deltaSpacing: "-0.3",
   },
   {
     y: 298,
@@ -458,8 +342,6 @@ const DESKTOP_ROW_SLOTS: readonly RowSlotGeometry[] = [
     candStatusStroke: 1.2,
     deltaX: 278,
     deltaW: 86,
-    deltaRx: 4,
-    deltaSpacing: "-0.3",
   },
   {
     y: 331,
@@ -514,7 +396,6 @@ const MOBILE_ROW_SLOTS: readonly RowSlotGeometry[] = [
     candStatusStroke: 1.2,
     deltaX: 253,
     deltaW: 54,
-    deltaRx: 4,
     deltaSpacing: "-0.4",
     origLabelSpacing: "-0.15",
     candLabelSpacing: "-0.15",
@@ -554,7 +435,6 @@ const MOBILE_ROW_SLOTS: readonly RowSlotGeometry[] = [
     candStatusStroke: 1.1,
     deltaX: 261,
     deltaW: 46,
-    deltaRx: 4,
     deltaSpacing: "-0.45",
     origLabelSpacing: "-0.2",
     candLabelSpacing: "-0.25",
@@ -576,7 +456,6 @@ const MOBILE_ROW_SLOTS: readonly RowSlotGeometry[] = [
     candStatusStroke: 1.1,
     deltaX: 261,
     deltaW: 46,
-    deltaRx: 4,
     deltaSpacing: "-0.45",
     origLabelSpacing: "-0.2",
     candLabelSpacing: "-0.2",
@@ -619,7 +498,7 @@ const MOBILE_ROW_SLOTS: readonly RowSlotGeometry[] = [
   },
 ];
 
-function buildRows(kind: VariantKind, isCandidate: boolean, dx: number, dy: number): readonly RenderedRow[] {
+function buildRows(kind: VariantKind, isCandidate: boolean, dx: number, dy: number) {
   const isDesktop = kind === "desktop";
   const slots = isDesktop ? DESKTOP_ROW_SLOTS : MOBILE_ROW_SLOTS;
 
@@ -677,7 +556,7 @@ function buildRows(kind: VariantKind, isCandidate: boolean, dx: number, dy: numb
               y: slot.statusY + dy,
               width: slot.deltaW,
               height: pillH,
-              rx: slot.deltaRx ?? 4,
+              rx: slot.statusRx,
               textX: slot.deltaX + slot.deltaW / 2 + dx,
               textY: statusTextY + dy,
               fontSize: isDesktop ? 11 : 12,
@@ -698,7 +577,7 @@ function buildRows(kind: VariantKind, isCandidate: boolean, dx: number, dy: numb
   });
 }
 
-function buildPanel(kind: VariantKind, isCandidate: boolean): RenderedPanel {
+function buildPanel(kind: VariantKind, isCandidate: boolean) {
   const isDesktop = kind === "desktop";
   const dx = isDesktop && isCandidate ? 452 : 0;
   const dy = !isDesktop && isCandidate ? 326 : 0;
@@ -712,7 +591,7 @@ function buildPanel(kind: VariantKind, isCandidate: boolean): RenderedPanel {
     boxY: (isDesktop ? 58 : 52) + dy,
     boxW: isDesktop ? 420 : 356,
     boxH: isDesktop ? 394 : 310,
-    headerTarget: isCandidate ? "cand-header" : "orig-header",
+    headerTarget: (isCandidate ? "cand-header" : "orig-header") satisfies "orig-header" | "cand-header",
     title: isDesktop
       ? isCandidate
         ? "Candidate Rewrite"
@@ -784,8 +663,8 @@ function buildPanel(kind: VariantKind, isCandidate: boolean): RenderedPanel {
         fontSize: isDesktop ? 11.5 : 12,
         rows: advisoryRows,
       },
-    ],
-    outcomeTarget: isCandidate ? "cand-outcome" : "orig-outcome",
+    ] satisfies readonly RenderedTier[],
+    outcomeTarget: (isCandidate ? "cand-outcome" : "orig-outcome") satisfies "orig-outcome" | "cand-outcome",
     outcomeTone: tone,
     outcomeX: (isDesktop ? 40 : 20) + dx,
     outcomeY: (isDesktop ? 398 : 316) + dy,
@@ -948,7 +827,6 @@ const VARIANTS: readonly FigureVariant[] = [
                     font-family={tier.headingFont}
                     font-size={tier.fontSize}
                     font-weight="600"
-                    letter-spacing={tier.letterSpacing}
                     fill="var(--ef-muted)"
                   >
                     {tier.heading}

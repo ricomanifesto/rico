@@ -222,7 +222,6 @@ const { spec, alt } = Astro.props;
     const dispatch = (action: EvaluationStepperAction, announce: boolean): void => {
       const nextState = reduceStepperAction(spec, state, action);
       if (nextState === state) {
-        syncTimer();
         return;
       }
       state = nextState;

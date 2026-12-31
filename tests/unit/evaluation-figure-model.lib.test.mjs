@@ -317,15 +317,11 @@ test("canonical figure specs satisfy structure, target, punctuation, and no-perc
     ];
 
     if ("ruleLabel" in spec) {
-      allStrings.push(spec.ruleLabel, spec.desktopRuleHtml, ...spec.mobileRuleLines);
+      allStrings.push(spec.ruleLabel, ...spec.mobileRuleLines);
     }
 
-    const stepKeys = new Set();
     spec.steps.forEach((step, idx) => {
       assert.equal(step.number, idx + 1);
-      assert.ok(step.key.length > 0);
-      assert.equal(stepKeys.has(step.key), false, `Duplicate step key: ${step.key}`);
-      stepKeys.add(step.key);
       assert.ok(step.shortLabel.length > 0);
       assert.ok(step.badge.length > 0);
       assert.ok(step.summary.length > 0);
@@ -334,7 +330,7 @@ test("canonical figure specs satisfy structure, target, punctuation, and no-perc
       for (const target of step.activeTargets) {
         assert.ok(target.trim().length > 0);
       }
-      allStrings.push(step.key, step.shortLabel, step.badge, step.summary, step.codeToken, ...step.activeTargets);
+      allStrings.push(step.shortLabel, step.badge, step.summary, step.codeToken, ...step.activeTargets);
     });
 
     const nodeIds = new Set();

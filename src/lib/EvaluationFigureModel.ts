@@ -13,7 +13,6 @@ export interface EvaluationStepperState {
 
 interface EvaluationStepSpec {
   readonly number: number;
-  readonly key: string;
   readonly shortLabel: string;
   readonly badge: string;
   readonly summary: string;
@@ -46,7 +45,6 @@ export interface EvaluationFigureSpec {
 
 export interface EvaluationRuleFigureSpec extends EvaluationFigureSpec {
   readonly ruleLabel: string;
-  readonly desktopRuleHtml: string;
   readonly mobileRuleLines: readonly [string, string];
 }
 
@@ -182,13 +180,10 @@ export const BLOCKING_GATE_FIGURE_SPEC: EvaluationRuleFigureSpec = {
     "Why would I keep the version that passed three checks when the rewrite passed four? Select a row to see what changed.",
   overviewCodeToken: "forensicArtifacts · 2 blocking + 4 advisory checks",
   ruleLabel: "Gate rule",
-  desktopRuleHtml:
-    "Rewrite replaces original only when <code>checks_passed</code> increases without any new <code>blocking</code> failure.",
   mobileRuleLines: ["Accept rewrite only if more checks pass", "without any new blocking failure."],
   steps: [
     {
       number: 1,
-      key: "deterministic",
       shortLabel: "1. Deterministic",
       badge: "Step 1 of 4 · Deterministic checks",
       summary: "I can check for missing fields and placeholder text without calling a model.",
@@ -197,7 +192,6 @@ export const BLOCKING_GATE_FIGURE_SPEC: EvaluationRuleFigureSpec = {
     },
     {
       number: 2,
-      key: "advisory-llm",
       shortLabel: "2. Advisory LLM",
       badge: "Step 2 of 4 · Advisory model checks",
       summary: "The rewrite explains what finding that registry key would tell me.",
@@ -212,7 +206,6 @@ export const BLOCKING_GATE_FIGURE_SPEC: EvaluationRuleFigureSpec = {
     },
     {
       number: 3,
-      key: "blocking-regression",
       shortLabel: "3. Blocking break",
       badge: "Step 3 of 4 · Blocking artifact regression",
       summary: "But I can’t find the path in the rewrite anywhere in the original research.",
@@ -228,7 +221,6 @@ export const BLOCKING_GATE_FIGURE_SPEC: EvaluationRuleFigureSpec = {
     },
     {
       number: 4,
-      key: "gate-verdict",
       shortLabel: "4. Gate verdict",
       badge: "Step 4 of 4 · Monotonic gate verdict",
       summary: "That new blocking failure is why SentrySearch keeps the original.",
@@ -320,13 +312,10 @@ export const JUDGE_CALIBRATION_FIGURE_SPEC: EvaluationRuleFigureSpec = {
     "How often does an analyst disagree with the evaluator? Select a cell to see how I count each outcome.",
   overviewCodeToken: "build_judge_calibration · calibrated_count vs uncalibrated_evaluated_count",
   ruleLabel: "Calibration rule",
-  desktopRuleHtml:
-    "Exclude <code>unreviewed</code> reports from rates; inspect <code>false_pass</code> (cleared, then flagged) first.",
   mobileRuleLines: ["Exclude unreviewed reports from rates;", "inspect false_pass findings first."],
   steps: [
     {
       number: 1,
-      key: "separate-ledgers",
       shortLabel: "1. Ledgers",
       badge: "Step 1 of 5 · Separate record ledgers",
       summary: "I record the automated checks and the analyst’s decision separately.",
@@ -335,7 +324,6 @@ export const JUDGE_CALIBRATION_FIGURE_SPEC: EvaluationRuleFigureSpec = {
     },
     {
       number: 2,
-      key: "automated-stream",
       shortLabel: "2. Gate stream",
       badge: "Step 2 of 5 · Automated gate stream",
       summary: "I also run four checks to see whether the sections agree with each other.",
@@ -344,7 +332,6 @@ export const JUDGE_CALIBRATION_FIGURE_SPEC: EvaluationRuleFigureSpec = {
     },
     {
       number: 3,
-      key: "exclusion-barrier",
       shortLabel: "3. Exclusion",
       badge: "Step 3 of 5 · Unreviewed exclusion barrier",
       summary: "If nobody’s reviewed a report, I leave it out of both rates.",
@@ -353,7 +340,6 @@ export const JUDGE_CALIBRATION_FIGURE_SPEC: EvaluationRuleFigureSpec = {
     },
     {
       number: 4,
-      key: "calibrated-agreement",
       shortLabel: "4. Agreement",
       badge: "Step 4 of 5 · Calibrated agreement matrix",
       summary: "How often do the analyst and the evaluator reach the same conclusion?",
@@ -372,7 +358,6 @@ export const JUDGE_CALIBRATION_FIGURE_SPEC: EvaluationRuleFigureSpec = {
     },
     {
       number: 5,
-      key: "false-pass-triage",
       shortLabel: "5. False pass",
       badge: "Step 5 of 5 · Priority false-pass inspection",
       summary: "I’d start with the reports the evaluator cleared and an analyst flagged.",
@@ -469,7 +454,6 @@ export const CAUSAL_STATE_BINDING_FIGURE_SPEC: EvaluationFigureSpec = {
   steps: [
     {
       number: 1,
-      key: "initial-run",
       shortLabel: "1. Initial run",
       badge: "Stage 1 of 4 · Initial evaluation",
       codeToken: "attempt: 1 | pending  vs.  seq 1 · eval #1 -> view @ seq 1",
@@ -478,7 +462,6 @@ export const CAUSAL_STATE_BINDING_FIGURE_SPEC: EvaluationFigureSpec = {
     },
     {
       number: 2,
-      key: "human-signoff",
       shortLabel: "2. Human sign-off",
       badge: "Stage 2 of 4 · Human approval binding",
       codeToken: "attempt: 1 | accepted  vs.  seq 2 · ok (#1) [binds #1]",
@@ -495,7 +478,6 @@ export const CAUSAL_STATE_BINDING_FIGURE_SPEC: EvaluationFigureSpec = {
     },
     {
       number: 3,
-      key: "reevaluation-commit",
       shortLabel: "3. Re-evaluation",
       badge: "Stage 3 of 4 · Severed overwrite vs. atomic commit",
       codeToken: "attempt:=2 | accepted (severed)  vs.  1 Git CAS or SQL commit",
@@ -514,7 +496,6 @@ export const CAUSAL_STATE_BINDING_FIGURE_SPEC: EvaluationFigureSpec = {
     },
     {
       number: 4,
-      key: "served-read-view",
       shortLabel: "4. Served view",
       badge: "Stage 4 of 4 · Served read state",
       codeToken: "attempt: 2 | accepted !  vs.  #2: review | #1: ok",
@@ -608,7 +589,6 @@ export const PIPELINE_PRUNING_FIGURE_SPEC: EvaluationFigureSpec = {
   steps: [
     {
       number: 1,
-      key: "upstream-preflight",
       shortLabel: "1. Preflight",
       badge: "Stage 1 of 5 · Upstream state & host preflight",
       codeToken: "_release/descriptor.json + Git CAS state.json -> check_schedule_preflight.mjs",
@@ -617,7 +597,6 @@ export const PIPELINE_PRUNING_FIGURE_SPEC: EvaluationFigureSpec = {
     },
     {
       number: 2,
-      key: "settled-prune",
       shortLabel: "2. 0-token skip",
       badge: "Stage 2 of 5 · Settled digest pruning",
       codeToken: "digest == completed -> pruned · 0 tokens -> Skip cycle",
@@ -626,7 +605,6 @@ export const PIPELINE_PRUNING_FIGURE_SPEC: EvaluationFigureSpec = {
     },
     {
       number: 3,
-      key: "crash-recovery",
       shortLabel: "3. Recovery",
       badge: "Stage 3 of 5 · Interrupted build recovery",
       codeToken: "invoked (unfinished) -> resume-publication -> Seal live (0 new tokens)",
@@ -635,7 +613,6 @@ export const PIPELINE_PRUNING_FIGURE_SPEC: EvaluationFigureSpec = {
     },
     {
       number: 4,
-      key: "novel-feed-hash",
       shortLabel: "4. SHA-256",
       badge: "Stage 4 of 5 · Novel feed & plain hash dedup",
       codeToken: "new release_key -> pretriage / manifest SHA-256 -> Synthesize + CAS commit",
@@ -644,7 +621,6 @@ export const PIPELINE_PRUNING_FIGURE_SPEC: EvaluationFigureSpec = {
     },
     {
       number: 5,
-      key: "event-log-boundary",
       shortLabel: "5. Boundary",
       badge: "Stage 5 of 5 · Where event sourcing stops",
       codeToken: "Event log: admission & crash recovery  |  Plain SHA-256: synthesis dedup",
