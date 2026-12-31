@@ -47,18 +47,13 @@ async function seedValidCache(workspace, cachePath) {
   return fingerprint;
 }
 
-async function runCliCheck(cwd, { cachePath, extraArgs = [] } = {}) {
-  const env = { ...process.env };
-  if (cachePath !== undefined) {
-    env.RICO_ICON_CACHE_PATH = cachePath;
-  } else {
-    delete env.RICO_ICON_CACHE_PATH;
-  }
+async function runCliCheck(cwd, cachePath) {
+  const env = { ...process.env, RICO_ICON_CACHE_PATH: cachePath };
 
   try {
     const { stdout, stderr } = await execFileAsync(
       process.execPath,
-      [scriptPath, "--check", ...extraArgs],
+      [scriptPath, "--check"],
       { cwd, env },
     );
     return { exitCode: 0, stdout, stderr };
@@ -71,13 +66,8 @@ async function runCliCheck(cwd, { cachePath, extraArgs = [] } = {}) {
   }
 }
 
-async function runCliGenerate(cwd, { cachePath } = {}) {
-  const env = { ...process.env };
-  if (cachePath !== undefined) {
-    env.RICO_ICON_CACHE_PATH = cachePath;
-  } else {
-    delete env.RICO_ICON_CACHE_PATH;
-  }
+async function runCliGenerate(cwd, cachePath) {
+  const env = { ...process.env, RICO_ICON_CACHE_PATH: cachePath };
 
   const { stdout, stderr } = await execFileAsync(
     process.execPath,
@@ -236,7 +226,7 @@ test("mutating a single byte of any committed output invalidates cache and fails
         await mutate(target);
       }
 
-      const result = await runCliCheck(workspace, { cachePath });
+      const result = await runCliCheck(workspace, cachePath);
       assert.equal(result.exitCode, 1, `drift in ${drifted.join(", ")} must fail --check with exit code 1`);
       const reported = [...result.stderr.matchAll(/^- (.+)$/gm)].map(([, relativePath]) => relativePath);
       assert.deepEqual(reported.sort(), [...drifted].sort(), "stderr must name exactly the drifted files");
@@ -288,7 +278,7 @@ test("deleting a committed output immediately fails --check without trusting cac
     assert.deepEqual(directResult.drift, [deletedOutput]);
     assert.equal(sharpCalls, 0, "missing output should record drift immediately without trusting cache");
 
-    const cliResult = await runCliCheck(workspace, { cachePath });
+    const cliResult = await runCliCheck(workspace, cachePath);
     assert.equal(cliResult.exitCode, 1);
     assert.match(cliResult.stderr, /- public\/icons\/icon-192\.png/);
   } finally {
@@ -303,7 +293,7 @@ test("corrupt cache JSON gracefully falls back to full verification and repairs 
   try {
     await writeFile(corruptCachePath, "{not valid json", "utf8");
 
-    const cliResult = await runCliCheck(workspace, { cachePath: corruptCachePath });
+    const cliResult = await runCliCheck(workspace, corruptCachePath);
     assert.equal(cliResult.exitCode, 0);
     assert.match(cliResult.stdout, /Generated brand icons match their source\./);
 
@@ -371,7 +361,7 @@ test("non-check generation mode regenerates outputs and primes the verified cach
   try {
     await unlink(path.join(workspace, "public/favicon.svg"));
 
-    const genResult = await runCliGenerate(workspace, { cachePath });
+    const genResult = await runCliGenerate(workspace, cachePath);
     assert.equal(genResult.exitCode, 0);
     assert.match(genResult.stdout, /Generated brand icons updated\./);
 
@@ -406,7 +396,7 @@ test("unwritable cache path does not fail --check when assets are valid", async 
   try {
     await writeFile(blockingFilePath, "block directory creation", "utf8");
 
-    const checkResult = await runCliCheck(workspace, { cachePath: unwritableCachePath });
+    const checkResult = await runCliCheck(workspace, unwritableCachePath);
     assert.equal(checkResult.exitCode, 0, `--check should succeed when cache path is unwritable: ${checkResult.stderr}`);
     assert.match(checkResult.stdout, /Generated brand icons match their source\./);
   } finally {

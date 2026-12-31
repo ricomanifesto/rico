@@ -68,13 +68,8 @@ for (const vector of boundary.path_cases) {
   });
 }
 
-test("permits .nojekyll only when allowedDotFiles includes .nojekyll", () => {
+test("permits .nojekyll only at the top level", () => {
   assert.equal(assertPublicArtifactPath(".nojekyll"), ".nojekyll");
-  assert.equal(
-    assertPublicArtifactPath(".nojekyll", { allowedDotFiles: [".nojekyll"] }),
-    ".nojekyll",
-  );
-  assert.throws(() => assertPublicArtifactPath(".nojekyll", { allowedDotFiles: [] }));
   assert.throws(() => assertPublicArtifactPath("nested/.nojekyll"));
   assert.throws(() => assertPublicArtifactPath(".nojekyll/index.html"));
 });

@@ -532,7 +532,7 @@ for (const diagram of requiredEditorialDiagrams) {
 }
 
 for (const brandImage of [...requiredBrandImages, ...editorialIllustrationWebpVariants]) {
-  const actualDimensions = await readImageDimensions(path.join(root, "public", brandImage.src));
+  const actualDimensions = await readImageInfo(path.join(root, "public", brandImage.src));
 
   if (!actualDimensions) {
     failures.push(`${brandImage.src}: image dimensions can be read`);
@@ -548,7 +548,7 @@ for (const brandImage of [...requiredBrandImages, ...editorialIllustrationWebpVa
 
 for (const illustration of allEditorialIllustrationAssets) {
   const illustrationPath = path.join(root, "public", illustration.src);
-  const actualDimensions = await readImageDimensions(illustrationPath);
+  const actualDimensions = await readImageInfo(illustrationPath);
 
   if (!actualDimensions) {
     failures.push(`${illustration.src}: ${illustration.theme}-theme editorial illustration dimensions can be read`);
@@ -861,7 +861,7 @@ for (const image of projectImages) {
     failures.push(`${image.src}: darkWebpSrcSet "${image.darkWebpSrcSet}" does not match expected "${expectedDarkSrcSet}"`);
   }
 
-  const actualDimensions = await readImageDimensions(path.join(root, "public", image.src));
+  const actualDimensions = await readImageInfo(path.join(root, "public", image.src));
 
   if (!actualDimensions) {
     failures.push(`${image.src}: image dimensions can be read`);
@@ -874,7 +874,7 @@ for (const image of projectImages) {
     );
   }
 
-  const darkDimensions = await readImageDimensions(path.join(root, "public", image.darkSrc));
+  const darkDimensions = await readImageInfo(path.join(root, "public", image.darkSrc));
   if (!darkDimensions) {
     failures.push(`${image.darkSrc}: dark image dimensions can be read`);
   } else if (darkDimensions.width !== image.width || darkDimensions.height !== image.height) {
@@ -883,7 +883,7 @@ for (const image of projectImages) {
     );
   }
 
-  const ogDimensions = await readImageDimensions(path.join(root, "public", image.ogImageSrc));
+  const ogDimensions = await readImageInfo(path.join(root, "public", image.ogImageSrc));
   if (!ogDimensions) {
     failures.push(`${image.ogImageSrc}: project OG image dimensions can be read`);
   } else if (ogDimensions.width !== 1200 || ogDimensions.height !== 630) {
@@ -936,7 +936,7 @@ for (const componentPath of walkFiles(componentsRoot)) {
       continue;
     }
 
-    const actualDimensions = await readImageDimensions(path.join(root, "public", literalImage.src));
+    const actualDimensions = await readImageInfo(path.join(root, "public", literalImage.src));
     if (!actualDimensions) {
       failures.push(`${path.relative(root, componentPath)}: ${literalImage.src} dimensions can be read`);
       continue;
@@ -1361,17 +1361,6 @@ function readNumericJsxAttribute(source, attributeName) {
   const value = attributeMatch?.[1] ?? attributeMatch?.[2];
 
   return value ? Number(value) : null;
-}
-
-async function readImageDimensions(imagePath) {
-  const imageInfo = await readImageInfo(imagePath);
-
-  return imageInfo
-    ? {
-      width: imageInfo.width,
-      height: imageInfo.height,
-    }
-    : null;
 }
 
 async function readImageInfo(imagePath) {

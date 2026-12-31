@@ -8,7 +8,7 @@ const contractUrl = new URL("../contracts/portfolio-primitives-v1.json", import.
 const contract = JSON.parse(readFileSync(contractUrl, "utf8"));
 const boundary = contract.public_artifact_boundary;
 
-const defaultAllowedDotFiles = Object.freeze(
+const allowedDotFileSet = new Set(
   boundary.allowed_dot_files_in_payload.map((name) => name.toLowerCase()),
 );
 const privateSegmentNames = new Set(
@@ -101,10 +101,7 @@ export function findExcludedMarkers(artifact) {
     .map(({ label }) => label);
 }
 
-export function assertPublicArtifactPath(
-  relativePath,
-  { allowedDotFiles = defaultAllowedDotFiles } = {},
-) {
+export function assertPublicArtifactPath(relativePath) {
   if (typeof relativePath !== "string" || relativePath.length === 0) {
     throw new Error("Public artifact path must be a non-empty string");
   }
@@ -118,9 +115,6 @@ export function assertPublicArtifactPath(
     throw new Error(`Public artifact path must be relative: ${relativePath}`);
   }
 
-  const allowedDotFileSet = new Set(
-    Array.from(allowedDotFiles, (entry) => String(entry).toLowerCase()),
-  );
   const segments = normalized.split("/");
 
   for (const segment of segments) {
