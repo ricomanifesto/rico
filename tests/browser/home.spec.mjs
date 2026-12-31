@@ -1243,16 +1243,14 @@ test("keeps newsletter entry points accessible across writing, footer, and priva
   );
 });
 
-for (const width of [390]) {
-  test(`serves the privacy page without an analytics beacon at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 844 });
-    await page.goto("/privacy/");
-    await expect(page.getByRole("heading", { level: 1, name: "Privacy" })).toBeVisible();
-    await expect(page.getByText("I don't run analytics or track visitors on this site.", { exact: true })).toBeVisible();
-    await expect(page.locator('script[src="/analytics.js"], script[src*="cloudflareinsights.com"], script[data-cf-beacon]')).toHaveCount(0);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  });
-}
+test("serves the privacy page without an analytics beacon at 390px", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/privacy/");
+  await expect(page.getByRole("heading", { level: 1, name: "Privacy" })).toBeVisible();
+  await expect(page.getByText("I don't run analytics or track visitors on this site.", { exact: true })).toBeVisible();
+  await expect(page.locator('script[src="/analytics.js"], script[src*="cloudflareinsights.com"], script[data-cf-beacon]')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
 
 test("publishes a content-backed modification date for the Writing archive", async ({ request }) => {
   const response = await request.get("/sitemap.xml");
