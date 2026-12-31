@@ -492,7 +492,6 @@
 }
 
 .section-title {
-  margin-bottom: clamp(1.75rem, 3.25vw, 2.75rem);
   color: var(--portfolio-heading);
   font-size: clamp(2rem, 4vw, 3.125rem);
   font-weight: 500;
@@ -514,7 +513,6 @@
 
 .about-section-title {
   grid-area: title;
-  margin-bottom: 0;
 }
 
 .about-copy {
@@ -578,10 +576,6 @@
 
 .projects-header {
   margin-bottom: clamp(1.5rem, 2.75vw, 2rem);
-}
-
-.projects-section-title {
-  margin-bottom: 0;
 }
 
 .project-collection {
@@ -724,10 +718,6 @@
   margin-bottom: clamp(1.75rem, 3.25vw, 2.75rem);
 }
 
-.writing-preview-title {
-  margin-bottom: 0;
-}
-
 .writing-preview-actions {
   display: flex;
   flex-wrap: wrap;
@@ -831,7 +821,6 @@
 
 .header-primary-nav {
   display: none;
-  margin-left: 2.25rem;
 }
 
 .header-brand-link {
@@ -881,16 +870,7 @@
   font-weight: 700;
 }
 
-.header-nav-link-desktop-spaced {
-  margin-right: 1.4rem;
-}
-
 .header-nav-link-mobile {
-  display: inline-flex;
-  min-width: 44px;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
   font-weight: 600;
 }
 
@@ -1148,15 +1128,6 @@ html[data-theme="dark"] .theme-icon-moon {
 
 .writing-subscribe-links .writing-rss-link {
   gap: 0.45rem;
-  margin-top: 0;
-}
-
-.writing-index-intro .writing-rss-link {
-  margin-top: 1rem;
-}
-
-.writing-index-intro .writing-subscribe-links .writing-rss-link {
-  margin-top: 0;
 }
 
 .writing-archive {
@@ -1393,13 +1364,6 @@ html[data-theme="dark"] .theme-icon-moon {
   margin: 2rem 0;
   overflow: hidden;
   border-radius: 0.5rem;
-}
-
-.project-detail-prose .project-evaluation-diagram img {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin: 0;
 }
 
 .eval-figure {
@@ -1766,40 +1730,6 @@ html[data-theme="dark"] .theme-icon-moon {
 
 .project-proof-boundary p {
   margin-top: 0;
-}
-
-.error-boundary-shell {
-  min-height: 100vh;
-  padding: 4rem 1.5rem;
-  background: var(--portfolio-page-background);
-  color: var(--portfolio-page-foreground);
-}
-
-.error-boundary-content {
-  max-width: 42rem;
-  margin: 0 auto;
-}
-
-.error-boundary-eyebrow {
-  color: var(--portfolio-accent);
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.error-boundary-heading {
-  margin-top: 1rem;
-  color: var(--portfolio-heading);
-  font-size: 1.875rem;
-  font-weight: 600;
-}
-
-.error-boundary-copy {
-  margin-top: 1rem;
-  color: var(--portfolio-copy);
-  font-size: 1rem;
-  line-height: 1.75;
 }
 
 .writing-article {
@@ -2176,14 +2106,6 @@ html[data-theme="dark"] .theme-icon-moon {
 
   .about-profile-surface {
     width: clamp(4.5rem, 19vw, 5.5rem);
-  }
-
-  .project-card-content {
-    order: 2;
-  }
-
-  .project-card-media {
-    order: 1;
   }
 
   .writing-article-meta-item:last-child .writing-meta-separator {
