@@ -434,7 +434,7 @@ if (existsSync(indexPath)) {
     {
       label: "Person sameAs profiles",
       pattern:
-        /"sameAs":\s*\[\s*"https:\/\/github\.com\/ricomanifesto",\s*"https:\/\/www\.linkedin\.com\/in\/ricomanifesto",\s*"https:\/\/x\.com\/ricomanifesto",\s*"https:\/\/peerlist\.io\/ricomanifesto",\s*"https:\/\/www\.crunchbase\.com\/person\/michael-rico-6eb2",\s*"https:\/\/gravatar\.com\/ricomanifesto",\s*"https:\/\/dev\.to\/ricomanifesto",\s*"https:\/\/bsky\.app\/profile\/ricomanifesto\.bsky\.social",\s*"https:\/\/infosec\.exchange\/@ricomanifesto"\s*\]/,
+        /"sameAs":\s*\[\s*"https:\/\/github\.com\/ricomanifesto",\s*"https:\/\/www\.linkedin\.com\/in\/ricomanifesto",\s*"https:\/\/x\.com\/ricomanifesto",\s*"https:\/\/peerlist\.io\/ricomanifesto",\s*"https:\/\/www\.crunchbase\.com\/person\/michael-rico-6eb2",\s*"https:\/\/gravatar\.com\/ricomanifesto",\s*"https:\/\/dev\.to\/ricomanifesto",\s*"https:\/\/bsky\.app\/profile\/ricomanifesto\.com",\s*"https:\/\/infosec\.exchange\/@ricomanifesto"\s*\]/,
     },
     {
       label: "ProfilePage structured data",

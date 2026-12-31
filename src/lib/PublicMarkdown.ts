@@ -13,7 +13,7 @@ export const PUBLIC_PROFILE_URLS: readonly string[] = [
   "https://www.crunchbase.com/person/michael-rico-6eb2",
   "https://gravatar.com/ricomanifesto",
   "https://dev.to/ricomanifesto",
-  "https://bsky.app/profile/ricomanifesto.bsky.social",
+  "https://bsky.app/profile/ricomanifesto.com",
   "https://infosec.exchange/@ricomanifesto",
 ];
 
